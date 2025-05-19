@@ -314,14 +314,24 @@ export class PerformerService {
       performer.idVerificationId && this.fileService.findById(performer.idVerificationId),
       performer.welcomeVideoId && this.fileService.findById(performer.welcomeVideoId)
     ]);
-    const [paypalSetting, blockCountries, bankingInformation, ccbillSetting, sportInfo, schoolInfo, stripeInfo] = await Promise.all([
+    const [
+      paypalSetting,
+      blockCountries,
+      bankingInformation,
+      ccbillSetting,
+      sportInfo,
+      schoolInfo,
+      stripeInfo,
+      manageTeams
+    ] = await Promise.all([
       this.paymentGatewaySettingModel.findOne({ performerId: id, key: 'paypal' }),
       this.performerBlockService.findOneBlockCountriesByQuery({ sourceId: id }),
       this.getBankInfo(performer._id),
       this.paymentGatewaySettingModel.findOne({ performerId: id, key: 'ccbill' }),
       this.findSportBySlug(performer.sport),
       this.findSchoolById(performer.education),
-      this.stripeService.getAccountPublicInfo(performer._id)
+      this.stripeService.getAccountPublicInfo(performer._id),
+      this.teamService.find({ creatorId: performer._id.toString() })
     ]);
 
     // TODO - update kernel for file dto
@@ -365,6 +375,7 @@ export class PerformerService {
     if (otherSchool) {
       dto.otherSchool = otherSchool;
     }
+    dto.teamManageIds = manageTeams.map((t) => t._id);
     return dto;
   }
 

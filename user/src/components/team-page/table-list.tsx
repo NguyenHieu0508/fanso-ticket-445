@@ -14,7 +14,7 @@ interface IProps {
   rowKey: string;
   loading: boolean;
   onChange: Function;
-  pagination:PaginationProps;
+  pagination: PaginationProps;
 }
 
 export function TableListTeam(props: IProps) {
@@ -25,10 +25,10 @@ export function TableListTeam(props: IProps) {
       render: (logo: any, record: ITeam) => (
         <Link
           href={{
-            pathname: '/teams/update/[id]',
+            pathname: '/team/manager/[id]',
             query: { id: record._id }
           }}
-          as={`/teams/update/${record._id}`}
+          as={`/team/manager/${record._id}`}
         >
           <Avatar src={logo?.url || '/no-avatar.jpg'} />
         </Link>
@@ -36,12 +36,23 @@ export function TableListTeam(props: IProps) {
     },
     {
       title: 'Name',
-      dataIndex: 'name'
+      dataIndex: 'name',
+      render: (name: string, record: ITeam) => (
+        <Link
+          href={{
+            pathname: '/team/manager/[id]',
+            query: { id: record._id }
+          }}
+          as={`/team/manager/${record._id}`}
+        >
+          {name}
+        </Link>
+      )
     },
     {
       title: 'Num of Staff',
       dataIndex: 'owners',
-      render: (owners, record : ITeam) => (
+      render: (owners, record: ITeam) => (
         <p>
           {owners?.length || 0}
         </p>
@@ -50,7 +61,7 @@ export function TableListTeam(props: IProps) {
     {
       title: 'Num of Roster',
       dataIndex: 'memberIds',
-      render: (memberIds, record : ITeam) => (
+      render: (memberIds, record: ITeam) => (
         <p>
           {memberIds?.length || 0}
         </p>
