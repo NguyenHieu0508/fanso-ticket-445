@@ -19,7 +19,6 @@ import { SubscriptionService } from 'src/modules/subscription/services/subscript
 import { UserDto } from 'src/modules/user/dtos';
 import * as moment from 'moment';
 import { AddRostersPayload, StaffsPayload } from 'src/modules/performer/payloads';
-import { EmailExistedException } from 'src/modules/performer/exceptions';
 import { UserService } from 'src/modules/user/services';
 import { ObjectId } from 'mongodb';
 import { OtherSchoolModel, PerformerModel, ReferralModel } from 'src/modules/performer/models';
@@ -456,7 +455,7 @@ export class TeamService {
     const emails = rostersPayload.map((roster) => roster.email.toLowerCase());
     const existingUsers = await this.userService.checkExistedEmails(emails);
     if (existingUsers) {
-      throw new EmailExistedException();
+      throw new HttpException('Can\'t add boosters as team members, please only add athletes.', 400);
     }
     // performer exist , if not in team => add to team
     // performmer not exist => create and add to team

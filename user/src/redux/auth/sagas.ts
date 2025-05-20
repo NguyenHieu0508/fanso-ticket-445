@@ -47,11 +47,11 @@ const authSagas = [
 
         if (userResp?.data?.isPerformer) {
           if (team) {
-            const teamPathName = userResp.data?._id?.toString() === team?.creatorId.toString() ? '/team/manager/[teamId]' : '/team/[teamId]';
-            const teamQuery = userResp.data?._id?.toString() === team?.creatorId.toString() ? `/team/manager/${team?.slug || team._id}` : `/team/${team?.slug || team._id}`;
-            if (skipStripe) {
-              return Router.push(`/team/skip-stripe?id=${team._id}`);
-            }
+            const teamPathName = `/team/${team?.slug || team._id}`;
+            const teamQuery = `/team/${team?.slug || team._id}`;
+            // if (skipStripe) {
+            //   return Router.push(`/team/skip-stripe?id=${team._id}`);
+            // }
             return Router.push({
               pathname: teamPathName,
               query: { teamId: team?.slug || team._id }
@@ -82,11 +82,11 @@ const authSagas = [
               }, `/${performer.username || performer._id}`);
             }
             if (team) {
-              const teamPathName = userResp.data?._id?.toString() === team?.creatorId.toString() ? '/team/manager/[teamId]' : '/team/[teamId]';
-              const teamQuery = userResp.data?._id?.toString() === team?.creatorId.toString() ? `/team/manager/${team?.slug || team._id}` : `/team/${team?.slug || team._id}`;
-              if (skipStripe) {
-                return Router.push(`/team/skip-stripe?id=${team._id}`);
-              }
+              const teamPathName = `/team/${team?.slug || team._id}`;
+              const teamQuery = `/team/${team?.slug || team._id}`;
+              // if (skipStripe) {
+              //   return Router.push(`/team/skip-stripe?id=${team._id}`);
+              // }
               return Router.push({
                 pathname: teamPathName,
                 query: { teamId: team?.slug || team._id }

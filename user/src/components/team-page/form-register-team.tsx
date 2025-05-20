@@ -277,10 +277,10 @@ function FormRegisterTeam({
         ...teamValues, creatorId: user?._id, creatorRole, educationType
       }) as ITeam;
       if (team) {
-        if (skipStripe && currentUser._id) {
-          return router.push(`/team/skip-stripe?id=${team._id}`);
-        }
-        currentUser._id ? router.push(`/team/manager/${team?.slug || team?._id}`) : cookieService.setCookie('teamId', team._id, 1);
+        // if (skipStripe && currentUser._id) {
+        //   return router.push(`/team/skip-stripe?id=${team._id}`);
+        // }
+        currentUser._id ? router.push(`/team/${team?.slug || team?._id}`) : cookieService.setCookie('teamId', team._id, 1);
         message.success('Team created successfully');
       }
     } catch (e) {

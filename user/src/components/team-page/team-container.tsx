@@ -16,7 +16,7 @@ import {
   Alert
 } from 'antd';
 import dynamic from 'next/dynamic';
-import Router, { useRouter } from 'next/router';
+import { useRouter } from 'next/router';
 import { IUser } from '@interfaces/user';
 import { useState, useEffect } from 'react';
 import { showError } from '@lib/utils';
@@ -35,6 +35,7 @@ import ScrollListFeed from '@components/post/list/scroll-list';
 import ScrollListPerformers from '@components/performer/list/scroll-list';
 import style from './team-container.module.scss';
 import PlayerOfTheWeek from './player-of-week';
+import TeamCompletionBox from './team-completion-box';
 
 const ShareButtons = dynamic(
   () => import('@components/performer/buttons/share-team')
@@ -282,7 +283,7 @@ function TeamContainer({ team, previousRoute }: IProps) {
                   </a>
                 </Descriptions.Item>
               )}
-              {!team.isStripeConnected && currentUser?._id?.toString() === team?.creatorId?.toString() && (
+              {/* {!team.isStripeConnected && currentUser?._id?.toString() === team?.creatorId?.toString() && (
               <Alert
                 type="warning"
                 message={(
@@ -301,7 +302,8 @@ function TeamContainer({ team, previousRoute }: IProps) {
                   </div>
           )}
               />
-              )}
+              )} */}
+              <TeamCompletionBox team={team} />
               {(!team.isTeamSubscribed && team.isStripeConnected) && (
               <div className={style.rightSection}>
                 <SupportBox team={team} />

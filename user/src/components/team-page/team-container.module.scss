@@ -509,6 +509,86 @@
 
       .footer {
         width: 100%;
+
+        .team-completion-box {
+          background-color: #fefefe;
+          border: 1px solid #d9d9d9;
+          border-radius: 12px;
+          padding: 20px;
+          margin-bottom: 24px;
+          margin-top: 24px;
+          box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+        }
+
+        .title {
+          font-size: 21px;
+          font-weight: 600;
+          color: #1f1f1f;
+          margin-bottom: 4px;
+        }
+
+        .subtitle {
+          font-size: 15px;
+          color: #8c8c8c;
+          margin-bottom: 16px;
+        }
+
+        .item {
+          display: flex;
+          align-items: flex-start;
+          margin-bottom: 16px;
+        }
+
+        .icon {
+          margin-right: 12px;
+          font-size: 21px;
+          line-height: 1;
+          margin-top: 3px;
+        }
+
+        .text {
+          font-size: 16px;
+          color: #262626;
+          text-align: left;
+
+          .sub-text {
+            font-size: 14px;
+          }
+
+          &.active {
+            color: #8c8c8c;
+          }
+
+
+          a {
+            font-weight: 500;
+            color: #1677ff;
+
+            &:hover {
+              text-decoration: underline;
+            }
+          }
+        }
+
+
+
+
+
+
+        .hideButton {
+          background: none;
+          border: none;
+          color: #999;
+          float: right;
+          font-size: 12px;
+          cursor: pointer;
+
+          &:hover {
+            color: #555;
+            text-decoration: underline;
+          }
+        }
+
       }
 
       :global .anticon-tik-tok {

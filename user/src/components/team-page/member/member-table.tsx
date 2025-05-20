@@ -8,12 +8,16 @@ import {
   Spin,
   Checkbox,
   Col,
-  Row
+  Row,
+  Space,
+  Typography
 } from 'antd';
 import { teamService } from '@services/team.service';
 import { ITeam } from '@interfaces/team';
 import { performerService } from '@services/performer.service';
 import style from './member-table.module.scss';
+
+const { Text } = Typography;
 
 const {
   Content
@@ -361,9 +365,12 @@ export default function MemberList({ team } : Props) {
           </Col> */}
         </Row>
         <div className="text-center">
-          <Button type="primary" onClick={handleAddRoster} disabled={(fetching || submittingRoster)}>
-            Send Invitation
-          </Button>
+          <Space direction="vertical">
+            <Text type="secondary">Athletes will be part of the team upon accepting the invitation</Text>
+            <Button type="primary" onClick={handleAddRoster} disabled={(fetching || submittingRoster)}>
+              Send Invitation
+            </Button>
+          </Space>
         </div>
         {(fetching || submittingStaff || submittingRoster) && <div className="text-center"><Spin /></div>}
       </Content>

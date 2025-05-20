@@ -1,0 +1,127 @@
+import React, { useEffect, useState } from 'react';
+import { CheckCircleTwoTone, CloseCircleTwoTone } from '@ant-design/icons';
+import { Button, Spin, Typography } from 'antd';
+import Link from 'next/link';
+import { ITeam } from '@interfaces/team';
+import classNames from 'classnames';
+import style from 'antd/es/affix/style';
+import styles from './team-container.module.scss';
+
+const { Text } = Typography;
+
+interface Props {
+  team: ITeam;
+}
+
+function TeamCompletionBox({ team }: Props) {
+  const [visible, setVisible] = useState(true);
+  const [loading, setLoading] = useState(true);
+  const [completeTeamSteps, setCompleteTeamSteps] = useState([]);
+
+  useEffect(() => {
+    setLoading(true);
+    const completedSteps = [];
+    if (team.memberIds.length > 0) completedSteps.push('addedRosters');
+    if (team.isStripeConnected) completedSteps.push('connectedStripe');
+    if (team.logo && team.poster) completedSteps.push('hasCustomized');
+    setCompleteTeamSteps(completedSteps);
+    setLoading(false);
+  }, [team]);
+  if (loading) return <div className="text-center"><Spin /></div>;
+  if (!visible) return null;
+
+  return (
+    <div className={styles['team-completion-box']}>
+      {(completeTeamSteps.length > 0 && visible) && <Button className={styles.hideButton} onClick={() => setVisible(false)}>Hide</Button> }
+      <div className={styles.title}>Complete your Team&apos;s Page</div>
+      <div className={styles.subtitle}>
+        (
+        {completeTeamSteps.length}
+        /3 Completed)
+      </div>
+
+      <div className={styles.item}>
+        <div className={styles.icon}>
+          {completeTeamSteps.includes('connectedStripe') ? (
+            <CheckCircleTwoTone twoToneColor="#52c41a" />
+          ) : (
+            <CloseCircleTwoTone twoToneColor="#ff4d4f" />
+          )}
+        </div>
+        <div className={classNames(styles.text, {
+          [styles.active]: !completeTeamSteps.includes('connectedStripe')
+        })}
+        >
+          <Link href={`/team/manager/${team._id}`}>Connect</Link>
+          {' '}
+          your bank account
+          <br />
+          <Text className={styles['sub-text']}>
+            You can begin receiving payments once you&apos;ve connected your account.
+            You&apos;ll get a connect account with Stripe, the most trusted firm in online payments.
+          </Text>
+        </div>
+      </div>
+      <div className={styles.item}>
+        <div className={styles.icon}>
+          {completeTeamSteps.includes('addedRosters') ? (
+            <CheckCircleTwoTone twoToneColor="#52c41a" />
+          ) : (
+            <CloseCircleTwoTone twoToneColor="#ff4d4f" />
+          )}
+        </div>
+        <div className={styles.text}>
+          Add your team&apos;s
+          <Link
+            href={{
+              pathname: '/team/manager/[id]?tab=roster',
+              query: { id: team._id }
+
+            }}
+            as={`/team/manager/${team._id}?tab=roster`}
+          >
+            {' '}
+            Roster
+          </Link>
+          <br />
+          <Text className={styles['sub-text']}>
+            You can invite team members so they can start posting.
+          </Text>
+        </div>
+      </div>
+
+      <div className={styles.item}>
+        <div className={styles.icon}>
+          {completeTeamSteps.includes('hasCustomized') ? (
+            <CheckCircleTwoTone twoToneColor="#52c41a" />
+          ) : (
+            <CloseCircleTwoTone twoToneColor="#ff4d4f" />
+          )}
+        </div>
+        <div className={styles.text}>
+          <Link
+            href={{
+              pathname: '/team/manager/[id]?tab=update',
+              query: { id: team._id }
+
+            }}
+            as={`/team/manager/${team._id}?tab=update`}
+          >
+            Customize
+          </Link>
+          {' '}
+          your page
+          <br />
+          <Text className={styles['sub-text']}>
+            Add logos and other branding for
+            {' '}
+            {team.name || '{$teamname}'}
+            .
+          </Text>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export default TeamCompletionBox;
