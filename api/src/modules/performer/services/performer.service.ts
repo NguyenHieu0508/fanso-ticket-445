@@ -323,7 +323,7 @@ export class PerformerService {
       schoolInfo,
       stripeInfo,
       otherSchool,
-      manageTeams
+      teams
     ] = await Promise.all([
       this.paymentGatewaySettingModel.findOne({ performerId: id, key: 'paypal' }),
       this.performerBlockService.findOneBlockCountriesByQuery({ sourceId: id }),
@@ -333,7 +333,12 @@ export class PerformerService {
       this.findSchoolById(performer.education),
       this.stripeService.getAccountPublicInfo(performer._id),
       this.otherSchoolModel.findOne({ objectId: performer._id }),
-      this.teamService.find({ creatorId: performer._id.toString() })
+      this.teamService.find({
+        $or: [
+          { owners: performer._id },
+          { memberIds: performer._id }
+        ]
+      })
     ]);
 
     // TODO - update kernel for file dto
@@ -374,7 +379,7 @@ export class PerformerService {
     if (otherSchool) {
       dto.otherSchool = otherSchool;
     }
-    dto.teamManageIds = manageTeams.map((t) => t._id);
+    dto.teams = teams;
     return dto;
   }
 

@@ -61,7 +61,7 @@ export class TeamService {
   ) { }
 
   public async find(query) {
-    return this.TeamModel.find(query);
+    return this.TeamModel.find(query).lean();
   }
 
   public async findById(id) {

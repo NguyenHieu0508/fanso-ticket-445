@@ -159,6 +159,73 @@ function UserMenuDrawer({
     >
       {currentUser.isPerformer && (
         <div className={style['profile-menu-item']}>
+          {currentUser.teams.length > 0 && (
+            currentUser.teams.map((t) => (
+              <div key={t._id}>
+                <div className={style['menu-item-title']}>{t.name}</div>
+                <Link
+                  href={{
+                    pathname: '/team/[id]',
+                    query: { id: t.slug }
+                  }}
+                  as={`/team/${t.slug}`}
+                >
+                  <div className={classNames(style['menu-item'], {
+                    [style.active]: router.asPath === `/team/${t.slug}`
+                  })}
+                  >
+                    <HomeIcon />
+                    {' '}
+                    {t.name}
+                    {' '}
+                    Home
+                  </div>
+                </Link>
+                {t.owners.includes(currentUser._id) && (
+                  <Link
+                    href={{
+                      pathname: '/team/manager/[id]?tab=update',
+                      query: { id: t._id }
+                    }}
+                    as={`/team/manager/${t._id}?tab=update`}
+                  >
+                    <div className={classNames(style['menu-item'], {
+                      [style.active]: router.asPath === `/team/manager/${t._id}?tab=update`
+                    })}
+                    >
+                      <TeamOutlined />
+                      {' '}
+                      Edit
+                      {' '}
+                      {t.name}
+                    </div>
+                  </Link>
+                )}
+                {t.owners.includes(currentUser._id) && (
+                  <Link
+                    href={{
+                      pathname: '/team/manager/[id]?tab=stripe',
+                      query: { id: t._id }
+                    }}
+                    as={`/team/manager/${t._id}?tab=stripe`}
+                  >
+                    <div className={classNames(style['menu-item'], {
+                      [style.active]: router.asPath === `/team/manager/${t._id}?tab=stripe`
+                    })}
+                    >
+                      <BankOutlined />
+                      {' '}
+                      {t.name}
+                      {' '}
+                      Banking
+                    </div>
+                  </Link>
+                )}
+                <Divider />
+              </div>
+            ))
+          )}
+          {currentUser.teams.length > 0 && <div className={style['menu-item-title']}>Personal</div>}
           {streamSettings.agoraEnable && streamSettings.agoraAppId && (
             <>
               <Link href="/athlete/live">
@@ -184,18 +251,6 @@ function UserMenuDrawer({
               My Profile
             </div>
           </Link>
-          {currentUser.teamManageIds.length > 0 && (
-            <Link href="/athlete/manage-team">
-              <div className={classNames(style['menu-item'], {
-                [style.active]: router.asPath === '/athlete/manage-team'
-              })}
-              >
-                <TeamOutlined />
-                &nbsp;
-                Manage Team Page
-              </div>
-            </Link>
-          )}
           <Link href="/athlete/account">
             <div
               className={classNames(style['menu-item'], {
