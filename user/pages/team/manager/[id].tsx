@@ -10,7 +10,6 @@ import { ITeam } from '@interfaces/team';
 import { teamService } from '@services/team.service';
 import ManageTeamTabs from '@components/performer/tabs/manageTeamTabs';
 import { useSelector } from 'react-redux';
-import PageHeading from '@components/common/page-heading';
 import { cookieService } from '@services/cookies.service';
 import style from './member.module.scss';
 
@@ -27,7 +26,7 @@ function Team({
 }: IProps) {
   const router = useRouter();
   const [err, setErr] = useState(error);
-  const currentUser = useSelector((state:any) => state.user.current);
+  const currentUser = useSelector((state: any) => state.user.current);
 
   useEffect(() => {
     if (router.query.msg) {
@@ -72,7 +71,8 @@ function Team({
         imageUrl={team?.logo?.url}
       />
       <div className="main-container">
-        <PageHeading title="Manager Team" />
+        {/* <PageHeading title="Manager Team" /> */}
+        <h1 className={style['page-heading']}><span>Manager Team</span></h1>
         <div className={style['manager-team']}>
           <ManageTeamTabs team={team} />
         </div>

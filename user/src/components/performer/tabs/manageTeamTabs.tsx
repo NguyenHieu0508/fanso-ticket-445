@@ -5,9 +5,6 @@ import Image from 'next/image';
 import { FormTeam } from '@components/team-page/form-team';
 import { teamService } from '@services/team.service';
 import { useState } from 'react';
-import {
-  EditOutlined, UserAddOutlined
-} from '@ant-design/icons';
 import { useRouter } from 'next/router';
 import styles from './tabs.module.scss';
 
@@ -15,10 +12,10 @@ const RosterPage = dynamic(() => import('@components/team-page/member/member-tab
 const StripeConnectForm = dynamic(() => import('@components/stripe/connect-form'));
 
 interface IProp {
-  team : ITeam;
+  team: ITeam;
 }
 
-function ManageTeamTabs({ team } : IProp) {
+function ManageTeamTabs({ team }: IProp) {
   const router = useRouter();
   const {
     tab
@@ -47,7 +44,7 @@ function ManageTeamTabs({ team } : IProp) {
         size="large"
       >
         <Tabs.TabPane
-          tab={<EditOutlined />}
+          tab="Edit Team Page"
           key="update"
         >
           <FormTeam team={team} submit={submit} submitting={submitting} />
@@ -67,7 +64,7 @@ function ManageTeamTabs({ team } : IProp) {
               &nbsp;
               Stripe Connect
             </div>
-        )}
+          )}
           key="stripe"
         >
           <div className={styles['manage-tabs']}>
@@ -91,7 +88,7 @@ function ManageTeamTabs({ team } : IProp) {
           </div>
         </Tabs.TabPane>
         <Tabs.TabPane
-          tab={<UserAddOutlined />}
+          tab="Roster"
           key="roster"
         >
           <RosterPage team={team} />

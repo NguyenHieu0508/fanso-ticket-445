@@ -8,9 +8,9 @@ const TeamManagerListing = dynamic(() => import('@components/team-page/list/team
 function ManageTeam() {
   return (
     <>
-      <SeoMetaHead pageTitle="Manage team" />
+      <SeoMetaHead pageTitle="Manage Team" />
       <div className="main-container">
-        <PageHeading icon={<TeamOutlined />} title="Manage team" />
+        <PageHeading icon={<TeamOutlined />} title="Manage Team" />
         <TeamManagerListing />
       </div>
     </>

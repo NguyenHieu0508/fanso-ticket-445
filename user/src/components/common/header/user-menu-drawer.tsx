@@ -3,7 +3,7 @@ import {
   DollarOutlined, FireOutlined, HeartOutlined, HistoryOutlined, LogoutOutlined,
   NotificationOutlined, PlusCircleOutlined, ShoppingCartOutlined,
   ShoppingOutlined, StopOutlined, UserOutlined, VideoCameraOutlined, TeamOutlined,
-  UserAddOutlined, PercentageOutlined
+  UserAddOutlined, PercentageOutlined, UsergroupAddOutlined
 } from '@ant-design/icons';
 
 import { shortenLargeNumber } from '@lib/number';
@@ -38,7 +38,7 @@ type IProps = {
   onCloseProfile: Function;
   logoutHandler: Function;
   settings: ISettings;
-}
+};
 
 const mapState = (state: any) => ({
   currentUser: { ...state.user.current },
@@ -138,14 +138,14 @@ function UserMenuDrawer({
           </div>
           <div className={style['sub-info']}>
             {currentUser.isPerformer && (
-            <div className={style['user-balance']}>
-              <UserAddOutlined />
-              &nbsp;
-              Followers
-              &nbsp;
-              {shortenLargeNumber(currentUser.stats?.followers || 0)}
-            </div>
-            ) }
+              <div className={style['user-balance']}>
+                <UserAddOutlined />
+                &nbsp;
+                Followers
+                &nbsp;
+                {shortenLargeNumber(currentUser.stats?.followers || 0)}
+              </div>
+            )}
             <div className={style['user-balance']}>
               <TeamOutlined />
               &nbsp;
@@ -184,6 +184,18 @@ function UserMenuDrawer({
               My Profile
             </div>
           </Link>
+          {currentUser.teamManageIds.length > 0 && (
+            <Link href="/athlete/manage-team">
+              <div className={classNames(style['menu-item'], {
+                [style.active]: router.asPath === '/athlete/manage-team'
+              })}
+              >
+                <TeamOutlined />
+                &nbsp;
+                Manage Team Page
+              </div>
+            </Link>
+          )}
           <Link href="/athlete/account">
             <div
               className={classNames(style['menu-item'], {
@@ -245,7 +257,7 @@ function UserMenuDrawer({
                 [style.active]: router.asPath === '/team/create'
               })}
             >
-              <TeamOutlined />
+              <UsergroupAddOutlined />
               &nbsp;
               Create Team
             </div>

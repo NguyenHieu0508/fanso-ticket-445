@@ -314,14 +314,26 @@ export class PerformerService {
       performer.idVerificationId && this.fileService.findById(performer.idVerificationId),
       performer.welcomeVideoId && this.fileService.findById(performer.welcomeVideoId)
     ]);
-    const [paypalSetting, blockCountries, bankingInformation, ccbillSetting, sportInfo, schoolInfo, stripeInfo] = await Promise.all([
+    const [
+      paypalSetting,
+      blockCountries,
+      bankingInformation,
+      ccbillSetting,
+      sportInfo,
+      schoolInfo,
+      stripeInfo,
+      otherSchool,
+      manageTeams
+    ] = await Promise.all([
       this.paymentGatewaySettingModel.findOne({ performerId: id, key: 'paypal' }),
       this.performerBlockService.findOneBlockCountriesByQuery({ sourceId: id }),
       this.getBankInfo(performer._id),
       this.paymentGatewaySettingModel.findOne({ performerId: id, key: 'ccbill' }),
       this.findSportBySlug(performer.sport),
       this.findSchoolById(performer.education),
-      this.stripeService.getAccountPublicInfo(performer._id)
+      this.stripeService.getAccountPublicInfo(performer._id),
+      this.otherSchoolModel.findOne({ objectId: performer._id }),
+      this.teamService.find({ creatorId: performer._id.toString() })
     ]);
 
     // TODO - update kernel for file dto
@@ -359,12 +371,10 @@ export class PerformerService {
     dto.ccbillSetting = ccbillSetting;
     dto.education = schoolInfo;
     dto.sport = sportInfo;
-    const otherSchool = await this.otherSchoolModel.findOne({
-      objectId: performer._id
-    });
     if (otherSchool) {
       dto.otherSchool = otherSchool;
     }
+    dto.teamManageIds = manageTeams.map((t) => t._id);
     return dto;
   }
 
@@ -1155,11 +1165,11 @@ export class PerformerService {
     let isUnique = false;
 
     while (!isUnique) {
-      // Generate random bytes
-      const bytes = Buffer.from(Math.random().toString());
-      // Convert to base64 and remove non-alphanumeric characters
-      const base64 = bytes.toString('base64').replace(/[^a-zA-Z0-9]/g, '');
-      code = base64.substring(0, length);
+      // // Generate random bytes
+      // const bytes = Buffer.from(Math.random().toString());
+      // // Convert to base64 and remove non-alphanumeric characters
+      // const base64 = bytes.toString('base64').replace(/[^a-zA-Z0-9]/g, '');
+      code = randomString(length);
       // Check if code already exists
       // eslint-disable-next-line no-await-in-loop
       const existing = await this.referralModel.findOne({ code });

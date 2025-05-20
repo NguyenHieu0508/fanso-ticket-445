@@ -213,7 +213,8 @@ function FormRegisterTeam({
   };
 
   const handleChangeName = async (val) => {
-    setFormVal('slug', val);
+    const removeSpaces = val.replace(/\s+/g, '');
+    setFormVal('slug', removeSpaces);
   };
 
   const handleGetStates = async (countryCode) => {
