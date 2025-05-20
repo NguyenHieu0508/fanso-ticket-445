@@ -79,6 +79,15 @@
   }
 
   .profile-menu-item {
+    :global .ant-collapse {
+      .ant-collapse-header {
+        font-size: 15px;
+        color: var(--colorBlack);
+        text-align: center;
+        font-weight: 600;
+      }
+    }
+
     .menu-item {
       padding: 5px;
       margin-bottom: 2px;
@@ -111,12 +120,6 @@
 [data-theme="dark"] .profile-drawer {
   color: var(--colorBlack);
   background-color: var(--colorLightBlue);
-
-  // .profile-menu-item {
-  //   .menu-item {
-  //     color: var(--colorGrey);
-  //   }
-  // }
 
   .sub-info {
     a {
