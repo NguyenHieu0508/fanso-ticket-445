@@ -94,6 +94,12 @@ export class TeamDto {
 
   otherSchool: any;
 
+  virtualMembers: PerformerDto[];
+
+  members: PerformerDto[];
+
+  pendingMembers: PerformerDto[];
+
   createdAt: Date;
 
   updatedAt: Date;
@@ -148,6 +154,9 @@ export class TeamDto {
           'sport',
           'stripeInfo',
           'otherSchool',
+          'virtualMembers',
+          'members',
+          'pendingMembers',
           'createdAt',
           'updatedAt'
         ])
@@ -191,6 +200,9 @@ export class TeamDto {
       sport: this.sport,
       stripeInfo: this.stripeInfo,
       otherSchool: this.otherSchool,
+      virtualMembers: this.virtualMembers,
+      members: this.members,
+      pendingMembers: this.pendingMembers,
       createdAt: this.createdAt,
       updatedAt: this.updatedAt
     };
