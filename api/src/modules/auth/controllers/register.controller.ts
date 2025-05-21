@@ -90,8 +90,8 @@ export class RegisterController {
       key: performer.email,
       value: payload.password
     });
-    performer.email && await this.authService.sendVerificationEmail(performer);
-    performer.email && await this.authService.sendIdentityEmail(performer);
+    (performer.email && !payload.inviteCode) && await this.authService.sendVerificationEmail(performer);
+    (performer.email && !payload.inviteCode) && await this.authService.sendIdentityEmail(performer);
     performer && await this.followService.autoFollow('performer', new UserDto(performer));
     return DataResponse.ok(performer);
   }

@@ -4,7 +4,6 @@ import { Button, Spin, Typography } from 'antd';
 import Link from 'next/link';
 import { ITeam } from '@interfaces/team';
 import classNames from 'classnames';
-import style from 'antd/es/affix/style';
 import styles from './team-container.module.scss';
 
 const { Text } = Typography;
@@ -28,7 +27,7 @@ function TeamCompletionBox({ team }: Props) {
     setLoading(false);
   }, [team]);
   if (loading) return <div className="text-center"><Spin /></div>;
-  if (!visible) return null;
+  if (!visible || completeTeamSteps.length === 3) return null;
 
   return (
     <div className={styles['team-completion-box']}>
@@ -49,7 +48,7 @@ function TeamCompletionBox({ team }: Props) {
           )}
         </div>
         <div className={classNames(styles.text, {
-          [styles.active]: !completeTeamSteps.includes('connectedStripe')
+          [styles.active]: completeTeamSteps.includes('connectedStripe')
         })}
         >
           <Link href={`/team/manager/${team._id}`}>Connect</Link>
@@ -70,7 +69,10 @@ function TeamCompletionBox({ team }: Props) {
             <CloseCircleTwoTone twoToneColor="#ff4d4f" />
           )}
         </div>
-        <div className={styles.text}>
+        <div className={classNames(styles.text, {
+          [styles.active]: completeTeamSteps.includes('addedRosters')
+        })}
+        >
           Add your team&apos;s
           <Link
             href={{
@@ -98,7 +100,10 @@ function TeamCompletionBox({ team }: Props) {
             <CloseCircleTwoTone twoToneColor="#ff4d4f" />
           )}
         </div>
-        <div className={styles.text}>
+        <div className={classNames(styles.text, {
+          [styles.active]: completeTeamSteps.includes('hasCustomized')
+        })}
+        >
           <Link
             href={{
               pathname: '/team/manager/[id]?tab=update',
