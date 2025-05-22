@@ -537,7 +537,7 @@ function FormRegisterTeam({
             <Divider>User info</Divider>
             <h2>You are not logged in.</h2>
             <Radio.Group defaultValue="login" className={style['radio-vertical-group']} value={authForm} onChange={(e) => setAuthForm(e.target.value)}>
-              <Radio key="login" value="login">Log in to your exsting booster.club account</Radio>
+              <Radio key="login" value="login">Log in to your existing booster.club account</Radio>
               {authForm === 'login' && (
                 <div className="text-center">
                   <div className={style['login-form']}>

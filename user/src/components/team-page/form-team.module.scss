@@ -33,7 +33,12 @@
   .radio-vertical-group {
     display: flex;
     flex-direction: column;
-    gap: 8,
+    gap: 8;
+
+    .login-form {
+      max-width: 400px;
+      margin: auto;
+    }
   }
 
   .team-phone-input-wrapper {
