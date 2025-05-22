@@ -10,11 +10,13 @@ import {
   Col,
   Row,
   Space,
-  Typography
+  Typography,
+  Tag
 } from 'antd';
 import { teamService } from '@services/team.service';
 import { ITeam } from '@interfaces/team';
 import { performerService } from '@services/performer.service';
+import { uniq } from 'lodash';
 import style from './member-table.module.scss';
 
 const { Text } = Typography;
@@ -44,10 +46,10 @@ const classOptions = [
 const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 function EditableCell({
-  editable, children, dataIndex, record, handleSave, validationErrors, ...restProps
+  editable, children, dataIndex, record, handleSave, validationErrors, team, memberType, ...restProps
 }) {
   const inputRef = useRef(null);
-  const hasError = validationErrors[record.key]?.[dataIndex] || false;
+  const hasError = (validationErrors[record.key]?.[dataIndex] && validationErrors[record.key]?.memberType === memberType) || false;
 
   useEffect(() => {
     if (hasError && inputRef.current) {
@@ -78,6 +80,8 @@ function EditableCell({
                   style={{ width: '100%' }}
                 />
               );
+            case 'status':
+              return <div />;
             default:
               return (
                 <Input
@@ -85,27 +89,38 @@ function EditableCell({
                   onChange={(e) => handleSave(record.key, dataIndex, e.target.value)}
                   style={{ borderColor: hasError ? 'red' : undefined }}
                 />
-
               );
           }
         })()
       ) : (
-        children
+        (() => {
+          const pendingMemberIds = team?.pendingMembers?.map((p) => p._id);
+          switch (dataIndex) {
+            case 'status':
+              if (record?.isVirtualPerformer || (!record?.isVirtualPerformer && pendingMemberIds.includes(record._id))) {
+                return <Tag color="orange">Waiting</Tag>;
+              } if (team?.memberIds.includes(record._id)) {
+                return <Tag color="green">Accepted</Tag>;
+              }
+              return <div />;
+            default:
+              return record[dataIndex];
+          }
+        })()
       )}
     </td>
-
   );
 }
 interface Props {
   team: ITeam;
 }
 
-export default function MemberList({ team } : Props) {
+export default function MemberList({ team }: Props) {
   const [rosterData, setRosterData] = useState([{
-    key: '1', name: '', email: '', phone: '', class: '', jersey: '', position: '', isNew: false
+    key: '1', _id: '', name: '', email: '', phone: '', class: '', jersey: '', position: '', isNew: false
   }]);
   const [staffData, setStaffData] = useState([{
-    key: '1', role: '', name: '', email: '', phone: ''
+    key: '1', _id: '', role: '', name: '', email: '', phone: ''
   }]);
   const [fetching, setFetching] = useState(false);
   const [submittingRoster, setSubmittingRoster] = useState(false);
@@ -128,19 +143,11 @@ export default function MemberList({ team } : Props) {
   const getTeamRoster = async () => {
     try {
       setFetching(true);
-      const query = {
-        showBothRealAndVirtualPerformer: true,
-        teamId: team?._id
-      };
-      const teamMembers = (await performerService.search({
-        limit: 99,
-        offset: offset.current * 99,
-        sort,
-        sortBy,
-        ...query
-      }))?.data?.data;
-      setTotalExistsRoster(teamMembers.length);
-      setRosterData([...teamMembers.map((user, index) => ({ ...user, key: `${index + 1}` })), createEmptyRow(teamMembers.length)]);
+      const resp = await teamService.findOne(team._id);
+      const { members, pendingMembers, virtualMembers } = resp.data;
+      const data = uniq([...members, ...pendingMembers, ...virtualMembers]);
+      setTotalExistsRoster(data.length);
+      setRosterData([...data.map((user, index) => ({ ...user, key: `${index + 1}` })), createEmptyRow(data.length)]);
     } catch (error) {
       message.error('Failed to load users');
     } finally {
@@ -171,7 +178,7 @@ export default function MemberList({ team } : Props) {
     }
   };
   const createEmptyRow = (index) => ({
-    key: `${index + 1}`, role: '', name: '', email: '', phone: '', class: '', jersey: '', position: '', isNew: false
+    key: `${index + 1}`, _id: '', role: '', name: '', email: '', phone: '', class: '', jersey: '', position: '', isNew: false
   });
   const [validationErrors, setValidationErrors] = useState({});
 
@@ -193,7 +200,7 @@ export default function MemberList({ team } : Props) {
       const newErrors = { ...prevErrors };
 
       if (dataIndex === 'email' && !emailRegex.test(value)) {
-        newErrors[key] = { ...(newErrors[key] || {}), [dataIndex]: true };
+        newErrors[key] = { ...(newErrors[key] || {}), [dataIndex]: true, memberType };
       } else if (value.trim()) {
         delete newErrors[key]?.[dataIndex];
         if (Object.keys(newErrors[key] || {}).length === 0) {
@@ -246,7 +253,8 @@ export default function MemberList({ team } : Props) {
     { title: 'Phone', dataIndex: 'phone' },
     { title: 'Class', dataIndex: 'class' },
     { title: 'Jersey', dataIndex: 'jersey' },
-    { title: 'Position', dataIndex: 'position' }
+    { title: 'Position', dataIndex: 'position' },
+    { title: 'Status', dataIndex: 'status' }
   ];
 
   const renderColumns = (memberType, columns, setData) => columns.map((col) => ({
@@ -259,21 +267,25 @@ export default function MemberList({ team } : Props) {
         editable: isEditable,
         dataIndex: col.dataIndex,
         handleSave: handleSaveData(setData, memberType),
-        validationErrors
+        validationErrors,
+        team,
+        memberType
+
       };
     }
   }));
 
   const handleAddRoster = async () => {
+    // remove existing athletes and empty email
+    const rosterPayload = rosterData.filter((r) => !r?._id && r.email);
     try {
-      if (!validateData(rosterData, 'Roster')) {
+      if (!validateData(rosterPayload, 'Roster')) {
         message.error('Please fill in all required fields.');
         return;
       }
       setSubmittingRoster(true);
-      // remove lastRow (empty row) before add
-      const rosterDataPayload = rosterData.slice(totalExistsRoster, -1).map(({ key, ...rest }) => ({
-        ...rest,
+      const rosterDataPayload = rosterPayload.map(({ _id, ...roster }) => ({
+        ...roster,
         isVirtualPerformer: true,
         status: 'active',
         education: team.education,
@@ -289,13 +301,15 @@ export default function MemberList({ team } : Props) {
         return;
       }
       const newRosters = (await teamService.addRoster(team._id, { rostersPayload: rosterDataPayload, emailToUser, textToUser })).data;
-      setRosterData([...rosterData.slice(0, totalExistsRoster).concat(newRosters), createEmptyRow(rosterData.length - 1)]);
-      setTotalExistsRoster(rosterData.length - 1);
+      // join existing Roster with new Roster and create empty row
+      const existingRosters = rosterData.filter((r) => r._id);
+      setRosterData([...existingRosters.concat(newRosters), createEmptyRow(existingRosters.length + newRosters.length)]);
+      setTotalExistsRoster(existingRosters.length + newRosters.length);
       message.success('The invitation has been sent to the athletes');
-      setSubmittingRoster(false);
     } catch (error) {
       const err = await error;
       message.error(err?.message || 'Error occurred, please try again later');
+    } finally {
       setSubmittingRoster(false);
     }
   };
@@ -307,7 +321,7 @@ export default function MemberList({ team } : Props) {
         return;
       }
       setSubmittingStaff(true);
-      const staffDataPayload = staffData.slice(totalExistsStaff, -1).map(({ key, ...rest }) => ({
+      const staffDataPayload = staffData.slice(totalExistsStaff, -1).map(({ key, _id, ...rest }) => ({
         ...rest,
         isVirtualPerformer: true,
         education: team.education,

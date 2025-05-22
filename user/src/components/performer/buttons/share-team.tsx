@@ -24,10 +24,10 @@ const { publicRuntimeConfig } = getConfig();
 
 type IProps = {
   team: ITeam;
-}
+};
 
 function SocialShareTeam({ team }: IProps) {
-  const currentUser = useSelector((state:any) => state.user.current) as IUser;
+  const currentUser = useSelector((state: any) => state.user.current) as IUser;
   const title = stripTags(team?.name);
   const shareUrl = `https://${publicRuntimeConfig.DOMAIN}/team/${team?._id}`;
   const { theme } = useTheme();
@@ -52,13 +52,13 @@ function SocialShareTeam({ team }: IProps) {
 
   return (
     <div className={style['team-btn-container']}>
-      {(team.isStripeConnected && !team.isTeamMember && team?.stripeInfo?.chargesEnabled) && <TipPerformerButton team={team} hideText destinationType="team" /> }
+      {(team.isStripeConnected && !team.isTeamMember && team?.stripeInfo?.chargesEnabled) && <TipPerformerButton team={team} hideText destinationType="team" />}
       {currentUser?._id && currentUser?._id.toString() === team?.creatorId?.toString() && (
-      <Button className="normal" onClick={() => Router.push(`/team/manager/${team._id}`)}>
-        <DollarOutlined />
-        <span className="show-mobile">Manage Team</span>
-      </Button>
-      ) }
+        <Button className="normal" onClick={() => Router.push(`/team/manager/${team.slug}`)}>
+          <DollarOutlined />
+          <span className="show-mobile">Manage Team</span>
+        </Button>
+      )}
       {/* <Popover title="Share to social network" content={shareContent} trigger="click">
         <Button className="normal">
           <ShareIcon />

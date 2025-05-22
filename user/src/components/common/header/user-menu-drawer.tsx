@@ -10,6 +10,7 @@ import { shortenLargeNumber } from '@lib/number';
 import { logout } from '@redux/auth/actions';
 import {
   Avatar,
+  Collapse,
   Divider, Drawer
 } from 'antd';
 import Link from 'next/link';
@@ -62,6 +63,7 @@ function UserMenuDrawer({
   if (!currentUser?._id) return null;
   const { data: streamSettings } = useSettings(['agoraEnable', 'agoraAppId']);
   const router = useRouter();
+  const { id: teamSlug } = router.query;
   const { getSocket } = useContext(SocketContext);
 
   const beforeLogout = () => {
@@ -161,71 +163,88 @@ function UserMenuDrawer({
         <div className={style['profile-menu-item']}>
           {currentUser.teams.length > 0 && (
             currentUser.teams.map((t) => (
-              <div key={t._id}>
-                <div className={style['menu-item-title']}>{t.name}</div>
-                <Link
-                  href={{
-                    pathname: '/team/[id]',
-                    query: { id: t.slug }
-                  }}
-                  as={`/team/${t.slug}`}
-                >
-                  <div className={classNames(style['menu-item'], {
-                    [style.active]: router.asPath === `/team/${t.slug}`
-                  })}
-                  >
-                    <HomeIcon />
-                    {' '}
-                    {t.name}
-                    {' '}
-                    Home
-                  </div>
-                </Link>
-                {t.owners.includes(currentUser._id) && (
+              <Collapse key={t._id} defaultActiveKey={teamSlug} style={{ marginBottom: '5px' }}>
+                <Collapse.Panel header={t.name} key={t.slug}>
                   <Link
                     href={{
-                      pathname: '/team/manager/[id]?tab=update',
-                      query: { id: t._id }
+                      pathname: '/team/[id]',
+                      query: { id: t.slug }
                     }}
-                    as={`/team/manager/${t._id}?tab=update`}
+                    as={`/team/${t.slug}`}
                   >
                     <div className={classNames(style['menu-item'], {
-                      [style.active]: router.asPath === `/team/manager/${t._id}?tab=update`
+                      [style.active]: router.asPath === `/team/${t.slug}`
                     })}
                     >
-                      <TeamOutlined />
-                      {' '}
-                      Edit
-                      {' '}
-                      {t.name}
-                    </div>
-                  </Link>
-                )}
-                {t.owners.includes(currentUser._id) && (
-                  <Link
-                    href={{
-                      pathname: '/team/manager/[id]?tab=stripe',
-                      query: { id: t._id }
-                    }}
-                    as={`/team/manager/${t._id}?tab=stripe`}
-                  >
-                    <div className={classNames(style['menu-item'], {
-                      [style.active]: router.asPath === `/team/manager/${t._id}?tab=stripe`
-                    })}
-                    >
-                      <BankOutlined />
+                      <HomeIcon />
                       {' '}
                       {t.name}
                       {' '}
-                      Banking
+                      Home
                     </div>
                   </Link>
-                )}
-                <Divider />
-              </div>
+                  {t.owners.includes(currentUser._id) && (
+                    <>
+                      <Link
+                        href={{
+                          pathname: '/team/manager/[id]?tab=update',
+                          query: { id: t.slug }
+                        }}
+                        as={`/team/manager/${t.slug}?tab=update`}
+                      >
+                        <div className={classNames(style['menu-item'], {
+                          [style.active]: router.asPath === `/team/manager/${t.slug}?tab=update`
+                        })}
+                        >
+                          <TeamOutlined />
+                          {' '}
+                          Edit
+                          {' '}
+                          {t.name}
+                        </div>
+                      </Link>
+                      <Link
+                        href={{
+                          pathname: '/team/manager/[id]?tab=stripe',
+                          query: { id: t.slug }
+                        }}
+                        as={`/team/manager/${t.slug}?tab=stripe`}
+                      >
+                        <div className={classNames(style['menu-item'], {
+                          [style.active]: router.asPath === `/team/manager/${t.slug}?tab=stripe`
+                        })}
+                        >
+                          <BankOutlined />
+                          {' '}
+                          {t.name}
+                          {' '}
+                          Banking
+                        </div>
+                      </Link>
+                      <Link
+                        href={{
+                          pathname: '/team/manager/[id]?tab=roster',
+                          query: { id: t.slug }
+                        }}
+                        as={`/team/manager/${t.slug}?tab=roster`}
+                      >
+                        <div className={classNames(style['menu-item'], {
+                          [style.active]: router.asPath === `/team/manager/${t.slug}?tab=roster`
+                        })}
+                        >
+                          <UsergroupAddOutlined />
+                          {' '}
+                          {t.name}
+                          {' '}
+                          Rosters
+                        </div>
+                      </Link>
+                    </>
+                  )}
+                </Collapse.Panel>
+              </Collapse>
             ))
           )}
-          {currentUser.teams.length > 0 && <div className={style['menu-item-title']}>Personal</div>}
           {streamSettings.agoraEnable && streamSettings.agoraAppId && (
             <>
               <Link href="/athlete/live">

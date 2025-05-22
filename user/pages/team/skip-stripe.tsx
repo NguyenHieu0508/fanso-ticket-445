@@ -17,7 +17,7 @@ type IProps = {
   error: IError;
 };
 
-function SkipStripePage({ team, previousRoute, error } : IProps) {
+function SkipStripePage({ team, previousRoute, error }: IProps) {
   const router = useRouter();
   const [err, setErr] = useState(error);
 
@@ -46,7 +46,7 @@ function SkipStripePage({ team, previousRoute, error } : IProps) {
   }
 
   const handleContinue = () => {
-    Router.push(`/team/manager/${team._id}?tab=roster`);
+    Router.push(`/team/manager/${team.slug}?tab=roster`);
   };
 
   return (

@@ -26,9 +26,9 @@ export function TableListTeam(props: IProps) {
         <Link
           href={{
             pathname: '/team/manager/[id]',
-            query: { id: record._id }
+            query: { id: record.slug }
           }}
-          as={`/team/manager/${record._id}`}
+          as={`/team/manager/${record.slug}`}
         >
           <Avatar src={logo?.url || '/no-avatar.jpg'} />
         </Link>
@@ -41,9 +41,9 @@ export function TableListTeam(props: IProps) {
         <Link
           href={{
             pathname: '/team/manager/[id]',
-            query: { id: record._id }
+            query: { id: record.slug }
           }}
-          as={`/team/manager/${record._id}`}
+          as={`/team/manager/${record.slug}`}
         >
           {name}
         </Link>
