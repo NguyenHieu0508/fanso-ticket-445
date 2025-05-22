@@ -51,8 +51,17 @@ function TeamCompletionBox({ team }: Props) {
           [styles.active]: completeTeamSteps.includes('connectedStripe')
         })}
         >
-          <Link href={`/team/manager/${team._id}`}>Connect</Link>
-          {' '}
+          <Link
+            href={{
+              pathname: '/team/manager/[id]?tab=stripe',
+              query: { id: team.slug || team._id }
+
+            }}
+            as={`/team/manager/${team.slug || team._id}?tab=stripe`}
+          >
+            Connect
+            {' '}
+          </Link>
           your bank account
           <br />
           <Text className={styles['sub-text']}>
@@ -77,10 +86,10 @@ function TeamCompletionBox({ team }: Props) {
           <Link
             href={{
               pathname: '/team/manager/[id]?tab=roster',
-              query: { id: team._id }
+              query: { id: team.slug || team._id }
 
             }}
-            as={`/team/manager/${team._id}?tab=roster`}
+            as={`/team/manager/${team.slug || team._id}?tab=roster`}
           >
             {' '}
             Roster
@@ -107,10 +116,10 @@ function TeamCompletionBox({ team }: Props) {
           <Link
             href={{
               pathname: '/team/manager/[id]?tab=update',
-              query: { id: team._id }
+              query: { id: team.slug || team._id }
 
             }}
-            as={`/team/manager/${team._id}?tab=update`}
+            as={`/team/manager/${team.slug || team._id}?tab=update`}
           >
             Customize
           </Link>
