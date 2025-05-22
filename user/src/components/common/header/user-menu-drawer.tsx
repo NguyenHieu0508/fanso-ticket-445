@@ -183,7 +183,7 @@ function UserMenuDrawer({
                       Home
                     </div>
                   </Link>
-                  {t.owners.includes(currentUser._id) && (
+                  {t.creatorId === currentUser._id && (
                     <>
                       <Link
                         href={{
