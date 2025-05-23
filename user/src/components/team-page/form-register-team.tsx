@@ -129,6 +129,7 @@ function FormRegisterTeam({
   const [sort, setSort] = useState('asc');
   const [phoneValue, setPhoneValue] = useState(null);
   const [isAgreed, setIsAgreed] = useState(false);
+  const [isEnterTeamInfo, setIsEnterTeamInfo] = useState(false);
 
   useEffect(() => {
     if (skipStripe) {
@@ -177,6 +178,7 @@ function FormRegisterTeam({
   };
 
   const radioTabChange = ({ target: { value } }: RadioChangeEvent, type: string) => {
+    setIsEnterTeamInfo(false);
     switch (type) {
       case 'education':
         setEducationType(value);
@@ -201,20 +203,24 @@ function FormRegisterTeam({
 
   const handleSelectEducation = async (item) => {
     setFormVal('education', item.id);
-    setFormVal('name', stripSpecialChars(`${item.displayName} ${selectedSport?.children || ''}`));
+    /*
+      If you choose a school in college, it will automatically fill in the Team Info Name and Slug.
+      If you enter the Team Info Name and then select the school in college again, the Name and Slug will not change.
+    */
+    if (!isEnterTeamInfo) setFormVal('name', stripSpecialChars(`${item.displayName} ${selectedSport?.children || ''}`));
     setIsOtherCollege(item.id === 'other');
     if (item.id === 'other') setEducationType('Other');
     setSelectedCollege(item);
   };
 
   const handleSelectSport = async (item) => {
-    setFormVal('name', stripSpecialChars(`${selectedCollege.displayName} ${item.children}`));
+    if (!isEnterTeamInfo) setFormVal('name', stripSpecialChars(selectedCollege?.displayName ? `${selectedCollege.displayName} ${item.children}` : item.children));
     setSelectedSport(item);
   };
 
   const handleChangeName = async (val) => {
-    const removeSpaces = val.replace(/\s+/g, '');
-    setFormVal('slug', removeSpaces);
+    setIsEnterTeamInfo(true);
+    setFormVal('slug', stripSpecialChars(val));
   };
 
   const handleGetStates = async (countryCode) => {
@@ -320,6 +326,7 @@ function FormRegisterTeam({
     const savedFormData = localStorage.getItem('createTeamForm');
     if (savedFormData) {
       teamFormRef.setFieldsValue(JSON.parse(savedFormData));
+      setSelectedCollege({ ...JSON.parse(savedFormData), displayName: JSON.parse(savedFormData)?.schoolName || '' });
     }
   }, []);
 
@@ -334,6 +341,14 @@ function FormRegisterTeam({
   useEffect(() => {
     getTeamsList(false, true);
   }, [teamType]);
+
+  const handleChangeSchoolName = (e) => {
+    setSelectedCollege({ displayName: e.target.value });
+    if (!isEnterTeamInfo) {
+      setFormVal('name', stripSpecialChars(`${e.target.value} ${selectedSport?.children || ''}`));
+      setFormVal('slug', stripSpecialChars(teamFormRef.getFieldValue('name')));
+    }
+  };
 
   return (
     <Form
@@ -418,7 +433,7 @@ function FormRegisterTeam({
                 validateTrigger={['onChange', 'onBlur']}
                 rules={[{ required: educationType === 'High School' }]}
               >
-                <Input placeholder="School Name" autoCapitalize="none" />
+                <Input placeholder="School Name" autoCapitalize="none" onChange={(e) => handleChangeSchoolName(e)} />
               </Form.Item>
             </Col>
             <Col span={12}>
@@ -471,7 +486,7 @@ function FormRegisterTeam({
               validateTrigger={['onChange', 'onBlur']}
               rules={[{ required: selectedSchool === 'Other' || (selectedSchool === 'College' && isOtherCollege), message: 'Please input your school name!' }]}
             >
-              <Input placeholder="School Name" autoCapitalize="none" />
+              <Input placeholder="School Name" autoCapitalize="none" onChange={(e) => handleChangeSchoolName(e)} />
             </Form.Item>
           </Col>
         )}
