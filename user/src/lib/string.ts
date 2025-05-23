@@ -19,7 +19,7 @@ export const generateUuid = () => 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace
   const r = (Math.random() * 16) | 0;
   const v = c === 'x' ? r : (r & 0x3) | 0x8;
   return v.toString(16);
-})
+});
 
 export function checkDarkmode(theme) {
   return theme === 'dark' ? true : false;
@@ -59,7 +59,7 @@ function toUtf8(text) {
 * @return {string} a sanitized string stripped of invalid XML characters
 */
 export function removeXMLInvalidChars(str: string, removeDiscouragedChars = true) {
-  let result = toUtf8(str)
+  let result = toUtf8(str);
   // remove everything forbidden by XML 1.0 specifications, plus the unicode replacement character U+FFFD
   var regex = /((?:[\0-\x08\x0B\f\x0E-\x1F\uFFFD\uFFFE\uFFFF]|[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?:[^\uD800-\uDBFF]|^)[\uDC00-\uDFFF]))/g;
 
@@ -87,9 +87,9 @@ export function removeXMLInvalidChars(str: string, removeDiscouragedChars = true
 
 export function removeStripTags(str) {
   if ((str === null) || (str === ''))
-      return false;
+    return false;
   else
-      str = str.toString();
+    str = str.toString();
 
   // Regular expression to identify HTML tags in
   // the input string. Replacing the identified
@@ -112,7 +112,7 @@ export const stripTags = (input: string, allowed?: string) => {
     .replace(tags, ($0, $1) => (allowedTmp.indexOf(`<${$1.toLowerCase()}>`) > -1 ? $0 : ''));
 };
 
-export const  buildUrl = (baseUrl: string, params?: { [key: string]: any }) => {
+export const buildUrl = (baseUrl: string, params?: { [key: string]: any; }) => {
   if (!params) {
     return baseUrl;
   }
@@ -127,10 +127,10 @@ export const  buildUrl = (baseUrl: string, params?: { [key: string]: any }) => {
     })
     .join('&');
   return `${baseUrl}?${encodeURI(queryString)}`;
-}
+};
 
 export const isIOSPWA = () => {
-  if (!isMobile && !isTablet && !isIOS) return false
+  if (!isMobile && !isTablet && !isIOS) return false;
   const isInWebApp = window.matchMedia('(display-mode: standalone)').matches;
   const isInStandaloneMode = ('standalone' in window.navigator) && (window.navigator.standalone);
   if (isInStandaloneMode || isInWebApp) {
@@ -139,7 +139,12 @@ export const isIOSPWA = () => {
   return false;
 };
 
-export const convertHeight=(input) => {
-  const [feet, inches] = input.split('.')
+export const convertHeight = (input) => {
+  const [feet, inches] = input.split('.');
   return `${feet}′${inches}″`;
-}
+};
+
+export const rotateFrontToEnd = (arr, n) => {
+  arr.push(...arr.splice(0, n));
+  return arr;
+};

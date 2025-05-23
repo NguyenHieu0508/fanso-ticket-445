@@ -33,6 +33,7 @@ import { authService } from '@services/auth.service';
 import { cookieService } from '@services/cookies.service';
 import 'react-phone-number-input/style.css';
 import { useRouter } from 'next/router';
+import { rotateFrontToEnd } from '@lib/string';
 import style from './form-team.module.scss';
 
 const { Option } = Select;
@@ -131,10 +132,18 @@ function FormRegisterTeam({
   const [isAgreed, setIsAgreed] = useState(false);
   const [isEnterTeamInfo, setIsEnterTeamInfo] = useState(false);
 
+  const getUSStates = async () => {
+    // US state by default
+    const resp = await utilsService.statesList('US');
+    // bring 'AA' 'AE' 'AP' to the bottom
+    setState(rotateFrontToEnd(resp.data, 3));
+  };
+
   useEffect(() => {
     if (skipStripe) {
       cookieService.setCookie('skipStripe', true, 5);
     }
+    getUSStates();
   }, []);
 
   const currentUser = useSelector((state: any) => state.user.current) as IUser;
@@ -225,7 +234,13 @@ function FormRegisterTeam({
 
   const handleGetStates = async (countryCode) => {
     const resp = await utilsService.statesList(countryCode);
-    setState(resp.data);
+    // bring 'AA' 'AE' 'AP' to the bottom
+    setState(rotateFrontToEnd(resp.data, 3));
+    if (countryCode !== 'US') {
+      teamFormRef.setFieldsValue({ schoolState: '' });
+    } else {
+      teamFormRef.setFieldsValue({ schoolState: 'Alabama' });
+    }
     const eState = resp.data.find((s) => s === currentUser?.bankingInformation?.state);
     if (eState) {
       teamFormRef.setFieldsValue({ state: eState });
@@ -325,7 +340,7 @@ function FormRegisterTeam({
   useEffect(() => {
     const savedFormData = localStorage.getItem('createTeamForm');
     if (savedFormData) {
-      teamFormRef.setFieldsValue(JSON.parse(savedFormData));
+      teamFormRef.setFieldsValue({ ...JSON.parse(savedFormData), schoolCountry: 'US', schoolState: 'Alabama' });
       setSelectedCollege({ ...JSON.parse(savedFormData), displayName: JSON.parse(savedFormData)?.schoolName || '' });
     }
   }, []);
