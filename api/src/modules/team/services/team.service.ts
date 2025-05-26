@@ -455,7 +455,7 @@ export class TeamService {
     const { rostersPayload, emailToUser } = payload;
     const performerIds: ObjectId[] = [];
     const virtualMemberIds: ObjectId[] = [];
-    const existingPerformerEmails = new Set<string>();
+    const existingPerformerEmails: string[] = [];
 
     const emails = rostersPayload.map((roster) => roster.email.toLowerCase());
     const existingUsers = await this.userService.checkExistedEmails(emails);
@@ -472,11 +472,11 @@ export class TeamService {
       if (existPerformer) {
         throw new BadRequestException(`Roster with email ${performer.email} already exists in team`);
       }
-      existingPerformerEmails.add(performer.email.toLowerCase());
+      existingPerformerEmails.push(performer.email.toLowerCase());
       performerIds.push(performer._id);
     }
     const newPerformers = rostersPayload
-      .filter((roster) => !existingPerformerEmails.has(roster.email.toLowerCase()))
+      .filter((roster) => !existingPerformerEmails.includes(roster.email.toLowerCase()))
       .map((roster) => ({
         ...roster,
         email: roster.email.toLowerCase(),
@@ -484,10 +484,15 @@ export class TeamService {
         updatedAt: new Date()
       }));
 
-    let insertedPerformers = null;
+    let insertedNewPerformers = [];
     if (newPerformers.length > 0) {
-      insertedPerformers = await this.performerService.insertMany(newPerformers);
-      virtualMemberIds.push(...insertedPerformers.map((p) => p._id));
+      insertedNewPerformers = await this.performerService.insertMany(newPerformers) || [];
+      virtualMemberIds.push(...insertedNewPerformers.map((p) => p._id));
+    }
+
+    let insertedExistPerformers = [];
+    if (existingPerformerEmails.length > 0) {
+      insertedExistPerformers = await this.performerService.find({ email: { $in: existingPerformerEmails } }) || [];
     }
 
     await this.queueEventService.publish(
@@ -522,7 +527,7 @@ export class TeamService {
       { _id: teamId },
       { $addToSet: { virtualMemberIds: { $each: virtualMemberIds }, pendingMemberIds: { $each: performerIds } } }
     );
-    return insertedPerformers;
+    return [...insertedNewPerformers, ...insertedExistPerformers];
   }
 
   public async addStaffs(

@@ -102,7 +102,7 @@ function EditableCell({
               } if (team?.memberIds.includes(record._id)) {
                 return <Tag color="green">Accepted</Tag>;
               }
-              return <div />;
+              return <Tag color="orange">Waiting</Tag>;
             default:
               return record[dataIndex];
           }

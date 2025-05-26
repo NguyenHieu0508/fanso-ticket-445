@@ -1238,8 +1238,9 @@ export class PerformerService {
   }
 
   public async sendAcceptJoinTeamEmailToPerformer(performerId: string | Types.ObjectId, teamId: string, managerId: string | Types.ObjectId) {
-    const [performer, team] = await Promise.all([
+    const [performer, manager, team] = await Promise.all([
       this.performerModel.findById(performerId),
+      this.performerModel.findById(managerId),
       this.teamService.findById(teamId)
     ]);
     if (!performer) throw new Error('Performer not found');
@@ -1278,6 +1279,7 @@ export class PerformerService {
       to: performer.email,
       data: {
         performerName: performer?.name || performer?.username,
+        managerName: manager?.name || manager.username || 'Team\'s Manager',
         teamName: team?.name || team?.slug,
         referralCode: referral.code,
         inviteLink
