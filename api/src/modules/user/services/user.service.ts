@@ -1,6 +1,7 @@
 /* eslint-disable no-param-reassign */
 import {
-  Injectable, Inject, forwardRef, ForbiddenException
+  Injectable, Inject, forwardRef, ForbiddenException,
+  BadRequestException
 } from '@nestjs/common';
 import { Model, Types } from 'mongoose';
 import { FileDto } from 'src/modules/file';
@@ -11,9 +12,15 @@ import { EVENT, STATUS } from 'src/kernel/constants';
 import { AuthService } from 'src/modules/auth/services';
 import { PerformerService } from 'src/modules/performer/services';
 import { PerformerDto } from 'src/modules/performer/dtos';
-import { omit } from 'lodash';
+import { omit, uniq } from 'lodash';
 import { REF_TYPE } from 'src/modules/file/constants';
 import { FileService } from 'src/modules/file/services';
+import { ReferralModel } from 'src/modules/performer/models';
+import { REFERRAL_PROVIDER } from 'src/modules/performer/providers';
+import { InjectModel } from '@nestjs/mongoose';
+import { BoosterGroup } from 'src/modules/booster-group/schemas';
+import { SubscriptionService } from 'src/modules/subscription/services/subscription.service';
+import moment = require('moment');
 import { UserModel, UserInfoModel } from '../models';
 import { USER_MODEL_PROVIDER, USER_INFO_MODEL_PROVIDER } from '../providers';
 import {
@@ -38,9 +45,12 @@ export class UserService {
     private readonly queueEventService: QueueEventService,
     private readonly fileService: FileService,
     @Inject(USER_INFO_MODEL_PROVIDER)
-    private readonly userInfoModel: Model<UserInfoModel>
-
-  ) {}
+    private readonly userInfoModel: Model<UserInfoModel>,
+    @Inject(REFERRAL_PROVIDER)
+    private readonly referralModel: Model<ReferralModel>,
+    @InjectModel(BoosterGroup.name) private boosterGroupModel: Model<BoosterGroup>,
+    private readonly subscriptionService: SubscriptionService
+  ) { }
 
   public async find(params: any): Promise<UserModel[]> {
     return this.userModel.find(params);
@@ -67,6 +77,10 @@ export class UserService {
 
   public async findById(id: string | Types.ObjectId): Promise<UserModel> {
     return this.userModel.findById(id);
+  }
+
+  public async insertMany(payload): Promise<any> {
+    return this.userModel.insertMany(payload);
   }
 
   public async getMe(id: string, jwToken: string): Promise<any> {
@@ -129,6 +143,23 @@ export class UserService {
     ]);
     if (countUserUsername || countPerformerUsername) {
       throw new UsernameExistedException();
+    }
+    if (data.inviteCode) {
+      const referral = await this.referralModel.findOne({ code: data.inviteCode });
+      if (!referral || referral.status === 'completed') {
+        throw new BadRequestException('Invalid or already used referral code');
+      }
+      await this.updateOne({ _id: referral.userId }, { $set: { ...data, verifiedEmail: true, isVirtual: false } });
+      await this.referralModel.updateOne({ _id: referral._id }, { $set: { status: 'completed' } });
+      await this.boosterGroupModel.updateOne(
+        { sourceId: referral.sponsorId },
+        { $addToSet: { boosterIds: referral.userId }, $pull: { virtualBoosterIds: referral.userId } }
+      );
+      const user = await this.findOne({ _id: referral.userId });
+      if (!user) {
+        throw new BadRequestException('Invalid user');
+      }
+      return user;
     }
     const user = { ...data } as any;
     user.balance = 0;
@@ -389,5 +420,49 @@ export class UserService {
       data: new UserDto(user)
     });
     return { deleted: true };
+  }
+
+  public async getInfoByReferralCode(referralCode: string) {
+    const referral = await this.referralModel.findOne({ code: referralCode });
+    if (!referral || referral.status === 'completed') {
+      throw new Error('Referral code not found');
+    }
+    const user = await this.findById(referral.userId);
+    if (!user) {
+      throw new Error('User not found');
+    }
+
+    referral.status = 'opened';
+    referral.save();
+    return new UserDto(user);
+  }
+
+  public async populateData(users: UserDto[], performerId: string | Types.ObjectId) {
+    const userIds = uniq(
+      users.map((f) => f._id.toString())
+    );
+    const [subscriptions, boosterGroup] = await Promise.all([
+      this.subscriptionService.findSubscriptionList({
+        userId: { $in: userIds },
+        performerId
+      }),
+      this.boosterGroupModel.findOne({ sourceId: performerId })
+    ]);
+    const userVisitedPageIds = (boosterGroup?.userVisitedPageIds || []).map((b) => b.toString());
+    return users.map((u) => {
+      const user = new UserDto(u);
+      const subscription = subscriptions.find((s) => `${s.userId}` === `${u._id}`);
+      if (subscription) {
+        user.subscriptionStatus = subscription.status;
+        if (subscription.status === 'active' && !moment().isBefore(subscription.expiredAt)) {
+          user.subscriptionStatus === 'expired';
+        }
+      }
+      const userVisitedPage = userVisitedPageIds.find((v) => v === `${u._id}`);
+      if (userVisitedPage) {
+        user.isVisitedProfile = !!userVisitedPage;
+      }
+      return user;
+    });
   }
 }

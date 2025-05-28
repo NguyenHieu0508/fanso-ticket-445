@@ -10,14 +10,18 @@ import { performerService } from '@services/performer.service';
 import { IPerformer } from '@interfaces/performer';
 import { ITeam } from '@interfaces/team';
 import { teamService } from '@services/team.service';
+import { NextPageContext } from 'next';
+import { IUser } from '@interfaces/user';
 
 const FanRegisterForm = dynamic(() => import('@components/auth/fan-register-form'));
 
 type P = {
   loginPlaceholderImage: string;
-}
+  virtualUser: IUser;
+  inviteCode: string;
+};
 
-function FanRegister({ loginPlaceholderImage }: P) {
+function FanRegister({ loginPlaceholderImage, virtualUser, inviteCode }: P) {
   const [performerSupport, setPerformerSupport] = useState(null);
   const [teamSupport, setTeamSupport] = useState(null);
 
@@ -34,7 +38,7 @@ function FanRegister({ loginPlaceholderImage }: P) {
     }
   };
 
-  const getSupportPerformer = async (performerId : string) => {
+  const getSupportPerformer = async (performerId: string) => {
     if (!performerId) return;
     try {
       const performer = (await performerService.findOne(performerId)).data as IPerformer;
@@ -46,7 +50,7 @@ function FanRegister({ loginPlaceholderImage }: P) {
     }
   };
 
-  const getSupportTeam = async (teamId : string) => {
+  const getSupportTeam = async (teamId: string) => {
     if (!teamId) return;
     try {
       const team = (await teamService.findOne(teamId)).data as ITeam;
@@ -69,7 +73,13 @@ function FanRegister({ loginPlaceholderImage }: P) {
     <>
       <SeoMetaHead pageTitle="booster Sign Up" />
       {/* Use performerAvatar make loginPlaceholderImage if redirect from athlete profile  */}
-      <FanRegisterForm performerSupport={performerSupport} teamSupport={teamSupport} loginPlaceholderImage={loginPlaceholderImage} />
+      <FanRegisterForm
+        performerSupport={performerSupport}
+        teamSupport={teamSupport}
+        loginPlaceholderImage={loginPlaceholderImage}
+        virtualUser={virtualUser}
+        inviteCode={inviteCode}
+      />
     </>
   );
 }
@@ -77,14 +87,19 @@ function FanRegister({ loginPlaceholderImage }: P) {
 FanRegister.authenticate = false;
 FanRegister.layout = 'public';
 
-export const getServerSideProps = async () => {
+export const getServerSideProps = async (ctx: NextPageContext) => {
   const meta = await settingService.valueByKeys([
     'loginPlaceholderImage'
   ]);
+  const { query } = ctx;
+  const inviteCode = query.invite as string;
+  const resp = await userService.getInfoByReferralCode(inviteCode);
 
   return {
     props: {
-      loginPlaceholderImage: meta?.loginPlaceholderImage || ''
+      loginPlaceholderImage: meta?.loginPlaceholderImage || '',
+      virtualUser: resp?.data || {},
+      inviteCode
     }
   };
 };

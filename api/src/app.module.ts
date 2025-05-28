@@ -38,6 +38,7 @@ import configuration from './config';
 import { CoreQueueModule } from './kernel';
 import { DBLoggerModule2 } from './modules/logger/db-logger.module2';
 import { TeamModule } from './modules/team/team.module';
+import { BoosterGroupModule } from './modules/booster-group/booster-group.module';
 
 @Module({
   imports: [
@@ -91,7 +92,8 @@ import { TeamModule } from './modules/team/team.module';
     FollowModule,
     DBLoggerModule,
     TeamModule,
-    TwilioModule
+    TwilioModule,
+    BoosterGroupModule
   ],
   controllers: [AppController],
   providers: [AppService]
