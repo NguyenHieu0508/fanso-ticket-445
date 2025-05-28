@@ -9,4 +9,5 @@ export interface IMail {
   text?: string;
   html?: string;
   data?: any;
+  senderEmail? :string;
 }

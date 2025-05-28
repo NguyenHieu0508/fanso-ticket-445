@@ -115,15 +115,16 @@ export class MailerService {
       }).replace('[[BODY]]', body);
 
       const senderConfig = await this.settingService.getKeyValue(SETTING_KEYS.SENDER_EMAIL);
-      const senderEmail = senderConfig || process.env.SENDER_EMAIL;
-      await transport.sendMail({
+      const senderEmail = data?.senderEmail || senderConfig || process.env.SENDER_EMAIL;
+      const transportData = {
         from: senderEmail,
         to: Array.isArray(data.to) ? data.to.join(',') : data.to,
         cc: Array.isArray(data.cc) ? data.cc.join(',') : data.cc,
         bcc: Array.isArray(data.cc) ? data.cc.join(',') : data.cc,
         subject: subject || data.subject,
         html
-      });
+      };
+      await transport.sendMail(transportData);
     } catch (e) {
       // eslint-disable-next-line no-console
       this.logger.error(e.stack || e, { context: 'send-mail' });
