@@ -10,7 +10,8 @@ import {
   Put,
   Query,
   ValidationPipe,
-  UsePipes
+  UsePipes,
+  Param
 } from '@nestjs/common';
 import { AuthGuard, RoleGuard } from 'src/modules/auth/guards';
 import { CurrentUser, Roles } from 'src/modules/auth/decorators';
@@ -72,5 +73,15 @@ export class UserController {
     @Query() req: UserSearchRequestPayload
   ): Promise<DataResponse<PageableData<UserDto>>> {
     return DataResponse.ok(await this.userSearchService.performerSearch(req));
+  }
+
+  @Get('/referral/:code')
+  @HttpCode(HttpStatus.OK)
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
+  async getInfoByReferralCode(
+    @Param('code') code: string
+  ) {
+    const data = await this.userService.getInfoByReferralCode(code);
+    return DataResponse.ok(data);
   }
 }

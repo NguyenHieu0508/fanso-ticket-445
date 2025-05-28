@@ -1,3 +1,4 @@
+/* eslint-disable react/no-danger */
 import { IUser } from '@interfaces/index';
 import {
   Avatar, Button, Dropdown, MenuProps,
@@ -11,8 +12,7 @@ import { useDispatch } from 'react-redux';
 import { deletePrivateMessage } from '@redux/message/actions';
 import classNames from 'classnames';
 import dynamic from 'next/dynamic';
-import { teamService } from '@services/team.service';
-import { current } from '@reduxjs/toolkit';
+import { teamService, boosterGroupService } from '@services/index';
 import style from './Message.module.scss';
 
 const MessageMediaSlider = dynamic(() => import('./MessageSlider'), { ssr: false });
@@ -53,7 +53,7 @@ export function Message({
     }
   };
 
-  const handleAction = async (action : string, payload : any) => {
+  const handleAction = async (action: string, payload: any) => {
     try {
       switch (action) {
         case 'accept-team-invitation': {
@@ -66,6 +66,18 @@ export function Message({
           await teamService.responseJoinTeamInvitation({ ...payload, messageId: data._id, action });
           setButtonStatus('completed');
           message.info('You have rejected join team invitation');
+          break;
+        }
+        case 'booster-accept-to-join': {
+          await boosterGroupService.respondJoin({ ...payload, messageId: data._id, action });
+          setButtonStatus('completed');
+          message.info('You have accepted join');
+          break;
+        }
+        case 'booster-reject-to-join': {
+          await boosterGroupService.respondJoin({ ...payload, messageId: data._id, action });
+          setButtonStatus('completed');
+          message.info('You have rejected join');
           break;
         }
         default: break;
@@ -101,21 +113,19 @@ export function Message({
             title={friendlyTimestamp}
           >
             {data?.type === 'media' && data?.files && data.files?.length > 0 && (
-            <div className={classNames(style['media-viewer'], { [style.mediaone]: data?.files && data.files.length === 1 })}>
-              <MessageMediaSlider files={data.files} messageId={data._id} />
-            </div>
+              <div className={classNames(style['media-viewer'], { [style.mediaone]: data?.files && data.files.length === 1 })}>
+                <MessageMediaSlider files={data.files} messageId={data._id} />
+              </div>
             )}
-            <div className={classNames({ [style['message-text']]: true })}>
-              {data?.text}
-            </div>
+            <div className={classNames({ [style['message-text']]: true })} dangerouslySetInnerHTML={{ __html: data?.text }} />
             {data.buttons?.length > 0 && (
-            <div className={style['btn-msg']}>
-              {data.buttons.map((btn) => (
-                <Button disabled={buttonStatus === 'completed' || btn?.status === 'completed'} onClick={() => handleAction(btn?.action, btn?.payload)} type="primary" size="small" style={{ marginRight: 8 }}>
-                  {btn?.label}
-                </Button>
-              ))}
-            </div>
+              <div className={style['btn-msg']}>
+                {data.buttons.map((btn) => (
+                  <Button disabled={buttonStatus === 'completed' || btn?.status === 'completed'} onClick={() => handleAction(btn?.action, btn?.payload)} type="primary" size="small" style={{ marginRight: 8 }}>
+                    {btn?.label}
+                  </Button>
+                ))}
+              </div>
             )}
           </div>
           {isMine && <Avatar alt="" src={currentUser?.avatar || '/no-avatar.jpg'} className={style.avatar} />}

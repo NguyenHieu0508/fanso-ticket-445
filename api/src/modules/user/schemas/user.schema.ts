@@ -97,7 +97,8 @@ export const userSchema = new mongoose.Schema({
     type: Boolean,
     default: false
   },
-  performerSupportId: Types.ObjectId
+  performerSupportId: Types.ObjectId,
+  isVirtual: Boolean
 
 });
 

@@ -36,6 +36,9 @@ function Profile({
         message: (error?.message || router.query.message) as string
       });
     }
+    if (router.query.status === 'join-booster-group-success') {
+      message.success(`Congratulations on joining ${performer?.name || performer.username} Booster group!`);
+    }
   }, [router.query, error]);
 
   if (err) {

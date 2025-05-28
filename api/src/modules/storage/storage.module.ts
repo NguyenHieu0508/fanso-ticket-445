@@ -1,10 +1,10 @@
-import { Module, DynamicModule } from '@nestjs/common';
+import { Module, DynamicModule, forwardRef } from '@nestjs/common';
 import { SettingModule } from '../settings/setting.module';
 import { S3StorageService, S3ConfigurationService } from './services';
 
 @Module({
   imports: [
-    SettingModule
+    forwardRef(() => SettingModule)
   ],
   providers: [
     S3ConfigurationService,
