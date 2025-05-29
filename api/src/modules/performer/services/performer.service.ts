@@ -1225,7 +1225,7 @@ export class PerformerService {
     await this.mailService.send({
       subject: 'Welcome - Create Your Account And Join Us Today',
       to: performer.email,
-      senderEmail: manager?.email,
+      senderName: manager?.name || manager.username || 'Team\'s Manager',
       data: {
         performerName: performer?.name || performer?.username,
         teamName: team?.name || team?.slug,
@@ -1279,7 +1279,7 @@ export class PerformerService {
     await this.mailService.send({
       subject: 'Invitation to Join the Team',
       to: performer.email,
-      senderEmail: manager?.email,
+      senderName: manager?.name || manager.username || 'Team\'s Manager',
       data: {
         performerName: performer?.name || performer?.username,
         managerName: manager?.name || manager.username || 'Team\'s Manager',

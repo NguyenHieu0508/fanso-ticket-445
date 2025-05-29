@@ -11,6 +11,7 @@ import { QueueEvent } from 'src/kernel/infras/queue/constants';
 import { DBLoggerService } from 'src/modules/logger';
 import { SettingService } from 'src/modules/settings';
 import { SETTING_KEYS } from 'src/modules/settings/constants';
+import { upperFirst } from 'lodash';
 import { IMail } from '../interfaces';
 import { EmailTemplateModel } from '../models/email-template.model';
 import { EmailTemplateUpdatePayload } from '../payloads/email-template-update.payload';
@@ -115,9 +116,12 @@ export class MailerService {
       }).replace('[[BODY]]', body);
 
       const senderConfig = await this.settingService.getKeyValue(SETTING_KEYS.SENDER_EMAIL);
-      const senderEmail = data?.senderEmail || senderConfig || process.env.SENDER_EMAIL;
+      const senderEmail = senderConfig || process.env.SENDER_EMAIL;
       const transportData = {
-        from: senderEmail,
+        from: {
+          name: data?.senderName ? `${data?.senderName} via ${upperFirst(siteName)}` : undefined,
+          address: senderEmail
+        },
         to: Array.isArray(data.to) ? data.to.join(',') : data.to,
         cc: Array.isArray(data.cc) ? data.cc.join(',') : data.cc,
         bcc: Array.isArray(data.cc) ? data.cc.join(',') : data.cc,
