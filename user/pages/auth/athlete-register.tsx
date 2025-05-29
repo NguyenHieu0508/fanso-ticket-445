@@ -12,9 +12,9 @@ import { IPerformer } from '@interfaces/performer';
 const ModelRegisterForm = dynamic(() => import('@components/auth/model-register-form'));
 
 type P = {
-  virtualPerformer : IPerformer,
-  inviteCode : string;
-}
+  virtualPerformer: IPerformer,
+  inviteCode: string;
+};
 
 function ModelRegister({ virtualPerformer, inviteCode }: P) {
   const handleLoggedInRedirect = async () => {

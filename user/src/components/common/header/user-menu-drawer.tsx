@@ -3,7 +3,7 @@ import {
   DollarOutlined, FireOutlined, HeartOutlined, HistoryOutlined, LogoutOutlined,
   NotificationOutlined, PlusCircleOutlined, ShoppingCartOutlined,
   ShoppingOutlined, StopOutlined, UserOutlined, VideoCameraOutlined, TeamOutlined,
-  UserAddOutlined, PercentageOutlined, UsergroupAddOutlined
+  UserAddOutlined, PercentageOutlined, UsergroupAddOutlined, CrownOutlined
 } from '@ant-design/icons';
 
 import { shortenLargeNumber } from '@lib/number';
@@ -334,6 +334,17 @@ function UserMenuDrawer({
               <UsergroupAddOutlined />
               &nbsp;
               Create Team
+            </div>
+          </Link>
+          <Link href="/athlete/my-booster-group">
+            <div
+              className={classNames(style['menu-item'], {
+                [style.active]: router.asPath === '/athlete/my-booster-group'
+              })}
+            >
+              <CrownOutlined />
+              &nbsp;
+              Add Boosters
             </div>
           </Link>
           <Divider />

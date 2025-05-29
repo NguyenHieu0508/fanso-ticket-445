@@ -5,7 +5,7 @@ import { APIRequest } from './api-request';
 const { publicRuntimeConfig } = getConfig();
 
 export class UserService extends APIRequest {
-  me(headers?: { [key: string]: string }): Promise<any> {
+  me(headers?: { [key: string]: string; }): Promise<any> {
     return this.get('/users/me', headers);
   }
 
@@ -25,12 +25,16 @@ export class UserService extends APIRequest {
     return new URL('/users/avatar/upload', endpoint).href;
   }
 
-  search(query?: { [key: string]: any }) {
+  search(query?: { [key: string]: any; }) {
     return this.get(this.buildUrl('/users/search', query));
   }
 
   findById(id: string) {
     return this.get(`/users/view/${id}`);
+  }
+
+  getInfoByReferralCode(referralCode: string) {
+    return this.get(`/users/referral/${referralCode}`);
   }
 }
 

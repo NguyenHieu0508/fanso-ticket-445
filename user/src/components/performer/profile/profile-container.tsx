@@ -34,6 +34,7 @@ import { setSubscription } from '@redux/subscription/actions';
 import moment from 'moment';
 import { getOrdinalIndicator } from '@lib/date';
 import analytics from '@lib/analytics';
+import { boosterGroupService } from '@services/booster-group.service';
 import style from './profile-container.module.scss';
 import LiveButton from '../buttons/live-button';
 
@@ -158,6 +159,10 @@ function ProfileContainer({
     }
   ];
 
+  const pageVisited = async () => {
+    await boosterGroupService.visitedProfilePage(performer.username);
+  };
+
   useEffect(() => {
     const fetchData = async () => {
       const performerId = cookieService.getCookie('performerSupport');
@@ -170,6 +175,7 @@ function ProfileContainer({
     if (currentUser && currentUser._id && !currentUser?.isPerformer) {
       fetchData();
       getCards();
+      pageVisited();
     }
   }, [currentUser]);
 

@@ -46,11 +46,15 @@ export class UserDto {
 
   isPerformer?: boolean;
 
-  autoFollowNewPerformer : boolean;
+  autoFollowNewPerformer: boolean;
 
   performerSupportId: Types.ObjectId;
 
   teamIds: string[];
+
+  subscriptionStatus: string;
+
+  isVisitedProfile: boolean;
 
   createdAt: Date;
 
@@ -83,6 +87,8 @@ export class UserDto {
         'autoFollowNewPerformer',
         'performerSupportId',
         'teamIds',
+        'subscriptionStatus',
+        'isVisitedProfile',
         'createdAt',
         'updatedAt'
       ])
@@ -104,6 +110,8 @@ export class UserDto {
       stats: this.stats,
       isPerformer: false,
       country: this.country,
+      subscriptionStatus: this.subscriptionStatus,
+      isVisitedProfile: this.isVisitedProfile,
       createdAt: this.createdAt,
       updatedAt: this.updatedAt
     } as any;

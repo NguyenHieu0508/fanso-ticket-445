@@ -52,7 +52,9 @@ export class UserModel extends Document {
     following: number;
   };
 
-  autoFollowNewPerformer : boolean;
+  autoFollowNewPerformer: boolean;
 
-  performerSupportId : Types.ObjectId;
+  performerSupportId: Types.ObjectId;
+
+  isVirtual: boolean;
 }
