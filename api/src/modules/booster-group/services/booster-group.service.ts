@@ -337,7 +337,7 @@ export class BoosterGroupService {
       return false;
     }
 
-    await this.boosterGroupModel.updateOne({ _id: boosterGroup }, { $addToSet: { userVisitedPageIds: user._id } });
+    await this.boosterGroupModel.updateOne({ _id: boosterGroup._id }, { $addToSet: { userVisitedPageIds: user._id } });
     return true;
   }
 }
