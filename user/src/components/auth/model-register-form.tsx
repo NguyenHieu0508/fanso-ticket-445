@@ -408,9 +408,9 @@ function ModelRegisterForm({
                     <Form.Item
                       name="otherSchoolName"
                       validateTrigger={['onChange', 'onBlur']}
-                      rules={[{ required: selectedSchool === 'Other' || (selectedSchool === 'College' && isOtherCollege), message: 'Please input your school name!' }]}
+                      rules={[{ required: selectedSchool === 'Other' || (selectedSchool === 'College' && isOtherCollege), message: 'Please input school or team!' }]}
                     >
-                      <Input placeholder="School Name" autoCapitalize="none" />
+                      <Input placeholder="School or Team" autoCapitalize="none" />
                     </Form.Item>
                   </Col>
                 )}
