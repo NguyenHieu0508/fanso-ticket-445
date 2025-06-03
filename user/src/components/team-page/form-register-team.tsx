@@ -567,7 +567,7 @@ function FormRegisterTeam({
             <Divider>User info</Divider>
             <h2>You are not logged in.</h2>
             <Radio.Group defaultValue="login" className={style['radio-vertical-group']} value={authForm} onChange={(e) => setAuthForm(e.target.value)}>
-              <Radio key="login" value="login">Log in to your existing booster.club account</Radio>
+              <Radio key="login" value="login">Log in to your existing personal booster.club account</Radio>
               {authForm === 'login' && (
                 <div className="text-center">
                   <div className={style['login-form']}>
@@ -613,7 +613,7 @@ function FormRegisterTeam({
                   </div>
                 </div>
               )}
-              <Radio key="register" value="register">Create a booster.club account</Radio>
+              <Radio key="register" value="register">Create a personal booster.club account (Will automatically be connected to the team)</Radio>
               {authForm === 'register' && (
                 <>
                   <Col span={24}>
