@@ -88,20 +88,28 @@ FanRegister.authenticate = false;
 FanRegister.layout = 'public';
 
 export const getServerSideProps = async (ctx: NextPageContext) => {
-  const meta = await settingService.valueByKeys([
-    'loginPlaceholderImage'
-  ]);
-  const { query } = ctx;
-  const inviteCode = query.invite as string;
-  const resp = await userService.getInfoByReferralCode(inviteCode);
+  try {
+    const meta = await settingService.valueByKeys([
+      'loginPlaceholderImage'
+    ]);
+    const { query } = ctx;
+    const inviteCode = query.invite as string;
+    const resp = await userService.getInfoByReferralCode(inviteCode);
 
-  return {
-    props: {
-      loginPlaceholderImage: meta?.loginPlaceholderImage || '',
-      virtualUser: resp?.data || {},
-      inviteCode
-    }
-  };
+    return {
+      props: {
+        loginPlaceholderImage: meta?.loginPlaceholderImage || '',
+        virtualUser: resp?.data || {},
+        inviteCode
+      }
+    };
+  } catch (e) {
+    return {
+      props: {
+        error: await e
+      }
+    };
+  }
 };
 
 export default FanRegister;
