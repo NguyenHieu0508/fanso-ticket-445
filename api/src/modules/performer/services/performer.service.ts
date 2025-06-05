@@ -1404,4 +1404,9 @@ export class PerformerService {
       }).catch();
     }
   }
+
+  public async getReferralByCode(code: string) {
+    const referral = await this.referralModel.findOne({ code }).lean();
+    return referral;
+  }
 }

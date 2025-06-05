@@ -1,7 +1,8 @@
 import { showError } from '@lib/utils';
 import { authService } from '@services/auth.service';
 import {
-  Button, Form, Input
+  Button, Form, Input,
+  message
 } from 'antd';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
@@ -13,6 +14,9 @@ import { login } from '@redux/auth/actions';
 import { connect } from 'react-redux';
 import { ITeam } from '@interfaces/team';
 import { IUser } from '@interfaces/user';
+import { actionTrackingService } from '@services/action-tracking.service';
+import { useRouter } from 'next/router';
+import { performerService } from '@services/performer.service';
 import style from './fan-register-form.module.scss';
 
 const SocialLoginGroup = dynamic(() => import('@components/auth/social-login-group'));
@@ -30,6 +34,8 @@ type P = {
 function FanRegisterForm({
   loginPlaceholderImage, performerSupport, teamSupport, handleLogin, isModal = false, onClose = () => { }, virtualUser, inviteCode
 }: P) {
+  const router = useRouter();
+  const previousUrl = router.query?.previous as string;
   const [requesting, setRequesting] = useState(false);
   const onRegister = async (values) => {
     try {
@@ -37,10 +43,20 @@ function FanRegisterForm({
       const data = values;
       const resp = (await authService.register({ ...values, performerSupportId: performerSupport?._id })).data;
       if (resp) {
+        const referralResp = inviteCode ? await performerService.getReferral(inviteCode) : null;
+        await actionTrackingService.create({
+          actionObjectId: resp._id,
+          type: 'signup',
+          actionUrl: router.pathname,
+          previousUrl,
+          inviteCode: referralResp?.data?.code,
+          targetId: referralResp?.data?.sponsorId
+        });
         onClose();
         handleLogin({ password: data.password, username: data.username, remember: true });
       }
       setRequesting(false);
+      message.success('Please check your inbox and verify your email address');
     } catch (e) {
       showError(e);
       setRequesting(false);
@@ -237,7 +253,7 @@ function FanRegisterForm({
               <p>
                 Are you a athlete?
                 &nbsp;
-                <Link href="/auth/athlete-register">
+                <Link href={{ pathname: '/auth/athlete-register', query: { previous: previousUrl || router.asPath } }}>
                   Sign up here.
                 </Link>
               </p>

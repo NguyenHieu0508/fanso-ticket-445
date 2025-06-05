@@ -1,9 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import {
-  Card, Button, message, Radio, RadioChangeEvent
+  Card, Button, message, Radio
 } from 'antd';
 import { setSubscription } from '@redux/subscription/actions';
-import Router from 'next/router';
+import Router, { useRouter } from 'next/router';
 import { IUser } from '@interfaces/user';
 import { useDispatch, useSelector } from 'react-redux';
 import { ITeam } from '@interfaces/team';
@@ -19,6 +19,7 @@ interface IProps {
 function SupportBox({ team, isShowTeamName }: IProps) {
   const currentUser = useSelector((state: any) => state.user.current) as IUser;
   const dispatch = useDispatch();
+  const router = useRouter();
 
   const handleSubscribe = async (subscriptionType) => {
     if (!currentUser._id) {
@@ -72,7 +73,7 @@ function SupportBox({ team, isShowTeamName }: IProps) {
             <h2>
               Support
               {' '}
-              <Link href={`/team/${team.slug}`} target="_blank">{team.name}</Link>
+              <Link href={{ pathname: `/team/${team.slug}`, query: { previous: router.asPath } }}>{team.name}</Link>
             </h2>
           ) : <h2>Support the team</h2>}
         </div>

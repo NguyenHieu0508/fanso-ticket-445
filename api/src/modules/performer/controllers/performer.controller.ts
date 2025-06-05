@@ -65,7 +65,7 @@ export class PerformerController {
     @Inject(forwardRef(() => StripeService))
     private readonly stripeService: StripeService
 
-  ) {}
+  ) { }
 
   @Get('/me')
   @HttpCode(HttpStatus.OK)
@@ -318,7 +318,7 @@ export class PerformerController {
   @HttpCode(HttpStatus.OK)
   @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async getSportsList(
-    @Query() req: { [key: string]: string } = {}
+    @Query() req: { [key: string]: string; } = {}
   ) {
     const data = await this.performerService.getSportsList(req);
     return DataResponse.ok(data);
@@ -341,6 +341,16 @@ export class PerformerController {
     @Param('code') code: string
   ) {
     const data = await this.performerService.getPerformerInfoByReferralCode(code);
+    return DataResponse.ok(data);
+  }
+
+  @Get('/referral/:code/view')
+  @HttpCode(HttpStatus.OK)
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
+  async getReferralByCode(
+    @Param('code') code: string
+  ) {
+    const data = await this.performerService.getReferralByCode(code);
     return DataResponse.ok(data);
   }
 }
