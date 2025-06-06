@@ -23,7 +23,7 @@ function ProfileCompletionBox({ performer }: Props) {
     const completedSteps = [];
     if (performer.avatar && performer.cover) completedSteps.push('editedProfile');
     if (performer.hasInvitedUsers) completedSteps.push('hasInvitedUsers');
-    if (performer.verifiedDocument && performer.verifyDocumentStatus === 'verified') completedSteps.push('verifiedStripeDocument');
+    if (performer.verifyDocumentStatus === 'verified') completedSteps.push('verifiedStripeDocument');
     if (performer.isViaTeam) {
       setProfileCompletionSteps(2);
       completedSteps.push('verifiedViaTeam');
@@ -86,13 +86,16 @@ function ProfileCompletionBox({ performer }: Props) {
         >
           Stripe
           {' '}
-          <Link href="/athlete/banking">
+          <Link href={{
+            pathname: '/athlete/account',
+            query: { tab: 'verification' }
+          }}
+          >
             Auth
           </Link>
           <br />
           <Text className={styles['sub-text']}>
-            You can begin receiving payments once you&apos;ve connected your account.
-            You&apos;ll get a connect account with Stripe, the most trusted firm in online payments.
+            Verify your identity with Stripe to unlock payouts and activate your Booster earnings
           </Text>
         </div>
         ) }

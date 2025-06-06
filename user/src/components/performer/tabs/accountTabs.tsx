@@ -46,7 +46,6 @@ function AccountSettingsTabs({
   currentUser, bodyInfo, query
 }: IProps & PropsFromRedux) {
   const [activeKey, setActiveKey] = useState('basic');
-  const { paymentGateway }: ISettings = useSelector((state: any) => state.settings);
   const settings: ISettings = useSelector((state: any) => state.settings);
   useEffect(() => {
     const { msg } = Router.query;

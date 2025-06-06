@@ -707,7 +707,9 @@ export class PerformerDto {
       descriptionSupport: this.descriptionSupport,
       descriptionSuperSupport: this.descriptionSuperSupport,
       receiveSupport: this.receiveSupport,
-      receiveSuperSupport: this.receiveSuperSupport
+      receiveSuperSupport: this.receiveSuperSupport,
+      hasInvitedUsers: this.hasInvitedUsers,
+      isViaTeam: this.isViaTeam
     } as any;
   }
 }
