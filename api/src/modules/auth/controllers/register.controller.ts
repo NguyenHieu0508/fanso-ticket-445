@@ -43,7 +43,7 @@ export class RegisterController {
   @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async userRegister(
     @Body() payload: UserRegisterPayload
-  ): Promise<DataResponse<{ message: string }>> {
+  ): Promise<DataResponse<any>> {
     const user = await this.userService.register(payload);
     await this.authService.createAuthPassword({
       source: 'user',
@@ -56,9 +56,7 @@ export class RegisterController {
     user.email && await this.authService.sendVerificationEmail(user);
     user && await this.followService.autoFollow('user', new UserDto(user));
 
-    return DataResponse.ok({
-      message: 'Please check your inbox and verify your email address'
-    });
+    return DataResponse.ok(user);
   }
 
   @Post('info-form')
@@ -66,7 +64,7 @@ export class RegisterController {
   @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async infoForm(
     @Body() payload: any
-  ): Promise<DataResponse<{ message: string }>> {
+  ): Promise<DataResponse<{ message: string; }>> {
     await this.userService.submitForm(payload);
     // always send email verification
     return DataResponse.ok({
@@ -101,7 +99,7 @@ export class RegisterController {
   @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async emailVerify(
     @Body() payload: EmailVerificationPayload
-  ): Promise<DataResponse<{ message: string }>> {
+  ): Promise<DataResponse<{ message: string; }>> {
     await this.authService.sendVerificationEmail(payload.source);
     return DataResponse.ok({
       message: 'We have sent you a verification email please check your email account you registered with'

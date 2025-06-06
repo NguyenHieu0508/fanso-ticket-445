@@ -212,6 +212,7 @@ export class BoosterGroupService {
     await this.mailerService.send({
       subject: `Support ${performer?.name || performer.username} on Booster`,
       to: user.email,
+      senderName: performer?.name || performer.username || 'Athlete\'s',
       data: {
         performerName: performer?.name || performer.username,
         profileLink,
@@ -252,6 +253,7 @@ export class BoosterGroupService {
     await this.mailerService.send({
       subject: `Support ${performer?.name || performer.username} on Booster`,
       to: user.email,
+      senderName: performer?.name || performer.username || 'Athlete\'s',
       data: {
         performerName: performer?.name || performer.username,
         profileLink,

@@ -115,7 +115,11 @@ export function MiddleMenu({ currentUser }: IProps & PropsFromRedux) {
                   </Link>
                 </li>
                 <li key="signup" className={router.pathname === '/auth/register' ? 'active' : ''}>
-                  <Link href="/auth/register">
+                  <Link href={{
+                    pathname: '/auth/register',
+                    query: { previous: router.asPath }
+                  }}
+                  >
                     Sign Up
                   </Link>
                 </li>

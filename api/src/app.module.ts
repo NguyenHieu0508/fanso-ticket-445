@@ -39,6 +39,7 @@ import { CoreQueueModule } from './kernel';
 import { DBLoggerModule2 } from './modules/logger/db-logger.module2';
 import { TeamModule } from './modules/team/team.module';
 import { BoosterGroupModule } from './modules/booster-group/booster-group.module';
+import { ActionTrackingModule } from './modules/action-tracking/action-tracking.module';
 
 @Module({
   imports: [
@@ -93,7 +94,8 @@ import { BoosterGroupModule } from './modules/booster-group/booster-group.module
     DBLoggerModule,
     TeamModule,
     TwilioModule,
-    BoosterGroupModule
+    BoosterGroupModule,
+    ActionTrackingModule
   ],
   controllers: [AppController],
   providers: [AppService]

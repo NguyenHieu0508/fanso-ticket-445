@@ -44,6 +44,7 @@ import { TeamService } from 'src/modules/team/services';
 import { TwilioService } from 'src/modules/twilio/services/twilio.service';
 // import { BoosterGroupService } from 'src/modules/booster-group/services';
 import { BoosterGroupService } from 'src/modules/booster-group/services';
+import { TeamDto } from 'src/modules/team/dtos';
 import { PerformerDto } from '../dtos';
 import {
   EmailExistedException,
@@ -223,6 +224,7 @@ export class PerformerService {
     let isBookMarked = null;
     let isSubscribed = null;
     let isFollowed = null;
+    let subscriptionTeams = [];
     if (user) {
       isBlockedByPerformer = `${user?._id}` !== `${model._id}` && !user?.isPerformer && await this.performerBlockService.checkBlockedByPerformer(
         model._id,
@@ -232,13 +234,20 @@ export class PerformerService {
       isBookMarked = await this.reactionService.findOneQuery({
         objectType: REACTION_TYPE.PERFORMER, objectId: model._id, createdBy: user._id, action: REACTION.BOOKMARK
       });
-      const [subscription, following] = await Promise.all([
+      const teams = await this.teamService.findByAthleteId(model._id);
+      const teamIds = teams.map((t) => t._id);
+      const [subscription, following, subscriptionTeamData] = await Promise.all([
         this.subscriptionService.findOneSubscription({
           performerId: model._id,
           userId: user._id
         }),
-        this.followService.findOne({ followerId: user._id, followingId: model._id })
+        this.followService.findOne({ followerId: user._id, followingId: model._id }),
+        teams.length ? this.subscriptionService.findSubscriptionList({
+          userId: user._id,
+          teamId: teamIds
+        }) : []
       ]);
+      subscriptionTeams = subscriptionTeamData;
       if (subscription) {
         isSubscribed = moment().isBefore(subscription.expiredAt);
         if (subscription.usedFreeSubscription) {
@@ -256,7 +265,13 @@ export class PerformerService {
       this.stripeService.getAccountPublicInfo(model._id),
       this.boosterGroupService.findBySourceId(model._id)
     ]);
-    dto.teams = teams;
+    const teamArray = teams.map((t) => {
+      const team = new TeamDto(t);
+      const subscriptionTeam = subscriptionTeams.find((s) => `${s._id}` === `${team._id}`);
+      team.isTeamSubscribed = subscriptionTeam && moment().isBefore(subscriptionTeam.expiredAt);
+      return team;
+    });
+    dto.teams = teamArray;
     dto.education = schoolInfo;
     dto.sport = sportInfo;
     dto.stripeInfo = stripeInfo;
@@ -1397,5 +1412,10 @@ export class PerformerService {
         template: 'new-performer-notify-admin'
       }).catch();
     }
+  }
+
+  public async getReferralByCode(code: string) {
+    const referral = await this.referralModel.findOne({ code }).lean();
+    return referral;
   }
 }

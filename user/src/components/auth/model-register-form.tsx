@@ -29,7 +29,8 @@ import { IPerformer } from '@interfaces/performer';
 import InfiniteScroll from 'react-infinite-scroll-component';
 import { debounce } from 'lodash';
 import PhoneInput from 'react-phone-number-input';
-import { NextPageContext } from 'next';
+import { actionTrackingService } from '@services/action-tracking.service';
+import { useRouter } from 'next/router';
 import style from './model-register-form.module.scss';
 import 'react-phone-number-input/style.css';
 
@@ -93,6 +94,8 @@ function ModelRegisterForm({
   virtualPerformer,
   inviteCode
 }: P) {
+  const router = useRouter();
+  const previousUrl = router.query?.previous as string;
   const [loading, setLoading] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [educationType, setEducationType] = useState(virtualPerformer?.educationType || 'College');
@@ -228,6 +231,15 @@ function ModelRegisterForm({
       const resp = await authService.registerPerformer(data, () => { });
       const { data: respData } = resp as any;
       if (respData) {
+        const referralResp = inviteCode ? await performerService.getReferral(inviteCode) : null;
+        await actionTrackingService.create({
+          actionObjectId: respData._id,
+          type: 'signup',
+          actionUrl: router.pathname,
+          previousUrl,
+          inviteCode: referralResp?.data?.code,
+          targetId: referralResp?.data?.sponsorId
+        });
         handleLogin({ password: data.password, username: respData.email, remember: true });
       }
     } catch (e) {
@@ -408,9 +420,9 @@ function ModelRegisterForm({
                     <Form.Item
                       name="otherSchoolName"
                       validateTrigger={['onChange', 'onBlur']}
-                      rules={[{ required: selectedSchool === 'Other' || (selectedSchool === 'College' && isOtherCollege), message: 'Please input your school name!' }]}
+                      rules={[{ required: selectedSchool === 'Other' || (selectedSchool === 'College' && isOtherCollege), message: 'Please input school or team!' }]}
                     >
-                      <Input placeholder="School Name" autoCapitalize="none" />
+                      <Input placeholder="School or Team" autoCapitalize="none" />
                     </Form.Item>
                   </Col>
                 )}
@@ -795,7 +807,7 @@ function ModelRegisterForm({
           <p>
             Are you a booster?
             &nbsp;
-            <Link href="/auth/booster-register">
+            <Link href={{ pathname: '/auth/booster-register', query: { previous: previousUrl || router.asPath } }}>
               Sign up here.
             </Link>
           </p>

@@ -218,14 +218,14 @@ function FormRegisterTeam({
       If you choose a school in college, it will automatically fill in the Team Info Name and Slug.
       If you enter the Team Info Name and then select the school in college again, the Name and Slug will not change.
     */
-    if (!isEnterTeamInfo) setFormVal('name', stripSpecialChars(`${item.displayName} ${selectedSport?.children || ''}`));
+    if (!isEnterTeamInfo) setFormVal('name', `${item.displayName} ${selectedSport?.children || ''}`);
     setIsOtherCollege(item.id === 'other');
     if (item.id === 'other') setEducationType('Other');
     setSelectedCollege(item);
   };
 
   const handleSelectSport = async (item) => {
-    if (!isEnterTeamInfo) setFormVal('name', stripSpecialChars(selectedCollege?.displayName ? `${selectedCollege.displayName} ${item.children}` : item.children));
+    if (!isEnterTeamInfo) setFormVal('name', selectedCollege?.displayName ? `${selectedCollege.displayName} ${item.children}` : item.children);
     setSelectedSport(item);
   };
 
@@ -335,7 +335,7 @@ function FormRegisterTeam({
 
   useEffect(() => {
     if (teamFormRef.getFieldValue('name')) {
-      setFormVal('slug', teamFormRef.getFieldValue('name')?.replace(/\s+/g, ''));
+      setFormVal('slug', stripSpecialChars(teamFormRef.getFieldValue('name')));
     }
   }, [teamFormRef.getFieldValue('name')]);
 
@@ -362,7 +362,7 @@ function FormRegisterTeam({
   const handleChangeSchoolName = (e) => {
     setSelectedCollege({ displayName: e.target.value });
     if (!isEnterTeamInfo) {
-      setFormVal('name', stripSpecialChars(`${e.target.value} ${selectedSport?.children || ''}`));
+      setFormVal('name', `${e.target.value} ${selectedSport?.children || ''}`);
       setFormVal('slug', stripSpecialChars(teamFormRef.getFieldValue('name')));
     }
   };
@@ -570,7 +570,7 @@ function FormRegisterTeam({
             <Divider>User info</Divider>
             <h2>You are not logged in.</h2>
             <Radio.Group defaultValue="login" className={style['radio-vertical-group']} value={authForm} onChange={(e) => setAuthForm(e.target.value)}>
-              <Radio key="login" value="login">Log in to your existing booster.club account</Radio>
+              <Radio key="login" value="login">Log in to your existing personal booster.club account</Radio>
               {authForm === 'login' && (
                 <div className="text-center">
                   <div className={style['login-form']}>
@@ -616,7 +616,7 @@ function FormRegisterTeam({
                   </div>
                 </div>
               )}
-              <Radio key="register" value="register">Create a booster.club account</Radio>
+              <Radio key="register" value="register">Create a personal booster.club account (Will automatically be connected to the team)</Radio>
               {authForm === 'register' && (
                 <>
                   <Col span={24}>

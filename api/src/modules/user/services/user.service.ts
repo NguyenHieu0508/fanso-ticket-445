@@ -124,6 +124,26 @@ export class UserService {
     if (!data || !data.email) {
       throw new EntityNotFoundException();
     }
+    if (!data.name) {
+      data.name = [data.firstName || '', data.lastName || ''].join(' ');
+    }
+    if (data.inviteCode) {
+      const referral = await this.referralModel.findOne({ code: data.inviteCode });
+      if (!referral || referral.status === 'completed') {
+        throw new BadRequestException('Invalid or already used referral code');
+      }
+      await this.updateOne({ _id: referral.userId }, { $set: { ...data, verifiedEmail: true, isVirtual: false } });
+      await this.referralModel.updateOne({ _id: referral._id }, { $set: { status: 'completed' } });
+      await this.boosterGroupModel.updateOne(
+        { sourceId: referral.sponsorId },
+        { $addToSet: { boosterIds: referral.userId }, $pull: { virtualBoosterIds: referral.userId } }
+      );
+      const user = await this.findOne({ _id: referral.userId });
+      if (!user) {
+        throw new BadRequestException('Invalid user');
+      }
+      return user;
+    }
     // check exited email in user & performer
     data.email = data.email.toLowerCase();
     const [countUserEmail, countPerformerEmail] = await Promise.all([
@@ -167,9 +187,6 @@ export class UserService {
     user.updatedAt = new Date();
     user.status = STATUS_ACTIVE;
     user.roles = [ROLE_USER];
-    if (!user.name) {
-      user.name = [user.firstName || '', user.lastName || ''].join(' ');
-    }
     return this.userModel.create(user);
   }
 

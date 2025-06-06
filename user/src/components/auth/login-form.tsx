@@ -4,6 +4,7 @@ import {
 } from 'antd';
 import Link from 'next/link';
 import { connect } from 'react-redux';
+import { useRouter } from 'next/router';
 import style from './login-form.module.scss';
 
 const mapStatesToProps = (state: any) => ({
@@ -18,11 +19,11 @@ const mapDispatchToProps = {
 const connector = connect(mapStatesToProps, mapDispatchToProps);
 
 type P = {
-  loginAuth : any
+  loginAuth: any;
   siteName: string;
-  handleLogin : Function;
-  onClose? : Function;
-}
+  handleLogin: Function;
+  onClose?: Function;
+};
 
 function LoginForm({
   loginAuth,
@@ -30,6 +31,7 @@ function LoginForm({
   handleLogin,
   onClose
 }: P) {
+  const router = useRouter();
   return (
     <div className={style['login-form']}>
       <Form
@@ -80,7 +82,7 @@ function LoginForm({
         <Divider style={{ margin: '15px 0' }} />
         <p style={{ marginBottom: 5 }}>Don&apos;t have an account yet?</p>
         <p>
-          <Link href="/auth/register">
+          <Link href={{ pathname: '/auth/register', query: { previous: router.asPath } }}>
             {`Sign up for ${siteName}`}
           </Link>
         </p>
@@ -90,7 +92,7 @@ function LoginForm({
 }
 
 LoginForm.defaultProps = {
-  onClose: () => {}
+  onClose: () => { }
 };
 
 export default connector(LoginForm);

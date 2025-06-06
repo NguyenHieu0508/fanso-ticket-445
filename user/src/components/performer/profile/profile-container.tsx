@@ -1,3 +1,5 @@
+/* eslint-disable react/jsx-no-useless-fragment */
+/* eslint-disable react/no-array-index-key */
 import {
   ArrowLeftOutlined, FireOutlined, ShoppingOutlined,
   StarOutlined
@@ -10,7 +12,8 @@ import {
   Modal,
   Divider,
   message,
-  Spin
+  Spin,
+  Collapse
 } from 'antd';
 import dynamic from 'next/dynamic';
 import { useRouter } from 'next/router';
@@ -48,6 +51,7 @@ const AboutPerformer = dynamic(() => import('./about-profile'), { ssr: false, lo
 const ModalWelcomeVideo = dynamic(() => import('./modal-welcome-video'), { ssr: false });
 const UnlockContent = dynamic(() => import('@components/post/unlock-content'), { ssr: false, loading: () => <LoadingGridItems active limit={12} /> });
 const SupportBox = dynamic(() => import('../buttons/support-box'));
+const TeamSupportBox = dynamic(() => import('@components/team-page/support-box'), { ssr: false });
 
 type IProps = {
   performer: IPerformer;
@@ -173,12 +177,15 @@ function ProfileContainer({
         cookieService.removeCookie('refPostId');
       }
     };
-    if (currentUser && currentUser._id && !currentUser?.isPerformer) {
+    if (currentUser && currentUser._id && !!currentUser?.isPerformer && performer) {
       fetchData();
       getCards();
       pageVisited();
     }
   }, [currentUser]);
+
+  // Teams connected to Stripe and user not subscribed to team
+  const teamsNotSubscribed = performer?.teams?.filter((team) => team.isStripeConnected && !team?.isTeamSubscribed);
 
   return (
     <div className={style['performer-profile']}>
@@ -296,7 +303,19 @@ function ProfileContainer({
           {currentUser?._id?.toString() === performer?._id?.toString() && <ProfileCompletionBox performer={performer} /> }
 
           <AboutPerformer user={currentUser} defaultActiveKey={['1']} performer={performer} />
-
+          {!currentUser?.isPerformer && !performer.stripeConnected && (
+            <>
+              {teamsNotSubscribed?.length > 0 && teamsNotSubscribed.length === 1
+                ? <TeamSupportBox team={teamsNotSubscribed[0]} isShowTeamName />
+                : teamsNotSubscribed.map((s, i) => (
+                  <Collapse className={style['team-collapse']} key={s._id} defaultActiveKey={0} bordered={false} size="large">
+                    <Collapse.Panel header={s.name} key={i} showArrow={false}>
+                      <TeamSupportBox team={s} isShowTeamName />
+                    </Collapse.Panel>
+                  </Collapse>
+                ))}
+            </>
+          )}
           {performer.supportText && (
             <p
               className={style['support-text']}

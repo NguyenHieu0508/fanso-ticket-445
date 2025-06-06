@@ -24,6 +24,7 @@ import Router, { useRouter } from 'next/router';
 import style from 'antd/es/affix/style';
 import dynamic from 'next/dynamic';
 import analytics from '@lib/analytics';
+import { actionTrackingService } from '@services/action-tracking.service';
 
 const StripeCardForm = dynamic(() => import('@components/payment/stripe-card-form'), { ssr: false });
 
@@ -49,6 +50,7 @@ function SelectSubscription() {
   const { socket } = useContext(SocketContext);
   const router = useRouter();
   const dispatch = useDispatch();
+  const previousUrl = router.query?.previous as string;
 
   const handleAddCard = async (payload: any) => {
     if (cards.length >= 10) {
@@ -106,6 +108,13 @@ function SelectSubscription() {
         paymentGateway,
         cardId,
         successUrl: `/post/${postId}?status=SUCCESS`
+      });
+      await actionTrackingService.create({
+        actionObjectId: user._id,
+        type: 'subscribe',
+        actionUrl: router.pathname,
+        targetId: performer._id,
+        previousUrl
       });
       const getAnalytics = analytics({ ga: gaCode });
       getAnalytics.track('Subscription Started', {

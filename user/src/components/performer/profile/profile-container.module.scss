@@ -229,6 +229,15 @@
 
     }
 
+    .team-collapse {
+      margin: 0 auto;
+      max-width: 550px;
+
+      :global .ant-collapse-content-box {
+        padding: 0px !important;
+      }
+    }
+
     .img-name-grp {
       display: flex;
       align-items: center;

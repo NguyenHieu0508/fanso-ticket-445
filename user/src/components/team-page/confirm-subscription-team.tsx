@@ -23,6 +23,7 @@ import Router, { useRouter } from 'next/router';
 import style from 'antd/es/affix/style';
 import dynamic from 'next/dynamic';
 import { cookieService } from '@services/cookies.service';
+import { actionTrackingService } from '@services/action-tracking.service';
 
 const StripeCardForm = dynamic(() => import('@components/payment/stripe-card-form'), { ssr: false });
 
@@ -37,7 +38,7 @@ function ConfirmSubscriptionTeam() {
     subscriptionType, team, showTeamModal
   }: IProps = useSelector((state: any) => state.subscription);
   const user = useSelector((state: any) => state.user.current) as IUser;
-  const settings = useSelector((state:any) => state.settings);
+  const settings = useSelector((state: any) => state.settings);
   const [fetching, setFetching] = useState(false);
   const { paymentGateway, stripePublishableKey } = useSelector((state: any) => state.settings) as ISettings;
   const [submiting, setSubmiting] = useState(false);
@@ -47,6 +48,7 @@ function ConfirmSubscriptionTeam() {
   const { socket } = useContext(SocketContext);
   const router = useRouter();
   const dispatch = useDispatch();
+  const previousUrl = router.query?.previous as string;
 
   const handleAddCard = async (payload: any) => {
     if (cards.length >= 10) {
@@ -105,6 +107,13 @@ function ConfirmSubscriptionTeam() {
         paymentGateway,
         cardId,
         successUrl: `/team/${team._id}?status=SUCCESS`
+      });
+      await actionTrackingService.create({
+        actionObjectId: user._id,
+        type: 'subscribe-team',
+        actionUrl: router.pathname,
+        targetId: team._id,
+        previousUrl
       });
       message.info(
         'Redirecting to payment gateway, do not reload page at this time',
@@ -171,28 +180,28 @@ function ConfirmSubscriptionTeam() {
                 <span className="username">{`@${team?.name}` || 'the athlete'}</span>
               </h2>
               {subscriptionType === 'team-monthly' && team?.monthlySubscriptionPrice > 0 && (
-              <h3>
-                <span className="price">{(team?.monthlySubscriptionPrice || 0).toFixed(2)}</span>
-                {' '}
-                USD/month
-              </h3>
+                <h3>
+                  <span className="price">{(team?.monthlySubscriptionPrice || 0).toFixed(2)}</span>
+                  {' '}
+                  USD/month
+                </h3>
               )}
               {subscriptionType === 'team-yearly' && team?.yearlySubscriptionPrice > 0 && (
-              <h3>
-                <span className="price">{(team?.yearlySubscriptionPrice || 0).toFixed(2)}</span>
-                {' '}
-                USD/year
-              </h3>
+                <h3>
+                  <span className="price">{(team?.yearlySubscriptionPrice || 0).toFixed(2)}</span>
+                  {' '}
+                  USD/year
+                </h3>
               )}
               {showTeamModal && (
-              <>
-                <div className={style['card-form']}>
-                  <StripeCardForm submit={handleAddCard} submiting={submiting} />
-                </div>
-                <Divider>You can add up to 10 cards.</Divider>
+                <>
+                  <div className={style['card-form']}>
+                    <StripeCardForm submit={handleAddCard} submiting={submiting} />
+                  </div>
+                  <Divider>You can add up to 10 cards.</Divider>
 
-              </>
-              ) }
+                </>
+              )}
               {paymentGateway === 'stripe' && <CardSelector addNewCard={false} active={showTeamModal && !fetching} onSelect={(id: string) => setCardId(id)} />}
               <Button
                 className="primary"

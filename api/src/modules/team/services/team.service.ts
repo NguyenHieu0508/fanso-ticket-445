@@ -26,6 +26,7 @@ import { OTHER_SCHOOL_PROVIDER, PERFORMER_MODEL_PROVIDER, REFERRAL_PROVIDER } fr
 import { MessageService } from 'src/modules/message/services';
 import { STATUS } from 'src/kernel/constants';
 import { PerformerDto } from 'src/modules/performer/dtos';
+import { ActionTrackingService } from 'src/modules/action-tracking/services';
 import {
   CreateTeamPayload, MemberTeamPayload, ResponseJoinTeamPayload, UpdateTeamPayload
 } from '../payloads';
@@ -56,8 +57,8 @@ export class TeamService {
     private readonly referralModel: Model<ReferralModel>,
     private readonly queueEventService: QueueEventService,
     @Inject(OTHER_SCHOOL_PROVIDER)
-    private readonly otherSchoolModel: Model<OtherSchoolModel>
-
+    private readonly otherSchoolModel: Model<OtherSchoolModel>,
+    private readonly actionTrackingService: ActionTrackingService
   ) { }
 
   public async find(query) {
@@ -590,6 +591,13 @@ export class TeamService {
     }
     await this.TeamModel.updateOne({ _id: team._id }, { $addToSet: { memberIds: performer._id }, $pull: { pendingMemberIds: performer._id } });
     await this.performerModel.updateOne({ _id: performer._id }, { $addToSet: { teamIds: team._id } });
+    // track subscribe team via referral
+    await this.actionTrackingService.create({
+      actionObjectId: performer._id,
+      type: 'subscribe-team',
+      inviteCode: referral.code,
+      targetId: team._id
+    });
     const responseUrl = `${process.env.USER_URL}/team/${team.slug}?status=success-join`;
     return responseUrl;
   }

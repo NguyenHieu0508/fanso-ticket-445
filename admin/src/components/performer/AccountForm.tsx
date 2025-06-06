@@ -514,10 +514,10 @@ export class AccountForm extends PureComponent<IProps> {
               <Form.Item
                 name="otherSchoolName"
                 validateTrigger={['onChange', 'onBlur']}
-                rules={[{ required: selectedSchool === 'Other' || (selectedSchool === 'College' && isOtherCollege), message: 'Please input your school name!' }]}
-                label="School Name"
+                rules={[{ required: selectedSchool === 'Other' || (selectedSchool === 'College' && isOtherCollege), message: 'Please input shool or team!' }]}
+                label="School or Team"
               >
-                <Input placeholder="School Name" autoCapitalize="none" />
+                <Input placeholder="School or Team" autoCapitalize="none" />
               </Form.Item>
             </Col>
           )}
