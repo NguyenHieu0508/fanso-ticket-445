@@ -209,7 +209,7 @@ export default function BoosterList({ booster }: Props) {
       const existingBoosters = boosterData.filter((r) => r._id);
       setBoosterData([...existingBoosters.concat(newBoosters), createEmptyRow(existingBoosters.length + newBoosters.length)]);
       setTotalExistsBooster(existingBoosters.length + newBoosters.length);
-      message.success('The invitation has been sent to the athletes');
+      message.success('The invitation has been sent to the boosters');
     } catch (error) {
       const err = await error;
       message.error(err?.message || 'Error occurred, please try again later');

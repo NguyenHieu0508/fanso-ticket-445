@@ -4,8 +4,15 @@ import FormRegisterTeam from '@components/team-page/form-register-team';
 import { message } from 'antd';
 import { teamService } from '@services/team.service';
 import { cookieService } from '@services/cookies.service';
+import { performerService } from '@services/performer.service';
+import { NextPageContext } from 'next';
+import { ITeam } from '@interfaces/team';
 
-function TeamCreate() {
+interface IProps {
+  team : ITeam;
+}
+
+function TeamCreate({ team } : IProps) {
   const [submitting, setSubmitting] = useState(false);
   const submit = async (data: any) => {
     try {
@@ -35,10 +42,29 @@ function TeamCreate() {
         <title>Create new team</title>
       </Head>
       <div className="main-container user-account">
-        <FormRegisterTeam submit={submit} submitting={submitting} />
+        <FormRegisterTeam pendingTeam={team} submit={submit} submitting={submitting} />
       </div>
     </>
   );
 }
+
+export const getServerSideProps = async (ctx: NextPageContext) => {
+  try {
+    const { query } = ctx;
+    const slug = query.slug as string;
+    const team = await teamService.findOne(slug);
+    return {
+      props: {
+        team: team?.data || {}
+      }
+    };
+  } catch (e) {
+    return {
+      props: {
+        error: await e
+      }
+    };
+  }
+};
 
 export default TeamCreate;

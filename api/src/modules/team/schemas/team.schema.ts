@@ -145,6 +145,9 @@ export class Team extends Document {
   @Prop({ type: Boolean, default: false })
     verifiedStripe : boolean;
 
+  @Prop({ type: Boolean, default: false })
+    isVirtualTeam : boolean;
+
   @Prop({
     type: Date,
     default: Date.now()

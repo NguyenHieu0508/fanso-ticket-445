@@ -1,4 +1,6 @@
-import { BadRequestException, Inject, Injectable } from '@nestjs/common';
+import {
+  BadRequestException, Inject, Injectable, forwardRef
+} from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, Types } from 'mongoose';
 import { ROLE_USER, STATUS_ACTIVE } from 'src/modules/user/constants';
@@ -26,7 +28,9 @@ import { BoosterGroupDto } from '../dtos';
 export class BoosterGroupService {
   constructor(
     @InjectModel(BoosterGroup.name) private boosterGroupModel: Model<BoosterGroup>,
+    @Inject(forwardRef(() => PerformerService))
     private readonly performerService: PerformerService,
+    @Inject(forwardRef(() => UserService))
     private readonly userService: UserService,
     @Inject(REFERRAL_PROVIDER)
     private readonly referralModel: Model<ReferralModel>,
@@ -200,7 +204,7 @@ export class BoosterGroupService {
     const inviteLink = new URL(`booster-group/join-email/success?invite=${referral.code}`, getConfig('app').baseUrl).href;
     const twilioEnabled = SettingService.getValueByKey(SETTING_KEYS.TWILIO_SMS_ENABLED);
     if (twilioEnabled && user?.phone) {
-      const body = `${performer?.name || performer.username} has invited you to their ${profileLink}. 
+      const body = `${performer?.name || performer.username} has invited you to their ${profileLink}.
       From there, you can support their team.
       Click here ${inviteLink}.`;
       await this.twilioService.sendTwilioSms(body, user.phone);
@@ -240,7 +244,7 @@ export class BoosterGroupService {
     const inviteLink = `${process.env.DOMAIN}/auth/booster-register?invite=${referral.code}`;
     const twilioEnabled = SettingService.getValueByKey(SETTING_KEYS.TWILIO_SMS_ENABLED);
     if (twilioEnabled && user?.phone) {
-      const body = `${performer?.name || performer.username} has invited you to their ${profileLink}. 
+      const body = `${performer?.name || performer.username} has invited you to their ${profileLink}.
       From there, you can support their team.
       Click here ${inviteLink}.`;
       await this.twilioService.sendTwilioSms(body, user.phone);

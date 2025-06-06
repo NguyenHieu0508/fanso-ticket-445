@@ -446,9 +446,9 @@ export class UserService {
         userId: { $in: userIds },
         performerId
       }),
-      this.boosterGroupModel.find({ sourceId: performerId })
+      this.boosterGroupModel.findOne({ sourceId: performerId })
     ]);
-    const userVisitedPageIds = uniq(boosterGroup.map((b) => b.userVisitedPageIds.toString()));
+    const userVisitedPageIds = (boosterGroup?.userVisitedPageIds || []).map((b) => b.toString());
     return users.map((u) => {
       const user = new UserDto(u);
       const subscription = subscriptions.find((s) => `${s.userId}` === `${u._id}`);

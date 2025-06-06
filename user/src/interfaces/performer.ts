@@ -154,6 +154,12 @@ export interface IPerformer {
 
   isVirtualPerformer: boolean;
 
+  isViaTeam: boolean;
+
+  editedProfile: boolean;
+
+  hasInvitedUsers : boolean
+
 }
 
 export interface IBanking {

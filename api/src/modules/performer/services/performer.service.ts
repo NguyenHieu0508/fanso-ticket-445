@@ -42,6 +42,8 @@ import { UserService } from 'src/modules/user/services';
 import { StripeService } from 'src/modules/payment/services';
 import { TeamService } from 'src/modules/team/services';
 import { TwilioService } from 'src/modules/twilio/services/twilio.service';
+// import { BoosterGroupService } from 'src/modules/booster-group/services';
+import { BoosterGroupService } from 'src/modules/booster-group/services';
 import { PerformerDto } from '../dtos';
 import {
   EmailExistedException,
@@ -102,6 +104,8 @@ export class PerformerService {
     private readonly stripeService: StripeService,
     @Inject(forwardRef(() => TeamService))
     private readonly teamService: TeamService,
+    @Inject(forwardRef(() => BoosterGroupService))
+    private readonly boosterGroupService: BoosterGroupService,
     @Inject(PERFORMER_MODEL_PROVIDER)
     private readonly performerModel: Model<PerformerModel>,
     @Inject(REFERRAL_PROVIDER)
@@ -245,11 +249,12 @@ export class PerformerService {
       isSubscribed = (subscription && moment().isBefore(subscription.expiredAt)) || false;
     }
 
-    const [schoolInfo, sportInfo, teams, stripeInfo] = await Promise.all([
+    const [schoolInfo, sportInfo, teams, stripeInfo, boosterGroup] = await Promise.all([
       this.findSchoolById(model.education),
       this.findSportBySlug(model.sport),
       this.teamService.findByAthleteId(model._id),
-      this.stripeService.getAccountPublicInfo(model._id)
+      this.stripeService.getAccountPublicInfo(model._id),
+      this.boosterGroupService.findBySourceId(model._id)
     ]);
     dto.teams = teams;
     dto.education = schoolInfo;
@@ -258,6 +263,7 @@ export class PerformerService {
     dto.isSubscribed = !!isSubscribed;
     dto.isBookMarked = !!isBookMarked;
     dto.isFollowed = !!isFollowed;
+    dto.hasInvitedUsers = !!boosterGroup;
     if (user && user.roles && user.roles.includes('admin')) {
       dto.isSubscribed = true;
     }
@@ -323,7 +329,8 @@ export class PerformerService {
       schoolInfo,
       stripeInfo,
       otherSchool,
-      teams
+      teams,
+      boosterGroup
     ] = await Promise.all([
       this.paymentGatewaySettingModel.findOne({ performerId: id, key: 'paypal' }),
       this.performerBlockService.findOneBlockCountriesByQuery({ sourceId: id }),
@@ -338,7 +345,8 @@ export class PerformerService {
           { owners: performer._id },
           { memberIds: performer._id }
         ]
-      })
+      }),
+      this.otherSchoolModel.findOne({ objectId: performer._id })
     ]);
 
     // TODO - update kernel for file dto
@@ -380,6 +388,7 @@ export class PerformerService {
       dto.otherSchool = otherSchool;
     }
     dto.teams = teams;
+    dto.hasInvitedUsers = !!boosterGroup;
     return dto;
   }
 

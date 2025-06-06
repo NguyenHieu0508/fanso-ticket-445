@@ -37,6 +37,7 @@ import analytics from '@lib/analytics';
 import { boosterGroupService } from '@services/booster-group.service';
 import style from './profile-container.module.scss';
 import LiveButton from '../buttons/live-button';
+import ProfileCompletionBox from './profile-completion-box';
 
 const ConfirmSubscriptionPerformerForm = dynamic(() => import('../common/select-subscription'), { ssr: false, loading: () => <LoadingGridItems active limit={12} /> });
 const PostTab = dynamic(() => import('./contents-tabs/post-tab'));
@@ -229,6 +230,7 @@ function ProfileContainer({
             {performer.isShowStats && <StatsRow performer={performer} />}
           </div>
         </div>
+
         <div className={style['main-profile']}>
           <div className={style['img-name-grp']}>
             <div className={style['left-col']}>
@@ -291,7 +293,10 @@ function ProfileContainer({
               />
             </div>
           )}
+          {currentUser?._id?.toString() === performer?._id?.toString() && <ProfileCompletionBox performer={performer} /> }
+
           <AboutPerformer user={currentUser} defaultActiveKey={['1']} performer={performer} />
+
           {performer.supportText && (
             <p
               className={style['support-text']}

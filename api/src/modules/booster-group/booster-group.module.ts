@@ -28,6 +28,6 @@ import { MessageModule } from '../message/message.module';
   ],
   providers: [BoosterGroupService, BoosterGroupListener],
   controllers: [BoosterGroupController],
-  exports: []
+  exports: [BoosterGroupService]
 })
 export class BoosterGroupModule { }

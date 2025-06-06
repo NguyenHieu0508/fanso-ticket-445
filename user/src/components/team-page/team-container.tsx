@@ -12,8 +12,7 @@ import {
   Spin,
   Descriptions,
   Statistic,
-  Tabs,
-  Alert
+  Tabs
 } from 'antd';
 import dynamic from 'next/dynamic';
 import { useRouter } from 'next/router';

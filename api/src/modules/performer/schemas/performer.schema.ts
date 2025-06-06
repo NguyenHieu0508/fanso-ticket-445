@@ -86,6 +86,7 @@ const performerSchema = new mongoose.Schema({
     type: Boolean,
     default: false
   },
+  // Once verifyDocumentStatus is "verified" , account done identity with stripe.
   verifyDocumentStatus: {
     type: String
   },
@@ -409,6 +410,15 @@ const performerSchema = new mongoose.Schema({
   },
   inviteCode: {
     type: String
+  },
+  editedProfile: {
+    type: Boolean,
+    default: false
+  },
+  // register via team invitation
+  isViaTeam: {
+    type: Boolean,
+    default: false
   }
 });
 

@@ -24,6 +24,7 @@ import { ReactionModule } from '../reaction/reaction.module';
 import { MailerModule } from '../mailer/mailer.module';
 import { BlockModule } from '../block/block.module';
 import { TeamModule } from '../team/team.module';
+import { BoosterGroupModule } from '../booster-group/booster-group.module';
 
 import {
   PerformerAssetsListener, PerformerConnectedListener, UpdatePerformerStatusListener,
@@ -56,7 +57,8 @@ import { PaymentModule } from '../payment/payment.module';
     forwardRef(() => FollowModule),
     forwardRef(() => PaymentModule),
     forwardRef(() => TeamModule),
-    forwardRef(() => TwilioModule)
+    forwardRef(() => TwilioModule),
+    forwardRef(() => BoosterGroupModule)
   ],
   providers: [
     ...performerProviders,

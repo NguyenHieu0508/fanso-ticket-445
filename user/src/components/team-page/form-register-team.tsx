@@ -53,6 +53,8 @@ interface IProps {
   submit: Function;
   handleLogin: Function;
   submitting: boolean;
+  // team has been created by  Booster Team Invite tool
+  pendingTeam : ITeam
 }
 
 const educationOptions = [
@@ -92,7 +94,7 @@ const otherCollege = [{
 }];
 
 function FormRegisterTeam({
-  submit, submitting, handleLogin, loginAuth
+  submit, submitting, handleLogin, loginAuth, pendingTeam
 }: IProps) {
   const router = useRouter();
   const { skipStripe, tab } = router.query;
@@ -375,6 +377,7 @@ function FormRegisterTeam({
       onValuesChange={handleFormChange}
       name="form-upload-team"
       validateMessages={validateMessages}
+      initialValues={pendingTeam}
     >
       <Row>
         <Divider>School</Divider>

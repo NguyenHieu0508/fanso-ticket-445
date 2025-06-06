@@ -480,6 +480,7 @@ export class TeamService {
       .map((roster) => ({
         ...roster,
         email: roster.email.toLowerCase(),
+        name: !roster.name ? [roster.firstName || '', roster.lastName || ''].join(' ') : roster.name,
         createdAt: new Date(),
         updatedAt: new Date()
       }));

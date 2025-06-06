@@ -186,7 +186,7 @@ export default function MemberList({ team }: Props) {
     setData((prevData) => {
       const newData = prevData.map((item) => (item.key === key ? { ...item, [dataIndex]: value } : item));
       const lastRow = newData[newData.length - 1];
-      const requiredFields = memberType === 'Staff' ? ['teamRole', 'name', 'email'] : ['name', 'email'];
+      const requiredFields = memberType === 'Staff' ? ['teamRole', 'name', 'email'] : ['firstName', 'lastName', 'email'];
       // auto add new row if filled required filelds
       const isLastRowFilled = requiredFields.every((field) => lastRow[field]?.trim());
       if (isLastRowFilled) {
@@ -248,7 +248,9 @@ export default function MemberList({ team }: Props) {
   ];
 
   const rosterColumns = [
-    { title: 'Name*', dataIndex: 'name' },
+    // { title: 'Name*', dataIndex: 'name' },
+    { title: 'First Name*', dataIndex: 'firstName' },
+    { title: 'Last Name*', dataIndex: 'lastName' },
     { title: 'Email*', dataIndex: 'email' },
     { title: 'Phone', dataIndex: 'phone' },
     { title: 'Class', dataIndex: 'class' },
@@ -288,9 +290,15 @@ export default function MemberList({ team }: Props) {
         ...roster,
         isVirtualPerformer: true,
         status: 'active',
-        education: team.education,
         sport: team.sport,
         educationType: team.educationType,
+        education: team.education,
+        schoolCity: team.schoolCity,
+        schoolState: team.schoolState,
+        schoolCountry: team.schoolCountry,
+        country: team.schoolCountry,
+        state: team.schoolState,
+        city: team.schoolCity,
         emailToUser,
         textToUser,
         isNew: true
