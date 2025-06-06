@@ -116,7 +116,8 @@ function ModelRegisterForm({
   const [q, setQ] = useState('');
   const [sortBy, setSortBy] = useState('displayName');
   const [sort, setSort] = useState('asc');
-  const [isAgreed, setIsAgreed] = useState(false);
+  const [isAgreedStripeTerms, setIsAgreedStripeTerms] = useState(false);
+  const [isAgreedNotification, setIsAgreedNotification] = useState(false);
   const [phoneValue, setPhoneValue] = useState(null);
   const [formRef] = Form.useForm();
   const listRef = useRef<HTMLDivElement>(null);
@@ -141,8 +142,16 @@ function ModelRegisterForm({
     }
   }, [schools.data]);
 
-  const handleCheckboxChange = (e) => {
-    setIsAgreed(e.target.checked);
+  const handleCheckboxChange = (e, type: string) => {
+    switch (type) {
+      case 'agree-stripe':
+        setIsAgreedStripeTerms(e.target.checked);
+        break;
+      case 'agree-notification':
+        setIsAgreedNotification(e.target.checked);
+        break;
+      default: break;
+    }
   };
 
   const getSchoolsList = async (more = false, refresh = false) => {
@@ -221,7 +230,7 @@ function ModelRegisterForm({
 
   const register = async (values: any) => {
     try {
-      if (!isAgreed) {
+      if (!isAgreedStripeTerms || !isAgreedNotification) {
         return message.error('You must agree to all terms in order to register.');
       }
       const data = {
@@ -754,7 +763,7 @@ function ModelRegisterForm({
               </Row>
             </Col>
           </Row>
-          <Checkbox checked={isAgreed} onChange={handleCheckboxChange}>
+          <Checkbox checked={isAgreedStripeTerms} onChange={(e) => handleCheckboxChange(e, 'agree-stripe')}>
             <p>
               I agree to comply with our payment provider
               &nbsp;
@@ -768,7 +777,11 @@ function ModelRegisterForm({
               <Link href="https://stripe.com/legal/ssa" target="_blank">
                 Stripe Services Agreement
               </Link>
+              .
             </p>
+          </Checkbox>
+          <Checkbox checked={isAgreedNotification} onChange={(e) => handleCheckboxChange(e, 'agree-notification')}>
+            <p>I agree to receive text messages from booster for fans and other notifications.  I can opt-out at any time.</p>
           </Checkbox>
           <Form.Item style={{ textAlign: 'center' }}>
             <Button

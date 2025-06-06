@@ -131,7 +131,8 @@ function FormRegisterTeam({
   const [sortBy, setSortBy] = useState('displayName');
   const [sort, setSort] = useState('asc');
   const [phoneValue, setPhoneValue] = useState(null);
-  const [isAgreed, setIsAgreed] = useState(false);
+  const [isAgreedStripeTerms, setIsAgreedStripeTerms] = useState(false);
+  const [isAgreedNotification, setIsAgreedNotification] = useState(false);
   const [isEnterTeamInfo, setIsEnterTeamInfo] = useState(false);
 
   const getUSStates = async () => {
@@ -251,7 +252,7 @@ function FormRegisterTeam({
 
   const handleCreateTeamWithRegister = async () => {
     try {
-      if (!isAgreed) {
+      if (!isAgreedStripeTerms || !isAgreedNotification) {
         return message.error('You must agree to all terms in order to register.');
       }
       const registerValues = await registerFormRef.validateFields();
@@ -351,8 +352,17 @@ function FormRegisterTeam({
   const handleFormChange = (_, allValues) => {
     localStorage.setItem('createTeamForm', JSON.stringify(allValues));
   };
-  const handleCheckboxChange = (e) => {
-    setIsAgreed(e.target.checked);
+
+  const handleCheckboxChange = (e, type: string) => {
+    switch (type) {
+      case 'agree-stripe':
+        setIsAgreedStripeTerms(e.target.checked);
+        break;
+      case 'agree-notification':
+        setIsAgreedNotification(e.target.checked);
+        break;
+      default: break;
+    }
   };
 
   useEffect(() => {
@@ -926,7 +936,7 @@ function FormRegisterTeam({
                         </Row>
                       </Col>
                     </Row>
-                    <Checkbox checked={isAgreed} onChange={handleCheckboxChange}>
+                    <Checkbox checked={isAgreedStripeTerms} onChange={(e) => handleCheckboxChange(e, 'agree-stripe')}>
                       <p>
                         I agree to comply with our payment provider
                         &nbsp;
@@ -940,7 +950,11 @@ function FormRegisterTeam({
                         <Link href="https://stripe.com/legal/ssa" target="_blank">
                           Stripe Services Agreement
                         </Link>
+                        .
                       </p>
+                    </Checkbox>
+                    <Checkbox checked={isAgreedNotification} onChange={(e) => handleCheckboxChange(e, 'agree-notification')}>
+                      <p>I agree to receive text messages from booster for athletes and other notifications.  I can opt-out at any time.</p>
                     </Checkbox>
                     <Form.Item style={{ textAlign: 'center' }}>
                       <Button
