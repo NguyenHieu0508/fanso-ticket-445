@@ -5,11 +5,15 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useSelector } from 'react-redux';
 
-function Logo() {
+type P = {
+  isLoginRedirect?: boolean;
+};
+
+function Logo({ isLoginRedirect }: P) {
   const { theme } = useTheme();
   const { darkmodeLogo, logo, siteName }: IUIConfig = useSelector((state: any) => state.ui);
   return (
-    <Link href="/auth/login">
+    <Link href={isLoginRedirect ? '/auth/login' : '/'}>
       {logo ? (
         <Image
           alt="logo"
@@ -25,4 +29,7 @@ function Logo() {
   );
 }
 
+Logo.defaultProps = {
+  isLoginRedirect: false
+};
 export default Logo;
