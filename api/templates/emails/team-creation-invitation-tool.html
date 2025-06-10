@@ -1,0 +1,7 @@
+<p>Hi {{recipientName}},</p>
+<p>{{inviterName}} has invited you and your team to booster.</p>
+{{% if message %}}
+<p>With a personal message:</p>
+<p>{{message}}</p>
+{{% end if %}}
+<a href="{{inviteLink}}" target='_blank'>{{inviteLink}}</a>

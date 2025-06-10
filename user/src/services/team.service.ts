@@ -24,7 +24,7 @@ export class TeamService extends APIRequest {
     return this.post('/team', payload);
   }
 
-  update(payload: any, id : string) {
+  update(payload: any, id: string) {
     return this.put(`/team/${id}`, payload);
   }
 
@@ -58,7 +58,7 @@ export class TeamService extends APIRequest {
     ]);
   }
 
-  searchTeams(query?: { [key: string]: any }) {
+  searchTeams(query?: { [key: string]: any; }) {
     return this.get(this.buildUrl('/team/search', query));
   }
 
@@ -70,7 +70,7 @@ export class TeamService extends APIRequest {
     return this.get(`/team/${id}/view`);
   }
 
-  findOne(id: string, headers?: { [key: string]: string }) {
+  findOne(id: string, headers?: { [key: string]: string; }) {
     return this.get(`/team/${id}`, headers);
   }
 
@@ -100,6 +100,14 @@ export class TeamService extends APIRequest {
 
   responseJoinTeamInvitation(payload: any) {
     return this.post('/team/accept-join-dm/response', payload);
+  }
+
+  createTeamInvitation(payload: any) {
+    return this.post('/team-invitation', payload);
+  }
+
+  findTeamInvitation(code: string) {
+    return this.get(`/team-invitation/${code}/view`);
   }
 }
 

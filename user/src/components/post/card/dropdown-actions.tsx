@@ -11,6 +11,7 @@ import { useSelector } from 'react-redux';
 
 import { feedService } from '@services/feed.service';
 import { showError } from '@lib/utils';
+import { copyLink } from '@lib/string';
 import style from './dropdown-actions.module.scss';
 
 type Props = {
@@ -21,26 +22,7 @@ function DropdownActions({
   feed
 }: Props) {
   const user = useSelector((state: any) => state.user.current);
-
-  const copyLink = () => {
-    const str = `${window.location.origin}/post/${feed.slug || feed._id}`;
-
-    if (navigator.clipboard) {
-      navigator.clipboard.writeText(str);
-    } else {
-      const el = document.createElement('textarea');
-      el.value = str;
-      el.setAttribute('readonly', '');
-      el.style.position = 'absolute';
-      el.style.left = '-9999px';
-      document.body.appendChild(el);
-      el.select();
-      document.execCommand('copy');
-      document.body.removeChild(el);
-    }
-
-    message.success('Copied to clipboard');
-  };
+  const str = `${window.location.origin}/post/${feed.slug || feed._id}`;
 
   // const handleDelete = async () => {
   //   if (user._id !== feed.fromSourceId) {
@@ -72,7 +54,7 @@ function DropdownActions({
         <a
           aria-hidden
           onClick={() => {
-            copyLink();
+            copyLink(str);
           }}
         >
           Copy link to clipboard

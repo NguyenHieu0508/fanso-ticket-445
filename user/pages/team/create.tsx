@@ -9,10 +9,11 @@ import { NextPageContext } from 'next';
 import { ITeam } from '@interfaces/team';
 
 interface IProps {
-  team : ITeam;
+  team: ITeam;
+  teamInvitation: any;
 }
 
-function TeamCreate({ team } : IProps) {
+function TeamCreate({ team, teamInvitation }: IProps) {
   const [submitting, setSubmitting] = useState(false);
   const submit = async (data: any) => {
     try {
@@ -42,7 +43,7 @@ function TeamCreate({ team } : IProps) {
         <title>Create new team</title>
       </Head>
       <div className="main-container user-account">
-        <FormRegisterTeam pendingTeam={team} submit={submit} submitting={submitting} />
+        <FormRegisterTeam pendingTeam={team} submit={submit} submitting={submitting} teamInvitation={teamInvitation} />
       </div>
     </>
   );
@@ -52,10 +53,26 @@ export const getServerSideProps = async (ctx: NextPageContext) => {
   try {
     const { query } = ctx;
     const slug = query.slug as string;
-    const team = await teamService.findOne(slug);
+    const invitation = query.invitation as string;
+    let team = null;
+    let teamInvitation = null;
+    if (slug) {
+      team = await teamService.findOne(slug);
+    }
+    if (invitation) {
+      teamInvitation = await teamService.findTeamInvitation(invitation);
+      if (teamInvitation?.data?.status === 'done') {
+        teamInvitation = {
+          data: {
+            status: 'done'
+          }
+        };
+      }
+    }
     return {
       props: {
-        team: team?.data || {}
+        team: team?.data || {},
+        teamInvitation: teamInvitation?.data || null
       }
     };
   } catch (e) {

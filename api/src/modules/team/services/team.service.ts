@@ -27,6 +27,7 @@ import { MessageService } from 'src/modules/message/services';
 import { STATUS } from 'src/kernel/constants';
 import { PerformerDto } from 'src/modules/performer/dtos';
 import { ActionTrackingService } from 'src/modules/action-tracking/services';
+import { TeamInvitationService } from 'src/modules/team-invitation/services';
 import {
   CreateTeamPayload, MemberTeamPayload, ResponseJoinTeamPayload, UpdateTeamPayload
 } from '../payloads';
@@ -58,11 +59,16 @@ export class TeamService {
     private readonly queueEventService: QueueEventService,
     @Inject(OTHER_SCHOOL_PROVIDER)
     private readonly otherSchoolModel: Model<OtherSchoolModel>,
-    private readonly actionTrackingService: ActionTrackingService
+    private readonly actionTrackingService: ActionTrackingService,
+    private readonly teamInvitationService: TeamInvitationService
   ) { }
 
   public async find(query) {
     return this.TeamModel.find(query).lean();
+  }
+
+  public async findOne(query) {
+    return this.TeamModel.findOne(query).lean();
   }
 
   public async findById(id) {
@@ -231,6 +237,14 @@ export class TeamService {
         objectType: 'team',
         displayName: payload.otherSchoolName
       });
+    }
+    if (payload.invitationCode) {
+      const teamInvitation = await this.teamInvitationService.findOne({ code: payload.invitationCode });
+      if (teamInvitation) {
+        teamInvitation.userId = new ObjectId(creatorId);
+        teamInvitation.status = 'done';
+        await teamInvitation.save();
+      }
     }
     const teamRole = new this.TeamRoleModel({
       teamId: team._id,

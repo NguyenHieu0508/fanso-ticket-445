@@ -54,7 +54,8 @@ interface IProps {
   handleLogin: Function;
   submitting: boolean;
   // team has been created by  Booster Team Invite tool
-  pendingTeam : ITeam
+  pendingTeam: ITeam;
+  teamInvitation: any;
 }
 
 const educationOptions = [
@@ -94,7 +95,7 @@ const otherCollege = [{
 }];
 
 function FormRegisterTeam({
-  submit, submitting, handleLogin, loginAuth, pendingTeam
+  submit, submitting, handleLogin, loginAuth, pendingTeam, teamInvitation
 }: IProps) {
   const router = useRouter();
   const { skipStripe, tab } = router.query;
@@ -109,9 +110,9 @@ function FormRegisterTeam({
   const [teamFormRef] = Form.useForm();
   const [loginFormRef] = Form.useForm();
   const [registerFormRef] = Form.useForm();
-  const [educationType, setEducationType] = useState(preFillSchool);
-  const [educationTabValue, setEducationTabValue] = useState(preFillSchool);
-  const [educationTabName, setEducationTabName] = useState(preFillSchool);
+  const [educationType, setEducationType] = useState(teamInvitation?.educationType || preFillSchool);
+  const [educationTabValue, setEducationTabValue] = useState(teamInvitation?.educationType || preFillSchool);
+  const [educationTabName, setEducationTabName] = useState(teamInvitation?.educationType || preFillSchool);
   const [teamType, setTeamType] = useState('');
   const [teamTabValue, setTeamTabValue] = useState('All Sports');
   const [teamTabName, setTeamTabName] = useState('All Sports');
@@ -120,8 +121,8 @@ function FormRegisterTeam({
   const [teamPage, setTeamPage] = useState(1);
   const [states, setState] = useState([]);
   const [isOtherCollege, setIsOtherCollege] = useState(false);
-  const [selectedSchool, setSelectedSchool] = useState(preFillSchool);
-  const [selectedCollege, setSelectedCollege] = useState(null);
+  const [selectedSchool, setSelectedSchool] = useState(teamInvitation?.educationType || preFillSchool);
+  const [selectedCollege, setSelectedCollege] = useState<any>(teamInvitation?.college || null);
   const [selectedSport, setSelectedSport] = useState(null);
   const [creatorRole, setCreatorRole] = useState('manager');
   const [authForm, setAuthForm] = useState('login');
@@ -143,6 +144,17 @@ function FormRegisterTeam({
   };
 
   useEffect(() => {
+    if (teamInvitation?.status === 'done') {
+      message.error('This invitation has expired!');
+    }
+    if (teamInvitation?.status === 'pending') {
+      message.success(
+        <div>
+          <span>Great to meet you, excited to have you on Booster</span>
+          {currentUser?._id && <p style={{ margin: 0 }}>{currentUser?.name || currentUser.username}</p>}
+        </div>
+      );
+    }
     if (skipStripe) {
       cookieService.setCookie('skipStripe', true, 5);
     }
@@ -299,7 +311,11 @@ function FormRegisterTeam({
       setRegisterSubmitting(true);
       const teamValues = await teamFormRef.validateFields();
       const team = await submit({
-        ...teamValues, creatorId: user?._id, creatorRole, educationType
+        ...teamValues,
+        creatorId: user?._id,
+        creatorRole,
+        educationType,
+        invitationCode: teamInvitation?.code
       }) as ITeam;
       if (team) {
         // if (skipStripe && currentUser._id) {
@@ -387,7 +403,7 @@ function FormRegisterTeam({
       onValuesChange={handleFormChange}
       name="form-upload-team"
       validateMessages={validateMessages}
-      initialValues={pendingTeam}
+      initialValues={teamInvitation || pendingTeam}
     >
       <Row>
         <Divider>School</Divider>

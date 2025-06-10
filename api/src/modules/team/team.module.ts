@@ -1,6 +1,7 @@
 import { Module, forwardRef } from '@nestjs/common';
 import { MongooseModule } from '@nestjs/mongoose';
 import { ActionTrackingModule } from 'src/modules/action-tracking/action-tracking.module';
+import { TeamInvitationModule } from 'src/modules/team-invitation/team-invitation.module';
 import { AuthModule } from '../auth/auth.module';
 import { UserModule } from '../user/user.module';
 import { FileModule } from '../file/file.module';
@@ -37,7 +38,8 @@ import { TeamListener } from './listeners/team.listener';
     forwardRef(() => SubscriptionModule),
     forwardRef(() => MessageModule),
     forwardRef(() => MailerModule),
-    forwardRef(() => ActionTrackingModule)
+    forwardRef(() => ActionTrackingModule),
+    forwardRef(() => TeamInvitationModule)
   ],
   providers: [TeamService, TeamSearchService, TeamListener],
   controllers: [AdminTeamController, TeamController],
