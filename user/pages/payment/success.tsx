@@ -56,7 +56,7 @@ function PaymentSuccess(props: IProps) {
               className="primary"
               onClick={() => Router.push(
                 {
-                  pathname: team._id ? `/team/${team?.slug}` : `/${performer?._id}`
+                  pathname: team?._id ? `/team/${team?.slug}` : `/${performer?._id}`
                 }
               )}
             >

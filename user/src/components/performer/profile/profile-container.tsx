@@ -343,7 +343,7 @@ function ProfileContainer({
               closable
             />
           )}
-          {currentUser?._id?.toString() !== performer?._id.toString() && performer.stripeConnected && (
+          {currentUser?._id?.toString() !== performer?._id.toString() && performer.stripeConnected && !performer.isSubscribed && (
             <div className={style.supportContainer}>
               <SupportBox performer={performer} />
             </div>

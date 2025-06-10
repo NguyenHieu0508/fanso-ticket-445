@@ -127,12 +127,17 @@ export class UserService {
     if (!data.name) {
       data.name = [data.firstName || '', data.lastName || ''].join(' ');
     }
+
     if (data.inviteCode) {
       const referral = await this.referralModel.findOne({ code: data.inviteCode });
       if (!referral || referral.status === 'completed') {
         throw new BadRequestException('Invalid or already used referral code');
       }
-      await this.updateOne({ _id: referral.userId }, { $set: { ...data, verifiedEmail: true, isVirtual: false } });
+      await this.updateOne({ _id: referral.userId }, {
+        $set: {
+          ...data, verifiedEmail: true, isVirtual: false, sponsorId: referral.sponsorId
+        }
+      });
       await this.referralModel.updateOne({ _id: referral._id }, { $set: { status: 'completed' } });
       await this.boosterGroupModel.updateOne(
         { sourceId: referral.sponsorId },
@@ -164,23 +169,7 @@ export class UserService {
     if (countUserUsername || countPerformerUsername) {
       throw new UsernameExistedException();
     }
-    if (data.inviteCode) {
-      const referral = await this.referralModel.findOne({ code: data.inviteCode });
-      if (!referral || referral.status === 'completed') {
-        throw new BadRequestException('Invalid or already used referral code');
-      }
-      await this.updateOne({ _id: referral.userId }, { $set: { ...data, verifiedEmail: true, isVirtual: false } });
-      await this.referralModel.updateOne({ _id: referral._id }, { $set: { status: 'completed' } });
-      await this.boosterGroupModel.updateOne(
-        { sourceId: referral.sponsorId },
-        { $addToSet: { boosterIds: referral.userId }, $pull: { virtualBoosterIds: referral.userId } }
-      );
-      const user = await this.findOne({ _id: referral.userId });
-      if (!user) {
-        throw new BadRequestException('Invalid user');
-      }
-      return user;
-    }
+
     const user = { ...data } as any;
     user.balance = 0;
     user.createdAt = new Date();

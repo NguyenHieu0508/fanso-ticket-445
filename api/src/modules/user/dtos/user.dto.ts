@@ -50,6 +50,8 @@ export class UserDto {
 
   performerSupportId: Types.ObjectId;
 
+  sponsorId: Types.ObjectId;
+
   teamIds: string[];
 
   subscriptionStatus: string;
@@ -86,6 +88,7 @@ export class UserDto {
         'isPerformer',
         'autoFollowNewPerformer',
         'performerSupportId',
+        'sponsorId',
         'teamIds',
         'subscriptionStatus',
         'isVisitedProfile',
