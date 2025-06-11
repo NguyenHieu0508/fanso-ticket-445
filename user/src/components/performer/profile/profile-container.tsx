@@ -169,6 +169,13 @@ function ProfileContainer({
   };
 
   useEffect(() => {
+    // check booster visited
+    if (currentUser?._id && !currentUser?.isPerformer) {
+      pageVisited();
+    }
+  }, []);
+
+  useEffect(() => {
     const fetchData = async () => {
       const performerId = cookieService.getCookie('performerSupport');
       if (performerId && performerId === performer._id) {
@@ -180,7 +187,6 @@ function ProfileContainer({
     if (currentUser && currentUser._id && !!currentUser?.isPerformer && performer) {
       fetchData();
       getCards();
-      pageVisited();
     }
   }, [currentUser]);
 
@@ -300,7 +306,7 @@ function ProfileContainer({
               />
             </div>
           )}
-          {currentUser?._id?.toString() === performer?._id?.toString() && <ProfileCompletionBox performer={performer} /> }
+          {currentUser?._id?.toString() === performer?._id?.toString() && <ProfileCompletionBox performer={performer} />}
 
           <AboutPerformer user={currentUser} defaultActiveKey={['1']} performer={performer} />
           {!currentUser?.isPerformer && !performer.stripeConnected && (
