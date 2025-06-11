@@ -73,18 +73,19 @@ export class TeamListener {
     const {
       performerIds, teamId, managerId
     } = event.data;
-    const team = await this.teamService.findById(teamId);
-    const inviter = await this.performerService.findById(managerId);
+    if (!performerIds?.length) return;
+    const [team, inviter] = await Promise.all([
+      this.teamService.findById(teamId),
+      this.performerService.findById(managerId)
+    ]);
     if (!team || !inviter) {
       return;
     }
 
-    if (performerIds.length) {
-      await Promise.all([
-        performerIds.map((id) => this.performerService.sendAcceptJoinTeamEmailToPerformer(id, teamId, managerId).catch()),
-        performerIds.map((id) => this.sendDMInviteJoinTeam(id, inviter, new TeamDto(team)).catch())
-      ]);
-    }
+    await Promise.all([
+      performerIds.map((id) => this.sendDMInviteJoinTeam(id, inviter, new TeamDto(team))),
+      performerIds.map((id) => this.performerService.sendAcceptJoinTeamEmailToPerformer(id, teamId, managerId))
+    ]);
   }
 
   async sendDMInviteJoinTeam(recipientId: ObjectId, inviter: PerformerDto, team: TeamDto) {

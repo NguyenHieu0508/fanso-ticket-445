@@ -468,7 +468,7 @@ export class TeamService {
     managerId: string | ObjectId
   ) {
     const { rostersPayload, emailToUser } = payload;
-    const performerIds: ObjectId[] = [];
+    const existPerformerIds: ObjectId[] = [];
     const virtualMemberIds: ObjectId[] = [];
     const existingPerformerEmails: string[] = [];
 
@@ -488,7 +488,7 @@ export class TeamService {
         throw new BadRequestException(`Roster with email ${performer.email} already exists in team`);
       }
       existingPerformerEmails.push(performer.email.toLowerCase());
-      performerIds.push(performer._id);
+      existPerformerIds.push(performer._id);
     }
     const newPerformers = rostersPayload
       .filter((roster) => !existingPerformerEmails.includes(roster.email.toLowerCase()))
@@ -517,7 +517,7 @@ export class TeamService {
         channel: INVITE_JOIN_TEAM_CHANNEL,
         eventName: TEAM_EVENT.INVITE_JOIN_TEAM,
         data: {
-          performerIds,
+          performerIds: existPerformerIds,
           managerId,
           teamId
         }
@@ -541,7 +541,7 @@ export class TeamService {
     // update lists members
     await this.TeamModel.updateOne(
       { _id: teamId },
-      { $addToSet: { virtualMemberIds: { $each: virtualMemberIds }, pendingMemberIds: { $each: performerIds } } }
+      { $addToSet: { virtualMemberIds: { $each: virtualMemberIds }, pendingMemberIds: { $each: existPerformerIds } } }
     );
     return [...insertedNewPerformers, ...insertedExistPerformers];
   }
