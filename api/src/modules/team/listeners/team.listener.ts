@@ -10,6 +10,7 @@ import { PerformerDto } from 'src/modules/performer/dtos';
 import { Model } from 'mongoose';
 import { ReferralModel } from 'src/modules/performer/models';
 import { REFERRAL_PROVIDER } from 'src/modules/performer/providers';
+import { randomString } from 'src/kernel/helpers/string.helper';
 import { TeamDto } from '../dtos';
 import { TeamService } from '../services';
 
@@ -50,11 +51,7 @@ export class TeamListener {
     let isUnique = false;
 
     while (!isUnique) {
-      // Generate random bytes
-      const bytes = Buffer.from(Math.random().toString());
-      // Convert to base64 and remove non-alphanumeric characters
-      const base64 = bytes.toString('base64').replace(/[^a-zA-Z0-9]/g, '');
-      code = base64.substring(0, length);
+      code = randomString(length);
       // Check if code already exists
       // eslint-disable-next-line no-await-in-loop
       const existing = await this.referralModel.findOne({ code });
