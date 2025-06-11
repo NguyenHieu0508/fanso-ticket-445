@@ -9,7 +9,7 @@
     color: var(--colorPrimary);
     font-weight: 500;
     background-color: transparent!important;
-    border: 1px solid var(--colorLightGrey);
+    border: none;
     position: relative;
     width: 48px;
     height: 48px;
@@ -22,24 +22,11 @@
     outline: none;
     border-radius: 50%;
     font-size: 14px !important;
-
-    @media screen and (max-width: 550px) {
-      width: auto;
-      height: auto;
-      flex: inherit;
-      border-radius: 5px;
-      padding: 5px;
-      width: calc(45% - 10px);
-      margin: 3px;
-      vertical-align: middle;
-    }
+    box-shadow: none;
 
     :global {
       .btn-sendtip, .show-mobile {
         display: none;
-        @media screen and (max-width: 550px) {
-          display: block !important;
-        }
       }
     }
 
@@ -53,8 +40,8 @@
   }
 
   .btn-action.btn-border {
-    border: 1px solid var(--colorLightGrey);
     color: var(--colorPrimary);
+    border: none;
   }
 
   @media screen and (max-width: 550px) {

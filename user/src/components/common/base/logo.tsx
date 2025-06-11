@@ -5,11 +5,11 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useSelector } from 'react-redux';
 
-function Logo() {
+function Logo({ link = '/auth/login', className }: { link?: string, className?: string }) {
   const { theme } = useTheme();
   const { darkmodeLogo, logo, siteName }: IUIConfig = useSelector((state: any) => state.ui);
   return (
-    <Link href="/auth/login">
+    <Link href={link}>
       {logo ? (
         <Image
           alt="logo"
@@ -19,6 +19,7 @@ function Logo() {
           priority
           sizes="(max-width: 768px) 50vw, (max-width: 2100px) 15vw"
           src={(checkDarkmode(theme) && darkmodeLogo) || logo}
+          className={className}
         />
       ) : siteName}
     </Link>

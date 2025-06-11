@@ -21,9 +21,9 @@ import { Provider } from 'react-redux';
 import { END } from 'redux-saga';
 import { ThemeProvider } from 'next-themes';
 // eslint-disable-next-line camelcase
-import { Merriweather_Sans } from 'next/font/google';
+import { Montserrat } from 'next/font/google';
 
-const myFont = Merriweather_Sans({ subsets: ['latin'] });
+const myFont = Montserrat({ subsets: ['latin'] });
 
 async function auth(ctx: NextPageContext, store) {
   try {

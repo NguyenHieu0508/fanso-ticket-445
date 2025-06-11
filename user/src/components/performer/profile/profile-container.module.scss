@@ -203,7 +203,8 @@
           }
 
           .name {
-            font-size: 16px;
+            font-size: 20px;
+            color: var(--colorBlack);
             font-weight: 700;
             margin: 0;
             display: inline-flex;
@@ -242,7 +243,7 @@
 
           .m-user-name {
             .name {
-              font-size: 14px;
+              font-size: 18px;
               line-height: normal;
             }
 
@@ -365,11 +366,13 @@
 
       .ant-tabs-tab {
         flex: 1;
-        border-bottom: 1px solid var(--colorLightGrey);
+        border-bottom: 1px solid var(--colorGray);
         justify-content: center;
         margin: 0;
         padding: 8px;
         color: var(--colorGray);
+        border-radius: 12px 12px 0 0;
+        transition: all 0.3s ease;
 
         &:hover {
           color: var(--colorBlack);
@@ -382,15 +385,17 @@
         }
 
         &.ant-tabs-tab-active {
-          border-right: 1px solid var(--colorLightGrey);
-          border-left: 1px solid var(--colorLightGrey);
+          border-right: 1px solid var(--colorGray);
+          border-left: 1px solid var(--colorGray);
+          border-top: 1px solid var(--colorGray);
           border-bottom: none !important;
-          color: var(--colorBlack);
+          color: var(--fuchsia);
+          border-radius: 8px 8px 0 0;
 
           .ant-tabs-tab-btn {
             font-size: 25px;
             font-weight: 600;
-            color: var(--colorBlack);
+            color: var(--fuchsia);
           }
         }
       }
@@ -398,7 +403,7 @@
       .ant-tabs-ink-bar {
         bottom: unset !important;
         top: 0;
-        background-color: var(--colorLightGrey);
+        background-color: var(--colorGray);
         height: 1px;
       }
 
@@ -408,13 +413,13 @@
         &::before {
           opacity: 1;
           box-shadow: none;
-          border-bottom: 1px solid var(--colorLightGrey);
+          border-bottom: 1px solid var(--colorGray);
         }
 
         &::after {
           opacity: 1;
           box-shadow: none;
-          border-bottom: 1px solid var(--colorLightGrey);
+          border-bottom: 1px solid var(--colorGray);
         }
 
         @media screen and (max-width: 550px) {
