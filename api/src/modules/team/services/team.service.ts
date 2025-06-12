@@ -10,7 +10,7 @@ import { FileDto } from 'src/modules/file';
 import { Team, TeamRole } from 'src/modules/team/schemas';
 import { FileService } from 'src/modules/file/services';
 import { REF_TYPE } from 'src/modules/file/constants';
-import { EntityNotFoundException, QueueEventService } from 'src/kernel';
+import { EntityNotFoundException, ForbiddenException, QueueEventService } from 'src/kernel';
 import { merge } from 'lodash';
 import { isObjectId, toObjectId } from 'src/kernel/helpers/string.helper';
 import { StripeService } from 'src/modules/payment/services';
@@ -653,5 +653,23 @@ export class TeamService {
       }
     );
     return { success: true };
+  }
+
+  public async uploadMemberAvatar(user: UserDto, performerId: string | Types.ObjectId, file: FileDto) {
+    // currently only uploads are allowed for virtual members
+    const team = await this.findOne({ creatorId: user._id.toString(), virtualMemberIds: toObjectId(performerId) });
+    if (!team) {
+      throw new ForbiddenException();
+    }
+    return this.performerService.updateAvatar(performerId, file);
+  }
+
+  public async uploadMemberCover(user: UserDto, performerId: string | Types.ObjectId, file: FileDto) {
+    // currently only uploads are allowed for virtual members
+    const team = await this.findOne({ creatorId: user._id.toString(), virtualMemberIds: toObjectId(performerId) });
+    if (!team) {
+      throw new ForbiddenException();
+    }
+    return this.performerService.updateCover(performerId, file);
   }
 }

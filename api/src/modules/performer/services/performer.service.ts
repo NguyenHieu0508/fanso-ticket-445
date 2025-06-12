@@ -257,13 +257,13 @@ export class PerformerService {
       isFollowed = following;
       isSubscribed = (subscription && moment().isBefore(subscription.expiredAt)) || false;
     }
-
-    const [schoolInfo, sportInfo, teams, stripeInfo, boosterGroup] = await Promise.all([
+    const [schoolInfo, sportInfo, teams, stripeInfo, boosterGroup, virtualTeamMember] = await Promise.all([
       this.findSchoolById(model.education),
       this.findSportBySlug(model.sport),
       this.teamService.findByAthleteId(model._id),
       this.stripeService.getAccountPublicInfo(model._id),
-      this.boosterGroupService.findBySourceId(model._id)
+      this.boosterGroupService.findBySourceId(model._id),
+      this.teamService.findOne({ creatorId: user?._id?.toString(), virtualMemberIds: model._id })
     ]);
     const teamArray = teams.map((t) => {
       const team = new TeamDto(t);
@@ -279,6 +279,9 @@ export class PerformerService {
     dto.isBookMarked = !!isBookMarked;
     dto.isFollowed = !!isFollowed;
     dto.hasInvitedUsers = !!boosterGroup;
+    if (virtualTeamMember) {
+      dto.isVirtualMemberOfTeam = !!virtualTeamMember;
+    }
     if (user && user.roles && user.roles.includes('admin')) {
       dto.isSubscribed = true;
     }

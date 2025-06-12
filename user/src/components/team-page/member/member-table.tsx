@@ -17,6 +17,7 @@ import { teamService } from '@services/team.service';
 import { ITeam } from '@interfaces/team';
 import { performerService } from '@services/performer.service';
 import { uniq } from 'lodash';
+import Link from 'next/link';
 import style from './member-table.module.scss';
 
 const { Text } = Typography;
@@ -96,6 +97,11 @@ function EditableCell({
         (() => {
           const pendingMemberIds = team?.pendingMembers?.map((p) => p._id);
           switch (dataIndex) {
+            case 'email':
+              if (record?.isVirtualPerformer) {
+                return <Link href={`/athlete/account/update/${record?.username || record._id}`}>{record[dataIndex]}</Link>;
+              }
+              return record[dataIndex];
             case 'status':
               if (record?.isVirtualPerformer || (!record?.isVirtualPerformer && pendingMemberIds.includes(record._id))) {
                 return <Tag color="orange">Waiting</Tag>;

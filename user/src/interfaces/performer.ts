@@ -158,8 +158,9 @@ export interface IPerformer {
 
   editedProfile: boolean;
 
-  hasInvitedUsers : boolean
+  hasInvitedUsers: boolean;
 
+  isVirtualMemberOfTeam: boolean;
 }
 
 export interface IBanking {

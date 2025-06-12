@@ -304,7 +304,9 @@ export class PerformerDto {
   // register via team invitation
   isViaTeam: boolean;
 
-  hasInvitedUsers : boolean;
+  hasInvitedUsers: boolean;
+
+  isVirtualMemberOfTeam: boolean;
 
   constructor(data: Partial<any>) {
     Object.assign(
@@ -431,7 +433,8 @@ export class PerformerDto {
         'otherSchool',
         'editedProfile',
         'isViaTeam',
-        'hasInvitedUsers'
+        'hasInvitedUsers',
+        'isVirtualMemberOfTeam'
       ])
     );
   }
@@ -709,7 +712,8 @@ export class PerformerDto {
       receiveSupport: this.receiveSupport,
       receiveSuperSupport: this.receiveSuperSupport,
       hasInvitedUsers: this.hasInvitedUsers,
-      isViaTeam: this.isViaTeam
+      isViaTeam: this.isViaTeam,
+      isVirtualMemberOfTeam: this.isVirtualMemberOfTeam
     } as any;
   }
 }
