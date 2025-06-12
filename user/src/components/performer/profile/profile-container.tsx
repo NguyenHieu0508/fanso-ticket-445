@@ -315,7 +315,7 @@ function ProfileContainer({
                 ? <TeamSupportBox team={teamsNotSubscribed[0]} isShowTeamName />
                 : teamsNotSubscribed.map((s, i) => (
                   <Collapse className={style['team-collapse']} key={s._id} defaultActiveKey={0} bordered={false} size="large">
-                    <Collapse.Panel header={s.name} key={i} showArrow={false}>
+                    <Collapse.Panel header={s.name} key={i} showArrow>
                       <TeamSupportBox team={s} isShowTeamName />
                     </Collapse.Panel>
                   </Collapse>
