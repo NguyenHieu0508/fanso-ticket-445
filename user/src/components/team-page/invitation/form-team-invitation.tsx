@@ -14,7 +14,7 @@ import {
   RadioChangeEvent
 } from 'antd';
 import { SearchOutlined } from '@ant-design/icons';
-import { ITeam, IUser } from 'src/interfaces';
+import { IUser } from 'src/interfaces';
 import { useEffect, useState } from 'react';
 import { performerService } from '@services/performer.service';
 import { debounce } from 'lodash';
@@ -28,7 +28,10 @@ import 'react-phone-number-input/style.css';
 import { copyLink, rotateFrontToEnd } from '@lib/string';
 import { teamService } from '@services/team.service';
 import getConfig from 'next/config';
+import dynamic from 'next/dynamic';
 import style from './form-team-invitation.module.scss';
+
+const LogoAndPosterWrapper = dynamic(() => import('./upload/logo-poster-wrapper'));
 
 const { publicRuntimeConfig } = getConfig();
 const { TextArea } = Input;
@@ -94,6 +97,8 @@ function FormTeamInvitation() {
   const [invitationCode, setInvitationCode] = useState('');
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
+  const [avatarFile, setAvatarFile] = useState(null);
+  const [posterFile, setPosterFile] = useState(null);
 
   const getUSStates = async () => {
     // US state by default
@@ -179,7 +184,11 @@ function FormTeamInvitation() {
     */
     if (!isEnterTeamInfo) setFormVal('name', `${item.displayName} ${selectedSport?.children || ''}`);
     setIsOtherCollege(item.id === 'other');
-    if (item.id === 'other') setEducationType('Other');
+    if (item.id === 'other') {
+      setEducationType('Other');
+    } else {
+      setEducationType('College');
+    }
     setSelectedCollege(item);
   };
 
@@ -242,13 +251,24 @@ function FormTeamInvitation() {
     }
     try {
       setSubmitting(true);
+      let logo = null;
+      let poster = null;
+      if (avatarFile) {
+        logo = await teamService.uploadInvitationLogo(avatarFile);
+      }
+      if (posterFile) {
+        poster = await teamService.uploadInvitationPoster(posterFile);
+      }
       const teamInvitation = await teamService.createTeamInvitation({
-        ...teamValues, educationType, college: selectedCollege, isSendMail
+        ...teamValues, educationType, college: selectedCollege, isSendMail, logoId: logo?.data?._id, posterId: poster?.data?._id
       });
       if (teamInvitation?.data) {
         setInvitationCode(teamInvitation?.data.code);
         message.success('Create team invitation successfully');
         teamFormRef.resetFields();
+        setIsEnterTeamInfo(false);
+        setAvatarFile(null);
+        setPosterFile(null);
       }
     } catch (e) {
       showError(e);
@@ -281,19 +301,6 @@ function FormTeamInvitation() {
     }
   }, [teamFormRef.getFieldValue('name')]);
 
-  // useEffect(() => {
-  //   const savedFormData = localStorage.getItem('createTeamForm');
-  //   if (savedFormData) {
-  //     teamFormRef.setFieldsValue({ ...JSON.parse(savedFormData), schoolCountry: 'US', schoolState: 'Alabama' });
-  //     setSelectedCollege({ ...JSON.parse(savedFormData), displayName: JSON.parse(savedFormData)?.schoolName || '' });
-  //   }
-  // }, []);
-
-  // // when form data change , save to localStorage
-  // const handleFormChange = (_, allValues) => {
-  //   localStorage.setItem('createTeamForm', JSON.stringify(allValues));
-  // };
-
   useEffect(() => {
     getTeamsList(false, true);
   }, [teamType]);
@@ -311,13 +318,16 @@ function FormTeamInvitation() {
       {...layout}
       className={style['team-invitation-form']}
       form={teamFormRef}
-      // onFinish={() => submit()}
       onFinishFailed={() => message.error('Please complete the required fields')}
-      // onValuesChange={handleFormChange}
       name="form-upload-team"
       validateMessages={validateMessages}
     >
       <h1 className="text-center">Invite New Team Tool</h1>
+      <LogoAndPosterWrapper
+        getAvatarFile={(file) => setAvatarFile(file)}
+        getPosterFile={(file) => setPosterFile(file)}
+        isResetPhoto={!submitting}
+      />
       <Row>
         <Divider>Invitee</Divider>
         <Col span={12}>

@@ -56,6 +56,12 @@ export class TeamInvitation extends Document {
   @Prop({ enum: ['pending', 'done'], default: 'pending' })
   status: string;
 
+  @Prop({ type: Types.ObjectId })
+  logoId: Types.ObjectId;
+
+  @Prop({ type: Types.ObjectId })
+  posterId: Types.ObjectId;
+
   @Prop({
     type: Date,
     default: Date.now()

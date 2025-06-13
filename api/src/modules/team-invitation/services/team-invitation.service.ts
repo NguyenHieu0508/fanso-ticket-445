@@ -6,6 +6,10 @@ import { Model } from 'mongoose';
 import { UserDto } from 'src/modules/user/dtos';
 import { randomString, toObjectId } from 'src/kernel/helpers/string.helper';
 import { MailerService } from 'src/modules/mailer';
+import { FileDto } from 'src/modules/file';
+import { REF_TYPE } from 'src/modules/file/constants';
+import { FileService } from 'src/modules/file/services';
+import { InvalidFeedTypeException } from 'src/modules/feed/exceptions';
 import { TeamInvitationDto } from '../dtos';
 import { CreateTeamInvitationPayload } from '../payload';
 import { TeamInvitation } from '../schemas';
@@ -17,8 +21,13 @@ export class TeamInvitationService {
     @InjectModel(TeamInvitation.name) private teamInvitationModel: Model<TeamInvitation>,
     @Inject(forwardRef(() => TeamService))
     private readonly teamService: TeamService,
-    private readonly mailService: MailerService
+    private readonly mailService: MailerService,
+    private readonly fileService: FileService
   ) { }
+
+  public async findOne(payload: any) {
+    return this.teamInvitationModel.findOne(payload);
+  }
 
   private async generateCode(prefix: string, length = 6): Promise<string> {
     let code;
@@ -43,7 +52,25 @@ export class TeamInvitationService {
       throw new HttpException('Please select another name or slug!', 409);
     }
     const code = await this.generateCode(user.username);
-    const resp = await this.teamInvitationModel.create({ ...payload, creatorId: toObjectId(user._id), code });
+    const resp = await this.teamInvitationModel.create({
+      ...payload,
+      creatorId: toObjectId(user._id),
+      code,
+      logoId: payload.logoId && toObjectId(payload.logoId),
+      posterId: payload.posterId && toObjectId(payload.posterId)
+    });
+    if (payload.logoId) {
+      await this.fileService.addRef(payload.logoId, {
+        itemId: resp._id,
+        itemType: REF_TYPE.TEAM_INVITATION
+      });
+    }
+    if (payload.posterId) {
+      await this.fileService.addRef(payload.posterId, {
+        itemId: resp._id,
+        itemType: REF_TYPE.TEAM_INVITATION
+      });
+    }
     const inviteLink = `${process.env.USER_URL}/team/create?invitation=${resp.code}`;
     if (payload.isSendMail && payload.recipientEmail) {
       const recipientName = [payload?.firstNameRecipient || '', payload?.lastNameRecipient || ''].join(' ');
@@ -74,7 +101,11 @@ export class TeamInvitationService {
     return new TeamInvitationDto(teamInvitation);
   }
 
-  public async findOne(payload: any) {
-    return this.teamInvitationModel.findOne(payload);
+  public async validatePhoto(photo: FileDto): Promise<any> {
+    if (!photo.isImage()) {
+      await this.fileService.remove(photo._id);
+      throw new InvalidFeedTypeException('Invalid photo file!');
+    }
+    return photo;
   }
 }

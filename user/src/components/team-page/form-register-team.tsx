@@ -233,7 +233,11 @@ function FormRegisterTeam({
     */
     if (!isEnterTeamInfo) setFormVal('name', `${item.displayName} ${selectedSport?.children || ''}`);
     setIsOtherCollege(item.id === 'other');
-    if (item.id === 'other') setEducationType('Other');
+    if (item.id === 'other') {
+      setEducationType('Other');
+    } else {
+      setEducationType('College');
+    }
     setSelectedCollege(item);
   };
 

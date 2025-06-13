@@ -8,5 +8,6 @@ export const REF_TYPE = {
   MESSAGE: 'message',
   GIFT: 'gift',
   USER: 'user',
-  TEAM: 'team'
+  TEAM: 'team',
+  TEAM_INVITATION: 'team-invitation'
 };

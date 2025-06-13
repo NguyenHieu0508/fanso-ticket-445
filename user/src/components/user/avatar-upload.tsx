@@ -3,7 +3,7 @@ import { authService } from '@services/auth.service';
 import { message, Upload } from 'antd';
 import ImgCrop from 'antd-img-crop';
 import getConfig from 'next/config';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 function getBase64(img, callback) {
   const reader = new FileReader();
@@ -29,14 +29,21 @@ interface IProps {
   uploadUrl?: string;
   onUploaded?: Function;
   options?: any;
+  isResetPhoto?: boolean;
 }
 
 export function AvatarUpload({
   image, uploadUrl, onUploaded,
-  options
+  options, isResetPhoto
 }: IProps) {
   const [loading, setLoading] = useState<boolean>(false);
   const [imageUrl, setImageUrl] = useState<string>(image || '/no-avatar.jpg');
+
+  useEffect(() => {
+    if (isResetPhoto) {
+      setImageUrl('/no-avatar.jpg');
+    }
+  }, [isResetPhoto]);
 
   const handleChange = (info) => {
     if (info.file.status === 'uploading') {
@@ -51,7 +58,8 @@ export function AvatarUpload({
         onUploaded
           && onUploaded({
             response: info.file.response,
-            base64: url
+            base64: url,
+            file: info.file.originFileObj
           });
       });
     }
@@ -102,8 +110,9 @@ export function AvatarUpload({
 }
 
 AvatarUpload.defaultProps = {
-  onUploaded: () => {},
+  onUploaded: () => { },
   uploadUrl: '',
   image: '',
-  options: {}
+  options: {},
+  isResetPhoto: false
 };
