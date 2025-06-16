@@ -11,9 +11,13 @@ import { ITeam } from '@interfaces/team';
 interface IProps {
   team: ITeam;
   teamInvitation: any;
+  accountAction : string;
+  accountType: string;
 }
 
-function TeamCreate({ team, teamInvitation }: IProps) {
+function TeamCreate({
+  team, teamInvitation, accountAction, accountType
+}: IProps) {
   const [submitting, setSubmitting] = useState(false);
   const submit = async (data: any) => {
     try {
@@ -43,7 +47,7 @@ function TeamCreate({ team, teamInvitation }: IProps) {
         <title>Create new team</title>
       </Head>
       <div className="main-container user-account">
-        <FormRegisterTeam pendingTeam={team} submit={submit} submitting={submitting} teamInvitation={teamInvitation} />
+        <FormRegisterTeam pendingTeam={team} submit={submit} submitting={submitting} teamInvitation={teamInvitation} accountAction={accountAction} accountType={accountType} />
       </div>
     </>
   );
@@ -53,6 +57,8 @@ export const getServerSideProps = async (ctx: NextPageContext) => {
   try {
     const { query } = ctx;
     const slug = query.slug as string;
+    const accountAction = query.account as string;
+    const accountType = query.user_type as string;
     const invitation = query.invitation as string;
     let team = null;
     let teamInvitation = null;
@@ -72,6 +78,8 @@ export const getServerSideProps = async (ctx: NextPageContext) => {
     return {
       props: {
         team: team?.data || {},
+        accountAction: accountAction || null,
+        accountType: accountType || null,
         teamInvitation: teamInvitation?.data || null
       }
     };

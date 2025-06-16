@@ -230,4 +230,8 @@ export class PerformerModel extends Document {
   isVirtualPerformer: boolean;
 
   inviteCode: string;
+
+  parent1Email: string;
+
+  parent2Email: string;
 }

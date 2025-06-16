@@ -265,6 +265,12 @@ export default function MemberList({ team }: Props) {
     { title: 'Status', dataIndex: 'status' }
   ];
 
+  const rosterHighSchoolColumns = [
+    ...rosterColumns,
+    { title: 'Parent 1 email', dataIndex: 'parent1Email' },
+    { title: 'Parent 2 email', dataIndex: 'parent2Email' }
+  ];
+
   const renderColumns = (memberType, columns, setData) => columns.map((col) => ({
     ...col,
     onCell: (record) => {
@@ -376,7 +382,7 @@ export default function MemberList({ team }: Props) {
           components={{ body: { cell: EditableCell } }}
           bordered
           dataSource={rosterData}
-          columns={renderColumns('Roster', rosterColumns, setRosterData)}
+          columns={renderColumns('Roster', team.educationType === 'High School' ? rosterHighSchoolColumns : rosterColumns, setRosterData)}
           rowClassName={(record) => (record.isNew ? style['row-dimmed'] : '')}
           pagination={false}
         />

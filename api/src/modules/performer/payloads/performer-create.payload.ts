@@ -410,6 +410,14 @@ export class RostersPayload extends NonUserCreatePayload {
   @IsEmail()
   @IsNotEmpty()
     email: string;
+
+  @ApiProperty()
+  @IsEmail()
+    parent1Email: string;
+
+  @ApiProperty()
+  @IsEmail()
+    parent2Email: string;
 }
 
 export class AddRostersPayload {

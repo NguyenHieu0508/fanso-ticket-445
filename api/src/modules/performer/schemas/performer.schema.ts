@@ -25,6 +25,16 @@ const performerSchema = new mongoose.Schema({
     // uniq if not null
     sparse: true
   },
+  parent1Email: {
+    type: String,
+    lowercase: true,
+    trim: true
+  },
+  parent2Email: {
+    type: String,
+    lowercase: true,
+    trim: true
+  },
   status: {
     type: String,
     index: true

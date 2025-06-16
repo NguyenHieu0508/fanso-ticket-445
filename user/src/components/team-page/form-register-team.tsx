@@ -56,6 +56,8 @@ interface IProps {
   // team has been created by  Booster Team Invite tool
   pendingTeam: ITeam;
   teamInvitation: any;
+  accountAction : string;
+  accountType : string;
 }
 
 const educationOptions = [
@@ -95,7 +97,7 @@ const otherCollege = [{
 }];
 
 function FormRegisterTeam({
-  submit, submitting, handleLogin, loginAuth, pendingTeam, teamInvitation
+  submit, submitting, handleLogin, loginAuth, pendingTeam, teamInvitation, accountAction, accountType
 }: IProps) {
   const router = useRouter();
   const { skipStripe, tab } = router.query;
@@ -155,9 +157,11 @@ function FormRegisterTeam({
         </div>
       );
     }
-    if (skipStripe) {
-      cookieService.setCookie('skipStripe', true, 5);
-    }
+    accountAction === 'log_in' && setAuthForm('login');
+    accountAction === 'create' && setAuthForm('register');
+    accountType && setCreatorRole(accountType);
+
+    skipStripe && cookieService.setCookie('skipStripe', true, 5);
     getUSStates();
   }, []);
 
@@ -970,7 +974,7 @@ function FormRegisterTeam({
                       </p>
                     </Checkbox>
                     <Checkbox checked={isAgreedNotification} onChange={(e) => handleCheckboxChange(e, 'agree-notification')}>
-                      <p>I agree to receive text messages from booster for athletes and other notifications.  I can opt-out at any time.</p>
+                      <p>I consent to receive text messages Booster Holdings Inc for my team and other messages. Message frequency varies. Message & data rates may apply. You can reply STOP to unsubscribe at any time.</p>
                     </Checkbox>
                     <Form.Item style={{ textAlign: 'center' }}>
                       <Button
