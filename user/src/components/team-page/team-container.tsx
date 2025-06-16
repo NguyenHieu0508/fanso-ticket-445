@@ -270,11 +270,7 @@ function TeamContainer({ team, previousRoute }: IProps) {
                 <Descriptions.Item>
                   {/* eslint-disable-next-line jsx-a11y/control-has-associated-label */}
                   <a
-                    href={`https://www.tiktok.com/${
-                      team.tiktok.charAt(0) === '@'
-                        ? team.tiktok
-                        : `@${team.tiktok}`
-                    }`}
+                    href={`https://www.tiktok.com/${team.tiktok.charAt(0) === '@' ? team.tiktok : `@${team.tiktok}`}`}
                     target="_blank"
                     rel="noopener noreferrer"
                   >
@@ -302,14 +298,14 @@ function TeamContainer({ team, previousRoute }: IProps) {
           )}
               />
               )} */}
-              {currentUser?._id?.toString() === team?.creatorId?.toString() && <TeamCompletionBox team={team} /> }
+              {currentUser?._id?.toString() === team?.creatorId?.toString() && <TeamCompletionBox team={team} />}
               {(!team.isTeamSubscribed && team.isStripeConnected) && (
-              <div className={style.rightSection}>
-                <SupportBox team={team} />
-              </div>
+                <div className={style.rightSection}>
+                  <SupportBox team={team} />
+                </div>
               )}
             </div>
-            {!team?.hidePOTW && (
+            {!team?.hidePOTW && team?.playerOfTheWeek && (
               <div className={style.leftSection}>
                 <PlayerOfTheWeek team={team} />
               </div>
@@ -383,7 +379,7 @@ function TeamContainer({ team, previousRoute }: IProps) {
                   </div>
                   <Divider>You can add up to 10 cards.</Divider>
                 </SubscriptionProvider>
-            )}
+              )}
           </>
         </Modal>
       )}
