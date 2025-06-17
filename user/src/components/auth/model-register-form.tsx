@@ -31,6 +31,7 @@ import { debounce } from 'lodash';
 import PhoneInput from 'react-phone-number-input';
 import { actionTrackingService } from '@services/action-tracking.service';
 import { useRouter } from 'next/router';
+import { moveManyToEnd } from '@lib/string';
 import style from './model-register-form.module.scss';
 import 'react-phone-number-input/style.css';
 
@@ -196,12 +197,45 @@ function ModelRegisterForm({
     }
   };
 
-  const handleGetStates = async (countryCode) => {
+  const handleGetStates = async (countryCode, type?: 'school' | 'user') => {
     const resp = await utilsService.statesList(countryCode);
-    setState(resp.data);
+    // bring 'AA' 'AE' 'AP' to the bottom
+    setState(moveManyToEnd(resp.data, 'AA', 'AE', 'AP'));
     const eState = resp.data.find((s) => s === currentUser?.bankingInformation?.state);
     if (eState) {
       formRef.setFieldsValue({ state: eState });
+    }
+    switch (type) {
+      case 'school':
+        // set same value for user country
+        formRef.setFieldValue('country', countryCode);
+        if (countryCode === 'US') {
+          formRef.setFieldsValue({ schoolState: 'Alabama' });
+          formRef.setFieldsValue({ state: 'Alabama' });
+        } else {
+          formRef.setFieldsValue({ schoolState: '' });
+          formRef.setFieldsValue({ state: '' });
+        }
+        break;
+      case 'user':
+        if (countryCode === 'US') {
+          formRef.setFieldsValue({ state: 'Alabama' });
+        } else {
+          formRef.setFieldsValue({ state: '' });
+        }
+        break;
+      default: break;
+    }
+  };
+
+  const handleSelectStates = (state, type?: 'school' | 'user') => {
+    switch (type) {
+      case 'school':
+        formRef.setFieldsValue({ state });
+        break;
+      case 'user':
+        break;
+      default: break;
     }
   };
 
@@ -394,7 +428,7 @@ function ModelRegisterForm({
                         <Select
                           showSearch
                           optionFilterProp="label"
-                          onChange={(val: string) => handleGetStates(val)}
+                          onChange={(val: string) => handleGetStates(val, 'school')}
                         >
                           {COUNTRIES.map((c) => (
                             <Option value={c.code} key={c.code} label={c.name}>
@@ -413,6 +447,7 @@ function ModelRegisterForm({
                           placeholder="State"
                           optionFilterProp="label"
                           showSearch
+                          onChange={(val: string) => handleSelectStates(val, 'school')}
                         >
                           {states.map((state) => (
                             <Option value={state} label={state} key={state}>
@@ -587,8 +622,7 @@ function ModelRegisterForm({
                     <Select
                       showSearch
                       optionFilterProp="label"
-                      onChange={(val: string) => handleGetStates(val)}
-
+                      onChange={(val: string) => handleGetStates(val, 'user')}
                     >
                       {COUNTRIES.map((c) => (
                         <Option value={c.code} key={c.code} label={c.name}>
