@@ -46,38 +46,38 @@
     position: relative;
     z-index: 10;
 
-    .m-user-name {
-      font-weight: 600;
-      margin-top: 12px;
-      text-align: center;
+    // .m-user-name {
+    //   font-weight: 600;
+    //   margin-top: 12px;
+    //   text-align: center;
 
-      @media screen and (max-width: 550px) {
-        margin: 0;
-      }
+    //   @media screen and (max-width: 550px) {
+    //     margin: 0;
+    //   }
 
-      .name {
-        font-size: 24px;
-        font-weight: 700;
-        margin: 0;
-        display: inline-flex;
-        align-items: center;
-        margin-top: 10px;
+    //   .name {
+    //     font-size: 24px;
+    //     font-weight: 700;
+    //     margin: 0;
+    //     display: inline-flex;
+    //     align-items: center;
+    //     margin-top: 10px;
 
-        @media screen and (max-width: 550px) {
-          margin: 0;
-          overflow: hidden;
-          text-overflow: ellipsis;
-          white-space: nowrap;
-          display: inline-block;
-        }
-      }
+    //     @media screen and (max-width: 550px) {
+    //       margin: 0;
+    //       overflow: hidden;
+    //       text-overflow: ellipsis;
+    //       white-space: nowrap;
+    //       display: inline-block;
+    //     }
+    //   }
 
-      .username {
-        color: var(--colorPrimary);
-        font-size: 14px;
-        font-weight: 600;
-      }
-    }
+    //   .username {
+    //     color: var(--colorPrimary);
+    //     font-size: 14px;
+    //     font-weight: 600;
+    //   }
+    // }
 
     @media screen and (max-width: 550px) {
       display: block;
@@ -86,18 +86,18 @@
       padding: 0;
       margin-bottom: 0;
 
-      .m-user-name {
-        .name {
-          font-size: 14px;
-          line-height: normal;
-          margin-top: 15px;
-        }
+      // .m-user-name {
+      //   .name {
+      //     font-size: 14px;
+      //     line-height: normal;
+      //     margin-top: 15px;
+      //   }
 
-        .username {
-          font-size: 12px;
-          line-height: normal;
-        }
-      }
+      //   .username {
+      //     font-size: 12px;
+      //     line-height: normal;
+      //   }
+      // }
     }
   }
 }
