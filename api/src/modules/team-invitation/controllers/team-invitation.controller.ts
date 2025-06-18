@@ -8,12 +8,15 @@ import {
   Body,
   Post,
   Get,
-  Param
+  Param,
+  UseInterceptors
 } from '@nestjs/common';
 import { RoleGuard } from 'src/modules/auth/guards';
-import { DataResponse } from 'src/kernel';
+import { DataResponse, getConfig } from 'src/kernel';
 import { CurrentUser, Roles } from 'src/modules/auth';
 import { UserDto } from 'src/modules/user/dtos';
+import { S3ObjectCannelACL, Storage } from 'src/modules/storage/contants';
+import { FileDto, FileUploaded, FileUploadInterceptor } from 'src/modules/file';
 import { TeamInvitationService } from '../services';
 import { CreateTeamInvitationPayload } from '../payload';
 
@@ -43,5 +46,49 @@ export class TeamInvitationController {
   ) {
     const data = await this.teamInvitationService.findByCode(code);
     return DataResponse.ok(data);
+  }
+
+  @Post('/logo/upload')
+  @HttpCode(HttpStatus.OK)
+  @UseGuards(RoleGuard)
+  @Roles('performer')
+  @UseInterceptors(
+    FileUploadInterceptor('file', 'team-logo', {
+      destination: getConfig('file').teamLogoDir,
+      uploadImmediately: true,
+      acl: S3ObjectCannelACL.PublicRead,
+      server: Storage.S3
+    })
+  )
+  async uploadLogo(
+    @FileUploaded() file: FileDto
+  ): Promise<any> {
+    await this.teamInvitationService.validatePhoto(file);
+    return DataResponse.ok({
+      ...file,
+      url: file.getUrl()
+    });
+  }
+
+  @Post('/poster/upload')
+  @HttpCode(HttpStatus.OK)
+  @Roles('performer')
+  @UseGuards(RoleGuard)
+  @UseInterceptors(
+    FileUploadInterceptor('file', 'team-poster', {
+      destination: getConfig('file').teamPosterDir,
+      uploadImmediately: true,
+      acl: S3ObjectCannelACL.PublicRead,
+      server: Storage.S3
+    })
+  )
+  async uploadPoster(
+    @FileUploaded() file: FileDto
+  ): Promise<any> {
+    await this.teamInvitationService.validatePhoto(file);
+    return DataResponse.ok({
+      ...file,
+      url: file.getUrl()
+    });
   }
 }

@@ -1,0 +1,103 @@
+.performer-profile {
+  .top-profile {
+    background-size: cover;
+    background-repeat: no-repeat;
+    background-position: center;
+    height: 230px;
+    position: relative;
+    border-radius: 12px;
+    overflow: hidden;
+
+    :global .ant-image {
+      height: 100%;
+      width: 100%;
+
+      img {
+        cursor: pointer;
+        object-fit: cover;
+        object-position: center;
+        height: 100%;
+        width: 100%;
+      }
+    }
+
+    .cover-upload {
+      position: absolute;
+      right: 10px;
+      top: 10px;
+    }
+
+    @media screen and (max-width: 550px) {
+      height: 140px;
+      margin-left: -10px;
+      margin-right: -10px;
+      border-radius: 0;
+
+      .cover-upload {
+        right: 5px;
+        top: 5px;
+      }
+    }
+  }
+
+  .main-profile {
+    margin-top: -40px;
+    word-wrap: break-word;
+    position: relative;
+    z-index: 10;
+
+    .m-user-name {
+      font-weight: 600;
+      margin-top: 12px;
+      text-align: center;
+
+      @media screen and (max-width: 550px) {
+        margin: 0;
+      }
+
+      .name {
+        font-size: 24px;
+        font-weight: 700;
+        margin: 0;
+        display: inline-flex;
+        align-items: center;
+        margin-top: 10px;
+
+        @media screen and (max-width: 550px) {
+          margin: 0;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
+          display: inline-block;
+        }
+      }
+
+      .username {
+        color: var(--colorPrimary);
+        font-size: 14px;
+        font-weight: 600;
+      }
+    }
+
+    @media screen and (max-width: 550px) {
+      display: block;
+      width: 100%;
+      text-align: center;
+      padding: 0;
+      margin-bottom: 0;
+
+      .m-user-name {
+        .name {
+          font-size: 14px;
+          line-height: normal;
+          margin-top: 15px;
+        }
+
+        .username {
+          font-size: 12px;
+          line-height: normal;
+        }
+      }
+    }
+  }
+}

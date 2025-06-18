@@ -89,4 +89,14 @@ export class CreateTeamInvitationPayload {
   @IsString()
   @IsOptional()
   lastNameRecipient: string;
+
+  @ApiProperty()
+  @IsOptional()
+  @IsString()
+  logoId: string;
+
+  @ApiProperty()
+  @IsOptional()
+  @IsString()
+  posterId: string;
 }

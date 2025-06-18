@@ -145,9 +145,12 @@ export const convertHeight = (input) => {
   return `${feet}′${inches}″`;
 };
 
-export const rotateFrontToEnd = (arr, n) => {
-  arr.push(...arr.splice(0, n));
-  return arr;
+export const moveManyToEnd = (array, ...strings) => {
+  let filtered = array.filter(item => !strings.includes(item));
+  for (const str of strings) {
+    filtered.push(str);
+  }
+  return filtered;
 };
 
 export const copyLink = (link: string) => {

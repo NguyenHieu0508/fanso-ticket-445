@@ -44,6 +44,7 @@ import dayjs from 'dayjs';
 import { CustomDateSelect } from '@components/common/dropdown-date';
 import moment from 'moment';
 import PhoneInput from 'react-phone-number-input';
+import { moveManyToEnd } from '@lib/string';
 import style from './AccountForm.module.scss';
 import 'react-phone-number-input/style.css';
 
@@ -291,7 +292,8 @@ export class AccountForm extends PureComponent<IProps> {
   handleGetStates = async (countryCode) => {
     const { performer } = this.props;
     const resp = await utilsService.statesList(countryCode);
-    this.setState({ states: resp.data });
+    // bring 'AA' 'AE' 'AP' to the bottom
+    this.setState({ states: moveManyToEnd(resp.data, 'AA', 'AE', 'AP') });
     const eState = resp.data.find((s) => s === performer?.bankingInformation?.state);
     if (eState) {
       this.formRef.setFieldsValue({ state: eState });
@@ -305,6 +307,10 @@ export class AccountForm extends PureComponent<IProps> {
     if (item === 'other') {
       this.setState({
         educationType: 'Other'
+      });
+    } else {
+      this.setState({
+        educationType: 'College'
       });
     }
   };

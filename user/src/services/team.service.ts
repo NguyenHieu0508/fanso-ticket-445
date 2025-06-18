@@ -119,6 +119,18 @@ export class TeamService extends APIRequest {
     const endpoint = this.getBaseApiEndpoint();
     return new URL(`/team/member/${performerId}/avatar/upload`, endpoint).href;
   }
+
+  uploadInvitationLogo(file: File) {
+    return this.upload('/team-invitation/logo/upload', [
+      { file, fieldname: 'team-logo' }
+    ]);
+  }
+
+  uploadInvitationPoster(file: File) {
+    return this.upload('/team-invitation/poster/upload', [
+      { file, fieldname: 'team-poster' }
+    ]);
+  }
 }
 
 export const teamService = new TeamService();

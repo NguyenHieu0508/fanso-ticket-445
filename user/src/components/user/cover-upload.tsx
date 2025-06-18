@@ -43,7 +43,8 @@ export function CoverUpload({
         onUploaded
           && onUploaded({
             response: info.file.response,
-            base64: imageUrl
+            base64: imageUrl,
+            file: info.file.originFileObj
           });
       });
     }

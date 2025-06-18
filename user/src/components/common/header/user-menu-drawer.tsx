@@ -2,8 +2,8 @@ import {
   BankOutlined, BlockOutlined, BookOutlined, CreditCardOutlined,
   DollarOutlined, FireOutlined, HeartOutlined, HistoryOutlined, LogoutOutlined,
   NotificationOutlined, PlusCircleOutlined, ShoppingCartOutlined,
-  ShoppingOutlined, StopOutlined, UserOutlined, VideoCameraOutlined, TeamOutlined,
-  UserAddOutlined, PercentageOutlined, UsergroupAddOutlined, CrownOutlined
+  ShoppingOutlined, UserOutlined, TeamOutlined, UserAddOutlined,
+  UsergroupAddOutlined, CrownOutlined
 } from '@ant-design/icons';
 
 import { shortenLargeNumber } from '@lib/number';
@@ -292,7 +292,7 @@ function UserMenuDrawer({
               Blacklist
             </div>
           </Link>
-          <Link href="/athlete/block-countries">
+          {/* <Link href="/athlete/block-countries">
             <div
               className={classNames(style['menu-item'], {
                 [style.active]: router.asPath === '/athlete/block-countries'
@@ -302,7 +302,7 @@ function UserMenuDrawer({
               &nbsp;
               Block Countries
             </div>
-          </Link>
+          </Link> */}
           <Link href="/athlete/banking">
             <div
               className={classNames(style['menu-item'], {
@@ -314,7 +314,7 @@ function UserMenuDrawer({
               Banking
             </div>
           </Link>
-          <Link href="/athlete/tax">
+          {/* <Link href="/athlete/tax">
             <div
               className={classNames(style['menu-item'], {
                 [style.active]: router.asPath === '/athlete/tax'
@@ -324,7 +324,7 @@ function UserMenuDrawer({
               &nbsp;
               Tax Settings
             </div>
-          </Link>
+          </Link> */}
           <Link href="/team/create">
             <div
               className={classNames(style['menu-item'], {

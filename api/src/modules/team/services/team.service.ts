@@ -222,8 +222,26 @@ export class TeamService {
     if (slugCheck) {
       throw new HttpException('Slug has existed', 400);
     }
-
-    const data = { ...payload, owners: [creatorId.toString()] };
+    // get data from team invitation
+    let logoId = null;
+    let posterId = null;
+    if (payload.invitationCode) {
+      const teamInvitation = await this.teamInvitationService.findOne({ code: payload.invitationCode });
+      if (teamInvitation) {
+        teamInvitation.userId = new ObjectId(creatorId);
+        teamInvitation.status = 'done';
+        await teamInvitation.save();
+      }
+      if (teamInvitation.logoId) {
+        logoId = teamInvitation.logoId;
+      }
+      if (teamInvitation.posterId) {
+        posterId = teamInvitation.posterId;
+      }
+    }
+    const data = {
+      ...payload, owners: [creatorId.toString()], logoId, posterId
+    };
     const team = new this.TeamModel(data);
     if (educationType === 'High School') {
       team.yearlySubscriptionPrice = 10;
@@ -238,13 +256,18 @@ export class TeamService {
         displayName: payload.otherSchoolName
       });
     }
-    if (payload.invitationCode) {
-      const teamInvitation = await this.teamInvitationService.findOne({ code: payload.invitationCode });
-      if (teamInvitation) {
-        teamInvitation.userId = new ObjectId(creatorId);
-        teamInvitation.status = 'done';
-        await teamInvitation.save();
-      }
+    // add ref after creating team from team invitation
+    if (team.logoId) {
+      await this.fileService.addRef(team.logoId, {
+        itemId: team._id,
+        itemType: REF_TYPE.TEAM
+      });
+    }
+    if (team.posterId) {
+      await this.fileService.addRef(team.posterId, {
+        itemId: team._id,
+        itemType: REF_TYPE.TEAM
+      });
     }
     const teamRole = new this.TeamRoleModel({
       teamId: team._id,
