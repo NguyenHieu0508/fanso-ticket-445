@@ -25,7 +25,7 @@ import { showError } from '@lib/utils';
 import { utilsService } from '@services/utils.service';
 import { useSelector } from 'react-redux';
 import 'react-phone-number-input/style.css';
-import { copyLink, rotateFrontToEnd } from '@lib/string';
+import { copyLink, moveManyToEnd } from '@lib/string';
 import { teamService } from '@services/team.service';
 import getConfig from 'next/config';
 import dynamic from 'next/dynamic';
@@ -100,15 +100,8 @@ function FormTeamInvitation() {
   const [avatarFile, setAvatarFile] = useState(null);
   const [posterFile, setPosterFile] = useState(null);
 
-  const getUSStates = async () => {
-    // US state by default
-    const resp = await utilsService.statesList('US');
-    // bring 'AA' 'AE' 'AP' to the bottom
-    setState(rotateFrontToEnd(resp.data, 3));
-  };
-
   useEffect(() => {
-    getUSStates();
+    handleGetStates('US');
     teamFormRef.setFieldsValue({ schoolCountry: 'US', schoolState: 'Alabama' });
   }, []);
 
@@ -205,7 +198,7 @@ function FormTeamInvitation() {
   const handleGetStates = async (countryCode) => {
     const resp = await utilsService.statesList(countryCode);
     // bring 'AA' 'AE' 'AP' to the bottom
-    setState(rotateFrontToEnd(resp.data, 3));
+    setState(moveManyToEnd(resp.data, 'AA', 'AE', 'AP'));
     if (countryCode !== 'US') {
       teamFormRef.setFieldsValue({ schoolState: '' });
     } else {
@@ -343,6 +336,7 @@ function FormTeamInvitation() {
                   teamFormRef.setFields([{ name: 'firstNameRecipient', errors: ['Please enter recipient first name!'] }]);
                 }
               }}
+              autoCapitalize="words"
             />
           </Form.Item>
         </Col>
@@ -359,6 +353,7 @@ function FormTeamInvitation() {
                   teamFormRef.setFields([{ name: 'lastNameRecipient', errors: ['Please enter recipient last name!'] }]);
                 }
               }}
+              autoCapitalize="words"
             />
           </Form.Item>
         </Col>
@@ -373,7 +368,7 @@ function FormTeamInvitation() {
               }
             ]}
           >
-            <Input placeholder="Email" />
+            <Input placeholder="Email" autoCapitalize="none" />
           </Form.Item>
         </Col>
         <Col span={12}>
@@ -383,12 +378,12 @@ function FormTeamInvitation() {
         </Col>
         <Col span={12}>
           <Form.Item name="country">
-            <Input placeholder="Country" />
+            <Input placeholder="Country" autoCapitalize="words" />
           </Form.Item>
         </Col>
         <Col span={24}>
           <Form.Item name="message">
-            <TextArea placeholder="Personalized Message" rows={5} />
+            <TextArea placeholder="Personalized Message" rows={5} autoCapitalize="words" />
           </Form.Item>
         </Col>
         <Divider>School</Divider>
@@ -462,7 +457,7 @@ function FormTeamInvitation() {
                 validateTrigger={['onChange', 'onBlur']}
                 rules={[{ required: educationType === 'High School' }]}
               >
-                <Input placeholder="School Name" autoCapitalize="none" onChange={(e) => handleChangeSchoolName(e)} />
+                <Input placeholder="School Name" autoCapitalize="words" onChange={(e) => handleChangeSchoolName(e)} />
               </Form.Item>
             </Col>
             <Col span={12}>
@@ -470,7 +465,7 @@ function FormTeamInvitation() {
                 name="schoolCity"
                 validateTrigger={['onChange', 'onBlur']}
               >
-                <Input placeholder="City" autoCapitalize="none" />
+                <Input placeholder="City" autoCapitalize="words" />
               </Form.Item>
             </Col>
             <Col span={12}>
@@ -515,7 +510,7 @@ function FormTeamInvitation() {
               validateTrigger={['onChange', 'onBlur']}
               rules={[{ required: selectedSchool === 'Other' || (selectedSchool === 'College' && isOtherCollege), message: 'Please input your school name!' }]}
             >
-              <Input placeholder="School Name" autoCapitalize="none" onChange={(e) => handleChangeSchoolName(e)} />
+              <Input placeholder="School Name" autoCapitalize="words" onChange={(e) => handleChangeSchoolName(e)} />
             </Form.Item>
           </Col>
         )}
@@ -542,7 +537,7 @@ function FormTeamInvitation() {
         <Divider> Team info </Divider>
         <Col md={12} xs={24}>
           <Form.Item name="name" rules={[{ required: true, message: 'Please input name of team!' }]} label="Name">
-            <Input autoComplete="off" onChange={(e) => handleChangeName(e.target.value)} />
+            <Input autoComplete="off" autoCapitalize="words" onChange={(e) => handleChangeName(e.target.value)} />
           </Form.Item>
         </Col>
         <Col md={12} xs={24}>

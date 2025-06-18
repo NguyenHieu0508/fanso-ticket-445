@@ -153,7 +153,7 @@ function FanRegisterForm({
                   }
                 ]}
               >
-                <Input placeholder="First name" autoCapitalize="none" />
+                <Input placeholder="First name" autoCapitalize="words" />
               </Form.Item>
               <Form.Item
                 name="lastName"
@@ -166,7 +166,7 @@ function FanRegisterForm({
                   }
                 ]}
               >
-                <Input placeholder="Last name" autoCapitalize="none" />
+                <Input placeholder="Last name" autoCapitalize="words" />
               </Form.Item>
               <Form.Item
                 name="username"
@@ -202,7 +202,7 @@ function FanRegisterForm({
                 name="inviteCode"
                 validateTrigger={['onChange', 'onBlur']}
               >
-                <Input placeholder="Invitation Code" autoCapitalize="none" />
+                <Input placeholder="Invitation Code" />
               </Form.Item>
               <Form.Item
                 name="password"

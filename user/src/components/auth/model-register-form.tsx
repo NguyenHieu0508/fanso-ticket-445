@@ -412,7 +412,7 @@ function ModelRegisterForm({
                         validateTrigger={['onChange', 'onBlur']}
                         rules={[{ required: educationType === 'High School' }]}
                       >
-                        <Input placeholder="School Name" autoCapitalize="none" />
+                        <Input placeholder="School Name" autoCapitalize="words" />
                       </Form.Item>
                     </Col>
                     <Col span={12}>
@@ -420,7 +420,7 @@ function ModelRegisterForm({
                         name="schoolCity"
                         validateTrigger={['onChange', 'onBlur']}
                       >
-                        <Input placeholder="City" autoCapitalize="none" />
+                        <Input placeholder="City" autoCapitalize="words" />
                       </Form.Item>
                     </Col>
                     <Col span={12}>
@@ -466,7 +466,7 @@ function ModelRegisterForm({
                       validateTrigger={['onChange', 'onBlur']}
                       rules={[{ required: selectedSchool === 'Other' || (selectedSchool === 'College' && isOtherCollege), message: 'Please input school or team!' }]}
                     >
-                      <Input placeholder="School or Team" autoCapitalize="none" />
+                      <Input placeholder="School or Team" autoCapitalize="words" />
                     </Form.Item>
                   </Col>
                 )}
@@ -503,7 +503,7 @@ function ModelRegisterForm({
                       }
                     ]}
                   >
-                    <Input placeholder="First name" autoCapitalize="none" />
+                    <Input placeholder="First name" autoCapitalize="words" />
                   </Form.Item>
                 </Col>
                 <Col span={12}>
@@ -519,7 +519,7 @@ function ModelRegisterForm({
                       }
                     ]}
                   >
-                    <Input placeholder="Last name" autoCapitalize="none" />
+                    <Input placeholder="Last name" autoCapitalize="words" />
                   </Form.Item>
                 </Col>
                 <Col span={12}>
@@ -539,7 +539,7 @@ function ModelRegisterForm({
                       }
                     ]}
                   >
-                    <Input placeholder="Display name" autoCapitalize="none" />
+                    <Input placeholder="Display name" autoCapitalize="words" />
                   </Form.Item>
                 </Col>
                 <Col span={12}>
@@ -655,7 +655,7 @@ function ModelRegisterForm({
                     name="city"
                     validateTrigger={['onChange', 'onBlur']}
                   >
-                    <Input placeholder="City" autoCapitalize="none" />
+                    <Input placeholder="City" autoCapitalize="words" />
                   </Form.Item>
                 </Col>
                 <Col span={12}>
@@ -682,7 +682,7 @@ function ModelRegisterForm({
                     name="position"
                     validateTrigger={['onChange', 'onBlur']}
                   >
-                    <Input placeholder="Position (optional)" autoCapitalize="none" />
+                    <Input placeholder="Position (optional)" autoCapitalize="words" />
                   </Form.Item>
                 </Col>
                 <Col span={12}>
@@ -698,7 +698,7 @@ function ModelRegisterForm({
                       }
                     ]}
                   >
-                    <Input placeholder="Jersey # (optional)" autoCapitalize="none" />
+                    <Input placeholder="Jersey # (optional)" autoCapitalize="words" />
                   </Form.Item>
                 </Col>
                 <Col span={12} style={{ display: educationType === 'College' ? 'block' : 'none' }}>
@@ -706,7 +706,7 @@ function ModelRegisterForm({
                     name="previousSchoolName"
                     validateTrigger={['onChange', 'onBlur']}
                   >
-                    <Input placeholder="Previous High School" autoCapitalize="none" />
+                    <Input placeholder="Previous High School" autoCapitalize="words" />
                   </Form.Item>
                 </Col>
                 <Divider>Socials (all optional)</Divider>
@@ -759,7 +759,7 @@ function ModelRegisterForm({
                       }
                     ]}
                   >
-                    <Input placeholder="Name" autoCapitalize="none" />
+                    <Input placeholder="Name" autoCapitalize="words" />
                   </Form.Item>
                 </Col>
                 <Col span={12}>
@@ -767,7 +767,7 @@ function ModelRegisterForm({
                     name="company"
                     validateTrigger={['onChange', 'onBlur']}
                   >
-                    <Input className={style['register-input']} placeholder="Company" autoCapitalize="none" />
+                    <Input className={style['register-input']} placeholder="Company" autoCapitalize="words" />
                   </Form.Item>
                 </Col>
                 <Col span={12}>
@@ -791,7 +791,7 @@ function ModelRegisterForm({
                     name="inviteCode"
                     validateTrigger={['onChange', 'onBlur']}
                   >
-                    <Input placeholder="Invitation Code" autoCapitalize="none" />
+                    <Input placeholder="Invitation Code" />
                   </Form.Item>
                 </Col>
               </Row>

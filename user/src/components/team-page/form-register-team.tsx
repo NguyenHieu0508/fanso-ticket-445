@@ -505,7 +505,7 @@ function FormRegisterTeam({
                 validateTrigger={['onChange', 'onBlur']}
                 rules={[{ required: educationType === 'High School' }]}
               >
-                <Input placeholder="School Name" autoCapitalize="none" onChange={(e) => handleChangeSchoolName(e)} />
+                <Input placeholder="School Name" autoCapitalize="words" onChange={(e) => handleChangeSchoolName(e)} />
               </Form.Item>
             </Col>
             <Col span={12}>
@@ -513,7 +513,7 @@ function FormRegisterTeam({
                 name="schoolCity"
                 validateTrigger={['onChange', 'onBlur']}
               >
-                <Input placeholder="City" autoCapitalize="none" />
+                <Input placeholder="City" autoCapitalize="words" />
               </Form.Item>
             </Col>
             <Col span={12}>
@@ -559,7 +559,7 @@ function FormRegisterTeam({
               validateTrigger={['onChange', 'onBlur']}
               rules={[{ required: selectedSchool === 'Other' || (selectedSchool === 'College' && isOtherCollege), message: 'Please input your school name!' }]}
             >
-              <Input placeholder="School Name" autoCapitalize="none" onChange={(e) => handleChangeSchoolName(e)} />
+              <Input placeholder="School Name" autoCapitalize="words" onChange={(e) => handleChangeSchoolName(e)} />
             </Form.Item>
           </Col>
         )}
@@ -710,7 +710,7 @@ function FormRegisterTeam({
                               }
                             ]}
                           >
-                            <Input placeholder="First name" autoCapitalize="none" />
+                            <Input placeholder="First name" autoCapitalize="words" />
                           </Form.Item>
                         </Col>
                         <Col span={12}>
@@ -726,7 +726,7 @@ function FormRegisterTeam({
                               }
                             ]}
                           >
-                            <Input placeholder="Last name" autoCapitalize="none" />
+                            <Input placeholder="Last name" autoCapitalize="words" />
                           </Form.Item>
                         </Col>
                         <Col span={12}>
@@ -746,7 +746,7 @@ function FormRegisterTeam({
                               }
                             ]}
                           >
-                            <Input placeholder="Display name" autoCapitalize="none" />
+                            <Input placeholder="Display name" autoCapitalize="words" />
                           </Form.Item>
                         </Col>
                         <Col span={12}>
@@ -781,7 +781,7 @@ function FormRegisterTeam({
                               }
                             ]}
                           >
-                            <Input className={style['register-input']} placeholder="Email address" autoCapitalize="none" />
+                            <Input className={style['register-input']} placeholder="Email address" autoCapitalize="words" />
                           </Form.Item>
                         </Col>
                         <Col span={12}>
@@ -798,7 +798,7 @@ function FormRegisterTeam({
                               { required: true, message: 'Please input your password!' }
                             ]}
                           >
-                            <Input.Password placeholder="Password" autoCapitalize="none" />
+                            <Input.Password placeholder="Password" autoCapitalize="words" />
                           </Form.Item>
                         </Col>
                         <Col span={12}>
@@ -821,7 +821,7 @@ function FormRegisterTeam({
                               })
                             ]}
                           >
-                            <Input.Password placeholder="Confirm password" autoCapitalize="none" />
+                            <Input.Password placeholder="Confirm password" autoCapitalize="words" />
                           </Form.Item>
                         </Col>
                         <Col span={12}>
@@ -883,7 +883,7 @@ function FormRegisterTeam({
                             name="position"
                             validateTrigger={['onChange', 'onBlur']}
                           >
-                            <Input placeholder="Position (optional)" autoCapitalize="none" />
+                            <Input placeholder="Position (optional)" autoCapitalize="words" />
                           </Form.Item>
                         </Col>
                         <Col span={12}>
@@ -899,7 +899,7 @@ function FormRegisterTeam({
                               }
                             ]}
                           >
-                            <Input placeholder="Jersey # (optional)" autoCapitalize="none" />
+                            <Input placeholder="Jersey # (optional)" autoCapitalize="words" />
                           </Form.Item>
                         </Col>
                         {creatorRole === 'athlete' && (
@@ -910,7 +910,7 @@ function FormRegisterTeam({
                                 name="instagram"
                                 validateTrigger={['onChange', 'onBlur']}
                               >
-                                <Input addonBefore={<InstagramOutlined />} placeholder="Instagram" autoCapitalize="none" />
+                                <Input addonBefore={<InstagramOutlined />} placeholder="Instagram" autoCapitalize="words" />
                               </Form.Item>
                             </Col>
                             <Col span={12}>
@@ -918,7 +918,7 @@ function FormRegisterTeam({
                                 name="tiktok"
                                 validateTrigger={['onChange', 'onBlur']}
                               >
-                                <Input addonBefore={<TikTokOutlined />} placeholder="Tiktok" autoCapitalize="none" />
+                                <Input addonBefore={<TikTokOutlined />} placeholder="Tiktok" autoCapitalize="words" />
                               </Form.Item>
                             </Col>
                             <Col span={12}>
@@ -926,7 +926,7 @@ function FormRegisterTeam({
                                 name="twitter"
                                 validateTrigger={['onChange', 'onBlur']}
                               >
-                                <Input addonBefore={<XOutlined />} placeholder="Twitter" autoCapitalize="none" />
+                                <Input addonBefore={<XOutlined />} placeholder="Twitter" autoCapitalize="words" />
                               </Form.Item>
                             </Col>
                             <Col span={12}>
@@ -934,7 +934,7 @@ function FormRegisterTeam({
                                 name="personalWeb"
                                 validateTrigger={['onChange', 'onBlur']}
                               >
-                                <Input addonBefore="https://" placeholder="Web" autoCapitalize="none" />
+                                <Input addonBefore="https://" placeholder="Web" autoCapitalize="words" />
                               </Form.Item>
                             </Col>
                             <Divider>Agent/Manager Info (all optional)</Divider>
@@ -954,7 +954,7 @@ function FormRegisterTeam({
                                   }
                                 ]}
                               >
-                                <Input placeholder="Name" autoCapitalize="none" />
+                                <Input placeholder="Name" autoCapitalize="words" />
                               </Form.Item>
                             </Col>
                             <Col span={12}>
@@ -962,7 +962,7 @@ function FormRegisterTeam({
                                 name="company"
                                 validateTrigger={['onChange', 'onBlur']}
                               >
-                                <Input className={style['register-input']} placeholder="Company" autoCapitalize="none" />
+                                <Input className={style['register-input']} placeholder="Company" autoCapitalize="words" />
                               </Form.Item>
                             </Col>
                             <Col span={12}>
@@ -978,7 +978,7 @@ function FormRegisterTeam({
                                 name="managerPhoneNumber"
                                 validateTrigger={['onChange', 'onBlur']}
                               >
-                                <Input placeholder="Phone" autoCapitalize="none" />
+                                <Input placeholder="Phone" autoCapitalize="words" />
                               </Form.Item>
                             </Col>
                             <Col span={12}>
@@ -1036,7 +1036,7 @@ function FormRegisterTeam({
                                   }
                                 ]}
                               >
-                                <Input placeholder="Invitation Code" autoCapitalize="none" />
+                                <Input placeholder="Invitation Code" />
                               </Form.Item>
                             </Col>
                           </>
