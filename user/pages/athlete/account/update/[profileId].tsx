@@ -4,7 +4,6 @@ import { performerService } from '@services/performer.service';
 import { Result } from 'antd';
 import { useRouter } from 'next/router';
 import nextCookie from 'next-cookies';
-import { useEffect } from 'react';
 import { NextPageContext } from 'next/types';
 import dynamic from 'next/dynamic';
 import { IError } from '@interfaces/setting';
@@ -23,12 +22,6 @@ export default function UpdatePerformer({
   performer, error
 }: IProps) {
   const router = useRouter();
-
-  useEffect(() => {
-    if (!performer?.isVirtualMemberOfTeam) {
-      router.push('/home');
-    }
-  }, []);
 
   if (error) {
     return (
@@ -60,13 +53,22 @@ export const getServerSideProps = async (ctx: NextPageContext) => {
   try {
     const { query } = ctx;
     const { token } = nextCookie(ctx);
-    const performer = await performerService.findOne(`${query.profileId}`, {
+    const resp = await performerService.findOne(`${query.profileId}`, {
       Authorization: token || '',
       baseEndpoint: publicRuntimeConfig.API_ENDPOINT
     });
+    // only update virtual performer
+    if (!resp?.data?.isVirtualMemberOfTeam) {
+      return {
+        redirect: {
+          destination: '/home',
+          permanent: false
+        }
+      };
+    }
     return {
       props: {
-        performer: performer?.data
+        performer: resp?.data
       }
     };
   } catch (e) {
