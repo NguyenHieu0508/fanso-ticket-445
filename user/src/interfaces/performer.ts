@@ -160,7 +160,9 @@ export interface IPerformer {
 
   hasInvitedUsers: boolean;
 
-  isVirtualMemberOfTeam: boolean;
+  isUploadedAvatar: boolean;
+
+  isUploadedCover: boolean;
 }
 
 export interface IBanking {

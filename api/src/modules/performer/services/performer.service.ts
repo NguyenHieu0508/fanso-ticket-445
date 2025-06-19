@@ -257,13 +257,15 @@ export class PerformerService {
       isFollowed = following;
       isSubscribed = (subscription && moment().isBefore(subscription.expiredAt)) || false;
     }
-    const [schoolInfo, sportInfo, teams, stripeInfo, boosterGroup, virtualTeamMember] = await Promise.all([
+    const [schoolInfo, sportInfo, teams, stripeInfo, boosterGroup, virtualTeamMember, avatarFile, coverFile] = await Promise.all([
       this.findSchoolById(model.education),
       this.findSportBySlug(model.sport),
       this.teamService.findByAthleteId(model._id),
       this.stripeService.getAccountPublicInfo(model._id),
       this.boosterGroupService.findBySourceId(model._id),
-      this.teamService.findOne({ creatorId: user?._id?.toString(), virtualMemberIds: model._id })
+      this.teamService.findOne({ creatorId: user?._id?.toString(), virtualMemberIds: model._id }),
+      this.fileService.findById(dto.avatarId),
+      this.fileService.findById(dto.coverId)
     ]);
     const teamArray = teams.map((t) => {
       const team = new TeamDto(t);
@@ -278,7 +280,9 @@ export class PerformerService {
     dto.isSubscribed = !!isSubscribed;
     dto.isBookMarked = !!isBookMarked;
     dto.isFollowed = !!isFollowed;
-    dto.hasInvitedUsers = !!boosterGroup;
+    dto.hasInvitedUsers = !!boosterGroup?.boosterIds?.length
+      || !!boosterGroup?.pendingBoosterIds?.length
+      || !!boosterGroup?.virtualBoosterIds?.length;
     if (virtualTeamMember) {
       dto.isVirtualMemberOfTeam = !!virtualTeamMember;
     }
@@ -292,6 +296,9 @@ export class PerformerService {
       dto.welcomeVideoPath = welcomeVideo ? welcomeVideo.getUrl() : '';
       dto.welcomeVideoPath && await this.performerModel.updateOne({ _id: model._id }, { welcomeVideoPath: dto.welcomeVideoPath });
     }
+    // Athlete uploaded the avatar and cover himself, not the coach. Coach has photo upload feature for virtual athlete
+    dto.isUploadedAvatar = avatarFile?.createdBy?.toString() === dto._id.toString();
+    dto.isUploadedCover = coverFile?.createdBy?.toString() === dto._id.toString();
     await this.increaseViewStats(dto._id);
     return dto;
   }
@@ -1396,6 +1403,10 @@ export class PerformerService {
       updateFields.teamIds = [...(performer.teamIds || []), teamId];
       await this.teamService.updateOne({ _id: teamId }, { $addToSet: { memberIds: performer._id }, $pull: { virtualMemberIds: performer._id } });
     }
+    // else {
+    //   // If the performer registers by himself without a team invitation, remove him from virtualMemberIds.
+    //   await this.teamService.updateMany({}, { $pull: { virtualMemberIds: performer._id } });
+    // }
 
     merge(performer, updateFields);
     await performer.save();

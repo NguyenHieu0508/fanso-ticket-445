@@ -21,7 +21,8 @@ function ProfileCompletionBox({ performer }: Props) {
   useEffect(() => {
     setLoading(true);
     const completedSteps = [];
-    if (performer.avatar && performer.cover) completedSteps.push('editedProfile');
+    // Athlete uploaded the avatar and cover himself, not the coach. Coach has photo upload feature for virtual athlete
+    if (performer.isUploadedAvatar && performer.isUploadedCover) completedSteps.push('editedProfile');
     if (performer.hasInvitedUsers) completedSteps.push('hasInvitedUsers');
     if (performer.verifyDocumentStatus === 'verified') completedSteps.push('verifiedStripeDocument');
     if (performer.isViaTeam) {
@@ -37,7 +38,7 @@ function ProfileCompletionBox({ performer }: Props) {
 
   return (
     <div className={styles['performer-completion-box']}>
-      {(completeTeamSteps.length > 0 && visible) && <Button className={styles.hideButton} onClick={() => setVisible(false)}>Hide</Button> }
+      {(completeTeamSteps.length > 0 && visible) && <Button className={styles.hideButton} onClick={() => setVisible(false)}>Hide</Button>}
       <div className={styles.title}>Complete your profile </div>
       <div className={styles.subtitle}>
         (
@@ -79,26 +80,26 @@ function ProfileCompletionBox({ performer }: Props) {
             <CloseCircleTwoTone twoToneColor="#ff4d4f" />
           )}
         </div>
-        { !performer.isViaTeam && (
-        <div className={classNames(styles.text, {
-          [styles.active]: completeTeamSteps.includes('verifiedStripeDocument')
-        })}
-        >
-          Stripe
-          {' '}
-          <Link href={{
-            pathname: '/athlete/account',
-            query: { tab: 'verification' }
-          }}
+        {!performer.isViaTeam && (
+          <div className={classNames(styles.text, {
+            [styles.active]: completeTeamSteps.includes('verifiedStripeDocument')
+          })}
           >
-            Auth
-          </Link>
-          <br />
-          <Text className={styles['sub-text']}>
-            Verify your identity with Stripe to unlock payouts and activate your Booster earnings
-          </Text>
-        </div>
-        ) }
+            Stripe
+            {' '}
+            <Link href={{
+              pathname: '/athlete/account',
+              query: { tab: 'verification' }
+            }}
+            >
+              Auth
+            </Link>
+            <br />
+            <Text className={styles['sub-text']}>
+              Verify your identity with Stripe to unlock payouts and activate your Booster earnings
+            </Text>
+          </div>
+        )}
       </div>
       <div className={styles.item}>
         <div className={styles.icon}>

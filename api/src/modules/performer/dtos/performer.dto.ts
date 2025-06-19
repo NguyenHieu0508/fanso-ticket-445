@@ -312,6 +312,10 @@ export class PerformerDto {
 
   parent2Email: string;
 
+  isUploadedAvatar: boolean;
+
+  isUploadedCover: boolean;
+
   constructor(data: Partial<any>) {
     Object.assign(
       this,
@@ -440,7 +444,9 @@ export class PerformerDto {
         'hasInvitedUsers',
         'isVirtualMemberOfTeam',
         'parent1Email',
-        'parent2Email'
+        'parent2Email',
+        'isUploadedAvatar',
+        'isUploadedCover'
       ])
     );
   }
@@ -721,7 +727,9 @@ export class PerformerDto {
       receiveSuperSupport: this.receiveSuperSupport,
       hasInvitedUsers: this.hasInvitedUsers,
       isViaTeam: this.isViaTeam,
-      isVirtualMemberOfTeam: this.isVirtualMemberOfTeam
+      isVirtualMemberOfTeam: this.isVirtualMemberOfTeam,
+      isUploadedAvatar: this.isUploadedAvatar,
+      isUploadedCover: this.isUploadedCover
     } as any;
   }
 }
