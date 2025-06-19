@@ -314,6 +314,10 @@ export class PerformerDto {
 
   canPostContentWithoutVerify : boolean;
 
+  isUploadedAvatar: boolean;
+
+  isUploadedCover: boolean;
+
   constructor(data: Partial<any>) {
     Object.assign(
       this,
@@ -443,7 +447,9 @@ export class PerformerDto {
         'isVirtualMemberOfTeam',
         'parent1Email',
         'parent2Email',
-        'canPostContentWithoutVerify'
+        'canPostContentWithoutVerify',
+        'isUploadedAvatar',
+        'isUploadedCover'
       ])
     );
   }
@@ -725,7 +731,9 @@ export class PerformerDto {
       receiveSuperSupport: this.receiveSuperSupport,
       hasInvitedUsers: this.hasInvitedUsers,
       isViaTeam: this.isViaTeam,
-      isVirtualMemberOfTeam: this.isVirtualMemberOfTeam
+      isVirtualMemberOfTeam: this.isVirtualMemberOfTeam,
+      isUploadedAvatar: this.isUploadedAvatar,
+      isUploadedCover: this.isUploadedCover
     } as any;
   }
 }

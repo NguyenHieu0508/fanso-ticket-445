@@ -21,7 +21,8 @@ function ProfileCompletionBox({ performer }: Props) {
   useEffect(() => {
     setLoading(true);
     const completedSteps = [];
-    if (performer.avatar && performer.cover && performer.bio) completedSteps.push('editedProfile');
+    // Athlete uploaded the avatar and cover himself, not the coach. Coach has photo upload feature for virtual athlete
+    if (performer.isUploadedAvatar && performer.isUploadedCover && performer.bio) completedSteps.push('editedProfile');
     if (performer.hasInvitedUsers) completedSteps.push('hasInvitedUsers');
     if (performer.verifyDocumentStatus === 'verified') completedSteps.push('verifiedStripeDocument');
     if (performer.stats.totalFeeds) completedSteps.push('hasPost');
@@ -37,7 +38,7 @@ function ProfileCompletionBox({ performer }: Props) {
 
   return (
     <div className={styles['performer-completion-box']}>
-      {(completeTeamSteps.length > 0 && visible) && <Button className={styles.hideButton} onClick={() => setVisible(false)}>Hide</Button> }
+      {(completeTeamSteps.length > 0 && visible) && <Button className={styles.hideButton} onClick={() => setVisible(false)}>Hide</Button>}
       <div className={styles.title}>Complete your profile </div>
       <div className={styles.subtitle}>
         (

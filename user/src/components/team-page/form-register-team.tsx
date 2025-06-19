@@ -56,8 +56,8 @@ interface IProps {
   // team has been created by  Booster Team Invite tool
   pendingTeam: ITeam;
   teamInvitation: any;
-  accountAction : string;
-  accountType : string;
+  accountAction: string;
+  accountType: string;
 }
 
 const educationOptions = [
@@ -206,6 +206,10 @@ function FormRegisterTeam({
         setEducationTabValue(value);
         setEducationTabName(educationOptions.filter((s) => s.value === value)[0].label);
         setSelectedSchool(value);
+        if (value === 'High School') {
+          registerFormRef.setFieldValue('country', teamFormRef.getFieldValue('schoolCountry'));
+          registerFormRef.setFieldValue('state', teamFormRef.getFieldValue('schoolState'));
+        }
         break;
       case 'sport':
         setTeamType(value);
@@ -830,6 +834,7 @@ function FormRegisterTeam({
                               showSearch
                               optionFilterProp="label"
                               onChange={(val: string) => handleGetStates(val, 'user')}
+                              disabled={selectedSchool === 'High School' && teamFormRef.getFieldValue('schoolCountry')}
                             >
                               {COUNTRIES.map((c) => (
                                 <Option value={c.code} key={c.code} label={c.name}>

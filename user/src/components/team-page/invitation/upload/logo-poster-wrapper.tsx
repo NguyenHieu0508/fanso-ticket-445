@@ -51,14 +51,14 @@ export default function LogoAndCoverWrapper({ getAvatarFile, getPosterFile, isRe
             isResetPhoto={isResetPhoto}
           />
         </div>
-        <div className={style['m-user-name']}>
+        {/* <div className={style['m-user-name']}>
           <div className={style.username}>
             @n/a
           </div>
           <div className={style.name}>
             N/A
           </div>
-        </div>
+        </div> */}
       </div>
     </div>
   );

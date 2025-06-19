@@ -95,6 +95,10 @@ export class TeamService {
     return this.TeamModel.updateOne(query, params, options);
   }
 
+  public async updateMany(query: any, params: any, options = {}) {
+    return this.TeamModel.updateMany(query, params, options);
+  }
+
   public async findByAthleteId(athleteId: string | Types.ObjectId) {
     const data = await this.TeamModel.find({
       $or: [
