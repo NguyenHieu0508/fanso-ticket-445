@@ -22,7 +22,7 @@ function CreatePost() {
   const [type, setType] = useState('');
 
   useEffect(() => {
-    if (!user || !user.verifiedDocument) {
+    if (!user || (!user.verifiedDocument && !user.canPostContentWithoutVerify)) {
       message.warning('Your ID documents are not verified yet! You could not post any content right now.');
       router.back();
     }

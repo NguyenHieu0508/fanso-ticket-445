@@ -8,6 +8,7 @@ export class TeamRole extends Document {
   })
     teamId: Types.ObjectId;
 
+  // athleteId
   @Prop({
     type: Types.ObjectId, ref: 'Performer', default: null, index: true
   })

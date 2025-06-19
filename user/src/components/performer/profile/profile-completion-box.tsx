@@ -16,17 +16,17 @@ function ProfileCompletionBox({ performer }: Props) {
   const [visible, setVisible] = useState(true);
   const [loading, setLoading] = useState(true);
   const [completeTeamSteps, setCompleteTeamSteps] = useState([]);
-  const [profileCompletionSteps, setProfileCompletionSteps] = useState(3);
+  const [profileCompletionSteps, setProfileCompletionSteps] = useState(4);
 
   useEffect(() => {
     setLoading(true);
     const completedSteps = [];
-    if (performer.avatar && performer.cover) completedSteps.push('editedProfile');
+    if (performer.avatar && performer.cover && performer.bio) completedSteps.push('editedProfile');
     if (performer.hasInvitedUsers) completedSteps.push('hasInvitedUsers');
     if (performer.verifyDocumentStatus === 'verified') completedSteps.push('verifiedStripeDocument');
+    if (performer.stats.totalFeeds) completedSteps.push('hasPost');
     if (performer.isViaTeam) {
-      setProfileCompletionSteps(2);
-      completedSteps.push('verifiedViaTeam');
+      setProfileCompletionSteps(3);
     }
 
     setCompleteTeamSteps(completedSteps);
@@ -66,11 +66,11 @@ function ProfileCompletionBox({ performer }: Props) {
           your page
           <br />
           <Text className={styles['sub-text']}>
-            Add avatar and cover image
+            Add your profile photo, bio and banner image.
           </Text>
         </div>
       </div>
-
+      {!performer.isViaTeam && (
       <div className={styles.item}>
         <div className={styles.icon}>
           {completeTeamSteps.includes('verifiedStripeDocument') ? (
@@ -79,7 +79,6 @@ function ProfileCompletionBox({ performer }: Props) {
             <CloseCircleTwoTone twoToneColor="#ff4d4f" />
           )}
         </div>
-        { !performer.isViaTeam && (
         <div className={classNames(styles.text, {
           [styles.active]: completeTeamSteps.includes('verifiedStripeDocument')
         })}
@@ -95,10 +94,33 @@ function ProfileCompletionBox({ performer }: Props) {
           </Link>
           <br />
           <Text className={styles['sub-text']}>
-            Verify your identity with Stripe to unlock payouts and activate your Booster earnings
+            Verify your identity with Stripe to unlock payouts and activate your Booster earnings.
           </Text>
         </div>
-        ) }
+      </div>
+      ) }
+      <div className={styles.item}>
+        <div className={styles.icon}>
+          {completeTeamSteps.includes('hasPost') ? (
+            <CheckCircleTwoTone twoToneColor="#52c41a" />
+          ) : (
+            <CloseCircleTwoTone twoToneColor="#ff4d4f" />
+          )}
+        </div>
+        <div className={classNames(styles.text, {
+          [styles.active]: completeTeamSteps.includes('hasPost')
+        })}
+        >
+          Make your first
+          <Link href="/athlete/my-post">
+            {' '}
+            Post
+          </Link>
+          <br />
+          <Text className={styles['sub-text']}>
+            Your supporters will love an action shot.
+          </Text>
+        </div>
       </div>
       <div className={styles.item}>
         <div className={styles.icon}>
@@ -123,7 +145,6 @@ function ProfileCompletionBox({ performer }: Props) {
           </Text>
         </div>
       </div>
-
     </div>
   );
 }

@@ -312,6 +312,8 @@ export class PerformerDto {
 
   parent2Email: string;
 
+  canPostContentWithoutVerify : boolean;
+
   constructor(data: Partial<any>) {
     Object.assign(
       this,
@@ -440,7 +442,8 @@ export class PerformerDto {
         'hasInvitedUsers',
         'isVirtualMemberOfTeam',
         'parent1Email',
-        'parent2Email'
+        'parent2Email',
+        'canPostContentWithoutVerify'
       ])
     );
   }
@@ -565,6 +568,7 @@ export class PerformerDto {
       hasInvitedUsers: this.hasInvitedUsers,
       parent1Email: this.parent1Email,
       parent2Email: this.parent2Email,
+      canPostContentWithoutVerify: this.canPostContentWithoutVerify,
       createdAt: this.createdAt,
       updatedAt: this.updatedAt
     };

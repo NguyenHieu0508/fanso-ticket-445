@@ -348,7 +348,9 @@ export class PerformerService {
       stripeInfo,
       otherSchool,
       teams,
-      boosterGroup
+      boosterGroup,
+      isCoach,
+      invitedByCoach
     ] = await Promise.all([
       this.paymentGatewaySettingModel.findOne({ performerId: id, key: 'paypal' }),
       this.performerBlockService.findOneBlockCountriesByQuery({ sourceId: id }),
@@ -364,7 +366,9 @@ export class PerformerService {
           { memberIds: performer._id }
         ]
       }),
-      this.otherSchoolModel.findOne({ objectId: performer._id })
+      this.otherSchoolModel.findOne({ objectId: performer._id }),
+      this.teamService.checkIsCoach(performer._id),
+      this.teamService.checkInvitedByCoach(performer._id)
     ]);
 
     // TODO - update kernel for file dto
@@ -407,6 +411,7 @@ export class PerformerService {
     }
     dto.teams = teams;
     dto.hasInvitedUsers = !!boosterGroup;
+    dto.canPostContentWithoutVerify = isCoach || invitedByCoach;
     return dto;
   }
 

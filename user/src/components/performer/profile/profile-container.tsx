@@ -40,7 +40,6 @@ import analytics from '@lib/analytics';
 import { boosterGroupService } from '@services/booster-group.service';
 import style from './profile-container.module.scss';
 import LiveButton from '../buttons/live-button';
-import ProfileCompletionBox from './profile-completion-box';
 
 const ConfirmSubscriptionPerformerForm = dynamic(() => import('../common/select-subscription'), { ssr: false, loading: () => <LoadingGridItems active limit={12} /> });
 const PostTab = dynamic(() => import('./contents-tabs/post-tab'));
@@ -52,6 +51,7 @@ const ModalWelcomeVideo = dynamic(() => import('./modal-welcome-video'), { ssr: 
 const UnlockContent = dynamic(() => import('@components/post/unlock-content'), { ssr: false, loading: () => <LoadingGridItems active limit={12} /> });
 const SupportBox = dynamic(() => import('../buttons/support-box'));
 const TeamSupportBox = dynamic(() => import('@components/team-page/support-box'), { ssr: false });
+const ProfileCompletionBox = dynamic(() => import('./profile-completion-box'));
 
 type IProps = {
   performer: IPerformer;

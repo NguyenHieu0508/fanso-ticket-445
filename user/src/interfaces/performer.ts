@@ -161,6 +161,8 @@ export interface IPerformer {
   hasInvitedUsers: boolean;
 
   isVirtualMemberOfTeam: boolean;
+
+  canPostContentWithoutVerify: boolean;
 }
 
 export interface IBanking {

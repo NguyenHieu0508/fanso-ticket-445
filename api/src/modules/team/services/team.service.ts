@@ -695,4 +695,43 @@ export class TeamService {
     }
     return this.performerService.updateCover(performerId, file);
   }
+
+  public async checkIsCoach(sourceId : string | Types.ObjectId): Promise <boolean> {
+    const hasRoleCoach = await this.TeamRoleModel.findOne({
+      userId: sourceId,
+      role: 'coach'
+    }).lean();
+    return !!hasRoleCoach;
+  }
+
+  public async checkInvitedByCoach(sourceId : string | Types.ObjectId): Promise <boolean> {
+    const invitedByCoach = await this.referralModel.aggregate([
+      {
+        $match: {
+          userId: sourceId,
+          status: 'completed'
+        }
+      },
+      {
+        $lookup: {
+          from: 'teamroles',
+          localField: 'sponsorId',
+          foreignField: 'userId',
+          as: 'sponsorRoles'
+        }
+      },
+      {
+        $unwind: '$sponsorRoles'
+      },
+      {
+        $match: {
+          'sponsorRoles.role': 'coach'
+        }
+      },
+      {
+        $limit: 1
+      }
+    ]);
+    return invitedByCoach.length > 0;
+  }
 }

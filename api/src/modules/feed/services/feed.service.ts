@@ -212,7 +212,10 @@ export class FeedService {
     const fromSourceId = user.roles && user.roles.includes('admin') && payload.fromSourceId ? payload.fromSourceId : user._id;
     const performer = await this.performerService.findById(fromSourceId);
     if (!performer) throw new EntityNotFoundException();
-    if (!performer.verifiedDocument) {
+    const checkIsCoach = await this.teamService.checkIsCoach(fromSourceId);
+    const checkInvitedByCoach = await this.teamService.checkInvitedByCoach(fromSourceId);
+
+    if (!performer.verifiedDocument && !checkIsCoach && !checkInvitedByCoach) {
       throw new HttpException('This creator hasn\'t verified document with Stripe yet!', 404);
     }
     const data = { ...payload } as any;
