@@ -376,11 +376,11 @@ function FormTeamInvitation() {
             <Input placeholder="Phone" />
           </Form.Item>
         </Col>
-        <Col span={12}>
+        {/* <Col span={12}>
           <Form.Item name="country">
             <Input placeholder="Country" autoCapitalize="words" />
           </Form.Item>
-        </Col>
+        </Col> */}
         <Col span={24}>
           <Form.Item name="message">
             <TextArea placeholder="Personalized Message" rows={5} autoCapitalize="words" />
