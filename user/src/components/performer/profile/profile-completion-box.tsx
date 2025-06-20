@@ -135,14 +135,14 @@ function ProfileCompletionBox({ performer }: Props) {
           [styles.active]: completeTeamSteps.includes('hasInvitedUsers')
         })}
         >
-          Add your
+          Add 
           <Link href="/athlete/my-booster-group">
             {' '}
-            Booster
+            boosters!
           </Link>
           <br />
           <Text className={styles['sub-text']}>
-            You can invite Boosters to support and engage with your journey.
+            You can invite family, friends, and fans to support and engage with your journey.
           </Text>
         </div>
       </div>
