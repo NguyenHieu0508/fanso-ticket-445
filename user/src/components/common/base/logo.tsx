@@ -13,7 +13,16 @@ function Logo({ isLoginRedirect }: P) {
   const { theme } = useTheme();
   const { darkmodeLogo, logo, siteName }: IUIConfig = useSelector((state: any) => state.ui);
   return (
-    <Link href={isLoginRedirect ? '/auth/login' : '/'}>
+    <Link
+      href={isLoginRedirect ? '/auth/login' : '/'}
+      onClick={(e) => {
+        // to handle reverse proxy
+        if (!isLoginRedirect) {
+          e.preventDefault();
+          window.location.href = '/';
+        }
+      }}
+    >
       {logo ? (
         <Image
           alt="logo"
