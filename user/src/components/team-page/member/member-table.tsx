@@ -18,6 +18,7 @@ import { ITeam } from '@interfaces/team';
 import { performerService } from '@services/performer.service';
 import { uniq } from 'lodash';
 import Link from 'next/link';
+import { formatUSPhoneDotStyle } from '@lib/string';
 import style from './member-table.module.scss';
 
 const { Text } = Typography;
@@ -109,6 +110,8 @@ function EditableCell({
                 return <Tag color="green">Accepted</Tag>;
               }
               return <Tag color="orange">Waiting</Tag>;
+            case 'phone':
+              return <>{formatUSPhoneDotStyle(record[dataIndex])}</>;
             default:
               return record[dataIndex];
           }

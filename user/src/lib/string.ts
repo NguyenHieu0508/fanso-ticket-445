@@ -169,3 +169,17 @@ export const copyLink = (link: string) => {
   }
   message.success('Copied to clipboard');
 };
+
+export const formatUSPhoneDotStyle = (phone: string) => {
+  if (!phone) {
+    return '';
+  }
+  const digits = phone.replace(/\D/g, '');
+  const cleaned = digits.startsWith('1') && digits.length === 11
+    ? digits.slice(1)
+    : digits;
+  if (cleaned.length !== 10) {
+    return phone;
+  }
+  return `${cleaned.slice(0, 3)}.${cleaned.slice(3, 6)}.${cleaned.slice(6)}`;
+};
