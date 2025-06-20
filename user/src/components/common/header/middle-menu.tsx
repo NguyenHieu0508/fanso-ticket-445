@@ -73,7 +73,15 @@ export function MiddleMenu({ currentUser }: IProps & PropsFromRedux) {
           {currentUser._id && (
             <>
               <li className={classNames({ [style.active]: router.pathname === '/home' })}>
-                <a href="/" style={{ display: 'inline-block' }}>
+                <a
+                  href="/"
+                  style={{ display: 'inline-block' }}
+                  onClick={(e) => {
+                    // to handle reverse proxy
+                    e.preventDefault();
+                    window.location.href = '/';
+                  }}
+                >
                   <img src="/booster-logo.png" className={style.homeImg} alt="booster-logo" />
                 </a>
               </li>
