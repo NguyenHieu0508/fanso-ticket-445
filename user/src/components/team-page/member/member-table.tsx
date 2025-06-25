@@ -19,6 +19,10 @@ import { performerService } from '@services/performer.service';
 import { uniq } from 'lodash';
 import Link from 'next/link';
 import { formatUSPhoneDotStyle } from '@lib/string';
+import { CSVBoxButton } from '@csvbox/react';
+import { useSelector } from 'react-redux';
+import { IUser } from '@interfaces/user';
+import { ISettings } from '@interfaces/setting';
 import style from './member-table.module.scss';
 
 const { Text } = Typography;
@@ -125,6 +129,8 @@ interface Props {
 }
 
 export default function MemberList({ team }: Props) {
+  const currentUser: IUser = useSelector((state: any) => state.user.current);
+  const { csvboxLicenseKey }: ISettings = useSelector((state: any) => state.settings);
   const [rosterData, setRosterData] = useState([{
     key: '1', _id: '', name: '', email: '', phone: '', class: '', jersey: '', position: '', isNew: false
   }]);
@@ -196,7 +202,7 @@ export default function MemberList({ team }: Props) {
       const newData = prevData.map((item) => (item.key === key ? { ...item, [dataIndex]: value } : item));
       const lastRow = newData[newData.length - 1];
       const requiredFields = memberType === 'Staff' ? ['teamRole', 'name', 'email'] : ['firstName', 'lastName', 'email'];
-      // auto add new row if filled required filelds
+      // auto add new row if filled required fields
       const isLastRowFilled = requiredFields.every((field) => lastRow[field]?.trim());
       if (isLastRowFilled) {
         const newRow = Object.fromEntries(Object.keys(lastRow).map((data) => [data, '']));
@@ -404,9 +410,25 @@ export default function MemberList({ team }: Props) {
         <div className="text-center">
           <Space direction="vertical">
             <Text type="secondary">Athletes will be part of the team upon accepting the invitation</Text>
-            <Button type="primary" onClick={handleAddRoster} disabled={(fetching || submittingRoster)}>
-              Send Invitation
-            </Button>
+            <div className={style['submit-wrapper']}>
+              <CSVBoxButton
+                licenseKey={csvboxLicenseKey}
+                user={{
+                  user_id: currentUser._id,
+                  team_id: team._id
+                }}
+                onImport={(result, data) => {
+                  if (result) {
+                    getTeamRoster();
+                    message.success('File upload successful, it may take a few minutes for the data to update!');
+                  }
+                }}
+                render={(launch, isLoading) => <Button disabled={isLoading} onClick={launch}>Upload CSV/XLS</Button>}
+              />
+              <Button type="primary" onClick={handleAddRoster} disabled={(fetching || submittingRoster)}>
+                Send Invitation
+              </Button>
+            </div>
           </Space>
         </div>
         {(fetching || submittingStaff || submittingRoster) && <div className="text-center"><Spin /></div>}

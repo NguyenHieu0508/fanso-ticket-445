@@ -700,7 +700,7 @@ export class TeamService {
     return this.performerService.updateCover(performerId, file);
   }
 
-  public async checkIsCoach(sourceId : string | Types.ObjectId): Promise <boolean> {
+  public async checkIsCoach(sourceId: string | Types.ObjectId): Promise<boolean> {
     const hasRoleCoach = await this.TeamRoleModel.findOne({
       userId: sourceId,
       role: 'coach'
@@ -708,7 +708,7 @@ export class TeamService {
     return !!hasRoleCoach;
   }
 
-  public async checkInvitedByCoach(sourceId : string | Types.ObjectId): Promise <boolean> {
+  public async checkInvitedByCoach(sourceId: string | Types.ObjectId): Promise<boolean> {
     const invitedByCoach = await this.referralModel.aggregate([
       {
         $match: {
@@ -737,5 +737,84 @@ export class TeamService {
       }
     ]);
     return invitedByCoach.length > 0;
+  }
+
+  public async csvboxCallhook(payload: Record<string, string>[]) {
+    if (!payload?.length) return;
+    await payload.reduce(async (lp, csv: any) => {
+      await lp;
+      const rowData = csv.row_data;
+      const userExisted = await this.userService.checkExistedEmailorUsername(rowData);
+      if (userExisted) return;
+      const teamId = toObjectId(csv.custom_fields.team_id);
+      const team = await this.findOne({ _id: teamId, creatorId: csv.custom_fields.user_id });
+      if (!team) return;
+      const managerId = toObjectId(csv.custom_fields.user_id);
+      const performerExisted = await this.performerService.findOne({ email: rowData.email });
+      if (performerExisted && !performerExisted.isVirtualPerformer) {
+        // performer already exists
+        await this.TeamModel.updateOne(
+          { _id: teamId },
+          { $addToSet: { pendingMemberIds: performerExisted._id } }
+        );
+        const existedInTeam = await this.checkTeamExistPerformer(teamId, performerExisted._id);
+        if (!existedInTeam) {
+          await this.queueEventService.publish(
+            INVITE_JOIN_TEAM_CHANNEL,
+            {
+              channel: INVITE_JOIN_TEAM_CHANNEL,
+              eventName: TEAM_EVENT.INVITE_JOIN_TEAM,
+              data: {
+                performerIds: [performerExisted._id],
+                managerId,
+                teamId
+              }
+            }
+          );
+        }
+      } else {
+        // performer does not exist, add new
+        const existedEmail = await this.performerService.checkExistedEmailorUsername(rowData);
+        if (existedEmail) return;
+        const newPerformerPayload = {
+          ...rowData,
+          email: rowData.email.toLowerCase(),
+          name: !rowData.name ? [rowData.firstName || '', rowData.lastName || ''].join(' ') : rowData.name,
+          isVirtualPerformer: true,
+          status: 'active',
+          sport: team.sport,
+          educationType: team.educationType,
+          education: team.education,
+          schoolCity: team.schoolCity,
+          schoolState: team.schoolState,
+          schoolCountry: team.schoolCountry,
+          country: team.schoolCountry,
+          state: team.schoolState,
+          city: team.schoolCity,
+          createdAt: new Date(),
+          updatedAt: new Date()
+        };
+        const newPerformer = await this.performerService.insertOne(newPerformerPayload);
+        await this.TeamModel.updateOne(
+          { _id: teamId },
+          { $addToSet: { virtualMemberIds: newPerformer._id } }
+        );
+        if (rowData.emailNewUser === 'yes') {
+          await this.queueEventService.publish(
+            TEAM_REFERRAL_CHANNEL,
+            {
+              channel: TEAM_REFERRAL_CHANNEL,
+              eventName: TEAM_EVENT.TEAM_REFERRAL,
+              data: {
+                performerIds: [newPerformer._id],
+                managerId,
+                teamId
+              }
+            }
+          );
+        }
+      }
+      return Promise.resolve();
+    }, Promise.resolve());
   }
 }

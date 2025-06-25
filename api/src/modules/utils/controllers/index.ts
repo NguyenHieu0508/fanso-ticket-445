@@ -6,3 +6,4 @@ export * from './languages.controller';
 export * from './recaptcha.controller';
 export * from './cities.controller';
 export * from './states.controller';
+export * from './utils.controller';
