@@ -575,6 +575,8 @@ export class PerformerDto {
       parent1Email: this.parent1Email,
       parent2Email: this.parent2Email,
       canPostContentWithoutVerify: this.canPostContentWithoutVerify,
+      isUploadedAvatar: this.isUploadedAvatar,
+      isUploadedCover: this.isUploadedCover,
       createdAt: this.createdAt,
       updatedAt: this.updatedAt
     };

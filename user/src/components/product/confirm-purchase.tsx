@@ -134,7 +134,19 @@ export function PurchaseProductForm({
                   <div>
                     Delivery address
                     {' '}
-                    {addresses.length < 10 && <a onClick={() => setNewAddress(true)} aria-hidden><PlusOutlined style={{ fontSize: 22 }} /></a>}
+                    {addresses.length < 10 && (
+                    <a
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          setNewAddress(true);
+                        }
+                      }}
+                      onClick={() => setNewAddress(true)}
+                      aria-hidden
+                    >
+                      <PlusOutlined style={{ fontSize: 22 }} />
+                    </a>
+                    )}
                   </div>
                 )}
               >

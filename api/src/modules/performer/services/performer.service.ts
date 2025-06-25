@@ -357,7 +357,9 @@ export class PerformerService {
       teams,
       boosterGroup,
       isCoach,
-      invitedByCoach
+      invitedByCoach,
+      avatarFile,
+      coverFile
     ] = await Promise.all([
       this.paymentGatewaySettingModel.findOne({ performerId: id, key: 'paypal' }),
       this.performerBlockService.findOneBlockCountriesByQuery({ sourceId: id }),
@@ -375,7 +377,9 @@ export class PerformerService {
       }),
       this.otherSchoolModel.findOne({ objectId: performer._id }),
       this.teamService.checkIsCoach(performer._id),
-      this.teamService.checkInvitedByCoach(performer._id)
+      this.teamService.checkInvitedByCoach(performer._id),
+      this.fileService.findById(performer.avatarId),
+      this.fileService.findById(performer.coverId)
     ]);
 
     // TODO - update kernel for file dto
@@ -419,6 +423,8 @@ export class PerformerService {
     dto.teams = teams;
     dto.hasInvitedUsers = !!boosterGroup;
     dto.canPostContentWithoutVerify = isCoach || invitedByCoach;
+    dto.isUploadedAvatar = avatarFile?.createdBy?.toString() === dto._id.toString();
+    dto.isUploadedCover = coverFile?.createdBy?.toString() === dto._id.toString();
     return dto;
   }
 
@@ -1402,7 +1408,8 @@ export class PerformerService {
       monthlyPrice: monthlyPrice ?? 5,
       monthlySuperPrice: monthlySuperPrice ?? 20,
       yearlyPrice: yearlyPrice ?? 20,
-      isVirtualPerformer: false
+      isVirtualPerformer: false,
+      isViaTeam: true
     };
     if (teamId) {
       updateFields.teamIds = [...(performer.teamIds || []), teamId];

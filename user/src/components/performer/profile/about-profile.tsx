@@ -17,7 +17,7 @@ import style from './about-profile.module.scss';
 type IProps = {
   performer: IPerformer;
   defaultActiveKey?: any;
-  user?: IUser;
+  user?: IPerformer | IUser;
 };
 
 export function AboutPerformer({

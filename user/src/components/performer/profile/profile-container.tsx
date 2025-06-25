@@ -67,7 +67,7 @@ function ProfileContainer({
   performer, previousRoute
 }: IProps) {
   if (!performer) return null;
-  const currentUser = useSelector((state: any) => state.user.current) as IUser;
+  const currentUser = useSelector((state: any) => state.user.current) as IPerformer;
   const settings = useSelector((state: any) => state.settings);
   const { showOrderModal, subscriptionType }: Props = useSelector((state: any) => state.subscription);
   const router = useRouter();
@@ -306,7 +306,7 @@ function ProfileContainer({
               />
             </div>
           )}
-          {currentUser?._id?.toString() === performer?._id?.toString() && <ProfileCompletionBox performer={performer} />}
+          {currentUser?._id?.toString() === performer?._id?.toString() && <ProfileCompletionBox performer={currentUser} />}
 
           <AboutPerformer user={currentUser} defaultActiveKey={['1']} performer={performer} />
           {!currentUser?.isPerformer && !performer.stripeConnected && (
