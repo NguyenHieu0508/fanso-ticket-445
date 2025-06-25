@@ -152,4 +152,19 @@ export class UserDto {
       ...privateInfo
     };
   }
+
+  toPublicResponse() {
+    return {
+      _id: this._id,
+      name: this.name || this.getName(), // TODO - check me
+      avatar: FileDto.getPublicUrl(this.avatarPath),
+      username: this.username,
+      isOnline: this.isOnline,
+      stats: this.stats,
+      isPerformer: false,
+      country: this.country,
+      createdAt: this.createdAt,
+      updatedAt: this.updatedAt
+    };
+  }
 }

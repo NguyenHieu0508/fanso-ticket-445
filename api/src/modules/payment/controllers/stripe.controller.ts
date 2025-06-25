@@ -41,7 +41,7 @@ export class StripeController {
     @CurrentUser() user: UserDto,
     @Body() payload: AuthorizeCardPayload
   ): Promise<DataResponse<any>> {
-    const info = await this.stripeService.authorizeCard(user, payload);
+    const info = await this.stripeService.authoriseCard(user, payload);
     return DataResponse.ok(info);
   }
 

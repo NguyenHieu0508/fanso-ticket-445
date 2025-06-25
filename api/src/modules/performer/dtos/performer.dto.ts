@@ -642,6 +642,11 @@ export class PerformerDto {
     } as any;
   }
 
+  // to do
+  toPublicResponse() {
+    return this.toSearchResponse();
+  }
+
   toPublicDetailsResponse() {
     return {
       _id: this._id,

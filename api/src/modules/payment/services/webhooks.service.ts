@@ -226,15 +226,25 @@ export class WebhooksPaymentService {
     const { type, data } = payload;
     if (type === 'payment_intent.created') return { ok: true };
     const metadata = data?.object?.metadata;
-    const { transactionId, successUrl } = metadata;
-    const invoiceId = data?.object?.invoice || data?.object?.id;
+    const { successUrl } = metadata;
 
-    if (!invoiceId && !transactionId) {
-      throw new HttpException('Missing invoiceId or transactionId', 404);
-    }
+    // if (type === 'payment_intent.created') return { ok: true };
+    const transactionId = data?.object?.metadata?.transactionId || data?.object?.invoice?.metadata?.transactionId;
+    const invoiceId = data?.object?.invoice;
+    let subscriptionId = '';
     let transaction = transactionId && await this.TransactionModel.findOne({ _id: transactionId });
-    if (!transaction) {
-      transaction = invoiceId && await this.TransactionModel.findOne({ invoiceId });
+    if (!transaction && invoiceId) {
+      const invoice = await this.stripeService.retrieveInvoice(invoiceId);
+      subscriptionId = invoice?.subscription as string;
+      const xTransactionId = invoice?.subscription_details?.metadata?.transactionId;
+      transaction = subscriptionId && typeof subscriptionId === 'string' && await this.TransactionModel.findOne({ invoiceId });
+      if (!transaction && xTransactionId) {
+        transaction = await this.TransactionModel.findOne({ _id: xTransactionId });
+      }
+    }
+    // recurring payment intent webhook
+    if (!transaction && subscriptionId) {
+      transaction = await this.TransactionModel.findOne({ subscriptionId });
     }
     if (!transaction) throw new HttpException('Transaction was not found', 404);
 
