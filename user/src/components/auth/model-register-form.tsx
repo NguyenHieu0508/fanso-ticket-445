@@ -304,13 +304,31 @@ function ModelRegisterForm({
       case 'sport':
         setTeamType(value);
         setTeamTabValue(value);
-        setTeamTabName(teamOptions.filter((s) => s.value === value)[0].label);
+        setTeamTabName(teamOptionsConverted.filter((s) => s.value === value)[0].label);
         break;
       default:
         return false;
     }
     return true;
   };
+
+  const teamOptionsConverted = selectedSchool === 'High School' ? teamOptions.map((opt) => {
+    if (opt.label === 'Men\'s') {
+      return { ...opt, label: 'Boy\'s' };
+    } if (opt.label === 'Women\'s') {
+      return { ...opt, label: 'Girl\'s' };
+    }
+    return opt;
+  }) : teamOptions;
+
+  const dataTeamsConverted = selectedSchool === 'High School' ? teams.data.map((team) => {
+    if (team.gender === 'Men\'s') {
+      return { ...team, gender: 'Boy\'s' };
+    } if (team.gender === 'Women\'s') {
+      return { ...team, gender: 'Girl\'s' };
+    }
+    return team;
+  }) : teams.data;
 
   return (
     <div className="main-container">
@@ -473,14 +491,14 @@ function ModelRegisterForm({
                 <Divider>Sport</Divider>
                 <Col span={24} style={{ textAlign: 'center' }}>
                   <Space direction="vertical">
-                    <Radio.Group options={teamOptions} onChange={(val) => radioTabChange(val, 'sport')} value={teamTabValue} name={teamTabName} optionType="button" />
+                    <Radio.Group options={teamOptionsConverted} onChange={(val) => radioTabChange(val, 'sport')} value={teamTabValue} name={teamTabName} optionType="button" />
                     <Form.Item name="sport" rules={[{ required: true }]}>
                       <Select
                         style={{ width: '100%' }}
                         placeholder="Select Sport"
                         onDropdownVisibleChange={(open) => { document.body.style.overflow = open ? 'hidden' : 'auto'; }}
                       >
-                        {teams.data.map((s: any) => (
+                        {dataTeamsConverted.map((s: any) => (
                           <Select.Option key={s._id} value={s.slug}>
                             {s.gender !== 'BOTH' ? `${s.gender} ${s.sport}` : `${s.sport}`}
                           </Select.Option>

@@ -1414,11 +1414,10 @@ export class PerformerService {
     if (teamId) {
       updateFields.teamIds = [...(performer.teamIds || []), teamId];
       await this.teamService.updateOne({ _id: teamId }, { $addToSet: { memberIds: performer._id }, $pull: { virtualMemberIds: performer._id } });
+    } else {
+      // If the performer registers without a team invitation, remove from virtualMemberIds.
+      await this.teamService.updateMany({}, { $pull: { virtualMemberIds: performer._id } });
     }
-    // else {
-    //   // If the performer registers by himself without a team invitation, remove him from virtualMemberIds.
-    //   await this.teamService.updateMany({}, { $pull: { virtualMemberIds: performer._id } });
-    // }
 
     merge(performer, updateFields);
     await performer.save();

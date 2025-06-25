@@ -79,7 +79,7 @@ function EditableCell({
                   value={record[dataIndex]}
                   onChange={(value) => handleSave(record.key, dataIndex, value)}
                   options={classOptions.map((cls) => ({ value: cls.value, label: cls.label }))}
-                  style={{ width: '100%' }}
+                  style={{ minWidth: '115px' }}
                 />
               );
             case 'status':
@@ -261,10 +261,10 @@ export default function MemberList({ team }: Props) {
     { title: 'First Name*', dataIndex: 'firstName' },
     { title: 'Last Name*', dataIndex: 'lastName' },
     { title: 'Email*', dataIndex: 'email' },
-    { title: 'Phone', dataIndex: 'phone' },
+    { title: 'Phone', dataIndex: 'phone', className: 'phone-col' },
     { title: 'Class', dataIndex: 'class' },
-    { title: 'Jersey', dataIndex: 'jersey' },
-    { title: 'Position', dataIndex: 'position' },
+    { title: 'Jersey', dataIndex: 'jersey', className: 'jersey-col' },
+    { title: 'Position', dataIndex: 'position', className: 'position-col' },
     { title: 'Status', dataIndex: 'status' }
   ];
 

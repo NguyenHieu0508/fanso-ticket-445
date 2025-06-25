@@ -206,15 +206,20 @@ function FormRegisterTeam({
         setEducationTabValue(value);
         setEducationTabName(educationOptions.filter((s) => s.value === value)[0].label);
         setSelectedSchool(value);
+        // eslint-disable-next-line no-case-declarations
+        const teamName = teamFormRef.getFieldValue('name');
         if (value === 'High School') {
           registerFormRef.setFieldValue('country', teamFormRef.getFieldValue('schoolCountry'));
           registerFormRef.setFieldValue('state', teamFormRef.getFieldValue('schoolState'));
+          teamFormRef.setFieldValue('name', (teamName || '').replace("Men's", "Boy's").replace("Women's", "Girl's"));
+        } else {
+          teamFormRef.setFieldValue('name', (teamName || '').replace("Boy's", "Men's").replace("Girl's", "Women's"));
         }
         break;
       case 'sport':
         setTeamType(value);
         setTeamTabValue(value);
-        setTeamTabName(teamOptions.filter((s) => s.value === value)[0].label);
+        setTeamTabName(teamOptionsConverted.filter((s) => s.value === value)[0].label);
         break;
       default:
         return false;
@@ -420,10 +425,31 @@ function FormRegisterTeam({
   const handleChangeSchoolName = (e) => {
     setSelectedCollege({ displayName: e.target.value });
     if (!isEnterTeamInfo) {
-      setFormVal('name', `${e.target.value} ${selectedSport?.children || ''}`);
+      const sportName = selectedSchool === 'High School'
+        ? (selectedSport?.children || '').replace("Men's", "Boy's").replace("Women's", "Girl's")
+        : (selectedSport?.children || '').replace("Boy's", "Men's").replace("Girl's", "Women's");
+      setFormVal('name', `${e.target.value} ${sportName}`);
       setFormVal('slug', stripSpecialChars(teamFormRef.getFieldValue('name')));
     }
   };
+
+  const teamOptionsConverted = selectedSchool === 'High School' ? teamOptions.map((opt) => {
+    if (opt.label === 'Men\'s') {
+      return { ...opt, label: 'Boy\'s' };
+    } if (opt.label === 'Women\'s') {
+      return { ...opt, label: 'Girl\'s' };
+    }
+    return opt;
+  }) : teamOptions;
+
+  const dataTeamsConverted = selectedSchool === 'High School' ? teams.data.map((team) => {
+    if (team.gender === 'Men\'s') {
+      return { ...team, gender: 'Boy\'s' };
+    } if (team.gender === 'Women\'s') {
+      return { ...team, gender: 'Girl\'s' };
+    }
+    return team;
+  }) : teams.data;
 
   return (
     <Form
@@ -570,7 +596,7 @@ function FormRegisterTeam({
         <Divider>Sport</Divider>
         <Col span={24} style={{ textAlign: 'center' }}>
           <Space direction="vertical">
-            <Radio.Group options={teamOptions} onChange={(val) => radioTabChange(val, 'sport')} value={teamTabValue} name={teamTabName} optionType="button" />
+            <Radio.Group options={teamOptionsConverted} onChange={(val) => radioTabChange(val, 'sport')} value={teamTabValue} name={teamTabName} optionType="button" />
             <Form.Item name="sport" rules={[{ required: true }]}>
               <Select
                 style={{ width: '100%' }}
@@ -578,7 +604,7 @@ function FormRegisterTeam({
                 onChange={(value, option) => handleSelectSport(option)}
                 onDropdownVisibleChange={(open) => { document.body.style.overflow = open ? 'hidden' : 'auto'; }}
               >
-                {teams.data.map((s: any) => (
+                {dataTeamsConverted.map((s: any) => (
                   <Select.Option key={s._id} value={s.slug}>
                     {s.gender !== 'BOTH' ? `${s.gender} ${s.sport}` : `${s.sport}`}
                   </Select.Option>
