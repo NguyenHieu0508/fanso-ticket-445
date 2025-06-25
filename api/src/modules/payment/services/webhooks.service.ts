@@ -189,6 +189,33 @@ export class WebhooksPaymentService {
     });
   }
 
+  // public async stripeInvoiceWebhook(payload: Record<string, any>) {
+  //   const { data, type } = payload;
+  //   if (type !== 'invoice.finalized') return { ok: true };
+
+  //   const invoiceId = data?.object?.id;
+  //   const invoice = await this.stripeService.retrieveInvoice(invoiceId);
+  //   if (!invoice || !invoice.payment_intent) return { ok: false };
+  //   const paymentIntent = await this.stripeService.retrievePaymentIntent(invoice.payment_intent as string);
+  //   if (!paymentIntent) return { ok: false };
+  //   const transactionId = data?.object?.parent?.subscription_details?.metadata?.transactionId;
+  //   const subscriptionId = data?.object?.parent?.subscription_details?.subscription;
+  //   let transaction = transactionId && await this.PaymentTransactionModel.findOne({ _id: transactionId });
+  //   if (!transaction && invoiceId) {
+  //     transaction = await this.PaymentTransactionModel.findOne({ invoiceId });
+  //   }
+  //   if (!transaction && subscriptionId) {
+  //     transaction = await this.PaymentTransactionModel.findOne({ subscriptionId });
+  //   }
+  //   if (!transaction) return { success: false };
+  //   transaction.stripeClientSecret = paymentIntent.client_secret;
+  //   if (transaction.stripeClientSecret && transaction.status !== 'success') {
+  //     await this.socketUserService.emitToUsers(transaction.sourceId, 'stripe_confirm_payment', PaymentTransactionDto.fromModel(transaction));
+  //   }
+  //   await transaction.save();
+  //   return { success: true };
+  // }
+
   public async stripeSubscriptionWebhook(payload: Record<string, any>) {
     const { data, type } = payload;
     if (type.includes('customer.subscription.created')) return { success: true };
@@ -228,23 +255,21 @@ export class WebhooksPaymentService {
     const metadata = data?.object?.metadata;
     const { successUrl } = metadata;
 
+    const paymentIntentId = data?.object.id;
+    const paymentIntent = await this.stripeService.retrievePaymentIntent(paymentIntentId);
+    const invoiceId = paymentIntent.invoice;
+    const invoice = typeof invoiceId === 'string' && await this.stripeService.retrieveInvoice(invoiceId);
+    const subscriptionId = invoice?.subscription;
+
     // if (type === 'payment_intent.created') return { ok: true };
-    const transactionId = data?.object?.metadata?.transactionId || data?.object?.invoice?.metadata?.transactionId;
-    const invoiceId = data?.object?.invoice;
-    let subscriptionId = '';
+    const transactionId = data?.object?.metadata?.transactionId || data?.object?.invoice?.metadata?.transactionId || invoice?.subscription_details?.metadata?.transactionId;
+
     let transaction = transactionId && await this.TransactionModel.findOne({ _id: transactionId });
-    if (!transaction && invoiceId) {
-      const invoice = await this.stripeService.retrieveInvoice(invoiceId);
-      subscriptionId = invoice?.subscription as string;
-      const xTransactionId = invoice?.subscription_details?.metadata?.transactionId;
-      transaction = subscriptionId && typeof subscriptionId === 'string' && await this.TransactionModel.findOne({ invoiceId });
-      if (!transaction && xTransactionId) {
-        transaction = await this.TransactionModel.findOne({ _id: xTransactionId });
-      }
+    if (!transaction && invoiceId && typeof invoiceId === 'string') {
+      transaction = await this.TransactionModel.findOne({ invoiceId });
     }
-    // recurring payment intent webhook
-    if (!transaction && subscriptionId) {
-      transaction = await this.TransactionModel.findOne({ subscriptionId });
+    if (!transaction && subscriptionId && typeof subscriptionId === 'string') {
+      transaction = await this.TransactionModel.findOne({ subscriptionId }).sort({ createdAt: -1 });
     }
     if (!transaction) throw new HttpException('Transaction was not found', 404);
 
@@ -278,7 +303,7 @@ export class WebhooksPaymentService {
               {
                 channel: TRANSACTION_SUCCESS_CHANNEL,
                 eventName: EVENT.CREATED,
-                data: new PaymentDto(renewalTransaction)
+                data: renewalTransaction
               }
             );
           } else {
