@@ -7,7 +7,6 @@ import classNames from 'classnames';
 import StripeIdentityVerify from '@components/stripe/stripe-Identity-verify';
 import { ISettings } from '@interfaces/setting';
 import { useSelector } from 'react-redux';
-import { title } from 'process';
 import styles from './profile-container.module.scss';
 
 const { Text } = Typography;
@@ -29,7 +28,7 @@ function ProfileCompletionBox({ performer }: Props) {
     // Athlete uploaded the avatar and cover himself, not the coach. Coach has photo upload feature for virtual athlete
     if (performer.isUploadedAvatar && performer.isUploadedCover && performer.bio) completedSteps.push('editedProfile');
     if (performer.hasInvitedUsers) completedSteps.push('hasInvitedUsers');
-    if (performer.verifyDocumentStatus === 'verified' && performer.verifiedDocument) completedSteps.push('verifiedStripeDocument');
+    if (performer.verifiedDocument) completedSteps.push('verifiedStripeDocument');
     if (performer.stripeConnected) completedSteps.push('stripeConnected');
     if (performer.stats.totalFeeds) completedSteps.push('hasPost');
 
@@ -62,21 +61,33 @@ function ProfileCompletionBox({ performer }: Props) {
           <>
             <StripeIdentityVerify
               publishableKey={settings.stripePublishableKey}
-              render={(onConInitialVerificationSession, disabled) => (
-                <a
-                  role="button"
-                  tabIndex={0}
-                  onClick={onConInitialVerificationSession}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' || e.key === ' ') {
-                      onConInitialVerificationSession();
-                    }
-                  }}
-                >
-                  Verify
-                  {' '}
-                </a>
-              )}
+              render={(onConInitialVerificationSession, disabled) => {
+                if (performer.verifiedDocument) {
+                  return (
+                    <span>
+                      Verify
+                      {' '}
+                    </span>
+                  );
+                }
+                return (
+                  <a
+                    role="button"
+                    tabIndex={0}
+                    aria-disabled={performer.verifiedDocument}
+                    onClick={onConInitialVerificationSession}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        onConInitialVerificationSession();
+                      }
+                    }}
+                  >
+                    Verify
+                    {' '}
+                  </a>
+                );
+              }}
+
             />
             your identity (optional)
           </>

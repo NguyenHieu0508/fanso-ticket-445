@@ -528,8 +528,6 @@ export class PerformerService {
       createdAt: new Date()
     }, ['balance', 'commissionPercentage']) as any;
     if (payload.inviteCode) {
-      data.verifiedAccount = true;
-      data.verifiedDocument = true;
       data.verifiedEmail = true;
       const existsPerformer = await this.checkAndUpdateInviteCode(payload.inviteCode, data);
       if (existsPerformer) return existsPerformer;
