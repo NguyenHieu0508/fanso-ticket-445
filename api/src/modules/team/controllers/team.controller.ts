@@ -267,4 +267,13 @@ export class TeamController {
       url: file.getUrl()
     });
   }
+
+  @Post('/csvbox/callhook')
+  @HttpCode(HttpStatus.OK)
+  async csvboxCallhook(
+    @Body() payload: Record<string, string>[]
+  ): Promise<any> {
+    await this.teamService.csvboxCallhook(payload);
+    return DataResponse.ok(true);
+  }
 }

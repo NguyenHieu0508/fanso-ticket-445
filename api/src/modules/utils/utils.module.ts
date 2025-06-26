@@ -17,7 +17,8 @@ import {
   UserAdditionalInfoController,
   RecaptchaController,
   StateController,
-  CityController
+  CityController,
+  UtilsController
 } from './controllers';
 import { AuthModule } from '../auth/auth.module';
 
@@ -37,7 +38,8 @@ import { AuthModule } from '../auth/auth.module';
     UserAdditionalInfoController,
     RecaptchaController,
     StateController,
-    CityController
+    CityController,
+    UtilsController
   ],
   providers: [
     CountryService, LanguageService, PhoneCodeService,
@@ -46,4 +48,4 @@ import { AuthModule } from '../auth/auth.module';
   ],
   exports: [CountryService, LanguageService, PhoneCodeService]
 })
-export class UtilsModule {}
+export class UtilsModule { }

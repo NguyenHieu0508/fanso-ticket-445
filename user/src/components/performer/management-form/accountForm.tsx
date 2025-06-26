@@ -103,7 +103,7 @@ export function PerformerAccountForm({
   const radioTabChange = ({ target: { value } }: RadioChangeEvent, type: string) => {
     setTeamType(value);
     setTeamTabValue(value);
-    const tabName = teamOptions.filter((s) => s.value === value);
+    const tabName = teamOptionsConverted.filter((s) => s.value === value);
     setTeamTabName(tabName[0].label);
   };
 
@@ -206,6 +206,24 @@ export function PerformerAccountForm({
 
   const { publicRuntimeConfig: config } = getConfig();
 
+  const teamOptionsConverted = user?.educationType === 'High School' ? teamOptions.map((opt) => {
+    if (opt.label === 'Men\'s') {
+      return { ...opt, label: 'Boy\'s' };
+    } if (opt.label === 'Women\'s') {
+      return { ...opt, label: 'Girl\'s' };
+    }
+    return opt;
+  }) : teamOptions;
+
+  const dataTeamsConverted = user?.educationType === 'High School' ? teams.data.map((team) => {
+    if (team.gender === 'Men\'s') {
+      return { ...team, gender: 'Boy\'s' };
+    } if (team.gender === 'Women\'s') {
+      return { ...team, gender: 'Girl\'s' };
+    }
+    return team;
+  }) : teams.data;
+
   return (
     <Form
       {...layout}
@@ -251,13 +269,13 @@ export function PerformerAccountForm({
         <Divider>Sport</Divider>
         <Col span={24} style={{ textAlign: 'center' }}>
           <Space direction="vertical">
-            <Radio.Group options={teamOptions} onChange={(val) => radioTabChange(val, 'sport')} value={teamTabValue} name={teamTabName} optionType="button" />
+            <Radio.Group options={teamOptionsConverted} onChange={(val) => radioTabChange(val, 'sport')} value={teamTabValue} name={teamTabName} optionType="button" />
             <Form.Item name="sport" rules={[{ required: true }]}>
               <Select
                 style={{ width: '100%' }}
                 placeholder="Select Sports"
               >
-                {teams.data.map((s: any) => (
+                {dataTeamsConverted.map((s: any) => (
                   <Select.Option key={s._id} value={s.slug}>
                     {s.gender !== 'BOTH' ? `${s.gender} ${s.sport}` : `${s.sport}`}
                   </Select.Option>

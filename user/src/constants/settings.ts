@@ -17,7 +17,8 @@ export const SETTING_KEYS = {
   MAXIMUM_WALLET_PRICE: 'maximumWalletPrice',
   MINIMUM_TIP_PRICE: 'minimumTipPrice',
   MAXIMUM_TIP_PRICE: 'maximumTipPrice',
-  MINIMUM_PAYOUT_AMOUNT: 'minimumPayoutAmount'
+  MINIMUM_PAYOUT_AMOUNT: 'minimumPayoutAmount',
+  CSVBOX_LICENSE_KEY: 'csvboxLicenseKey'
 };
 
 export const MENU_SECTION = {

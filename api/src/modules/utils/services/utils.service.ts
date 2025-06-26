@@ -22,3 +22,18 @@ export const isValidCCBillIP = (ipV4: string) => {
     ([min, max]) => IPtoNum(min) < IPtoNum(ipV4) && IPtoNum(max) > IPtoNum(ipV4)
   );
 };
+
+export const dynamicClasses = () => {
+  const getAcademicYear = (): number => {
+    const currentDate = new Date();
+    const currentYear = currentDate.getFullYear();
+    return currentDate.getMonth() < 5 ? currentYear : currentYear + 1;
+  };
+  const classOptions = [
+    { value: `${getAcademicYear()}`, display_label: `${getAcademicYear()} (Senior)` },
+    { value: `${getAcademicYear() + 1}`, display_label: `${getAcademicYear() + 1} (Junior)` },
+    { value: `${getAcademicYear() + 2}`, display_label: `${getAcademicYear() + 2} (Sophomore)` },
+    { value: `${getAcademicYear() + 3}`, display_label: `${getAcademicYear() + 3} (Freshman)` }
+  ];
+  return classOptions;
+};

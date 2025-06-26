@@ -228,7 +228,7 @@ export class AccountForm extends PureComponent<IProps> {
         await this.setState({
           teamType: value,
           teamTabValue: value,
-          teamTabName: teamOptions.find((s) => s.value === value)?.label
+          teamTabName: this.handleTeamOptionsConverted().find((s) => s.value === value)?.label
         });
         this.getTeamsList(false, true);
         break;
@@ -313,6 +313,32 @@ export class AccountForm extends PureComponent<IProps> {
         educationType: 'College'
       });
     }
+  };
+
+  handleTeamOptionsConverted = () => {
+    const { selectedSchool } = this.state;
+    const teamOptionsConverted = selectedSchool === 'High School' ? teamOptions.map((opt) => {
+      if (opt.label === 'Men\'s') {
+        return { ...opt, label: 'Boy\'s' };
+      } if (opt.label === 'Women\'s') {
+        return { ...opt, label: 'Girl\'s' };
+      }
+      return opt;
+    }) : teamOptions;
+    return teamOptionsConverted;
+  };
+
+  handleDataTeamsConverted = () => {
+    const { selectedSchool, teams } = this.state;
+    const dataTeamsConverted = selectedSchool === 'High School' ? teams.data.map((team) => {
+      if (team.gender === 'Men\'s') {
+        return { ...team, gender: 'Boy\'s' };
+      } if (team.gender === 'Women\'s') {
+        return { ...team, gender: 'Girl\'s' };
+      }
+      return team;
+    }) : teams.data;
+    return dataTeamsConverted;
   };
 
   render() {
@@ -530,7 +556,7 @@ export class AccountForm extends PureComponent<IProps> {
           <Divider>Sport</Divider>
           <Col span={24} style={{ textAlign: 'center' }}>
             <Space direction="vertical">
-              <Radio.Group options={teamOptions} onChange={(val) => this.radioTabChange(val, 'sport')} value={teamTabValue} name={teamTabName} optionType="button" />
+              <Radio.Group options={this.handleTeamOptionsConverted()} onChange={(val) => this.radioTabChange(val, 'sport')} value={teamTabValue} name={teamTabName} optionType="button" />
               <Form.Item name="sport" rules={[{ required: true }]}>
                 <Select
                   style={{ width: '100%' }}
@@ -539,7 +565,7 @@ export class AccountForm extends PureComponent<IProps> {
                   onPopupScroll={this.handlePopupScroll.bind(this, 'sport')}
                   onDropdownVisibleChange={(open) => { document.body.style.overflow = open ? 'hidden' : 'auto'; }}
                 >
-                  {teams.data.map((s: any) => (
+                  {this.handleDataTeamsConverted().map((s: any) => (
                     <Select.Option key={s._id} value={s.slug}>
                       {s.gender !== 'BOTH' ? `${s.gender} ${s.sport}` : `${s.sport}`}
                     </Select.Option>

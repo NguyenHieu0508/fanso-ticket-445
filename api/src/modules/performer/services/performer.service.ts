@@ -153,7 +153,7 @@ export class PerformerService {
   }
 
   public async checkExistedEmailorUsername(payload) {
-    const data = payload.username ? await this.performerModel.countDocuments({ username: payload.username.trim().toLowerCase() })
+    const data = payload?.username ? await this.performerModel.countDocuments({ username: payload.username.trim().toLowerCase() })
       : await this.performerModel.countDocuments({ email: payload.email.toLowerCase() });
     return data;
   }
