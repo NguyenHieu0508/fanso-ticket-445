@@ -304,7 +304,12 @@ function FormRegisterTeam({
       if (!isAgreedStripeTerms || !isAgreedNotification) {
         return message.error('You must agree to all terms in order to register.');
       }
-      const registerValues = await registerFormRef.validateFields();
+      let registerValues;
+      try {
+        registerValues = await registerFormRef.validateFields();
+      } catch (err) {
+        return false;
+      }
       const data = { ...registerValues };
       if (phoneValue) {
         data.phone = phoneValue;
