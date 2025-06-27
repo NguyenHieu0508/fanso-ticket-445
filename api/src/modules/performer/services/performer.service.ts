@@ -1229,7 +1229,7 @@ export class PerformerService {
     return code;
   }
 
-  public async sendInviteJoinTeamEmailToNewPerformer(performerId: string | Types.ObjectId, teamId: string, managerId: string | Types.ObjectId) {
+  public async sendInviteJoinTeamEmailToNewPerformer(performerId: string | Types.ObjectId, teamId: string, managerId: string | Types.ObjectId, options: any) {
     const [performer, manager, team] = await Promise.all([
       this.performerModel.findById(performerId),
       this.performerModel.findById(managerId),
@@ -1254,26 +1254,28 @@ export class PerformerService {
 
     if (!referral) throw new Error('Failed to create referral record');
     const inviteLink = `${process.env.DOMAIN}/auth/athlete-register?invite=${referral.code}`;
-    const twilioEnabled = SettingService.getValueByKey(SETTING_KEYS.TWILIO_SMS_ENABLED);
-    if (twilioEnabled && performer?.phone) {
+    // send only to performers with US phone numbers
+    if (options.textToUser && performer?.country === 'US' && performer?.phone) {
       const body = `Hi ${performer?.name || performer?.username},
       You have an invitation from ${team?.name || team?.slug}. To create your athlete account and join your team, please click the link below:
       ${inviteLink}`;
       await this.twilioService.sendTwilioSms(body, performer.phone);
     }
-    await this.mailService.send({
-      subject: 'Welcome - Create Your Account And Join Us Today',
-      to: performer.email,
-      senderName: manager?.name || manager.username || 'Team\'s Manager',
-      data: {
-        performerName: performer?.name || performer?.username,
-        teamName: team?.name || team?.slug,
-        referralCode: referral.code,
-        type: 'invite-new-user',
-        inviteLink
-      },
-      template: 'referral-code'
-    });
+    if (options.emailToUser) {
+      await this.mailService.send({
+        subject: 'Welcome - Create Your Account And Join Us Today',
+        to: performer.email,
+        senderName: manager?.name || manager.username || 'Team\'s Manager',
+        data: {
+          performerName: performer?.name || performer?.username,
+          teamName: team?.name || team?.slug,
+          referralCode: referral.code,
+          type: 'invite-new-user',
+          inviteLink
+        },
+        template: 'referral-code'
+      });
+    }
 
     return referral;
   }
@@ -1305,8 +1307,8 @@ export class PerformerService {
     if (!referral) throw new Error('Failed to create referral record');
 
     const inviteLink = new URL(`team/accept-join-email/success?invite=${referral.code}`, getConfig('app').baseUrl).href;
-    const twilioEnabled = SettingService.getValueByKey(SETTING_KEYS.TWILIO_SMS_ENABLED);
-    if (twilioEnabled && performer?.phone) {
+    // send only to performers with US phone numbers
+    if (performer?.country === 'US' && performer?.phone) {
       const body = `Hi ${performer?.name || performer?.username},
       ${team?.name || team?.slug} has invited you to join their team. Click the link below to accept the invitation and join the team:
       ${inviteLink}

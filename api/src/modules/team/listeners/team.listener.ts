@@ -134,13 +134,13 @@ export class TeamListener {
       return;
     }
     const {
-      performerIds, teamId, managerId
+      performerIds, teamId, managerId, options
     } = event.data;
     if (!teamId || !managerId || !performerIds.length) {
       return;
     }
     await Promise.all(
-      performerIds.map((id) => this.performerService.sendInviteJoinTeamEmailToNewPerformer(id, teamId, managerId).catch())
+      performerIds.map((id) => this.performerService.sendInviteJoinTeamEmailToNewPerformer(id, teamId, managerId, options).catch())
     );
   }
 }
