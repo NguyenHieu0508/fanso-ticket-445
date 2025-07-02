@@ -12,7 +12,7 @@ import { FileService } from 'src/modules/file/services';
 import { REF_TYPE } from 'src/modules/file/constants';
 import { EntityNotFoundException, ForbiddenException, QueueEventService } from 'src/kernel';
 import { merge } from 'lodash';
-import { isObjectId, toObjectId } from 'src/kernel/helpers/string.helper';
+import { isObjectId, normalizeUSPhoneNumber, toObjectId } from 'src/kernel/helpers/string.helper';
 import { StripeService } from 'src/modules/payment/services';
 import { PerformerService } from 'src/modules/performer/services';
 import { SubscriptionService } from 'src/modules/subscription/services/subscription.service';
@@ -494,7 +494,7 @@ export class TeamService {
     teamId: string,
     managerId: string | ObjectId
   ) {
-    const { rostersPayload, emailToUser } = payload;
+    const { rostersPayload, emailToUser, textToUser } = payload;
     const existPerformerIds: ObjectId[] = [];
     const virtualMemberIds: ObjectId[] = [];
     const existingPerformerEmails: string[] = [];
@@ -551,13 +551,17 @@ export class TeamService {
       }
     );
 
-    if (emailToUser) {
+    if (emailToUser || textToUser) {
       await this.queueEventService.publish(
         TEAM_REFERRAL_CHANNEL,
         {
           channel: TEAM_REFERRAL_CHANNEL,
           eventName: TEAM_EVENT.TEAM_REFERRAL,
           data: {
+            options: {
+              emailToUser,
+              textToUser
+            },
             performerIds: virtualMemberIds,
             managerId,
             teamId
@@ -780,6 +784,7 @@ export class TeamService {
           ...rowData,
           email: rowData.email.toLowerCase(),
           name: !rowData.name ? [rowData.firstName || '', rowData.lastName || ''].join(' ') : rowData.name,
+          phone: normalizeUSPhoneNumber(rowData.phone),
           isVirtualPerformer: true,
           status: 'active',
           sport: team.sport,
@@ -788,7 +793,7 @@ export class TeamService {
           schoolCity: team.schoolCity,
           schoolState: team.schoolState,
           schoolCountry: team.schoolCountry,
-          country: team.schoolCountry,
+          country: team.schoolCountry || 'US',
           state: team.schoolState,
           city: team.schoolCity,
           createdAt: new Date(),
@@ -799,13 +804,17 @@ export class TeamService {
           { _id: teamId },
           { $addToSet: { virtualMemberIds: newPerformer._id } }
         );
-        if (rowData.emailNewUser === 'yes') {
+        if (rowData.emailNewUser === 'yes' || rowData.textNewUser === 'yes') {
           await this.queueEventService.publish(
             TEAM_REFERRAL_CHANNEL,
             {
               channel: TEAM_REFERRAL_CHANNEL,
               eventName: TEAM_EVENT.TEAM_REFERRAL,
               data: {
+                options: {
+                  emailToUser: rowData.emailNewUser === 'yes',
+                  textToUser: rowData.textNewUser === 'yes'
+                },
                 performerIds: [newPerformer._id],
                 managerId,
                 teamId

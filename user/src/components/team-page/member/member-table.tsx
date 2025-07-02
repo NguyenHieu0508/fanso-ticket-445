@@ -23,6 +23,8 @@ import { CSVBoxButton } from '@csvbox/react';
 import { useSelector } from 'react-redux';
 import { IUser } from '@interfaces/user';
 import { ISettings } from '@interfaces/setting';
+import PhoneInput from 'react-phone-number-input';
+import 'react-phone-number-input/style.css';
 import style from './member-table.module.scss';
 
 const { Text } = Typography;
@@ -56,6 +58,7 @@ function EditableCell({
 }) {
   const inputRef = useRef(null);
   const hasError = (validationErrors[record.key]?.[dataIndex] && validationErrors[record.key]?.memberType === memberType) || false;
+  const [phoneValue, setPhoneValue] = useState('');
 
   useEffect(() => {
     if (hasError && inputRef.current) {
@@ -88,6 +91,16 @@ function EditableCell({
               );
             case 'status':
               return <div />;
+            case 'phone':
+              return (
+                <PhoneInput
+                  defaultCountry="US"
+                  placeholder="Phone Number"
+                  onChange={(value) => handleSave(record.key, dataIndex, value)}
+                  value={record[dataIndex]}
+                  className={style['phone-input']}
+                />
+              );
             default:
               return (
                 <Input
@@ -216,7 +229,7 @@ export default function MemberList({ team }: Props) {
 
       if (dataIndex === 'email' && !emailRegex.test(value)) {
         newErrors[key] = { ...(newErrors[key] || {}), [dataIndex]: true, memberType };
-      } else if (value.trim()) {
+      } else if (value?.trim()) {
         delete newErrors[key]?.[dataIndex];
         if (Object.keys(newErrors[key] || {}).length === 0) {
           delete newErrors[key];
@@ -317,7 +330,7 @@ export default function MemberList({ team }: Props) {
         schoolCity: team.schoolCity,
         schoolState: team.schoolState,
         schoolCountry: team.schoolCountry,
-        country: team.schoolCountry,
+        country: team.schoolCountry || 'US',
         state: team.schoolState,
         city: team.schoolCity,
         emailToUser,
@@ -395,18 +408,14 @@ export default function MemberList({ team }: Props) {
           rowClassName={(record) => (record.isNew ? style['row-dimmed'] : '')}
           pagination={false}
         />
-        <Row>
-          <Col span={24}>
-            <Checkbox checked={emailToUser} value={emailToUser} onChange={(val) => setEmailToUser(val.target.checked)}>
-              Email new users
-            </Checkbox>
-          </Col>
-          {/* <Col span={24}>
-            <Checkbox checked={textToUser} value={textToUser} onChange={(val) => setTextToUser(val.target.checked)}>
-              Text new users
-            </Checkbox>
-          </Col> */}
-        </Row>
+        <div className={style['text-email-option']}>
+          <Checkbox checked={emailToUser} value={emailToUser} onChange={(val) => setEmailToUser(val.target.checked)}>
+            Email new users
+          </Checkbox>
+          <Checkbox checked={textToUser} value={textToUser} onChange={(val) => setTextToUser(val.target.checked)}>
+            Text new users
+          </Checkbox>
+        </div>
         <div className="text-center">
           <Space direction="vertical">
             <Text type="secondary">Athletes will be part of the team upon accepting the invitation</Text>

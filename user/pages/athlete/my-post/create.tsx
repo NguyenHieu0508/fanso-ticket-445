@@ -1,5 +1,5 @@
 import {
-  FireOutlined, PictureOutlined, VideoCameraOutlined, AudioOutlined, VideoCameraAddOutlined
+  FireOutlined, PictureOutlined, VideoCameraOutlined, AudioOutlined
 } from '@ant-design/icons';
 import PageHeading from '@components/common/page-heading';
 import FeedForm from '@components/post/form';
@@ -16,10 +16,11 @@ import style from './create.module.scss';
 
 function CreatePost() {
   const router = useRouter();
+  const queryType = router.query.type as string;
   const user: IPerformer = useSelector((state: any) => state.user.current);
 
-  const [chosenType, setChosenType] = useState(false);
-  const [type, setType] = useState('');
+  const [chosenType, setChosenType] = useState(!!queryType);
+  const [type, setType] = useState(queryType || '');
 
   useEffect(() => {
     if (!user || (!user.verifiedDocument && !user.canPostContentWithoutVerify)) {
@@ -28,11 +29,21 @@ function CreatePost() {
     }
   }, []);
 
+  useEffect(() => {
+    if (!queryType) {
+      setChosenType(false);
+      setType('');
+    } else {
+      setChosenType(true);
+      setType(queryType);
+    }
+  }, [queryType]);
+
   return (
     <>
       <SeoMetaHead pageTitle="New Post" />
       <div className="main-container">
-        <PageHeading icon={<FireOutlined />} title={` New ${type} Post`} action={() => router.push('/athlete/my-post')} />
+        <PageHeading icon={<FireOutlined />} title={` New ${type} Post`} action={() => (queryType ? router.back() : router.push('/athlete/my-post'))} />
         {!chosenType ? (
           <>
             <h3 className={style['heading-txt']}>Select a post type below:</h3>
@@ -57,7 +68,7 @@ function CreatePost() {
               </div>
             </div>
           </>
-        ) : (<FeedForm type={type} discard={() => { setType(''); setChosenType(false); }} />)}
+        ) : (<FeedForm type={type} discard={() => { setType(''); setChosenType(false); }} queryType={queryType} />)}
       </div>
     </>
   );

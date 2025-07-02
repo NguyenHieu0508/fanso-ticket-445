@@ -196,10 +196,10 @@ export const isEmail = (text: string) => {
 
 export const generateUuid = () => 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
   /* eslint-disable */
-    const r = (Math.random() * 16) | 0;
-    const v = c === 'x' ? r : (r & 0x3) | 0x8;
-    return v.toString(16);
-    /* eslint-enable */
+  const r = (Math.random() * 16) | 0;
+  const v = c === 'x' ? r : (r & 0x3) | 0x8;
+  return v.toString(16);
+  /* eslint-enable */
 });
 
 /**
@@ -210,7 +210,7 @@ export const getFileName = (fullPath: string, removeExtension: boolean) => {
   /* eslint-disable */
   const name = fullPath.replace(/[\s~`!@#$%^&*(){}\[\];:"'<,>?\/\\|+=]/g, '');
 
-  return removeExtension ? name.replace(/\.[^/.]+$/, ''): name;
+  return removeExtension ? name.replace(/\.[^/.]+$/, '') : name;
   /* eslint-enable */
 };
 
@@ -338,7 +338,7 @@ export const toPosixPath = (str: string) => {
   if (!str) return '';
 
   return str.split(sep).join(posix.sep);
-}
+};
 
 export const checkLengthTrimString = (str: string) => {
   if (!str) return null;
@@ -351,7 +351,27 @@ export const checkLengthTrimString = (str: string) => {
 export const getPersonName = (member: any) => {
   if (!member) return 'N/A';
   const memberName = checkLengthTrimString(member.name)
-  || checkLengthTrimString(member.username)
-  || 'N/A';
+    || checkLengthTrimString(member.username)
+    || 'N/A';
   return memberName;
+};
+
+export const normalizeUSPhoneNumber = (phone: string) => {
+  if (!phone) {
+    return '';
+  }
+  // If there is already a +1 at the beginning → keep it as is
+  if (phone.startsWith('+1')) return phone;
+  // If there is a + but not a +1 → do nothing
+  if (phone.startsWith('+') && !phone.startsWith('+1')) return phone;
+  // If there is no + sign → add +1
+  if (/^\d{10}$/.test(phone)) {
+    return `+1${phone}`;
+  }
+  // If starting with 1 but missing + → add +
+  if (/^1\d{10}$/.test(phone)) {
+    return `+${phone}`;
+  }
+  // Other cases → return as is
+  return phone;
 };
