@@ -247,12 +247,23 @@ function UserMenuDrawer({
           )}
           {streamSettings.agoraEnable && streamSettings.agoraAppId && (
             <>
+              <Divider />
               <Link href="/athlete/live">
                 <div className={classNames(style['menu-item'], {
                   [style.active]: router.asPath === '/athlete/live'
                 })}
                 >
-                  <LiveIcon />
+                  <LiveIcon className={style['live-now-icon']} />
+                  {' '}
+                  Go Live Now
+                </div>
+              </Link>
+              <Link href="/athlete/my-post/create?type=scheduled-streaming">
+                <div className={classNames(style['menu-item'], {
+                  [style.active]: router.asPath === '/athlete/my-post/create?type=scheduled-streaming'
+                })}
+                >
+                  <LiveIcon style={{ padding: '4px 4px' }} />
                   {' '}
                   Go Live
                 </div>
