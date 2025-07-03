@@ -236,7 +236,7 @@ export class WebhooksPaymentService {
     if (existedTransaction) {
       existedTransaction.invoiceId = data?.object?.latest_invoice;
       existedTransaction.updatedAt = new Date();
-      subscription.status !== 'deactivated' && await this.queueEventService.publish(
+      await this.queueEventService.publish(
         TRANSACTION_SUCCESS_CHANNEL,
         {
           channel: TRANSACTION_SUCCESS_CHANNEL,
