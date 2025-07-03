@@ -3,7 +3,7 @@ import {
   DollarOutlined, FireOutlined, HeartOutlined, HistoryOutlined, LogoutOutlined,
   NotificationOutlined, PlusCircleOutlined, ShoppingCartOutlined,
   ShoppingOutlined, UserOutlined, TeamOutlined, UserAddOutlined,
-  UsergroupAddOutlined, CrownOutlined
+  UsergroupAddOutlined, CrownOutlined, SafetyOutlined
 } from '@ant-design/icons';
 
 import { shortenLargeNumber } from '@lib/number';
@@ -240,6 +240,23 @@ function UserMenuDrawer({
                         </div>
                       </Link>
                     </>
+                  )}
+                  {t.owners.includes(currentUser._id) && (
+                    <Link
+                      href={{
+                        pathname: '/team/moderation/[id]',
+                        query: { id: t.slug }
+                      }}
+                      as={`/team/moderation/${t.slug}`}
+                    >
+                      <div className={classNames(style['menu-item'], {
+                        [style.active]: router.asPath === `/team/moderation/${t.slug}`
+                      })}
+                      >
+                        <SafetyOutlined />
+                        Content Moderation
+                      </div>
+                    </Link>
                   )}
                 </Collapse.Panel>
               </Collapse>

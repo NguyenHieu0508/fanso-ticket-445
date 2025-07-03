@@ -131,6 +131,12 @@ export class TeamService extends APIRequest {
       { file, fieldname: 'team-poster' }
     ]);
   }
+
+  getModerationTeamFeeds(id: string, query?: { [key: string]: any; }) {
+    return this.get(
+      this.buildUrl(`/team/feed/moderation/${id}`, query)
+    );
+  }
 }
 
 export const teamService = new TeamService();

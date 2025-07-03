@@ -21,7 +21,7 @@ export interface IFeed {
   isSale: boolean;
   price: number;
   isSubscribed: boolean;
-  isTeamSubscribed : boolean;
+  isTeamSubscribed: boolean;
   isTeamMemberOwner: boolean;
   isBought: boolean;
   polls: any[];
@@ -37,4 +37,5 @@ export interface IFeed {
   pollDescription: string;
   isFollowed: boolean;
   streamingScheduled: Date; // for scheduled streaming only
+  moderation: any;
 }
