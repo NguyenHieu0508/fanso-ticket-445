@@ -43,6 +43,7 @@ export class UserService {
     @Inject(USER_MODEL_PROVIDER)
     private readonly userModel: Model<UserModel>,
     private readonly queueEventService: QueueEventService,
+    @Inject(forwardRef(() => FileService))
     private readonly fileService: FileService,
     @Inject(USER_INFO_MODEL_PROVIDER)
     private readonly userInfoModel: Model<UserInfoModel>,

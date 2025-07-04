@@ -22,8 +22,8 @@ import * as moment from 'moment';
 import { FollowService } from 'src/modules/follow/services/follow.service';
 import { BlockService } from 'src/modules/block/services';
 import { TeamService } from 'src/modules/team/services';
-import { ModerationService } from 'src/modules/moderation/services/moderation.service';
 import { ModerationDto } from 'src/modules/moderation/dtos/moderation.dto';
+import { ModerationService } from 'src/modules/moderation/services';
 import { FeedDto, PollDto } from '../dtos';
 import { InvalidFeedTypeException, AlreadyVotedException, PollExpiredException } from '../exceptions';
 import {
@@ -67,6 +67,7 @@ export class FeedService {
     private readonly feedModel: Model<FeedModel>,
     private readonly queueEventService: QueueEventService,
     private readonly blockService: BlockService,
+    @Inject(forwardRef(() => ModerationService))
     private readonly moderationService: ModerationService
   ) {
   }
@@ -252,7 +253,7 @@ export class FeedService {
       fromSourceId
     } as any);
     // Content Moderation
-    await this.moderationService.create({ objectId: feed._id, objectType: 'feed', sourceId: fromSourceId });
+    await this.moderationService.create({ objectId: feed._id, objectType: 'feed', sourceId: fromSourceId }, payload.text);
     if (feed.fileIds && feed.fileIds.length) {
       await Promise.all(feed.fileIds.map((fileId) => this.fileService.addRef((fileId as any), {
         itemId: feed._id,

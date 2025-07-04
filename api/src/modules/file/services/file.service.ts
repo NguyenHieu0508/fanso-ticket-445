@@ -25,6 +25,7 @@ import { toPosixPath } from 'src/kernel/helpers/string.helper';
 import { QueueEvent } from 'src/kernel/infras/queue/constants';
 import { S3ObjectCannelACL, Storage } from 'src/modules/storage/contants';
 import { S3Service, S3StorageService } from 'src/modules/storage/services';
+import { SightengineService } from 'src/modules/moderation/services';
 import { FileDto } from '../dtos';
 import { IFileUploadOptions } from '../lib';
 import { IMulterUploadedFile } from '../lib/multer/multer.utils';
@@ -55,7 +56,9 @@ export class FileService {
     private readonly videoService: VideoFileService,
     private readonly audioFileService: AudioFileService,
     private readonly queueEventService: QueueEventService,
-    private readonly config: ConfigService
+    private readonly config: ConfigService,
+    @Inject(forwardRef(() => SightengineService))
+    private readonly sightengineService: SightengineService
   ) {
     this.queueEventService.subscribe(
       VIDEO_QUEUE_CHANNEL,
@@ -76,6 +79,12 @@ export class FileService {
     );
   }
 
+  public async findOne(query: any): Promise<FileDto> {
+    const model = await this.fileModel.findOne(query);
+    if (!model) return null;
+    return new FileDto(model);
+  }
+
   public async findById(id: string | Types.ObjectId): Promise<FileDto> {
     const model = await this.fileModel.findById(id);
     if (!model) return null;
@@ -90,6 +99,10 @@ export class FileService {
     });
 
     return items.map((i) => new FileDto(i));
+  }
+
+  public async updateOne(query: any, payload: any) {
+    await this.fileModel.updateOne(query, payload);
   }
 
   public async countByRefType(itemType: string): Promise<any> {
@@ -485,6 +498,7 @@ export class FileService {
       }
       // remove old file
       existsSync(videoPath) && unlinkSync(videoPath);
+      // const check = await this.sightengineService.sightengineCheckFile(fileData._id, 'video', newAbsolutePath);
       await this.fileModel.updateOne(
         { _id: fileData._id },
         {
@@ -498,6 +512,7 @@ export class FileService {
             server,
             width,
             height
+            // moderation: check
           }
         }
       );
@@ -782,6 +797,7 @@ export class FileService {
         photoPath = toPosixPath(photoPath.replace(publicDir, ''));
         server = Storage.DiskStorage;
       }
+      // const check = await this.sightengineService.sightengineCheckFile(fileData._id, 'photo', absolutePath);
       await this.fileModel.updateOne(
         { _id: fileData._id },
         {
@@ -799,6 +815,7 @@ export class FileService {
                 absolutePath: thumbnailAbsolutePath
               }
             ]
+            // moderation: check
           }
         }
       );

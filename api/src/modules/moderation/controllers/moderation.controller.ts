@@ -7,19 +7,21 @@ import {
   UsePipes,
   ValidationPipe,
   Body,
-  Put
+  Put,
+  Post
 } from '@nestjs/common';
 import { RoleGuard } from 'src/modules/auth/guards';
 import { DataResponse } from 'src/kernel';
 import { CurrentUser, Roles } from 'src/modules/auth';
-import { ModerationService } from 'src/modules/moderation/services/moderation.service';
 import { UpdateModerationPayload } from 'src/modules/moderation/payloads/moderation.payload';
 import { UserDto } from 'src/modules/user/dtos';
+import { ModerationService, SightengineService } from 'src/modules/moderation/services';
 
 @Controller('moderation')
 export class ModerationController {
   constructor(
-    private readonly moderationService: ModerationService
+    private readonly moderationService: ModerationService,
+    private readonly sightengineService: SightengineService
   ) { }
 
   @Put('team/feed/:feedId')
@@ -34,5 +36,14 @@ export class ModerationController {
   ) {
     const data = await this.moderationService.updateTeamFeedStatus(feedId, payload, user);
     return DataResponse.ok(data);
+  }
+
+  @Post('/sightengine/callhook')
+  @HttpCode(HttpStatus.OK)
+  async sightengineCallhook(
+    @Body() payload: any
+  ): Promise<any> {
+    await this.sightengineService.callHook(payload);
+    return DataResponse.ok(true);
   }
 }

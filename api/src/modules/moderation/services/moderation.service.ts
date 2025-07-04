@@ -9,6 +9,7 @@ import { toObjectId } from 'src/kernel/helpers/string.helper';
 import { ModerationDto } from 'src/modules/moderation/dtos/moderation.dto';
 import { UpdateModerationPayload } from 'src/modules/moderation/payloads/moderation.payload';
 import { Moderation } from 'src/modules/moderation/schemas/moderation.schema';
+import { SightengineService } from 'src/modules/moderation/services/sightengine.service';
 import { TeamService } from 'src/modules/team/services';
 import { UserDto } from 'src/modules/user/dtos';
 
@@ -17,7 +18,9 @@ export class ModerationService implements OnModuleInit {
   constructor(
     @InjectModel(Moderation.name) private moderationModel: Model<Moderation>,
     @Inject(forwardRef(() => TeamService))
-    private readonly teamService: TeamService
+    private readonly teamService: TeamService,
+    @Inject(forwardRef(() => SightengineService))
+    private readonly sightengineService: SightengineService
   ) { }
 
   static notModeratedCache = [];
@@ -46,14 +49,25 @@ export class ModerationService implements OnModuleInit {
 
   public async create(payload: {
     objectId: string | Types.ObjectId,
-    objectType: string | Types.ObjectId,
+    objectType: string,
     sourceId?: string | Types.ObjectId,
     moderatorId?: string | Types.ObjectId,
     moderatorType?: 'moderator' | 'auto-moderator',
-    status?: 'pending' | 'approved' | 'rejected',
+    status?: string | 'pending' | 'approved' | 'rejected',
     metadata?: any;
-  }) {
-    const resp = await this.moderationModel.create(payload);
+  }, text?: string) {
+    const dataPayload = payload;
+    // const check = await this.sightengineService.sightengineCheckText(text);
+    // if (check) {
+    //   let _status = 'pending';
+    //   if (check.profanity.matches.find((p) => p.intensity === 'high')) {
+    //     _status = 'rejected';
+    //   }
+    //   dataPayload = {
+    //     ...payload, moderatorType: 'auto-moderator', status: _status, metadata: check
+    //   };
+    // }
+    const resp = await this.moderationModel.create(dataPayload);
     await this.syncCache();
     return resp;
   }

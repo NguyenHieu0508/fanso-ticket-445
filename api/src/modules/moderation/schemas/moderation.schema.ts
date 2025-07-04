@@ -40,6 +40,9 @@ export class Moderation extends Document {
   })
   note: String;
 
+  @Prop({
+    type: {}
+  })
   metadata: any;
 
   @Prop({

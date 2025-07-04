@@ -39,6 +39,7 @@ export class MessageService {
     @Inject(MESSAGE_MODEL_PROVIDER)
     private readonly messageModel: Model<MessageModel>,
     private readonly queueEventService: QueueEventService,
+    @Inject(forwardRef(() => FileService))
     private readonly fileService: FileService,
     private readonly socketService: SocketUserService
   ) { }

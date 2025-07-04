@@ -29,6 +29,7 @@ export class PhotoSearchService {
     @Inject(PERFORMER_PHOTO_MODEL_PROVIDER)
     private readonly photoModel: Model<PhotoModel>,
     private readonly galleryService: GalleryService,
+    @Inject(forwardRef(() => FileService))
     private readonly fileService: FileService
   ) { }
 
@@ -198,7 +199,7 @@ export class PhotoSearchService {
         const gallery = galleries.find(
           (p) => p._id.toString() === v.galleryId.toString()
         );
-          // eslint-disable-next-line no-param-reassign
+        // eslint-disable-next-line no-param-reassign
         if (gallery) v.gallery = gallery;
       }
       const subscription = subscriptions.find((s) => `${s.performerId}` === `${v.performerId}`);

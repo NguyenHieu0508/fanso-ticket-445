@@ -26,6 +26,7 @@ export class PerformerSearchService {
     private readonly teamService: TeamService,
     @Inject(PERFORMER_MODEL_PROVIDER)
     private readonly performerModel: Model<PerformerModel>,
+    @Inject(forwardRef(() => StripeService))
     private readonly stripeService: StripeService,
     @Inject(OTHER_SCHOOL_PROVIDER)
     private readonly otherSchoolModel: Model<OtherSchoolModel>

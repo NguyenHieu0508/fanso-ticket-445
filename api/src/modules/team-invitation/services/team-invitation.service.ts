@@ -22,6 +22,7 @@ export class TeamInvitationService {
     @Inject(forwardRef(() => TeamService))
     private readonly teamService: TeamService,
     private readonly mailService: MailerService,
+    @Inject(forwardRef(() => FileService))
     private readonly fileService: FileService
   ) { }
 

@@ -1,4 +1,6 @@
 import {
+  forwardRef,
+  Inject,
   Injectable
 } from '@nestjs/common';
 import {
@@ -11,6 +13,7 @@ import { InvalidFeedTypeException } from '../exceptions';
 @Injectable()
 export class FeedFileService {
   constructor(
+    @Inject(forwardRef(() => FileService))
     private readonly fileService: FileService
   ) { }
 

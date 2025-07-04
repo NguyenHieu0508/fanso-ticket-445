@@ -45,6 +45,7 @@ export class TeamService {
     private readonly performerModel: Model<PerformerModel>,
     @InjectModel(Team.name) private TeamModel: Model<Team>,
     @InjectModel(TeamRole.name) private TeamRoleModel: Model<TeamRole>,
+    @Inject(forwardRef(() => FileService))
     private readonly fileService: FileService,
     @Inject(forwardRef(() => StripeService))
     private readonly stripeService: StripeService,

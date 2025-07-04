@@ -18,8 +18,9 @@ export class ProductSearchService {
     private readonly performerService: PerformerService,
     @Inject(PERFORMER_PRODUCT_MODEL_PROVIDER)
     private readonly productModel: Model<ProductModel>,
+    @Inject(forwardRef(() => FileService))
     private readonly fileService: FileService
-  ) {}
+  ) { }
 
   public async adminSearch(
     req: ProductSearchRequest
