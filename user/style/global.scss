@@ -929,9 +929,9 @@
     font-size: 11px;
   }
 
-  .ant-btn-default:not(:disabled):not(.ant-btn-disabled):hover {
-    background: unset;
-  }
+  // .ant-btn-default:not(:disabled):not(.ant-btn-disabled):hover {
+  //   background: unset;
+  // }
 
   .ant-progress {
     .ant-progress-inner {
@@ -945,5 +945,27 @@
 
   .ant-statistic .ant-statistic-content {
     color: var(--colorBlack);
+  }
+
+  .ant-alert-info {
+    &.custom-bg {
+      background-color: var(--colorSecondary);
+      border-color: var(--colorSecondary);
+      
+      .ant-alert-message,
+      .ant-alert-description {
+        color: white;
+      }
+    }
+    
+    &.custom-warning {
+      background-color: #fff3cd;
+      border-color: #ffeaa7;
+    }
+    
+    &.custom-success {
+      background-color: #d4edda;
+      border-color: #c3e6cb;
+    }
   }
 }

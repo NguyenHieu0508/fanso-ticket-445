@@ -28,7 +28,7 @@ const nextConfig = {
       hostname: '**.googleusercontent.com'
     }
     ],
-    domains: ['localhost']
+    domains: ['localhost', 'api.booster.club']
   },
   rewrites() {
     return {

@@ -292,6 +292,11 @@
       }
     }
 
+    :global .ant-btn:not(:disabled):not(.ant-btn-disabled):hover {
+      background-color: var(--colorLightBlue);
+      color: var(--colorDarkGrey);
+    }
+
     &::-webkit-scrollbar {
       width: 2px;
       height: 2px;
