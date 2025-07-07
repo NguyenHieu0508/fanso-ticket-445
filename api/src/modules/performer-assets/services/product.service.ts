@@ -38,9 +38,10 @@ export class ProductService {
     private readonly tokenTransactionService: TokenTransactionService,
     @Inject(PERFORMER_PRODUCT_MODEL_PROVIDER)
     private readonly productModel: Model<ProductModel>,
+    @Inject(forwardRef(() => FileService))
     private readonly fileService: FileService,
     private readonly queueEventService: QueueEventService
-  ) {}
+  ) { }
 
   public async findByIds(ids: any) {
     const productIds = uniq((ids.filter(Boolean) as any).map((i) => i.toString()));

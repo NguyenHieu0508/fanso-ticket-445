@@ -46,7 +46,6 @@ function AccountSettingsTabs({
   currentUser, bodyInfo, query
 }: IProps & PropsFromRedux) {
   const [activeKey, setActiveKey] = useState('basic');
-  const { paymentGateway }: ISettings = useSelector((state: any) => state.settings);
   const settings: ISettings = useSelector((state: any) => state.settings);
   useEffect(() => {
     const { msg } = Router.query;
@@ -103,7 +102,7 @@ function AccountSettingsTabs({
   ];
   return (
     <>
-      {!currentUser.verifiedDocument && (
+      {(!currentUser.verifiedDocument && !currentUser.canPostContentWithoutVerify) && (
         <div className="verify-info">
           Your ID documents are not verified yet! You could not post any content right now.
           <p>

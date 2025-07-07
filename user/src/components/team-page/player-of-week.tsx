@@ -3,8 +3,6 @@ import {
   Card,
   Image
 } from 'antd';
-import { IUser } from '@interfaces/user';
-import { useDispatch, useSelector } from 'react-redux';
 import { ITeam } from '@interfaces/team';
 import { TickIcon } from 'src/icons';
 import {
@@ -13,15 +11,12 @@ import {
 import styles from './team-container.module.scss';
 
 interface IProps {
-    team : ITeam;
+  team: ITeam;
 }
 
 function PlayerOfTheWeek({
   team
-} :IProps) {
-  const currentUser = useSelector((state:any) => state.user.current) as IUser;
-  const dispatch = useDispatch();
-
+}: IProps) {
   return (
     <Card>
       <div className={styles.playerBox}>
@@ -37,11 +32,11 @@ function PlayerOfTheWeek({
           <div className={styles['m-user-name']}>
             <div className={styles.name}>
               {team.playerOfTheWeek?.name || 'N/A'}
-                  &nbsp;
+              &nbsp;
               {team.playerOfTheWeek?.verifiedAccount && (
-              <TickIcon />
+                <TickIcon />
               )}
-                  &nbsp;
+              &nbsp;
               {team.playerOfTheWeek?.isFeatured && <StarOutlined />}
             </div>
             <div className={styles.username}>

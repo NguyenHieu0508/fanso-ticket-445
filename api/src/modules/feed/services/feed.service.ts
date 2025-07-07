@@ -22,6 +22,8 @@ import * as moment from 'moment';
 import { FollowService } from 'src/modules/follow/services/follow.service';
 import { BlockService } from 'src/modules/block/services';
 import { TeamService } from 'src/modules/team/services';
+import { ModerationDto } from 'src/modules/moderation/dtos/moderation.dto';
+import { ModerationService } from 'src/modules/moderation/services';
 import { FeedDto, PollDto } from '../dtos';
 import { InvalidFeedTypeException, AlreadyVotedException, PollExpiredException } from '../exceptions';
 import {
@@ -64,7 +66,9 @@ export class FeedService {
     @Inject(FEED_PROVIDER)
     private readonly feedModel: Model<FeedModel>,
     private readonly queueEventService: QueueEventService,
-    private readonly blockService: BlockService
+    private readonly blockService: BlockService,
+    @Inject(forwardRef(() => ModerationService))
+    private readonly moderationService: ModerationService
   ) {
   }
 
@@ -104,7 +108,7 @@ export class FeedService {
       if (f.thumbnailId) fileIds.push(f.thumbnailId);
       if (f.teaserId) fileIds.push(f.teaserId);
     });
-    const [performers, files, actions, subscriptions, transactions, polls, follows] = await Promise.all([
+    const [performers, files, actions, subscriptions, transactions, polls, follows, moderations] = await Promise.all([
       performerIds.length ? this.performerService.findByIds(performerIds) : [],
       fileIds.length ? this.fileService.findByIds(fileIds) : [],
       user && user._id ? this.reactionService.findByQuery({
@@ -126,7 +130,8 @@ export class FeedService {
       user && user._id ? this.followService.find({
         followerId: user._id,
         followingId: { $in: performerIds }
-      }) : []
+      }) : [],
+      this.moderationService.find({ objectId: feedIds })
     ]);
 
     // teamIds of all source performers of feed
@@ -135,6 +140,8 @@ export class FeedService {
       userId: user._id,
       teamId: { $in: teamIds }
     }) : [];
+    const moderatorIds = moderations.map((m) => m.moderatorId);
+    const moderators = await this.performerService.findByIds(moderatorIds);
 
     return feeds.map((f) => {
       const feed = new FeedDto(f);
@@ -191,6 +198,15 @@ export class FeedService {
           url: teaser.getUrl()
         };
       }
+
+      const moderation = moderations.find((m) => m?.objectId?.toString() === feed._id.toString());
+      if (moderation) {
+        const moderator = moderators.find((m) => m?._id?.toString() === moderation?.moderatorId?.toString());
+        feed.moderation = {
+          ...new ModerationDto(moderation),
+          moderator
+        };
+      }
       return feed;
     });
   }
@@ -200,7 +216,12 @@ export class FeedService {
     const hideAccountIds = hideAccounts?.length > 0 ? hideAccounts.map((acc) => acc._id).filter((pid) => pid.toString() !== user?._id.toString()) : [];
     const query = isObjectId(id) ? { _id: id, fromSourceId: { $nin: hideAccountIds } } : { slug: id, fromSourceId: { $nin: hideAccountIds } };
     const feed = await this.feedModel.findOne(query);
-    if (!feed) {
+
+    const moderatedContent = await this.moderationService.findOne({ objectId: feed._id });
+    const isModerated = (['rejected', 'pending'].includes(moderatedContent?.status as string)
+      && user._id.toString() !== feed.fromSourceId.toString() && !user.roles.includes('admin'));
+
+    if (!feed || isModerated) {
       throw new EntityNotFoundException();
     }
     const newFeed = await this.populateFeedData([feed], user, jwToken);
@@ -212,7 +233,10 @@ export class FeedService {
     const fromSourceId = user.roles && user.roles.includes('admin') && payload.fromSourceId ? payload.fromSourceId : user._id;
     const performer = await this.performerService.findById(fromSourceId);
     if (!performer) throw new EntityNotFoundException();
-    if (!performer.verifiedDocument) {
+    const checkIsCoach = await this.teamService.checkIsCoach(fromSourceId);
+    const checkInvitedByCoach = await this.teamService.checkInvitedByCoach(fromSourceId);
+
+    if (!performer.verifiedDocument && !checkIsCoach && !checkInvitedByCoach) {
       throw new HttpException('This creator hasn\'t verified document with Stripe yet!', 404);
     }
     const data = { ...payload } as any;
@@ -228,6 +252,8 @@ export class FeedService {
       fromSource: 'performer',
       fromSourceId
     } as any);
+    // Content Moderation
+    await this.moderationService.create({ objectId: feed._id, objectType: 'feed', sourceId: fromSourceId }, payload.text);
     if (feed.fileIds && feed.fileIds.length) {
       await Promise.all(feed.fileIds.map((fileId) => this.fileService.addRef((fileId as any), {
         itemId: feed._id,
@@ -299,7 +325,16 @@ export class FeedService {
         itemId: feed._id,
         itemType: REF_TYPE.FEED
       })));
-      await Promise.all(deleteIds.map((_id) => this.fileService.remove(_id)));
+      await Promise.all([
+        deleteIds.map((_id) => this.fileService.remove(_id)),
+        this.moderationService.updateOne(
+          { objectId: feed._id },
+          {
+            status: 'pending',
+            updatedAt: Date.now()
+          }
+        )
+      ]);
     }
     if ((feed.thumbnailId && `${feed.thumbnailId}` !== `${data.thumbnailId}`) || (feed.thumbnailId && !data.thumbnailId)) {
       await this.fileService.remove(feed.thumbnailId);
@@ -347,7 +382,8 @@ export class FeedService {
     await this.feedModel.deleteOne({ _id: feed._id });
     await Promise.all([
       feed.thumbnailId && this.fileService.remove(feed.thumbnailId),
-      feed.teaserId && this.fileService.remove(feed.teaserId)
+      feed.teaserId && this.fileService.remove(feed.teaserId),
+      this.moderationService.deleteOne({ objectId: feed._id })
     ]);
     await Promise.all(feed.fileIds.map((_id) => this.fileService.remove(_id)));
     await this.queueEventService.publish(
@@ -361,12 +397,15 @@ export class FeedService {
     return { success: true };
   }
 
-  public async search(req: FeedSearchRequest, user: UserDto, jwToken: string) {
+  public async search(req: FeedSearchRequest, user: UserDto, jwToken: string, defaultQuery?: any) {
     const query = {
+      ...defaultQuery
     } as any;
 
-    if (!user.roles || !user.roles.includes('admin')) {
-      query.fromSourceId = user._id;
+    if (!defaultQuery?.fromSourceId) {
+      if (!user.roles || !user.roles.includes('admin')) {
+        query.fromSourceId = user._id;
+      }
     }
 
     if (user.roles && user.roles.includes('admin') && req.performerId) {
@@ -414,8 +453,12 @@ export class FeedService {
   }
 
   public async userSearchFeeds(req: FeedSearchRequest, user: UserDto, jwToken: string) {
+    // content not moderated
+    const moderatedContents = await this.moderationService.getUnModerated();
+    const hiddenFeedIds = moderatedContents.map((p) => p.objectId);
     const query = {
-      status: STATUS.ACTIVE
+      status: STATUS.ACTIVE,
+      _id: { $nin: hiddenFeedIds }
     } as any;
 
     // check hidden account

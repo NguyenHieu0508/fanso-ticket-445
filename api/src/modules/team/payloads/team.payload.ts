@@ -158,6 +158,11 @@ export class CreateTeamPayload extends UpdateTeamPayload {
   @ValidateIf((o) => o.educationType === 'Other')
   @IsNotEmpty()
   otherSchoolName: string;
+
+  @ApiProperty()
+  @IsOptional()
+  @IsString()
+  invitationCode: string;
 }
 
 export class ResponseJoinTeamPayload extends UpdateTeamPayload {

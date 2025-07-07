@@ -50,6 +50,8 @@ export class UserDto {
 
   performerSupportId: Types.ObjectId;
 
+  sponsorId: Types.ObjectId;
+
   teamIds: string[];
 
   subscriptionStatus: string;
@@ -86,6 +88,7 @@ export class UserDto {
         'isPerformer',
         'autoFollowNewPerformer',
         'performerSupportId',
+        'sponsorId',
         'teamIds',
         'subscriptionStatus',
         'isVisitedProfile',
@@ -147,6 +150,21 @@ export class UserDto {
     return {
       ...publicInfo,
       ...privateInfo
+    };
+  }
+
+  toPublicResponse() {
+    return {
+      _id: this._id,
+      name: this.name || this.getName(), // TODO - check me
+      avatar: FileDto.getPublicUrl(this.avatarPath),
+      username: this.username,
+      isOnline: this.isOnline,
+      stats: this.stats,
+      isPerformer: false,
+      country: this.country,
+      createdAt: this.createdAt,
+      updatedAt: this.updatedAt
     };
   }
 }

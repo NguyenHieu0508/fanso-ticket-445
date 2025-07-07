@@ -11,7 +11,7 @@ import dynamic from 'next/dynamic';
 import { ImageWithFallback } from '@components/common';
 import { skeletonLoading, skeletonLoadingBtn } from '@lib/loading';
 import { SocketContext } from 'src/socket';
-import { StarFilled } from '@ant-design/icons';
+import { StarFilled, HeartOutlined, CommentOutlined } from '@ant-design/icons';
 import SubscriptionProvider from '@components/subscription/subscription-provider';
 import { LoadingGridItems } from '@components/video/loading-grid-items';
 import { Modal } from 'antd';
@@ -36,14 +36,16 @@ const JoinStreamButton = dynamic(() => import('@components/action-buttons/join-l
 const CommentWrapper = dynamic(() => import('@components/comment/comment-wrapper'), { ssr: false });
 const ViewMediaPopupContainer = dynamic(() => import('src/context/view-media-popup/view-media-popup-container'), { ssr: false });
 const UnlockContent = dynamic(() => import('@components/post/unlock-content'), { ssr: false, loading: () => <LoadingGridItems active limit={12} /> });
+const ModerationAction = dynamic(() => import('@components/team-page/moderation/actions/moderation-action'));
 
 type Props = {
   feed: IFeed;
   team?: ITeam;
+  isModerationCard?: boolean;
 };
 
 function FeedCard({
-  feed, team
+  feed, team, isModerationCard
 }: Props) {
   const user = useSelector((state: any) => state.user.current);
   const { gaCode }: ISettings = useSelector((state: any) => state.settings);
@@ -145,6 +147,18 @@ function FeedCard({
           <div className={style['feed-top-right']}>
             <span className={style['feed-time']}>{formatDate(feed.updatedAt, 'MMM DD')}</span>
             <DropdownActions feed={feed} />
+            {isModerationCard && (
+              <div className={style['feed-reaction']}>
+                <div>
+                  <HeartOutlined />
+                  <span>{feed.totalLike}</span>
+                </div>
+                <div>
+                  <CommentOutlined />
+                  <span>{feed.totalComment}</span>
+                </div>
+              </div>
+            )}
           </div>
         </div>
         <div className={style['feed-container']}>
@@ -162,33 +176,37 @@ function FeedCard({
           )}
         </div>
         <div className="feed-bottom">
-          <div className={style['feed-actions']}>
-            <div className={style['action-item']}>
-              <LikeButton
-                objectId={feed._id}
-                objectType="feed"
-                displayType="feed"
-                performerId={feed.fromSourceId}
-                totalLike={feed.totalLike}
-                liked={feed.isLiked}
-              />
-              <CommentButton
-                totalComment={feed.totalComment}
-                active={openComment}
-                onClick={() => setOpenComment(!openComment)}
-              />
-              {!!performer?.stripeConnected && <TipBtn performer={performer} />}
-            </div>
-            <div className={style['action-item']}>
-              <ReportBtn target="feed" targetId={feed._id} performer={performer} />
-              <BookmarkButton objectId={feed._id} objectType="feed" bookmarked={feed.isBookMarked} />
-            </div>
-          </div>
-          {openComment && (
-            <div className="feed-comment">
-              <CommentWrapper objectId={feed._id} objectType="feed" />
-            </div>
-          )}
+          {!isModerationCard ? (
+            <>
+              <div className={style['feed-actions']}>
+                <div className={style['action-item']}>
+                  <LikeButton
+                    objectId={feed._id}
+                    objectType="feed"
+                    displayType="feed"
+                    performerId={feed.fromSourceId}
+                    totalLike={feed.totalLike}
+                    liked={feed.isLiked}
+                  />
+                  <CommentButton
+                    totalComment={feed.totalComment}
+                    active={openComment}
+                    onClick={() => setOpenComment(!openComment)}
+                  />
+                  {!!performer?.stripeConnected && <TipBtn performer={performer} />}
+                </div>
+                <div className={style['action-item']}>
+                  <ReportBtn target="feed" targetId={feed._id} performer={performer} />
+                  <BookmarkButton objectId={feed._id} objectType="feed" bookmarked={feed.isBookMarked} />
+                </div>
+              </div>
+              {openComment && (
+                <div className="feed-comment">
+                  <CommentWrapper objectId={feed._id} objectType="feed" />
+                </div>
+              )}
+            </>
+          ) : <ModerationAction feed={feed} />}
         </div>
       </div>
       {showUnlockContentModal && (
@@ -212,7 +230,8 @@ function FeedCard({
 }
 
 FeedCard.defaultProps = {
-  team: null
+  team: null,
+  isModerationCard: false
 };
 
 export default FeedCard;

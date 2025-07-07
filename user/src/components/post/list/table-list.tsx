@@ -48,27 +48,27 @@ function FeedList({
             as={`/post/${record.slug || record._id}`}
           >
             {record.type === 'photo' && (
-            <span>
-              {images?.length || 1}
-              {' '}
-              <FileImageOutlined />
-              {' '}
-            </span>
+              <span>
+                {images?.length || 1}
+                {' '}
+                <FileImageOutlined />
+                {' '}
+              </span>
             )}
             {record.type === 'video' && (
-            <span>
-              <VideoCameraOutlined />
-            </span>
+              <span>
+                <VideoCameraOutlined />
+              </span>
             )}
             {record.type === 'audio' && (
-            <span>
-              <AudioOutlined />
-            </span>
+              <span>
+                <AudioOutlined />
+              </span>
             )}
             {record.type === 'text' && (
-            <span>
-              Aa
-            </span>
+              <span>
+                Aa
+              </span>
             )}
             {record.type === 'scheduled-streaming' && (
               <span>
@@ -93,6 +93,21 @@ function FeedList({
           </div>
         </Tooltip>
       )
+    },
+    {
+      title: 'Moderation Status',
+      key: 'moderation',
+      render: (record: any) => {
+        switch (record.moderation.status) {
+          case 'approved':
+            return <Tag color="green">Approved</Tag>;
+          case 'rejected':
+            return <Tag color="red">Rejected</Tag>;
+          case 'pending':
+            return <Tag color="orange">Pending</Tag>;
+          default: return <Tag color="blue">{record.moderation.status}</Tag>;
+        }
+      }
     },
     {
       title: 'Status',

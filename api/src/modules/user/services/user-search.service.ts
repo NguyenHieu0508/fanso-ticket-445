@@ -25,12 +25,9 @@ export class UserSearchService {
         'i'
       );
       query.$or = [
-        {
-          name: { $regex: regexp }
-        },
-        {
-          username: { $regex: regexp }
-        }
+        { name: { $regex: regexp } },
+        { username: { $regex: regexp } },
+        { email: { $regex: req.q } }
       ];
     }
     if (req.verifiedEmail) {

@@ -1,4 +1,6 @@
-import { CloseOutlined, SearchOutlined } from '@ant-design/icons';
+import {
+  CloseOutlined, SearchOutlined, FilterOutlined, FilterFilled
+} from '@ant-design/icons';
 import {
   bannerService
 } from '@services/index';
@@ -34,6 +36,7 @@ function HomePage({
   user, settings, banners
 }: IProps) {
   const [keyword, setKeyword] = useState('');
+  const [openFilter, setOpenFilter] = useState(false);
   const [openSearch, setOpenSearch] = useState(false);
   const [totalFeeds, setTotalFeeds] = useState(0);
   const [feedType, setFeedType] = useState('');
@@ -69,6 +72,9 @@ function HomePage({
                   onSearchFeed(e.target.value);
                 }}
               />
+              <a aria-hidden className={style['open-search']} onClick={() => setOpenFilter(!openFilter)}>
+                {!openFilter ? <FilterOutlined /> : <FilterFilled />}
+              </a>
               <a aria-hidden className={style['open-search']} onClick={() => setOpenSearch(!openSearch)}>
                 {!openSearch ? <SearchOutlined /> : <CloseOutlined />}
               </a>
@@ -78,6 +84,7 @@ function HomePage({
             <div className={style['left-container']}>
               {user._id && !user.verifiedEmail && settings.requireEmailVerification && <Link href={user.isPerformer ? '/athlete/account' : '/booster/account'}><Alert type="error" style={{ margin: '15px 0', textAlign: 'center' }} message="Please verify your email address, click here to update!" /></Link>}
               <StreamActiveItems />
+              {openFilter && (
               <div className={style['filter-wrapper']}>
                 <Button className={classNames({ active: feedType === '' })} onClick={() => setFeedType('')}>All Posts</Button>
                 <Button className={classNames({ active: feedType === 'text' })} onClick={() => setFeedType('text')}>Text</Button>
@@ -86,6 +93,7 @@ function HomePage({
                 <Button className={classNames({ active: feedType === 'audio' })} onClick={() => setFeedType('audio')}>Audio</Button>
                 <Button className={classNames({ active: feedType === 'scheduled-streaming' })} onClick={() => setFeedType('scheduled-streaming')}>Scheduled Streaming</Button>
               </div>
+              )}
               {!totalFeeds && (
                 <div className="main-container custom text-center" style={{ margin: '10px 0' }}>
                   <Alert

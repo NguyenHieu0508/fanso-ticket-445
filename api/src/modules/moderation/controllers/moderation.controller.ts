@@ -1,0 +1,49 @@
+import {
+  Controller,
+  Param,
+  HttpCode,
+  HttpStatus,
+  UseGuards,
+  UsePipes,
+  ValidationPipe,
+  Body,
+  Put,
+  Post
+} from '@nestjs/common';
+import { RoleGuard } from 'src/modules/auth/guards';
+import { DataResponse } from 'src/kernel';
+import { CurrentUser, Roles } from 'src/modules/auth';
+import { UpdateModerationPayload } from 'src/modules/moderation/payloads/moderation.payload';
+import { UserDto } from 'src/modules/user/dtos';
+import { ModerationService, SightengineService } from 'src/modules/moderation/services';
+
+@Controller('moderation')
+export class ModerationController {
+  constructor(
+    private readonly moderationService: ModerationService,
+    private readonly sightengineService: SightengineService
+  ) { }
+
+  @Put('team/feed/:feedId')
+  @HttpCode(HttpStatus.OK)
+  @Roles('performer')
+  @UseGuards(RoleGuard)
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
+  async updateTeamFeedStatus(
+    @Param('feedId') feedId: string,
+    @Body() payload: UpdateModerationPayload,
+    @CurrentUser() user: UserDto
+  ) {
+    const data = await this.moderationService.updateTeamFeedStatus(feedId, payload, user);
+    return DataResponse.ok(data);
+  }
+
+  @Post('/sightengine/callhook')
+  @HttpCode(HttpStatus.OK)
+  async sightengineCallhook(
+    @Body() payload: any
+  ): Promise<any> {
+    await this.sightengineService.callHook(payload);
+    return DataResponse.ok(true);
+  }
+}

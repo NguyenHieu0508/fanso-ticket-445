@@ -44,6 +44,7 @@ import dayjs from 'dayjs';
 import { CustomDateSelect } from '@components/common/dropdown-date';
 import moment from 'moment';
 import PhoneInput from 'react-phone-number-input';
+import { moveManyToEnd } from '@lib/string';
 import style from './AccountForm.module.scss';
 import 'react-phone-number-input/style.css';
 
@@ -227,7 +228,7 @@ export class AccountForm extends PureComponent<IProps> {
         await this.setState({
           teamType: value,
           teamTabValue: value,
-          teamTabName: teamOptions.find((s) => s.value === value)?.label
+          teamTabName: this.handleTeamOptionsConverted().find((s) => s.value === value)?.label
         });
         this.getTeamsList(false, true);
         break;
@@ -291,7 +292,8 @@ export class AccountForm extends PureComponent<IProps> {
   handleGetStates = async (countryCode) => {
     const { performer } = this.props;
     const resp = await utilsService.statesList(countryCode);
-    this.setState({ states: resp.data });
+    // bring 'AA' 'AE' 'AP' to the bottom
+    this.setState({ states: moveManyToEnd(resp.data, 'AA', 'AE', 'AP') });
     const eState = resp.data.find((s) => s === performer?.bankingInformation?.state);
     if (eState) {
       this.formRef.setFieldsValue({ state: eState });
@@ -306,7 +308,37 @@ export class AccountForm extends PureComponent<IProps> {
       this.setState({
         educationType: 'Other'
       });
+    } else {
+      this.setState({
+        educationType: 'College'
+      });
     }
+  };
+
+  handleTeamOptionsConverted = () => {
+    const { selectedSchool } = this.state;
+    const teamOptionsConverted = selectedSchool === 'High School' ? teamOptions.map((opt) => {
+      if (opt.label === 'Men\'s') {
+        return { ...opt, label: 'Boy\'s' };
+      } if (opt.label === 'Women\'s') {
+        return { ...opt, label: 'Girl\'s' };
+      }
+      return opt;
+    }) : teamOptions;
+    return teamOptionsConverted;
+  };
+
+  handleDataTeamsConverted = () => {
+    const { selectedSchool, teams } = this.state;
+    const dataTeamsConverted = selectedSchool === 'High School' ? teams.data.map((team) => {
+      if (team.gender === 'Men\'s') {
+        return { ...team, gender: 'Boy\'s' };
+      } if (team.gender === 'Women\'s') {
+        return { ...team, gender: 'Girl\'s' };
+      }
+      return team;
+    }) : teams.data;
+    return dataTeamsConverted;
   };
 
   render() {
@@ -514,17 +546,17 @@ export class AccountForm extends PureComponent<IProps> {
               <Form.Item
                 name="otherSchoolName"
                 validateTrigger={['onChange', 'onBlur']}
-                rules={[{ required: selectedSchool === 'Other' || (selectedSchool === 'College' && isOtherCollege), message: 'Please input your school name!' }]}
-                label="School Name"
+                rules={[{ required: selectedSchool === 'Other' || (selectedSchool === 'College' && isOtherCollege), message: 'Please input shool or team!' }]}
+                label="School or Team"
               >
-                <Input placeholder="School Name" autoCapitalize="none" />
+                <Input placeholder="School or Team" autoCapitalize="none" />
               </Form.Item>
             </Col>
           )}
           <Divider>Sport</Divider>
           <Col span={24} style={{ textAlign: 'center' }}>
             <Space direction="vertical">
-              <Radio.Group options={teamOptions} onChange={(val) => this.radioTabChange(val, 'sport')} value={teamTabValue} name={teamTabName} optionType="button" />
+              <Radio.Group options={this.handleTeamOptionsConverted()} onChange={(val) => this.radioTabChange(val, 'sport')} value={teamTabValue} name={teamTabName} optionType="button" />
               <Form.Item name="sport" rules={[{ required: true }]}>
                 <Select
                   style={{ width: '100%' }}
@@ -533,7 +565,7 @@ export class AccountForm extends PureComponent<IProps> {
                   onPopupScroll={this.handlePopupScroll.bind(this, 'sport')}
                   onDropdownVisibleChange={(open) => { document.body.style.overflow = open ? 'hidden' : 'auto'; }}
                 >
-                  {teams.data.map((s: any) => (
+                  {this.handleDataTeamsConverted().map((s: any) => (
                     <Select.Option key={s._id} value={s.slug}>
                       {s.gender !== 'BOTH' ? `${s.gender} ${s.sport}` : `${s.sport}`}
                     </Select.Option>

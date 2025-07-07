@@ -42,6 +42,9 @@ import { UserService } from 'src/modules/user/services';
 import { StripeService } from 'src/modules/payment/services';
 import { TeamService } from 'src/modules/team/services';
 import { TwilioService } from 'src/modules/twilio/services/twilio.service';
+// import { BoosterGroupService } from 'src/modules/booster-group/services';
+import { BoosterGroupService } from 'src/modules/booster-group/services';
+import { TeamDto } from 'src/modules/team/dtos';
 import { PerformerDto } from '../dtos';
 import {
   EmailExistedException,
@@ -102,6 +105,8 @@ export class PerformerService {
     private readonly stripeService: StripeService,
     @Inject(forwardRef(() => TeamService))
     private readonly teamService: TeamService,
+    @Inject(forwardRef(() => BoosterGroupService))
+    private readonly boosterGroupService: BoosterGroupService,
     @Inject(PERFORMER_MODEL_PROVIDER)
     private readonly performerModel: Model<PerformerModel>,
     @Inject(REFERRAL_PROVIDER)
@@ -148,7 +153,7 @@ export class PerformerService {
   }
 
   public async checkExistedEmailorUsername(payload) {
-    const data = payload.username ? await this.performerModel.countDocuments({ username: payload.username.trim().toLowerCase() })
+    const data = payload?.username ? await this.performerModel.countDocuments({ username: payload.username.trim().toLowerCase() })
       : await this.performerModel.countDocuments({ email: payload.email.toLowerCase() });
     return data;
   }
@@ -219,6 +224,7 @@ export class PerformerService {
     let isBookMarked = null;
     let isSubscribed = null;
     let isFollowed = null;
+    let subscriptionTeams = [];
     if (user) {
       isBlockedByPerformer = `${user?._id}` !== `${model._id}` && !user?.isPerformer && await this.performerBlockService.checkBlockedByPerformer(
         model._id,
@@ -228,13 +234,20 @@ export class PerformerService {
       isBookMarked = await this.reactionService.findOneQuery({
         objectType: REACTION_TYPE.PERFORMER, objectId: model._id, createdBy: user._id, action: REACTION.BOOKMARK
       });
-      const [subscription, following] = await Promise.all([
+      const teams = await this.teamService.findByAthleteId(model._id);
+      const teamIds = teams.map((t) => t._id);
+      const [subscription, following, subscriptionTeamData] = await Promise.all([
         this.subscriptionService.findOneSubscription({
           performerId: model._id,
           userId: user._id
         }),
-        this.followService.findOne({ followerId: user._id, followingId: model._id })
+        this.followService.findOne({ followerId: user._id, followingId: model._id }),
+        teams.length ? this.subscriptionService.findSubscriptionList({
+          userId: user._id,
+          teamId: teamIds
+        }) : []
       ]);
+      subscriptionTeams = subscriptionTeamData;
       if (subscription) {
         isSubscribed = moment().isBefore(subscription.expiredAt);
         if (subscription.usedFreeSubscription) {
@@ -244,20 +257,35 @@ export class PerformerService {
       isFollowed = following;
       isSubscribed = (subscription && moment().isBefore(subscription.expiredAt)) || false;
     }
-
-    const [schoolInfo, sportInfo, teams, stripeInfo] = await Promise.all([
+    const [schoolInfo, sportInfo, teams, stripeInfo, boosterGroup, virtualTeamMember, avatarFile, coverFile] = await Promise.all([
       this.findSchoolById(model.education),
       this.findSportBySlug(model.sport),
       this.teamService.findByAthleteId(model._id),
-      this.stripeService.getAccountPublicInfo(model._id)
+      this.stripeService.getAccountPublicInfo(model._id),
+      this.boosterGroupService.findBySourceId(model._id),
+      this.teamService.findOne({ creatorId: user?._id?.toString(), virtualMemberIds: model._id }),
+      this.fileService.findById(dto.avatarId),
+      this.fileService.findById(dto.coverId)
     ]);
-    dto.teams = teams;
+    const teamArray = teams.map((t) => {
+      const team = new TeamDto(t);
+      const subscriptionTeam = subscriptionTeams.find((s) => `${s._id}` === `${team._id}`);
+      team.isTeamSubscribed = subscriptionTeam && moment().isBefore(subscriptionTeam.expiredAt);
+      return team;
+    });
+    dto.teams = teamArray;
     dto.education = schoolInfo;
     dto.sport = sportInfo;
     dto.stripeInfo = stripeInfo;
     dto.isSubscribed = !!isSubscribed;
     dto.isBookMarked = !!isBookMarked;
     dto.isFollowed = !!isFollowed;
+    dto.hasInvitedUsers = !!boosterGroup?.boosterIds?.length
+      || !!boosterGroup?.pendingBoosterIds?.length
+      || !!boosterGroup?.virtualBoosterIds?.length;
+    if (virtualTeamMember) {
+      dto.isVirtualMemberOfTeam = !!virtualTeamMember;
+    }
     if (user && user.roles && user.roles.includes('admin')) {
       dto.isSubscribed = true;
     }
@@ -268,6 +296,9 @@ export class PerformerService {
       dto.welcomeVideoPath = welcomeVideo ? welcomeVideo.getUrl() : '';
       dto.welcomeVideoPath && await this.performerModel.updateOne({ _id: model._id }, { welcomeVideoPath: dto.welcomeVideoPath });
     }
+    // Athlete uploaded the avatar and cover himself, not the coach. Coach has photo upload feature for virtual athlete
+    dto.isUploadedAvatar = avatarFile?.createdBy?.toString() === dto._id.toString();
+    dto.isUploadedCover = coverFile?.createdBy?.toString() === dto._id.toString();
     await this.increaseViewStats(dto._id);
     return dto;
   }
@@ -323,7 +354,12 @@ export class PerformerService {
       schoolInfo,
       stripeInfo,
       otherSchool,
-      teams
+      teams,
+      boosterGroup,
+      isCoach,
+      invitedByCoach,
+      avatarFile,
+      coverFile
     ] = await Promise.all([
       this.paymentGatewaySettingModel.findOne({ performerId: id, key: 'paypal' }),
       this.performerBlockService.findOneBlockCountriesByQuery({ sourceId: id }),
@@ -338,7 +374,12 @@ export class PerformerService {
           { owners: performer._id },
           { memberIds: performer._id }
         ]
-      })
+      }),
+      this.otherSchoolModel.findOne({ objectId: performer._id }),
+      this.teamService.checkIsCoach(performer._id),
+      this.teamService.checkInvitedByCoach(performer._id),
+      this.fileService.findById(performer.avatarId),
+      this.fileService.findById(performer.coverId)
     ]);
 
     // TODO - update kernel for file dto
@@ -380,6 +421,10 @@ export class PerformerService {
       dto.otherSchool = otherSchool;
     }
     dto.teams = teams;
+    dto.hasInvitedUsers = !!boosterGroup;
+    dto.canPostContentWithoutVerify = isCoach || invitedByCoach;
+    dto.isUploadedAvatar = avatarFile?.createdBy?.toString() === dto._id.toString();
+    dto.isUploadedCover = coverFile?.createdBy?.toString() === dto._id.toString();
     return dto;
   }
 
@@ -483,8 +528,6 @@ export class PerformerService {
       createdAt: new Date()
     }, ['balance', 'commissionPercentage']) as any;
     if (payload.inviteCode) {
-      data.verifiedAccount = true;
-      data.verifiedDocument = true;
       data.verifiedEmail = true;
       const existsPerformer = await this.checkAndUpdateInviteCode(payload.inviteCode, data);
       if (existsPerformer) return existsPerformer;
@@ -1174,10 +1217,6 @@ export class PerformerService {
     let isUnique = false;
 
     while (!isUnique) {
-      // // Generate random bytes
-      // const bytes = Buffer.from(Math.random().toString());
-      // // Convert to base64 and remove non-alphanumeric characters
-      // const base64 = bytes.toString('base64').replace(/[^a-zA-Z0-9]/g, '');
       code = randomString(length);
       // Check if code already exists
       // eslint-disable-next-line no-await-in-loop
@@ -1190,7 +1229,7 @@ export class PerformerService {
     return code;
   }
 
-  public async sendInviteJoinTeamEmailToNewPerformer(performerId: string | Types.ObjectId, teamId: string, managerId: string | Types.ObjectId) {
+  public async sendInviteJoinTeamEmailToNewPerformer(performerId: string | Types.ObjectId, teamId: string, managerId: string | Types.ObjectId, options: any) {
     const [performer, manager, team] = await Promise.all([
       this.performerModel.findById(performerId),
       this.performerModel.findById(managerId),
@@ -1215,26 +1254,28 @@ export class PerformerService {
 
     if (!referral) throw new Error('Failed to create referral record');
     const inviteLink = `${process.env.DOMAIN}/auth/athlete-register?invite=${referral.code}`;
-    const twilioEnabled = SettingService.getValueByKey(SETTING_KEYS.TWILIO_SMS_ENABLED);
-    if (twilioEnabled && performer?.phone) {
+    // send only to performers with US phone numbers
+    if (options.textToUser && performer?.country === 'US' && performer?.phone) {
       const body = `Hi ${performer?.name || performer?.username},
       You have an invitation from ${team?.name || team?.slug}. To create your athlete account and join your team, please click the link below:
       ${inviteLink}`;
       await this.twilioService.sendTwilioSms(body, performer.phone);
     }
-    await this.mailService.send({
-      subject: 'Welcome - Create Your Account And Join Us Today',
-      to: performer.email,
-      senderName: manager?.name || manager.username || 'Team\'s Manager',
-      data: {
-        performerName: performer?.name || performer?.username,
-        teamName: team?.name || team?.slug,
-        referralCode: referral.code,
-        type: 'invite-new-user',
-        inviteLink
-      },
-      template: 'referral-code'
-    });
+    if (options.emailToUser) {
+      await this.mailService.send({
+        subject: 'Welcome - Create Your Account And Join Us Today',
+        to: performer.email,
+        senderName: manager?.name || manager.username || 'Team\'s Manager',
+        data: {
+          performerName: performer?.name || performer?.username,
+          teamName: team?.name || team?.slug,
+          referralCode: referral.code,
+          type: 'invite-new-user',
+          inviteLink
+        },
+        template: 'referral-code'
+      });
+    }
 
     return referral;
   }
@@ -1266,8 +1307,8 @@ export class PerformerService {
     if (!referral) throw new Error('Failed to create referral record');
 
     const inviteLink = new URL(`team/accept-join-email/success?invite=${referral.code}`, getConfig('app').baseUrl).href;
-    const twilioEnabled = SettingService.getValueByKey(SETTING_KEYS.TWILIO_SMS_ENABLED);
-    if (twilioEnabled && performer?.phone) {
+    // send only to performers with US phone numbers
+    if (performer?.country === 'US' && performer?.phone) {
       const body = `Hi ${performer?.name || performer?.username},
       ${team?.name || team?.slug} has invited you to join their team. Click the link below to accept the invitation and join the team:
       ${inviteLink}
@@ -1367,11 +1408,15 @@ export class PerformerService {
       monthlyPrice: monthlyPrice ?? 5,
       monthlySuperPrice: monthlySuperPrice ?? 20,
       yearlyPrice: yearlyPrice ?? 20,
-      isVirtualPerformer: false
+      isVirtualPerformer: false,
+      isViaTeam: true
     };
     if (teamId) {
       updateFields.teamIds = [...(performer.teamIds || []), teamId];
       await this.teamService.updateOne({ _id: teamId }, { $addToSet: { memberIds: performer._id }, $pull: { virtualMemberIds: performer._id } });
+    } else {
+      // If the performer registers without a team invitation, remove from virtualMemberIds.
+      await this.teamService.updateMany({}, { $pull: { virtualMemberIds: performer._id } });
     }
 
     merge(performer, updateFields);
@@ -1388,5 +1433,10 @@ export class PerformerService {
         template: 'new-performer-notify-admin'
       }).catch();
     }
+  }
+
+  public async getReferralByCode(code: string) {
+    const referral = await this.referralModel.findOne({ code }).lean();
+    return referral;
   }
 }

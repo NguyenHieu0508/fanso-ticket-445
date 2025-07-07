@@ -49,4 +49,6 @@ export class FileModel extends Document {
   metadata: any;
 
   error: any;
+
+  moderation: any;
 }

@@ -3,6 +3,7 @@ import { MongoDBModule } from 'src/kernel';
 import { MongooseModule } from '@nestjs/mongoose';
 import { BoosterGroup, BoosterGroupSchema } from 'src/modules/booster-group/schemas';
 import { BoosterGroupModule } from 'src/modules/booster-group/booster-group.module';
+import { ActionTrackingModule } from 'src/modules/action-tracking/action-tracking.module';
 import { userProviders, userInfoProviders } from './providers';
 import {
   UserController,
@@ -34,7 +35,8 @@ import { FollowModule } from '../follow/follow.module';
     forwardRef(() => BlockModule),
     forwardRef(() => SubscriptionModule),
     forwardRef(() => FollowModule),
-    forwardRef(() => BoosterGroupModule)
+    forwardRef(() => BoosterGroupModule),
+    forwardRef(() => ActionTrackingModule)
   ],
   providers: [
     ...userProviders,

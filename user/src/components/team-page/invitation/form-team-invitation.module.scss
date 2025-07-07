@@ -1,0 +1,64 @@
+.team-invitation-form {
+  :global {
+    .ant-form-item {
+      .ant-form-item-label {
+        label {
+          color: var(--colorBlack);
+        }
+      }
+
+      .ant-form-item-explain,
+      .ant-form-item-extra {
+        color: var(--colorBlack);
+      }
+    }
+  }
+
+  .item {
+    &:hover {
+      background-color: var(--colorLight);
+    }
+
+    &.active {
+      background-color: var(--colorLight);
+      color: var(--colorBlack) !important;
+    }
+
+    :global .ant-list-item-meta-title {
+      color: var(--colorBlack) !important;
+      font-size: 13px;
+    }
+  }
+
+  .radio-vertical-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8;
+
+    .login-form {
+      max-width: 400px;
+      margin: auto;
+    }
+  }
+
+  h2 {
+    color: var(--colorBlack);
+  }
+
+  .invitation-link {
+    display: flex;
+    width: 100%;
+    max-width: 500px;
+    margin: 0 auto;
+
+    .ant-btn {
+      min-height: 40px;
+    }
+
+    @media screen and (max-width: 550px) {
+      .ant-btn {
+        max-width: 110px;
+      }
+    }
+  }
+}

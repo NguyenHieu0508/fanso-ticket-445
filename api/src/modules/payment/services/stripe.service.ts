@@ -148,7 +148,13 @@ export class StripeService {
     }
   }
 
-  public async authorizeCard(user: UserDto, payload: AuthorizeCardPayload) {
+  public async retrieveInvoice(invoiceId: string) {
+    const stripe = this.getCredentials();
+    const invoice = await stripe.invoices.retrieve(invoiceId);
+    return invoice;
+  }
+
+  public async authoriseCard(user: UserDto, payload: AuthorizeCardPayload) {
     const {
       last4Digits, holderName, year, month, brand, token
     } = payload;

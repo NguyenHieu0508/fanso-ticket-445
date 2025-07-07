@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { loadStripe } from '@stripe/stripe-js';
 import { Alert, Button, message } from 'antd';
-import { connect, useDispatch } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
 import { ISettings } from '@interfaces/setting';
 import { stripeService } from '@services/stripe.service';
 import { showError } from '@lib/utils';
@@ -85,14 +85,11 @@ function VerifyButton({ stripePromise, user } : IProps) {
     </div>
   );
 }
-interface Props {
-  settings : ISettings;
-  currentUser : IPerformer;
-}
 
-function VerificationStripeForm({ settings, currentUser } : Props) {
+function VerificationStripeForm() {
+  const currentUser = useSelector((state: any) => state.user.current) as IPerformer;
+  const settings = useSelector((state: any) => state.settings) as ISettings;
   const stripePromise = loadStripe(settings.stripePublishableKey);
-
   if (currentUser.verifiedDocument) {
     return (
       <div className={style['stripe-identity']}>
@@ -140,10 +137,4 @@ function VerificationStripeForm({ settings, currentUser } : Props) {
   );
 }
 
-const mapState = (state: any) => ({
-  settings: state.settings,
-  currentUser: state.user.current
-});
-const mapDispatch = {};
-
-export default connect(mapState, mapDispatch)(VerificationStripeForm);
+export default VerificationStripeForm;

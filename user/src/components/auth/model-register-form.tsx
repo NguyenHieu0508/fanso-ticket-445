@@ -29,7 +29,9 @@ import { IPerformer } from '@interfaces/performer';
 import InfiniteScroll from 'react-infinite-scroll-component';
 import { debounce } from 'lodash';
 import PhoneInput from 'react-phone-number-input';
-import { NextPageContext } from 'next';
+import { actionTrackingService } from '@services/action-tracking.service';
+import { useRouter } from 'next/router';
+import { moveManyToEnd } from '@lib/string';
 import style from './model-register-form.module.scss';
 import 'react-phone-number-input/style.css';
 
@@ -93,6 +95,8 @@ function ModelRegisterForm({
   virtualPerformer,
   inviteCode
 }: P) {
+  const router = useRouter();
+  const previousUrl = router.query?.previous as string;
   const [loading, setLoading] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [educationType, setEducationType] = useState(virtualPerformer?.educationType || 'College');
@@ -113,7 +117,8 @@ function ModelRegisterForm({
   const [q, setQ] = useState('');
   const [sortBy, setSortBy] = useState('displayName');
   const [sort, setSort] = useState('asc');
-  const [isAgreed, setIsAgreed] = useState(false);
+  const [isAgreedStripeTerms, setIsAgreedStripeTerms] = useState(false);
+  const [isAgreedNotification, setIsAgreedNotification] = useState(false);
   const [phoneValue, setPhoneValue] = useState(null);
   const [formRef] = Form.useForm();
   const listRef = useRef<HTMLDivElement>(null);
@@ -138,8 +143,16 @@ function ModelRegisterForm({
     }
   }, [schools.data]);
 
-  const handleCheckboxChange = (e) => {
-    setIsAgreed(e.target.checked);
+  const handleCheckboxChange = (e, type: string) => {
+    switch (type) {
+      case 'agree-stripe':
+        setIsAgreedStripeTerms(e.target.checked);
+        break;
+      case 'agree-notification':
+        setIsAgreedNotification(e.target.checked);
+        break;
+      default: break;
+    }
   };
 
   const getSchoolsList = async (more = false, refresh = false) => {
@@ -184,12 +197,45 @@ function ModelRegisterForm({
     }
   };
 
-  const handleGetStates = async (countryCode) => {
+  const handleGetStates = async (countryCode, type?: 'school' | 'user') => {
     const resp = await utilsService.statesList(countryCode);
-    setState(resp.data);
+    // bring 'AA' 'AE' 'AP' to the bottom
+    setState(moveManyToEnd(resp.data, 'AA', 'AE', 'AP'));
     const eState = resp.data.find((s) => s === currentUser?.bankingInformation?.state);
     if (eState) {
       formRef.setFieldsValue({ state: eState });
+    }
+    switch (type) {
+      case 'school':
+        // set same value for user country
+        formRef.setFieldValue('country', countryCode);
+        if (countryCode === 'US') {
+          formRef.setFieldsValue({ schoolState: 'Alabama' });
+          formRef.setFieldsValue({ state: 'Alabama' });
+        } else {
+          formRef.setFieldsValue({ schoolState: '' });
+          formRef.setFieldsValue({ state: '' });
+        }
+        break;
+      case 'user':
+        if (countryCode === 'US') {
+          formRef.setFieldsValue({ state: 'Alabama' });
+        } else {
+          formRef.setFieldsValue({ state: '' });
+        }
+        break;
+      default: break;
+    }
+  };
+
+  const handleSelectStates = (state, type?: 'school' | 'user') => {
+    switch (type) {
+      case 'school':
+        formRef.setFieldsValue({ state });
+        break;
+      case 'user':
+        break;
+      default: break;
     }
   };
 
@@ -218,7 +264,7 @@ function ModelRegisterForm({
 
   const register = async (values: any) => {
     try {
-      if (!isAgreed) {
+      if (!isAgreedStripeTerms || !isAgreedNotification) {
         return message.error('You must agree to all terms in order to register.');
       }
       const data = {
@@ -228,6 +274,15 @@ function ModelRegisterForm({
       const resp = await authService.registerPerformer(data, () => { });
       const { data: respData } = resp as any;
       if (respData) {
+        const referralResp = inviteCode ? await performerService.getReferral(inviteCode) : null;
+        await actionTrackingService.create({
+          actionObjectId: respData._id,
+          type: 'signup',
+          actionUrl: router.pathname,
+          previousUrl,
+          inviteCode: referralResp?.data?.code,
+          targetId: referralResp?.data?.sponsorId
+        });
         handleLogin({ password: data.password, username: respData.email, remember: true });
       }
     } catch (e) {
@@ -249,13 +304,31 @@ function ModelRegisterForm({
       case 'sport':
         setTeamType(value);
         setTeamTabValue(value);
-        setTeamTabName(teamOptions.filter((s) => s.value === value)[0].label);
+        setTeamTabName(teamOptionsConverted.filter((s) => s.value === value)[0].label);
         break;
       default:
         return false;
     }
     return true;
   };
+
+  const teamOptionsConverted = selectedSchool === 'High School' ? teamOptions.map((opt) => {
+    if (opt.label === 'Men\'s') {
+      return { ...opt, label: 'Boy\'s' };
+    } if (opt.label === 'Women\'s') {
+      return { ...opt, label: 'Girl\'s' };
+    }
+    return opt;
+  }) : teamOptions;
+
+  const dataTeamsConverted = selectedSchool === 'High School' ? teams.data.map((team) => {
+    if (team.gender === 'Men\'s') {
+      return { ...team, gender: 'Boy\'s' };
+    } if (team.gender === 'Women\'s') {
+      return { ...team, gender: 'Girl\'s' };
+    }
+    return team;
+  }) : teams.data;
 
   return (
     <div className="main-container">
@@ -357,7 +430,7 @@ function ModelRegisterForm({
                         validateTrigger={['onChange', 'onBlur']}
                         rules={[{ required: educationType === 'High School' }]}
                       >
-                        <Input placeholder="School Name" autoCapitalize="none" />
+                        <Input placeholder="School Name" autoCapitalize="words" />
                       </Form.Item>
                     </Col>
                     <Col span={12}>
@@ -365,7 +438,7 @@ function ModelRegisterForm({
                         name="schoolCity"
                         validateTrigger={['onChange', 'onBlur']}
                       >
-                        <Input placeholder="City" autoCapitalize="none" />
+                        <Input placeholder="City" autoCapitalize="words" />
                       </Form.Item>
                     </Col>
                     <Col span={12}>
@@ -373,7 +446,7 @@ function ModelRegisterForm({
                         <Select
                           showSearch
                           optionFilterProp="label"
-                          onChange={(val: string) => handleGetStates(val)}
+                          onChange={(val: string) => handleGetStates(val, 'school')}
                         >
                           {COUNTRIES.map((c) => (
                             <Option value={c.code} key={c.code} label={c.name}>
@@ -392,6 +465,7 @@ function ModelRegisterForm({
                           placeholder="State"
                           optionFilterProp="label"
                           showSearch
+                          onChange={(val: string) => handleSelectStates(val, 'school')}
                         >
                           {states.map((state) => (
                             <Option value={state} label={state} key={state}>
@@ -408,23 +482,23 @@ function ModelRegisterForm({
                     <Form.Item
                       name="otherSchoolName"
                       validateTrigger={['onChange', 'onBlur']}
-                      rules={[{ required: selectedSchool === 'Other' || (selectedSchool === 'College' && isOtherCollege), message: 'Please input your school name!' }]}
+                      rules={[{ required: selectedSchool === 'Other' || (selectedSchool === 'College' && isOtherCollege), message: 'Please input school or team!' }]}
                     >
-                      <Input placeholder="School Name" autoCapitalize="none" />
+                      <Input placeholder="School or Team" autoCapitalize="words" />
                     </Form.Item>
                   </Col>
                 )}
                 <Divider>Sport</Divider>
                 <Col span={24} style={{ textAlign: 'center' }}>
                   <Space direction="vertical">
-                    <Radio.Group options={teamOptions} onChange={(val) => radioTabChange(val, 'sport')} value={teamTabValue} name={teamTabName} optionType="button" />
+                    <Radio.Group options={teamOptionsConverted} onChange={(val) => radioTabChange(val, 'sport')} value={teamTabValue} name={teamTabName} optionType="button" />
                     <Form.Item name="sport" rules={[{ required: true }]}>
                       <Select
                         style={{ width: '100%' }}
                         placeholder="Select Sport"
                         onDropdownVisibleChange={(open) => { document.body.style.overflow = open ? 'hidden' : 'auto'; }}
                       >
-                        {teams.data.map((s: any) => (
+                        {dataTeamsConverted.map((s: any) => (
                           <Select.Option key={s._id} value={s.slug}>
                             {s.gender !== 'BOTH' ? `${s.gender} ${s.sport}` : `${s.sport}`}
                           </Select.Option>
@@ -447,7 +521,7 @@ function ModelRegisterForm({
                       }
                     ]}
                   >
-                    <Input placeholder="First name" autoCapitalize="none" />
+                    <Input placeholder="First name" autoCapitalize="words" />
                   </Form.Item>
                 </Col>
                 <Col span={12}>
@@ -463,7 +537,7 @@ function ModelRegisterForm({
                       }
                     ]}
                   >
-                    <Input placeholder="Last name" autoCapitalize="none" />
+                    <Input placeholder="Last name" autoCapitalize="words" />
                   </Form.Item>
                 </Col>
                 <Col span={12}>
@@ -483,7 +557,7 @@ function ModelRegisterForm({
                       }
                     ]}
                   >
-                    <Input placeholder="Display name" autoCapitalize="none" />
+                    <Input placeholder="Display name" autoCapitalize="words" />
                   </Form.Item>
                 </Col>
                 <Col span={12}>
@@ -566,8 +640,7 @@ function ModelRegisterForm({
                     <Select
                       showSearch
                       optionFilterProp="label"
-                      onChange={(val: string) => handleGetStates(val)}
-
+                      onChange={(val: string) => handleGetStates(val, 'user')}
                     >
                       {COUNTRIES.map((c) => (
                         <Option value={c.code} key={c.code} label={c.name}>
@@ -600,7 +673,7 @@ function ModelRegisterForm({
                     name="city"
                     validateTrigger={['onChange', 'onBlur']}
                   >
-                    <Input placeholder="City" autoCapitalize="none" />
+                    <Input placeholder="City" autoCapitalize="words" />
                   </Form.Item>
                 </Col>
                 <Col span={12}>
@@ -627,7 +700,7 @@ function ModelRegisterForm({
                     name="position"
                     validateTrigger={['onChange', 'onBlur']}
                   >
-                    <Input placeholder="Position (optional)" autoCapitalize="none" />
+                    <Input placeholder="Position (optional)" autoCapitalize="words" />
                   </Form.Item>
                 </Col>
                 <Col span={12}>
@@ -643,7 +716,7 @@ function ModelRegisterForm({
                       }
                     ]}
                   >
-                    <Input placeholder="Jersey # (optional)" autoCapitalize="none" />
+                    <Input placeholder="Jersey # (optional)" autoCapitalize="words" />
                   </Form.Item>
                 </Col>
                 <Col span={12} style={{ display: educationType === 'College' ? 'block' : 'none' }}>
@@ -651,7 +724,7 @@ function ModelRegisterForm({
                     name="previousSchoolName"
                     validateTrigger={['onChange', 'onBlur']}
                   >
-                    <Input placeholder="Previous High School" autoCapitalize="none" />
+                    <Input placeholder="Previous High School" autoCapitalize="words" />
                   </Form.Item>
                 </Col>
                 <Divider>Socials (all optional)</Divider>
@@ -704,7 +777,7 @@ function ModelRegisterForm({
                       }
                     ]}
                   >
-                    <Input placeholder="Name" autoCapitalize="none" />
+                    <Input placeholder="Name" autoCapitalize="words" />
                   </Form.Item>
                 </Col>
                 <Col span={12}>
@@ -712,7 +785,7 @@ function ModelRegisterForm({
                     name="company"
                     validateTrigger={['onChange', 'onBlur']}
                   >
-                    <Input className={style['register-input']} placeholder="Company" autoCapitalize="none" />
+                    <Input className={style['register-input']} placeholder="Company" autoCapitalize="words" />
                   </Form.Item>
                 </Col>
                 <Col span={12}>
@@ -736,13 +809,13 @@ function ModelRegisterForm({
                     name="inviteCode"
                     validateTrigger={['onChange', 'onBlur']}
                   >
-                    <Input placeholder="Invitation Code" autoCapitalize="none" />
+                    <Input placeholder="Invitation Code" />
                   </Form.Item>
                 </Col>
               </Row>
             </Col>
           </Row>
-          <Checkbox checked={isAgreed} onChange={handleCheckboxChange}>
+          <Checkbox checked={isAgreedStripeTerms} onChange={(e) => handleCheckboxChange(e, 'agree-stripe')}>
             <p>
               I agree to comply with our payment provider
               &nbsp;
@@ -756,7 +829,11 @@ function ModelRegisterForm({
               <Link href="https://stripe.com/legal/ssa" target="_blank">
                 Stripe Services Agreement
               </Link>
+              .
             </p>
+          </Checkbox>
+          <Checkbox checked={isAgreedNotification} onChange={(e) => handleCheckboxChange(e, 'agree-notification')}>
+            <p>I agree to receive text messages from booster for fans and other notifications.  I can opt-out at any time.</p>
           </Checkbox>
           <Form.Item style={{ textAlign: 'center' }}>
             <Button
@@ -795,7 +872,7 @@ function ModelRegisterForm({
           <p>
             Are you a booster?
             &nbsp;
-            <Link href="/auth/booster-register">
+            <Link href={{ pathname: '/auth/booster-register', query: { previous: previousUrl || router.asPath } }}>
               Sign up here.
             </Link>
           </p>

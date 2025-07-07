@@ -327,6 +327,7 @@ function Settings() {
           <Menu.Item key="socials">Socials Login</Menu.Item>
           <Menu.Item key="analytics">GG Analytics</Menu.Item>
           <Menu.Item key="twilio">Twilio</Menu.Item>
+          <Menu.Item key="csvbox">CSVbox</Menu.Item>
         </Menu>
 
         {loading ? (

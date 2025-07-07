@@ -39,10 +39,11 @@ interface IProps {
   type: string;
   discard?: Function;
   feed?: IFeed;
+  queryType?: string;
 }
 
 export function FeedForm({
-  type, discard, feed
+  type, discard, feed, queryType
 }: IProps) {
   const { gaCode }: ISettings = useSelector((state: any) => state.settings);
   const user: IUser = useSelector((state: any) => state.user.current);
@@ -560,7 +561,7 @@ export function FeedForm({
           >
             SUBMIT
           </Button>
-          {(!feed || !feed._id) && (
+          {(!feed || !feed._id) && !queryType && (
             <Button
               onClick={() => discard()}
               className="secondary"
@@ -603,7 +604,8 @@ export function FeedForm({
 
 FeedForm.defaultProps = {
   feed: null,
-  discard: () => { }
+  discard: () => { },
+  queryType: ''
 };
 
 export default FeedForm;

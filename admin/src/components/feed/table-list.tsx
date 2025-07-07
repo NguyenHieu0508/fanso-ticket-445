@@ -107,6 +107,21 @@ export function TableListFeed(props: IProps) {
       }
     },
     {
+      title: 'Moderation Status',
+      key: 'moderation',
+      render: (record: any) => {
+        switch (record.moderation.status) {
+          case 'approved':
+            return <Tag color="green">Approved</Tag>;
+          case 'rejected':
+            return <Tag color="red">Rejected</Tag>;
+          case 'pending':
+            return <Tag color="orange">Pending</Tag>;
+          default: return <Tag color="blue">{record.moderation.status}</Tag>;
+        }
+      }
+    },
+    {
       title: 'Status',
       dataIndex: 'status',
       render(status) {

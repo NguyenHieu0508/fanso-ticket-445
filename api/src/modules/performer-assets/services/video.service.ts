@@ -55,6 +55,7 @@ export class VideoService {
     @Inject(PERFORMER_VIDEO_MODEL_PROVIDER)
     private readonly PerformerVideoModel: Model<VideoModel>,
     private readonly queueEventService: QueueEventService,
+    @Inject(forwardRef(() => FileService))
     private readonly fileService: FileService
   ) {
     this.queueEventService.subscribe(

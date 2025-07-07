@@ -5,11 +5,24 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useSelector } from 'react-redux';
 
-function Logo({ link = '/auth/login', className }: { link?: string, className?: string }) {
+type P = {
+  isLoginRedirect?: boolean;
+};
+
+function Logo({ isLoginRedirect }: P) {
   const { theme } = useTheme();
   const { darkmodeLogo, logo, siteName }: IUIConfig = useSelector((state: any) => state.ui);
   return (
-    <Link href={link}>
+    <Link
+      href={isLoginRedirect ? '/auth/login' : '/'}
+      onClick={(e) => {
+        // to handle reverse proxy
+        if (!isLoginRedirect) {
+          e.preventDefault();
+          window.location.href = '/';
+        }
+      }}
+    >
       {logo ? (
         <Image
           alt="logo"
@@ -19,11 +32,13 @@ function Logo({ link = '/auth/login', className }: { link?: string, className?: 
           priority
           sizes="(max-width: 768px) 50vw, (max-width: 2100px) 15vw"
           src={(checkDarkmode(theme) && darkmodeLogo) || logo}
-          className={className}
         />
       ) : siteName}
     </Link>
   );
 }
 
+Logo.defaultProps = {
+  isLoginRedirect: false
+};
 export default Logo;

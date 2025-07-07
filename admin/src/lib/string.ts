@@ -8,7 +8,7 @@ export function capitalizeFirstLetter(str: string) {
   return str.charAt(0).toUpperCase() + str.slice(1);
 }
 
-export const buildUrl = (baseUrl: string, params?: { [key: string]: any }) => {
+export const buildUrl = (baseUrl: string, params?: { [key: string]: any; }) => {
   if (!params) {
     return baseUrl;
   }
@@ -23,4 +23,13 @@ export const buildUrl = (baseUrl: string, params?: { [key: string]: any }) => {
     })
     .join('&');
   return `${baseUrl}?${encodeURI(queryString)}`;
+};
+
+export const moveManyToEnd = (array, ...strings) => {
+  const filtered = array.filter((item) => !strings.includes(item));
+  // eslint-disable-next-line no-restricted-syntax
+  for (const str of strings) {
+    filtered.push(str);
+  }
+  return filtered;
 };

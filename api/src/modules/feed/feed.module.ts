@@ -1,6 +1,7 @@
 import { Module, forwardRef } from '@nestjs/common';
 import { MongoDBModule, AgendaModule } from 'src/kernel';
 import { SubscriptionModule } from 'src/modules/subscription/subscription.module';
+import { ModerationModule } from 'src/modules/moderation/moderation.module';
 import { AuthModule } from '../auth/auth.module';
 import {
   feedProviders, pollProviders, voteProviders, scheduledStreamNotificationProviders
@@ -43,7 +44,8 @@ import { TeamModule } from '../team/team.module';
     forwardRef(() => BlockModule),
     forwardRef(() => CommentModule),
     forwardRef(() => PaymentModule),
-    forwardRef(() => TeamModule)
+    forwardRef(() => TeamModule),
+    forwardRef(() => ModerationModule)
 
   ],
   providers: [

@@ -49,6 +49,7 @@ export class PhotoService {
     @Inject(PERFORMER_PHOTO_MODEL_PROVIDER)
     private readonly photoModel: Model<PhotoModel>,
     private readonly queueEventService: QueueEventService,
+    @Inject(forwardRef(() => FileService))
     private readonly fileService: FileService
 
   ) {

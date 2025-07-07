@@ -33,7 +33,7 @@ import { authService } from '@services/auth.service';
 import { cookieService } from '@services/cookies.service';
 import 'react-phone-number-input/style.css';
 import { useRouter } from 'next/router';
-import { rotateFrontToEnd } from '@lib/string';
+import { moveManyToEnd } from '@lib/string';
 import style from './form-team.module.scss';
 
 const { Option } = Select;
@@ -53,6 +53,11 @@ interface IProps {
   submit: Function;
   handleLogin: Function;
   submitting: boolean;
+  // team has been created by  Booster Team Invite tool
+  pendingTeam: ITeam;
+  teamInvitation: any;
+  accountAction: string;
+  accountType: string;
 }
 
 const educationOptions = [
@@ -92,7 +97,7 @@ const otherCollege = [{
 }];
 
 function FormRegisterTeam({
-  submit, submitting, handleLogin, loginAuth
+  submit, submitting, handleLogin, loginAuth, pendingTeam, teamInvitation, accountAction, accountType
 }: IProps) {
   const router = useRouter();
   const { skipStripe, tab } = router.query;
@@ -107,9 +112,9 @@ function FormRegisterTeam({
   const [teamFormRef] = Form.useForm();
   const [loginFormRef] = Form.useForm();
   const [registerFormRef] = Form.useForm();
-  const [educationType, setEducationType] = useState(preFillSchool);
-  const [educationTabValue, setEducationTabValue] = useState(preFillSchool);
-  const [educationTabName, setEducationTabName] = useState(preFillSchool);
+  const [educationType, setEducationType] = useState(teamInvitation?.educationType || preFillSchool);
+  const [educationTabValue, setEducationTabValue] = useState(teamInvitation?.educationType || preFillSchool);
+  const [educationTabName, setEducationTabName] = useState(teamInvitation?.educationType || preFillSchool);
   const [teamType, setTeamType] = useState('');
   const [teamTabValue, setTeamTabValue] = useState('All Sports');
   const [teamTabName, setTeamTabName] = useState('All Sports');
@@ -118,8 +123,8 @@ function FormRegisterTeam({
   const [teamPage, setTeamPage] = useState(1);
   const [states, setState] = useState([]);
   const [isOtherCollege, setIsOtherCollege] = useState(false);
-  const [selectedSchool, setSelectedSchool] = useState(preFillSchool);
-  const [selectedCollege, setSelectedCollege] = useState(null);
+  const [selectedSchool, setSelectedSchool] = useState(teamInvitation?.educationType || preFillSchool);
+  const [selectedCollege, setSelectedCollege] = useState<any>(teamInvitation?.college || null);
   const [selectedSport, setSelectedSport] = useState(null);
   const [creatorRole, setCreatorRole] = useState('manager');
   const [authForm, setAuthForm] = useState('login');
@@ -129,21 +134,28 @@ function FormRegisterTeam({
   const [sortBy, setSortBy] = useState('displayName');
   const [sort, setSort] = useState('asc');
   const [phoneValue, setPhoneValue] = useState(null);
-  const [isAgreed, setIsAgreed] = useState(false);
+  const [isAgreedStripeTerms, setIsAgreedStripeTerms] = useState(false);
+  const [isAgreedNotification, setIsAgreedNotification] = useState(false);
   const [isEnterTeamInfo, setIsEnterTeamInfo] = useState(false);
 
-  const getUSStates = async () => {
-    // US state by default
-    const resp = await utilsService.statesList('US');
-    // bring 'AA' 'AE' 'AP' to the bottom
-    setState(rotateFrontToEnd(resp.data, 3));
-  };
-
   useEffect(() => {
-    if (skipStripe) {
-      cookieService.setCookie('skipStripe', true, 5);
+    if (teamInvitation?.status === 'done') {
+      message.error('This invitation has expired!');
     }
-    getUSStates();
+    if (teamInvitation?.status === 'pending') {
+      message.success(
+        <div>
+          <span>Great to meet you, excited to have you on Booster</span>
+          {currentUser?._id && <p style={{ margin: 0 }}>{currentUser?.name || currentUser.username}</p>}
+        </div>
+      );
+    }
+    accountAction === 'log_in' && setAuthForm('login');
+    accountAction === 'create' && setAuthForm('register');
+    accountType && setCreatorRole(accountType);
+
+    skipStripe && cookieService.setCookie('skipStripe', true, 5);
+    handleGetStates('US');
   }, []);
 
   const currentUser = useSelector((state: any) => state.user.current) as IUser;
@@ -194,11 +206,20 @@ function FormRegisterTeam({
         setEducationTabValue(value);
         setEducationTabName(educationOptions.filter((s) => s.value === value)[0].label);
         setSelectedSchool(value);
+        // eslint-disable-next-line no-case-declarations
+        const teamName = teamFormRef.getFieldValue('name');
+        if (value === 'High School') {
+          registerFormRef.setFieldValue('country', teamFormRef.getFieldValue('schoolCountry'));
+          registerFormRef.setFieldValue('state', teamFormRef.getFieldValue('schoolState'));
+          teamFormRef.setFieldValue('name', (teamName || '').replace("Men's", "Boy's").replace("Women's", "Girl's"));
+        } else {
+          teamFormRef.setFieldValue('name', (teamName || '').replace("Boy's", "Men's").replace("Girl's", "Women's"));
+        }
         break;
       case 'sport':
         setTeamType(value);
         setTeamTabValue(value);
-        setTeamTabName(teamOptions.filter((s) => s.value === value)[0].label);
+        setTeamTabName(teamOptionsConverted.filter((s) => s.value === value)[0].label);
         break;
       default:
         return false;
@@ -216,14 +237,18 @@ function FormRegisterTeam({
       If you choose a school in college, it will automatically fill in the Team Info Name and Slug.
       If you enter the Team Info Name and then select the school in college again, the Name and Slug will not change.
     */
-    if (!isEnterTeamInfo) setFormVal('name', stripSpecialChars(`${item.displayName} ${selectedSport?.children || ''}`));
+    if (!isEnterTeamInfo) setFormVal('name', `${item.displayName} ${selectedSport?.children || ''}`);
     setIsOtherCollege(item.id === 'other');
-    if (item.id === 'other') setEducationType('Other');
+    if (item.id === 'other') {
+      setEducationType('Other');
+    } else {
+      setEducationType('College');
+    }
     setSelectedCollege(item);
   };
 
   const handleSelectSport = async (item) => {
-    if (!isEnterTeamInfo) setFormVal('name', stripSpecialChars(selectedCollege?.displayName ? `${selectedCollege.displayName} ${item.children}` : item.children));
+    if (!isEnterTeamInfo) setFormVal('name', selectedCollege?.displayName ? `${selectedCollege.displayName} ${item.children}` : item.children);
     setSelectedSport(item);
   };
 
@@ -232,27 +257,59 @@ function FormRegisterTeam({
     setFormVal('slug', stripSpecialChars(val));
   };
 
-  const handleGetStates = async (countryCode) => {
+  const handleGetStates = async (countryCode, type?: 'school' | 'user') => {
     const resp = await utilsService.statesList(countryCode);
     // bring 'AA' 'AE' 'AP' to the bottom
-    setState(rotateFrontToEnd(resp.data, 3));
-    if (countryCode !== 'US') {
-      teamFormRef.setFieldsValue({ schoolState: '' });
-    } else {
-      teamFormRef.setFieldsValue({ schoolState: 'Alabama' });
-    }
+    setState(moveManyToEnd(resp.data, 'AA', 'AE', 'AP'));
     const eState = resp.data.find((s) => s === currentUser?.bankingInformation?.state);
     if (eState) {
       teamFormRef.setFieldsValue({ state: eState });
+    }
+    switch (type) {
+      case 'school':
+        // set same value for user country
+        registerFormRef.setFieldValue('country', countryCode);
+        if (countryCode === 'US') {
+          teamFormRef.setFieldsValue({ schoolState: 'Alabama' });
+          registerFormRef.setFieldsValue({ state: 'Alabama' });
+        } else {
+          teamFormRef.setFieldsValue({ schoolState: '' });
+          registerFormRef.setFieldsValue({ state: '' });
+        }
+        break;
+      case 'user':
+        if (countryCode === 'US') {
+          registerFormRef.setFieldsValue({ state: 'Alabama' });
+        } else {
+          registerFormRef.setFieldsValue({ state: '' });
+        }
+        break;
+      default: break;
+    }
+  };
+
+  const handleSelectStates = (state, type?: 'school' | 'user') => {
+    switch (type) {
+      case 'school':
+        registerFormRef.setFieldsValue({ state });
+        break;
+      case 'user':
+        break;
+      default: break;
     }
   };
 
   const handleCreateTeamWithRegister = async () => {
     try {
-      if (!isAgreed) {
+      if (!isAgreedStripeTerms || !isAgreedNotification) {
         return message.error('You must agree to all terms in order to register.');
       }
-      const registerValues = await registerFormRef.validateFields();
+      let registerValues;
+      try {
+        registerValues = await registerFormRef.validateFields();
+      } catch (err) {
+        return false;
+      }
       const data = { ...registerValues };
       if (phoneValue) {
         data.phone = phoneValue;
@@ -296,7 +353,11 @@ function FormRegisterTeam({
       setRegisterSubmitting(true);
       const teamValues = await teamFormRef.validateFields();
       const team = await submit({
-        ...teamValues, creatorId: user?._id, creatorRole, educationType
+        ...teamValues,
+        creatorId: user?._id,
+        creatorRole,
+        educationType,
+        invitationCode: teamInvitation?.code
       }) as ITeam;
       if (team) {
         // if (skipStripe && currentUser._id) {
@@ -333,7 +394,7 @@ function FormRegisterTeam({
 
   useEffect(() => {
     if (teamFormRef.getFieldValue('name')) {
-      setFormVal('slug', teamFormRef.getFieldValue('name')?.replace(/\s+/g, ''));
+      setFormVal('slug', stripSpecialChars(teamFormRef.getFieldValue('name')));
     }
   }, [teamFormRef.getFieldValue('name')]);
 
@@ -349,8 +410,17 @@ function FormRegisterTeam({
   const handleFormChange = (_, allValues) => {
     localStorage.setItem('createTeamForm', JSON.stringify(allValues));
   };
-  const handleCheckboxChange = (e) => {
-    setIsAgreed(e.target.checked);
+
+  const handleCheckboxChange = (e, type: string) => {
+    switch (type) {
+      case 'agree-stripe':
+        setIsAgreedStripeTerms(e.target.checked);
+        break;
+      case 'agree-notification':
+        setIsAgreedNotification(e.target.checked);
+        break;
+      default: break;
+    }
   };
 
   useEffect(() => {
@@ -360,10 +430,31 @@ function FormRegisterTeam({
   const handleChangeSchoolName = (e) => {
     setSelectedCollege({ displayName: e.target.value });
     if (!isEnterTeamInfo) {
-      setFormVal('name', stripSpecialChars(`${e.target.value} ${selectedSport?.children || ''}`));
+      const sportName = selectedSchool === 'High School'
+        ? (selectedSport?.children || '').replace("Men's", "Boy's").replace("Women's", "Girl's")
+        : (selectedSport?.children || '').replace("Boy's", "Men's").replace("Girl's", "Women's");
+      setFormVal('name', `${e.target.value} ${sportName}`);
       setFormVal('slug', stripSpecialChars(teamFormRef.getFieldValue('name')));
     }
   };
+
+  const teamOptionsConverted = selectedSchool === 'High School' ? teamOptions.map((opt) => {
+    if (opt.label === 'Men\'s') {
+      return { ...opt, label: 'Boy\'s' };
+    } if (opt.label === 'Women\'s') {
+      return { ...opt, label: 'Girl\'s' };
+    }
+    return opt;
+  }) : teamOptions;
+
+  const dataTeamsConverted = selectedSchool === 'High School' ? teams.data.map((team) => {
+    if (team.gender === 'Men\'s') {
+      return { ...team, gender: 'Boy\'s' };
+    } if (team.gender === 'Women\'s') {
+      return { ...team, gender: 'Girl\'s' };
+    }
+    return team;
+  }) : teams.data;
 
   return (
     <Form
@@ -375,6 +466,7 @@ function FormRegisterTeam({
       onValuesChange={handleFormChange}
       name="form-upload-team"
       validateMessages={validateMessages}
+      initialValues={teamInvitation || pendingTeam}
     >
       <Row>
         <Divider>School</Divider>
@@ -448,7 +540,7 @@ function FormRegisterTeam({
                 validateTrigger={['onChange', 'onBlur']}
                 rules={[{ required: educationType === 'High School' }]}
               >
-                <Input placeholder="School Name" autoCapitalize="none" onChange={(e) => handleChangeSchoolName(e)} />
+                <Input placeholder="School Name" autoCapitalize="words" onChange={(e) => handleChangeSchoolName(e)} />
               </Form.Item>
             </Col>
             <Col span={12}>
@@ -456,7 +548,7 @@ function FormRegisterTeam({
                 name="schoolCity"
                 validateTrigger={['onChange', 'onBlur']}
               >
-                <Input placeholder="City" autoCapitalize="none" />
+                <Input placeholder="City" autoCapitalize="words" />
               </Form.Item>
             </Col>
             <Col span={12}>
@@ -464,7 +556,7 @@ function FormRegisterTeam({
                 <Select
                   showSearch
                   optionFilterProp="label"
-                  onChange={(val: string) => handleGetStates(val)}
+                  onChange={(val: string) => handleGetStates(val, 'school')}
                 >
                   {COUNTRIES.map((c) => (
                     <Select.Option value={c.code} key={c.code} label={c.name}>
@@ -483,6 +575,7 @@ function FormRegisterTeam({
                   placeholder="State"
                   optionFilterProp="label"
                   showSearch
+                  onChange={(val: string) => handleSelectStates(val, 'school')}
                 >
                   {states.map((state) => (
                     <Select.Option value={state} label={state} key={state}>
@@ -501,14 +594,14 @@ function FormRegisterTeam({
               validateTrigger={['onChange', 'onBlur']}
               rules={[{ required: selectedSchool === 'Other' || (selectedSchool === 'College' && isOtherCollege), message: 'Please input your school name!' }]}
             >
-              <Input placeholder="School Name" autoCapitalize="none" onChange={(e) => handleChangeSchoolName(e)} />
+              <Input placeholder="School Name" autoCapitalize="words" onChange={(e) => handleChangeSchoolName(e)} />
             </Form.Item>
           </Col>
         )}
         <Divider>Sport</Divider>
         <Col span={24} style={{ textAlign: 'center' }}>
           <Space direction="vertical">
-            <Radio.Group options={teamOptions} onChange={(val) => radioTabChange(val, 'sport')} value={teamTabValue} name={teamTabName} optionType="button" />
+            <Radio.Group options={teamOptionsConverted} onChange={(val) => radioTabChange(val, 'sport')} value={teamTabValue} name={teamTabName} optionType="button" />
             <Form.Item name="sport" rules={[{ required: true }]}>
               <Select
                 style={{ width: '100%' }}
@@ -516,7 +609,7 @@ function FormRegisterTeam({
                 onChange={(value, option) => handleSelectSport(option)}
                 onDropdownVisibleChange={(open) => { document.body.style.overflow = open ? 'hidden' : 'auto'; }}
               >
-                {teams.data.map((s: any) => (
+                {dataTeamsConverted.map((s: any) => (
                   <Select.Option key={s._id} value={s.slug}>
                     {s.gender !== 'BOTH' ? `${s.gender} ${s.sport}` : `${s.sport}`}
                   </Select.Option>
@@ -567,7 +660,7 @@ function FormRegisterTeam({
             <Divider>User info</Divider>
             <h2>You are not logged in.</h2>
             <Radio.Group defaultValue="login" className={style['radio-vertical-group']} value={authForm} onChange={(e) => setAuthForm(e.target.value)}>
-              <Radio key="login" value="login">Log in to your existing booster.club account</Radio>
+              <Radio key="login" value="login">Log in to your existing personal booster.club account</Radio>
               {authForm === 'login' && (
                 <div className="text-center">
                   <div className={style['login-form']}>
@@ -613,346 +706,413 @@ function FormRegisterTeam({
                   </div>
                 </div>
               )}
-              <Radio key="register" value="register">Create a booster.club account</Radio>
-              {authForm === 'register' && (
-                <>
-                  <Col span={24}>
-                    <h2 style={{ width: '100%' }}>I am</h2>
-                    <Radio.Group defaultValue="manager" className={style['radio-vertical-group']} value={creatorRole} onChange={(e) => setCreatorRole(e.target.value)}>
-                      <Radio key="manager" value="manager">The team manager or other responsible individual</Radio>
-                      <Radio key="coach" value="coach">A team coach</Radio>
-                      <Radio key="athlete" value="athlete">An athlete on the team</Radio>
-                    </Radio.Group>
-                  </Col>
-                  <Form
-                    name="creator_register"
-                    initialValues={{
-                      country: 'US'
-                    }}
-                    scrollToFirstError
-                    form={registerFormRef}
-                  >
-                    <Row>
-                      <Col span={24}>
-                        <Row>
-                          <Col span={12}>
-                            <Form.Item
-                              name="firstName"
-                              validateTrigger={['onChange', 'onBlur']}
-                              rules={[
-                                { required: true, message: 'Please input your name!' },
-                                {
+              <Radio key="register" value="register">Create a personal booster.club account (Will automatically be connected to the team)</Radio>
+              {/*
+               Use css to display register form
+               so that registerFormRef is initialized by default (to set country and state for user)
+               */}
+              <div style={{ display: authForm === 'register' ? 'block' : 'none' }}>
+                <Col span={24}>
+                  <h2 style={{ width: '100%' }}>I am</h2>
+                  <Radio.Group defaultValue="manager" className={style['radio-vertical-group']} value={creatorRole} onChange={(e) => setCreatorRole(e.target.value)}>
+                    <Radio key="manager" value="manager">The team manager or other responsible individual</Radio>
+                    <Radio key="coach" value="coach">A team coach</Radio>
+                    <Radio key="athlete" value="athlete">An athlete on the team</Radio>
+                  </Radio.Group>
+                </Col>
+                <Form
+                  name="creator_register"
+                  initialValues={{
+                    country: 'US',
+                    state: 'Alabama'
+                  }}
+                  scrollToFirstError
+                  form={registerFormRef}
+                >
+                  <Row>
+                    <Col span={24}>
+                      <Row>
+                        <Col span={12}>
+                          <Form.Item
+                            name="firstName"
+                            validateTrigger={['onChange', 'onBlur']}
+                            rules={[
+                              { required: true, message: 'Please input your name!' },
+                              {
 
-                                  pattern: /^[a-zA-ZàáâäãåąčćęèéêëėįìíîïłńòóôöõøùúûüųūÿýżźñçčšžÀÁÂÄÃÅĄĆČĖĘÈÉÊËÌÍÎÏĮŁŃÒÓÔÖÕØÙÚÛÜŲŪŸÝŻŹÑßÇŒÆČŠŽ∂ð ,.'-]+$/u,
-                                  message: 'First name can not contain number and special character'
-                                }
-                              ]}
-                            >
-                              <Input placeholder="First name" autoCapitalize="none" />
-                            </Form.Item>
-                          </Col>
-                          <Col span={12}>
-                            <Form.Item
-                              name="lastName"
-                              validateTrigger={['onChange', 'onBlur']}
-                              rules={[
-                                { required: true, message: 'Please input your name!' },
-                                {
+                                pattern: /^[a-zA-ZàáâäãåąčćęèéêëėįìíîïłńòóôöõøùúûüųūÿýżźñçčšžÀÁÂÄÃÅĄĆČĖĘÈÉÊËÌÍÎÏĮŁŃÒÓÔÖÕØÙÚÛÜŲŪŸÝŻŹÑßÇŒÆČŠŽ∂ð ,.'-]+$/u,
+                                message: 'First name can not contain number and special character'
+                              }
+                            ]}
+                          >
+                            <Input placeholder="First name" autoCapitalize="words" />
+                          </Form.Item>
+                        </Col>
+                        <Col span={12}>
+                          <Form.Item
+                            name="lastName"
+                            validateTrigger={['onChange', 'onBlur']}
+                            rules={[
+                              { required: true, message: 'Please input your name!' },
+                              {
 
-                                  pattern: /^[a-zA-ZàáâäãåąčćęèéêëėįìíîïłńòóôöõøùúûüųūÿýżźñçčšžÀÁÂÄÃÅĄĆČĖĘÈÉÊËÌÍÎÏĮŁŃÒÓÔÖÕØÙÚÛÜŲŪŸÝŻŹÑßÇŒÆČŠŽ∂ð ,.'-]+$/u,
-                                  message: 'Last name can not contain number and special character'
-                                }
-                              ]}
-                            >
-                              <Input placeholder="Last name" autoCapitalize="none" />
-                            </Form.Item>
-                          </Col>
-                          <Col span={12}>
-                            <Form.Item
-                              name="name"
-                              validateTrigger={['onChange', 'onBlur']}
-                              rules={[
-                                { required: true, message: 'Please input your display name!' },
-                                {
+                                pattern: /^[a-zA-ZàáâäãåąčćęèéêëėįìíîïłńòóôöõøùúûüųūÿýżźñçčšžÀÁÂÄÃÅĄĆČĖĘÈÉÊËÌÍÎÏĮŁŃÒÓÔÖÕØÙÚÛÜŲŪŸÝŻŹÑßÇŒÆČŠŽ∂ð ,.'-]+$/u,
+                                message: 'Last name can not contain number and special character'
+                              }
+                            ]}
+                          >
+                            <Input placeholder="Last name" autoCapitalize="words" />
+                          </Form.Item>
+                        </Col>
+                        <Col span={12}>
+                          <Form.Item
+                            name="name"
+                            validateTrigger={['onChange', 'onBlur']}
+                            rules={[
+                              { required: true, message: 'Please input your display name!' },
+                              {
 
-                                  pattern: /^(?=.*\S).+$/g,
-                                  message: 'Display name can not contain only whitespace'
-                                },
-                                {
-                                  min: 3,
-                                  message: 'Display name must contain at least 3 characters'
-                                }
-                              ]}
-                            >
-                              <Input placeholder="Display name" autoCapitalize="none" />
-                            </Form.Item>
-                          </Col>
-                          <Col span={12}>
-                            <Form.Item
-                              name="username"
-                              validateTrigger={['onChange', 'onBlur']}
-                              rules={[
-                                { required: true, message: 'Please input your username!' },
-                                {
+                                pattern: /^(?=.*\S).+$/g,
+                                message: 'Display name can not contain only whitespace'
+                              },
+                              {
+                                min: 3,
+                                message: 'Display name must contain at least 3 characters'
+                              }
+                            ]}
+                          >
+                            <Input placeholder="Display name" autoCapitalize="words" />
+                          </Form.Item>
+                        </Col>
+                        <Col span={12}>
+                          <Form.Item
+                            name="username"
+                            validateTrigger={['onChange', 'onBlur']}
+                            rules={[
+                              { required: true, message: 'Please input your username!' },
+                              {
 
-                                  pattern: /^[a-z0-9]+$/g,
-                                  message: 'Username must contain only lowercase alphanumerics only!'
-                                },
-                                { min: 3, message: 'username must contain at least 3 characters' }
-                              ]}
-                            >
-                              <Input placeholder="Username" autoCapitalize="none" />
-                            </Form.Item>
-                          </Col>
-                          <Col span={24}>
-                            <Form.Item
-                              name="email"
-                              validateTrigger={['onChange', 'onBlur']}
-                              rules={[
-                                {
-                                  type: 'email',
-                                  message: 'The input is not valid E-mail!'
-                                },
-                                {
-                                  required: true,
-                                  message: 'Please input your E-mail!'
-                                }
-                              ]}
-                            >
-                              <Input className={style['register-input']} placeholder="Email address" autoCapitalize="none" />
-                            </Form.Item>
-                          </Col>
-                          <Col span={12}>
-                            <Form.Item
-                              name="password"
-                              validateTrigger={['onChange', 'onBlur']}
-                              rules={[
-                                {
+                                pattern: /^[a-z0-9]+$/g,
+                                message: 'Username must contain only lowercase alphanumerics only!'
+                              },
+                              { min: 3, message: 'username must contain at least 3 characters' }
+                            ]}
+                          >
+                            <Input placeholder="Username" autoCapitalize="none" />
+                          </Form.Item>
+                        </Col>
+                        <Col span={24}>
+                          <Form.Item
+                            name="email"
+                            validateTrigger={['onChange', 'onBlur']}
+                            rules={[
+                              {
+                                type: 'email',
+                                message: 'The input is not valid E-mail!'
+                              },
+                              {
+                                required: true,
+                                message: 'Please input your E-mail!'
+                              }
+                            ]}
+                          >
+                            <Input className={style['register-input']} placeholder="Email address" autoCapitalize="words" />
+                          </Form.Item>
+                        </Col>
+                        <Col span={12}>
+                          <Form.Item
+                            name="password"
+                            validateTrigger={['onChange', 'onBlur']}
+                            rules={[
+                              {
 
-                                  pattern: /^(?=.{8,})(?=.*[a-z])(?=.*[0-9])(?=.*[A-Z])(?=.*[^\w\d]).*$/g,
-                                  message:
-                                    'Password must have minimum 8 characters, at least 1 number, 1 uppercase letter, 1 lowercase letter & 1 special character'
-                                },
-                                { required: true, message: 'Please input your password!' }
-                              ]}
-                            >
-                              <Input.Password placeholder="Password" autoCapitalize="none" />
-                            </Form.Item>
-                          </Col>
-                          <Col span={12}>
-                            <Form.Item
-                              name="confirm"
-                              dependencies={['password']}
-                              validateTrigger={['onChange', 'onBlur']}
-                              rules={[
-                                {
-                                  required: true,
-                                  message: 'Please enter confirm password!'
-                                },
-                                ({ getFieldValue }) => ({
-                                  validator(rule, value) {
-                                    if (!value || getFieldValue('password') === value) {
-                                      return Promise.resolve();
-                                    }
-                                    return Promise.reject(new Error('Passwords do not match together!'));
+                                pattern: /^(?=.{8,})(?=.*[a-z])(?=.*[0-9])(?=.*[A-Z])(?=.*[^\w\d]).*$/g,
+                                message:
+                                  'Password must have minimum 8 characters, at least 1 number, 1 uppercase letter, 1 lowercase letter & 1 special character'
+                              },
+                              { required: true, message: 'Please input your password!' }
+                            ]}
+                          >
+                            <Input.Password placeholder="Password" autoCapitalize="words" />
+                          </Form.Item>
+                        </Col>
+                        <Col span={12}>
+                          <Form.Item
+                            name="confirm"
+                            dependencies={['password']}
+                            validateTrigger={['onChange', 'onBlur']}
+                            rules={[
+                              {
+                                required: true,
+                                message: 'Please enter confirm password!'
+                              },
+                              ({ getFieldValue }) => ({
+                                validator(rule, value) {
+                                  if (!value || getFieldValue('password') === value) {
+                                    return Promise.resolve();
                                   }
-                                })
-                              ]}
+                                  return Promise.reject(new Error('Passwords do not match together!'));
+                                }
+                              })
+                            ]}
+                          >
+                            <Input.Password placeholder="Confirm password" autoCapitalize="words" />
+                          </Form.Item>
+                        </Col>
+                        <Col span={12}>
+                          <Form.Item name="country" rules={[{ required: true }]}>
+                            <Select
+                              showSearch
+                              optionFilterProp="label"
+                              onChange={(val: string) => handleGetStates(val, 'user')}
+                              disabled={selectedSchool === 'High School' && teamFormRef.getFieldValue('schoolCountry')}
                             >
-                              <Input.Password placeholder="Confirm password" autoCapitalize="none" />
+                              {COUNTRIES.map((c) => (
+                                <Option value={c.code} key={c.code} label={c.name}>
+                                  <img alt="country_flag" src={c.flag} width="25px" />
+                                  {' '}
+                                  {c.name}
+                                </Option>
+                              ))}
+                            </Select>
+                          </Form.Item>
+                        </Col>
+                        <Col span={12}>
+                          <Form.Item name="state">
+                            <Select
+                              disabled={registerFormRef.getFieldValue('country') !== 'US'}
+                              placeholder="State"
+                              optionFilterProp="label"
+                              showSearch
+                            >
+                              {states.map((state) => (
+                                <Select.Option value={state} label={state} key={state}>
+                                  {state}
+                                </Select.Option>
+                              ))}
+                            </Select>
+                          </Form.Item>
+                        </Col>
+                        <Col span={12}>
+                          <div className={style['team-phone-input-wrapper']}>
+                            <Form.Item
+                              name="phone"
+                              validateTrigger={['onChange', 'onBlur']}
+                              rules={[
+                                {
+                                  // eslint-disable-next-line prefer-regex-literals
+                                  pattern: new RegExp(/^\s*(?:\+?(\d{1,3}))?[-. (]*(\d{3})[-. )]*(\d{3})[-. ]*(\d{4})(?: *x(\d+))?\s*$/u),
+                                  message: 'Please enter valid phone number format'
+                                }]}
+                            >
+                              <PhoneInput
+                                defaultCountry="US"
+                                placeholder="Phone Number"
+                                onChange={setPhoneValue}
+                                value={phoneValue}
+                              />
                             </Form.Item>
-                          </Col>
-                          <Col span={12}>
-                            <Form.Item name="country" rules={[{ required: true }]}>
-                              <Select
-                                showSearch
-                                optionFilterProp="label"
-                                onChange={(val: string) => handleGetStates(val)}
-                              >
-                                {COUNTRIES.map((c) => (
-                                  <Option value={c.code} key={c.code} label={c.name}>
-                                    <img alt="country_flag" src={c.flag} width="25px" />
-                                    {' '}
-                                    {c.name}
-                                  </Option>
-                                ))}
-                              </Select>
-                            </Form.Item>
-                          </Col>
-                          <Col span={12}>
-                            <div className={style['team-phone-input-wrapper']}>
+                          </div>
+                        </Col>
+                        <Col span={12}>
+                          <Form.Item
+                            name="position"
+                            validateTrigger={['onChange', 'onBlur']}
+                          >
+                            <Input placeholder="Position (optional)" autoCapitalize="words" />
+                          </Form.Item>
+                        </Col>
+                        <Col span={12}>
+                          <Form.Item
+                            name="jersey"
+                            validateTrigger={['onChange', 'onBlur']}
+                            rules={[
+                              { min: 1 },
+                              { max: 4 },
+                              {
+                                pattern: /^[0-9\b\\+ ]+$/,
+                                message: 'The jersey is not in the correct format'
+                              }
+                            ]}
+                          >
+                            <Input placeholder="Jersey # (optional)" autoCapitalize="words" />
+                          </Form.Item>
+                        </Col>
+                        {creatorRole === 'athlete' && (
+                          <>
+                            <Divider>Socials (all optional)</Divider>
+                            <Col span={12}>
                               <Form.Item
-                                name="phone"
+                                name="instagram"
+                                validateTrigger={['onChange', 'onBlur']}
+                              >
+                                <Input addonBefore={<InstagramOutlined />} placeholder="Instagram" autoCapitalize="words" />
+                              </Form.Item>
+                            </Col>
+                            <Col span={12}>
+                              <Form.Item
+                                name="tiktok"
+                                validateTrigger={['onChange', 'onBlur']}
+                              >
+                                <Input addonBefore={<TikTokOutlined />} placeholder="Tiktok" autoCapitalize="words" />
+                              </Form.Item>
+                            </Col>
+                            <Col span={12}>
+                              <Form.Item
+                                name="twitter"
+                                validateTrigger={['onChange', 'onBlur']}
+                              >
+                                <Input addonBefore={<XOutlined />} placeholder="Twitter" autoCapitalize="words" />
+                              </Form.Item>
+                            </Col>
+                            <Col span={12}>
+                              <Form.Item
+                                name="personalWeb"
+                                validateTrigger={['onChange', 'onBlur']}
+                              >
+                                <Input addonBefore="https://" placeholder="Web" autoCapitalize="words" />
+                              </Form.Item>
+                            </Col>
+                            <Divider>Agent/Manager Info (all optional)</Divider>
+                            <Col span={12}>
+                              <Form.Item
+                                name="managerName"
                                 validateTrigger={['onChange', 'onBlur']}
                                 rules={[
                                   {
-                                    // eslint-disable-next-line prefer-regex-literals
-                                    pattern: new RegExp(/^\s*(?:\+?(\d{1,3}))?[-. (]*(\d{3})[-. )]*(\d{3})[-. ]*(\d{4})(?: *x(\d+))?\s*$/u),
-                                    message: 'Please enter valid phone number format'
-                                  }]}
+
+                                    pattern: /^(?=.*\S).+$/g,
+                                    message: 'Name can not contain only whitespace'
+                                  },
+                                  {
+                                    min: 3,
+                                    message: 'Name must contain at least 3 characters'
+                                  }
+                                ]}
                               >
-                                <PhoneInput
-                                  defaultCountry="US"
-                                  placeholder="Phone Number"
-                                  onChange={setPhoneValue}
-                                  value={phoneValue}
-                                />
+                                <Input placeholder="Name" autoCapitalize="words" />
                               </Form.Item>
-                            </div>
-                          </Col>
-                          <Col span={12}>
-                            <Form.Item
-                              name="position"
-                              validateTrigger={['onChange', 'onBlur']}
-                            >
-                              <Input placeholder="Position (optional)" autoCapitalize="none" />
-                            </Form.Item>
-                          </Col>
-                          <Col span={12}>
-                            <Form.Item
-                              name="jersey"
-                              validateTrigger={['onChange', 'onBlur']}
-                              rules={[
-                                { min: 1 },
-                                { max: 4 },
-                                {
-                                  pattern: /^[0-9\b\\+ ]+$/,
-                                  message: 'The jersey is not in the correct format'
-                                }
-                              ]}
-                            >
-                              <Input placeholder="Jersey # (optional)" autoCapitalize="none" />
-                            </Form.Item>
-                          </Col>
-                          {creatorRole === 'athlete' && (
-                            <>
-                              <Divider>Socials (all optional)</Divider>
-                              <Col span={12}>
-                                <Form.Item
-                                  name="instagram"
-                                  validateTrigger={['onChange', 'onBlur']}
-                                >
-                                  <Input addonBefore={<InstagramOutlined />} placeholder="Instagram" autoCapitalize="none" />
-                                </Form.Item>
-                              </Col>
-                              <Col span={12}>
-                                <Form.Item
-                                  name="tiktok"
-                                  validateTrigger={['onChange', 'onBlur']}
-                                >
-                                  <Input addonBefore={<TikTokOutlined />} placeholder="Tiktok" autoCapitalize="none" />
-                                </Form.Item>
-                              </Col>
-                              <Col span={12}>
-                                <Form.Item
-                                  name="twitter"
-                                  validateTrigger={['onChange', 'onBlur']}
-                                >
-                                  <Input addonBefore={<XOutlined />} placeholder="Twitter" autoCapitalize="none" />
-                                </Form.Item>
-                              </Col>
-                              <Col span={12}>
-                                <Form.Item
-                                  name="personalWeb"
-                                  validateTrigger={['onChange', 'onBlur']}
-                                >
-                                  <Input addonBefore="https://" placeholder="Web" autoCapitalize="none" />
-                                </Form.Item>
-                              </Col>
-                              <Divider>Agent/Manager Info (all optional)</Divider>
-                              <Col span={12}>
-                                <Form.Item
-                                  name="managerName"
-                                  validateTrigger={['onChange', 'onBlur']}
-                                  rules={[
-                                    {
+                            </Col>
+                            <Col span={12}>
+                              <Form.Item
+                                name="company"
+                                validateTrigger={['onChange', 'onBlur']}
+                              >
+                                <Input className={style['register-input']} placeholder="Company" autoCapitalize="words" />
+                              </Form.Item>
+                            </Col>
+                            <Col span={12}>
+                              <Form.Item
+                                name="managerEmail"
+                                validateTrigger={['onChange', 'onBlur']}
+                              >
+                                <Input className={style['register-input']} placeholder="Email" autoCapitalize="none" />
+                              </Form.Item>
+                            </Col>
+                            <Col span={12}>
+                              <Form.Item
+                                name="managerPhoneNumber"
+                                validateTrigger={['onChange', 'onBlur']}
+                              >
+                                <Input placeholder="Phone" autoCapitalize="words" />
+                              </Form.Item>
+                            </Col>
+                            <Col span={12}>
+                              <Form.Item
+                                name="invitationCode"
+                                validateTrigger={['onChange', 'onBlur']}
+                                rules={[
+                                  {
 
-                                      pattern: /^(?=.*\S).+$/g,
-                                      message: 'Name can not contain only whitespace'
-                                    },
-                                    {
-                                      min: 3,
-                                      message: 'Name must contain at least 3 characters'
-                                    }
-                                  ]}
-                                >
-                                  <Input placeholder="Name" autoCapitalize="none" />
-                                </Form.Item>
-                              </Col>
-                              <Col span={12}>
-                                <Form.Item
-                                  name="company"
-                                  validateTrigger={['onChange', 'onBlur']}
-                                >
-                                  <Input className={style['register-input']} placeholder="Company" autoCapitalize="none" />
-                                </Form.Item>
-                              </Col>
-                              <Col span={12}>
-                                <Form.Item
-                                  name="managerEmail"
-                                  validateTrigger={['onChange', 'onBlur']}
-                                >
-                                  <Input className={style['register-input']} placeholder="Email" autoCapitalize="none" />
-                                </Form.Item>
-                              </Col>
-                              <Col span={12}>
-                                <Form.Item
-                                  name="managerPhoneNumber"
-                                  validateTrigger={['onChange', 'onBlur']}
-                                >
-                                  <Input placeholder="Phone" autoCapitalize="none" />
-                                </Form.Item>
-                              </Col>
-                              <Col span={12}>
-                                <Form.Item
-                                  name="invitationCode"
-                                  validateTrigger={['onChange', 'onBlur']}
-                                  rules={[
-                                    {
+                                    pattern: /^(?=.*\S).+$/g,
+                                    message: 'Name can not contain only whitespace'
+                                  },
+                                  {
+                                    min: 3,
+                                    message: 'Name must contain at least 3 characters'
+                                  }
+                                ]}
+                              >
+                                <Input placeholder="Name" autoCapitalize="none" />
+                              </Form.Item>
+                            </Col>
+                            <Col span={12}>
+                              <Form.Item
+                                name="company"
+                                validateTrigger={['onChange', 'onBlur']}
+                              >
+                                <Input className={style['register-input']} placeholder="Company" autoCapitalize="none" />
+                              </Form.Item>
+                            </Col>
+                            <Col span={12}>
+                              <Form.Item
+                                name="managerEmail"
+                                validateTrigger={['onChange', 'onBlur']}
+                              >
+                                <Input className={style['register-input']} placeholder="Email" autoCapitalize="none" />
+                              </Form.Item>
+                            </Col>
+                            <Col span={12}>
+                              <Form.Item
+                                name="managerPhoneNumber"
+                                validateTrigger={['onChange', 'onBlur']}
+                              >
+                                <Input placeholder="Phone" autoCapitalize="none" />
+                              </Form.Item>
+                            </Col>
+                            <Col span={12}>
+                              <Form.Item
+                                name="invitationCode"
+                                validateTrigger={['onChange', 'onBlur']}
+                                rules={[
+                                  {
 
-                                      pattern: /^(?=.*\S).+$/g,
-                                      message: 'Invitation code can not contain only whitespace'
-                                    }
-                                  ]}
-                                >
-                                  <Input placeholder="Invitation Code" autoCapitalize="none" />
-                                </Form.Item>
-                              </Col>
-                            </>
-                          )}
-                        </Row>
-                      </Col>
-                    </Row>
-                    <Checkbox checked={isAgreed} onChange={handleCheckboxChange}>
-                      <p>
-                        I agree to comply with our payment provider
-                        &nbsp;
-                        <Link href="https://stripe.com/legal/restricted-businesses" target="_blank">
-                          {/* eslint-disable-next-line react/no-unescaped-entities */}
-                          Stripe's Prohibited and Restricted Businesses policy
-                        </Link>
-                        {' '}
-                        with the
-                        &nbsp;
-                        <Link href="https://stripe.com/legal/ssa" target="_blank">
-                          Stripe Services Agreement
-                        </Link>
-                      </p>
-                    </Checkbox>
-                    <Form.Item style={{ textAlign: 'center' }}>
-                      <Button
-                        type="primary"
-                        onClick={handleCreateTeamWithRegister}
-                        disabled={submitting}
-                        loading={submitting}
-                        className={style['form-button']}
-                      >
-                        CREATE ACCOUNT & TEAM
-                      </Button>
-                    </Form.Item>
-                  </Form>
-                </>
-              )}
+                                    pattern: /^(?=.*\S).+$/g,
+                                    message: 'Invitation code can not contain only whitespace'
+                                  }
+                                ]}
+                              >
+                                <Input placeholder="Invitation Code" />
+                              </Form.Item>
+                            </Col>
+                          </>
+                        )}
+                      </Row>
+                    </Col>
+                  </Row>
+                  <Checkbox checked={isAgreedStripeTerms} onChange={(e) => handleCheckboxChange(e, 'agree-stripe')}>
+                    <p>
+                      I agree to comply with our payment provider
+                      &nbsp;
+                      <Link href="https://stripe.com/legal/restricted-businesses" target="_blank">
+                        {/* eslint-disable-next-line react/no-unescaped-entities */}
+                        Stripe's Prohibited and Restricted Businesses policy
+                      </Link>
+                      {' '}
+                      with the
+                      &nbsp;
+                      <Link href="https://stripe.com/legal/ssa" target="_blank">
+                        Stripe Services Agreement
+                      </Link>
+                      .
+                    </p>
+                  </Checkbox>
+                  <Checkbox checked={isAgreedNotification} onChange={(e) => handleCheckboxChange(e, 'agree-notification')}>
+                    <p>I consent to receive text messages Booster Holdings Inc for my team and other messages. Message frequency varies. Message & data rates may apply. You can reply STOP to unsubscribe at any time.</p>
+                  </Checkbox>
+                  <Form.Item style={{ textAlign: 'center' }}>
+                    <Button
+                      type="primary"
+                      onClick={handleCreateTeamWithRegister}
+                      disabled={submitting || registerSubmitting}
+                      loading={submitting || registerSubmitting}
+                      className={style['form-button']}
+                    >
+                      CREATE ACCOUNT & TEAM
+                    </Button>
+                  </Form.Item>
+                </Form>
+              </div>
             </Radio.Group>
           </Col>
         )}

@@ -6,7 +6,7 @@ import { APIRequest, IResponse } from './api-request';
 const { publicRuntimeConfig } = getConfig();
 
 export class PerformerService extends APIRequest {
-  search(query?: { [key: string]: any }) {
+  search(query?: { [key: string]: any; }) {
     return this.get(this.buildUrl('/performers/user/search', query));
   }
 
@@ -14,7 +14,7 @@ export class PerformerService extends APIRequest {
     return '/performers/user/search';
   }
 
-  randomSearch(query?: { [key: string]: any }) {
+  randomSearch(query?: { [key: string]: any; }) {
     return this.get(this.buildUrl('/performers/search/random', query));
   }
 
@@ -22,11 +22,11 @@ export class PerformerService extends APIRequest {
     return '/performers/search/random';
   }
 
-  me(headers?: { [key: string]: string }): Promise<IResponse<IPerformer>> {
+  me(headers?: { [key: string]: string; }): Promise<IResponse<IPerformer>> {
     return this.get('/performers/me', headers);
   }
 
-  findOne(id: string, headers?: { [key: string]: string }) {
+  findOne(id: string, headers?: { [key: string]: string; }) {
     return this.get(`/performers/${id}`, headers);
   }
 
@@ -63,7 +63,7 @@ export class PerformerService extends APIRequest {
     return this.put(`/performers/${id}`, { ...payload, password });
   }
 
-  getTopPerformer(query?: { [key: string]: any }) {
+  getTopPerformer(query?: { [key: string]: any; }) {
     return this.get(this.buildUrl('/performers/top', query));
   }
 
@@ -88,11 +88,11 @@ export class PerformerService extends APIRequest {
     });
   }
 
-  getListSchools(payload : any) {
+  getListSchools(payload: any) {
     return this.get(this.buildUrl('/performers/schools/list', payload));
   }
 
-  getListTeams(payload : any) {
+  getListTeams(payload: any) {
     return this.get(this.buildUrl('/performers/sports/list', payload));
   }
 
@@ -100,8 +100,12 @@ export class PerformerService extends APIRequest {
     return this.get(this.buildUrl('/performers/schools/search', payload));
   }
 
-  getPerformerInfoByReferralCode(referralCode : string) {
+  getPerformerInfoByReferralCode(referralCode: string) {
     return this.get(`/performers/referral/${referralCode}`);
+  }
+
+  getReferral(code: string) {
+    return this.get(`/performers/referral/${code}/view`);
   }
 }
 

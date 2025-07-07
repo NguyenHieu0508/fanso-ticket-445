@@ -17,6 +17,14 @@ import { teamService } from '@services/team.service';
 import { ITeam } from '@interfaces/team';
 import { performerService } from '@services/performer.service';
 import { uniq } from 'lodash';
+import Link from 'next/link';
+import { formatUSPhoneDotStyle } from '@lib/string';
+import { CSVBoxButton } from '@csvbox/react';
+import { useSelector } from 'react-redux';
+import { IUser } from '@interfaces/user';
+import { ISettings } from '@interfaces/setting';
+import PhoneInput from 'react-phone-number-input';
+import 'react-phone-number-input/style.css';
 import style from './member-table.module.scss';
 
 const { Text } = Typography;
@@ -50,6 +58,7 @@ function EditableCell({
 }) {
   const inputRef = useRef(null);
   const hasError = (validationErrors[record.key]?.[dataIndex] && validationErrors[record.key]?.memberType === memberType) || false;
+  const [phoneValue, setPhoneValue] = useState('');
 
   useEffect(() => {
     if (hasError && inputRef.current) {
@@ -77,11 +86,21 @@ function EditableCell({
                   value={record[dataIndex]}
                   onChange={(value) => handleSave(record.key, dataIndex, value)}
                   options={classOptions.map((cls) => ({ value: cls.value, label: cls.label }))}
-                  style={{ width: '100%' }}
+                  style={{ minWidth: '115px' }}
                 />
               );
             case 'status':
               return <div />;
+            case 'phone':
+              return (
+                <PhoneInput
+                  defaultCountry="US"
+                  placeholder="Phone Number"
+                  onChange={(value) => handleSave(record.key, dataIndex, value)}
+                  value={record[dataIndex]}
+                  className={style['phone-input']}
+                />
+              );
             default:
               return (
                 <Input
@@ -96,6 +115,11 @@ function EditableCell({
         (() => {
           const pendingMemberIds = team?.pendingMembers?.map((p) => p._id);
           switch (dataIndex) {
+            case 'email':
+              if (record?.isVirtualPerformer) {
+                return <Link href={`/athlete/account/update/${record?.username || record._id}`}>{record[dataIndex]}</Link>;
+              }
+              return record[dataIndex];
             case 'status':
               if (record?.isVirtualPerformer || (!record?.isVirtualPerformer && pendingMemberIds.includes(record._id))) {
                 return <Tag color="orange">Waiting</Tag>;
@@ -103,6 +127,8 @@ function EditableCell({
                 return <Tag color="green">Accepted</Tag>;
               }
               return <Tag color="orange">Waiting</Tag>;
+            case 'phone':
+              return <>{formatUSPhoneDotStyle(record[dataIndex])}</>;
             default:
               return record[dataIndex];
           }
@@ -116,6 +142,8 @@ interface Props {
 }
 
 export default function MemberList({ team }: Props) {
+  const currentUser: IUser = useSelector((state: any) => state.user.current);
+  const { csvboxLicenseKey }: ISettings = useSelector((state: any) => state.settings);
   const [rosterData, setRosterData] = useState([{
     key: '1', _id: '', name: '', email: '', phone: '', class: '', jersey: '', position: '', isNew: false
   }]);
@@ -186,8 +214,8 @@ export default function MemberList({ team }: Props) {
     setData((prevData) => {
       const newData = prevData.map((item) => (item.key === key ? { ...item, [dataIndex]: value } : item));
       const lastRow = newData[newData.length - 1];
-      const requiredFields = memberType === 'Staff' ? ['teamRole', 'name', 'email'] : ['name', 'email'];
-      // auto add new row if filled required filelds
+      const requiredFields = memberType === 'Staff' ? ['teamRole', 'name', 'email'] : ['firstName', 'lastName', 'email'];
+      // auto add new row if filled required fields
       const isLastRowFilled = requiredFields.every((field) => lastRow[field]?.trim());
       if (isLastRowFilled) {
         const newRow = Object.fromEntries(Object.keys(lastRow).map((data) => [data, '']));
@@ -201,7 +229,7 @@ export default function MemberList({ team }: Props) {
 
       if (dataIndex === 'email' && !emailRegex.test(value)) {
         newErrors[key] = { ...(newErrors[key] || {}), [dataIndex]: true, memberType };
-      } else if (value.trim()) {
+      } else if (value?.trim()) {
         delete newErrors[key]?.[dataIndex];
         if (Object.keys(newErrors[key] || {}).length === 0) {
           delete newErrors[key];
@@ -248,13 +276,21 @@ export default function MemberList({ team }: Props) {
   ];
 
   const rosterColumns = [
-    { title: 'Name*', dataIndex: 'name' },
+    // { title: 'Name*', dataIndex: 'name' },
+    { title: 'First Name*', dataIndex: 'firstName' },
+    { title: 'Last Name*', dataIndex: 'lastName' },
     { title: 'Email*', dataIndex: 'email' },
-    { title: 'Phone', dataIndex: 'phone' },
+    { title: 'Phone', dataIndex: 'phone', className: 'phone-col' },
     { title: 'Class', dataIndex: 'class' },
-    { title: 'Jersey', dataIndex: 'jersey' },
-    { title: 'Position', dataIndex: 'position' },
+    { title: 'Jersey', dataIndex: 'jersey', className: 'jersey-col' },
+    { title: 'Position', dataIndex: 'position', className: 'position-col' },
     { title: 'Status', dataIndex: 'status' }
+  ];
+
+  const rosterHighSchoolColumns = [
+    ...rosterColumns,
+    { title: 'Parent 1 email', dataIndex: 'parent1Email' },
+    { title: 'Parent 2 email', dataIndex: 'parent2Email' }
   ];
 
   const renderColumns = (memberType, columns, setData) => columns.map((col) => ({
@@ -288,9 +324,15 @@ export default function MemberList({ team }: Props) {
         ...roster,
         isVirtualPerformer: true,
         status: 'active',
-        education: team.education,
         sport: team.sport,
         educationType: team.educationType,
+        education: team.education,
+        schoolCity: team.schoolCity,
+        schoolState: team.schoolState,
+        schoolCountry: team.schoolCountry,
+        country: team.schoolCountry || 'US',
+        state: team.schoolState,
+        city: team.schoolCity,
         emailToUser,
         textToUser,
         isNew: true
@@ -362,28 +404,40 @@ export default function MemberList({ team }: Props) {
           components={{ body: { cell: EditableCell } }}
           bordered
           dataSource={rosterData}
-          columns={renderColumns('Roster', rosterColumns, setRosterData)}
+          columns={renderColumns('Roster', team.educationType === 'High School' ? rosterHighSchoolColumns : rosterColumns, setRosterData)}
           rowClassName={(record) => (record.isNew ? style['row-dimmed'] : '')}
           pagination={false}
         />
-        <Row>
-          <Col span={24}>
-            <Checkbox checked={emailToUser} value={emailToUser} onChange={(val) => setEmailToUser(val.target.checked)}>
-              Email new users
-            </Checkbox>
-          </Col>
-          {/* <Col span={24}>
-            <Checkbox checked={textToUser} value={textToUser} onChange={(val) => setTextToUser(val.target.checked)}>
-              Text new users
-            </Checkbox>
-          </Col> */}
-        </Row>
+        <div className={style['text-email-option']}>
+          <Checkbox checked={emailToUser} value={emailToUser} onChange={(val) => setEmailToUser(val.target.checked)}>
+            Email new users
+          </Checkbox>
+          <Checkbox checked={textToUser} value={textToUser} onChange={(val) => setTextToUser(val.target.checked)}>
+            Text new users
+          </Checkbox>
+        </div>
         <div className="text-center">
           <Space direction="vertical">
             <Text type="secondary">Athletes will be part of the team upon accepting the invitation</Text>
-            <Button type="primary" onClick={handleAddRoster} disabled={(fetching || submittingRoster)}>
-              Send Invitation
-            </Button>
+            <div className={style['submit-wrapper']}>
+              <CSVBoxButton
+                licenseKey={csvboxLicenseKey}
+                user={{
+                  user_id: currentUser._id,
+                  team_id: team._id
+                }}
+                onImport={(result, data) => {
+                  if (result) {
+                    getTeamRoster();
+                    message.success('File upload successful, it may take a few minutes for the data to update!');
+                  }
+                }}
+                render={(launch, isLoading) => <Button disabled={isLoading} onClick={launch}>Upload CSV/XLS</Button>}
+              />
+              <Button type="primary" onClick={handleAddRoster} disabled={(fetching || submittingRoster)}>
+                Send Invitation
+              </Button>
+            </div>
           </Space>
         </div>
         {(fetching || submittingStaff || submittingRoster) && <div className="text-center"><Spin /></div>}

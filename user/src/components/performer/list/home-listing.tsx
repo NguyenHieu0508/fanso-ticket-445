@@ -39,7 +39,7 @@ export function HomePerformers() {
       <div className={style['sug-top']}>
         <span className={style['sug-text']}>SUGGESTIONS</span>
         <div className={style['btns-grp']}>
-          <Tooltip title={isFreeSubscription ? 'Show all' : 'Show only free'}>
+          {/* <Tooltip title={isFreeSubscription ? 'Show all' : 'Show only free'}>
             <Button
               onClick={() => setIsFree(!isFreeSubscription ? true : '')}
               className={classNames(style.free_btn, {
@@ -55,7 +55,7 @@ export function HomePerformers() {
                 Free
               </span>
             </Button>
-          </Tooltip>
+          </Tooltip> */}
           <Tooltip title="Refresh">
             <Button onClick={() => setRefresh(!refresh)}>
               <SyncOutlined spin={isLoading} />

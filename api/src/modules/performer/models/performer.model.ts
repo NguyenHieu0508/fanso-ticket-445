@@ -198,6 +198,11 @@ export class PerformerModel extends Document {
 
   autoFollowNewPerformer: boolean;
 
+  editedProfile: boolean;
+
+  // register via team invitation
+  isViaTeam: boolean;
+
   stripeCurrentlyDue: string[];
 
   stripeRiskReview: string[];
@@ -225,4 +230,8 @@ export class PerformerModel extends Document {
   isVirtualPerformer: boolean;
 
   inviteCode: string;
+
+  parent1Email: string;
+
+  parent2Email: string;
 }

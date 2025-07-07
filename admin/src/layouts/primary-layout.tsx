@@ -7,7 +7,7 @@ import {
   VideoCameraOutlined, CameraOutlined, StopOutlined, FileImageOutlined,
   SkinOutlined, DollarOutlined, HeartOutlined, MenuOutlined,
   FireOutlined, MailOutlined, NotificationOutlined, AreaChartOutlined, TeamOutlined, FileUnknownOutlined,
-  TrophyOutlined
+  TrophyOutlined, BarChartOutlined
 } from '@ant-design/icons';
 import Header from '@components/common/layout/header';
 import { Router } from 'next/router';
@@ -151,7 +151,7 @@ function PrimaryLayout({
     },
     {
       id: 'accounts',
-      name: 'boosters',
+      name: 'Boosters',
       icon: <UserOutlined />,
       children: [
         {
@@ -273,6 +273,18 @@ function PrimaryLayout({
           id: 'Category-create',
           name: 'Create New',
           route: '/athlete-category/create'
+        }
+      ]
+    },
+    {
+      id: 'action-tracking',
+      name: 'Action Tracking',
+      icon: <BarChartOutlined />,
+      children: [
+        {
+          id: 'action-tracking',
+          name: 'All actions',
+          route: '/action-tracking'
         }
       ]
     },

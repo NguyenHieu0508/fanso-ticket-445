@@ -19,6 +19,7 @@ import { Team } from 'src/modules/team/schemas';
 export class TeamSearchService {
   constructor(
     @InjectModel(Team.name) private TeamModel: Model<Team>,
+    @Inject(forwardRef(() => FileService))
     private readonly fileService: FileService,
     @Inject(forwardRef(() => PerformerService))
     private readonly performerService: PerformerService,

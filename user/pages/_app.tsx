@@ -109,7 +109,7 @@ async function updateSettingsStore(store: Store, settings) {
         SETTING_KEYS.MAXIMUM_WALLET_PRICE,
         SETTING_KEYS.MINIMUM_TIP_PRICE,
         SETTING_KEYS.MAXIMUM_TIP_PRICE,
-        SETTING_KEYS.MINIMUM_PAYOUT_AMOUNT
+        SETTING_KEYS.CSVBOX_LICENSE_KEY
       ])
     )
   );

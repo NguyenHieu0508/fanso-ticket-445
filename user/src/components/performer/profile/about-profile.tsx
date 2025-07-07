@@ -1,4 +1,4 @@
-import { Collapse, Descriptions, Image } from 'antd';
+import { Collapse, Descriptions } from 'antd';
 import {
   IPerformer, ISettings, ITeam, IUser
 } from 'src/interfaces';
@@ -11,18 +11,20 @@ import { useInView } from 'react-intersection-observer';
 import { useEffect } from 'react';
 import { useSelector } from 'react-redux';
 import analytics from '@lib/analytics';
+import { useRouter } from 'next/router';
 import style from './about-profile.module.scss';
 
 type IProps = {
   performer: IPerformer;
   defaultActiveKey?: any;
-  user?: IUser;
+  user?: IPerformer | IUser;
 };
 
 export function AboutPerformer({
   performer, defaultActiveKey, user
 }: IProps) {
   if (!performer) return null;
+  const router = useRouter();
   const { gaCode }: ISettings = useSelector((state: any) => state.settings);
   const { ref, inView } = useInView({
     threshold: 1
@@ -187,7 +189,7 @@ export function AboutPerformer({
               <h4>Teams</h4>
               {performer.teams.map((team: ITeam) => (
                 <div key={`${team._id}`}>
-                  <Link href={`/team/${team.slug || team._id}`}>
+                  <Link href={{ pathname: `/team/${team.slug || team._id}`, query: { previous: router.asPath } }}>
                     {team.name}
                   </Link>
                 </div>

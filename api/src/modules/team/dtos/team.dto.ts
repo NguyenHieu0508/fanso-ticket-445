@@ -100,6 +100,8 @@ export class TeamDto {
 
   pendingMembers: PerformerDto[];
 
+  isVirtualTeam : boolean;
+
   createdAt: Date;
 
   updatedAt: Date;

@@ -23,4 +23,5 @@ export interface ISettings {
   maximumTipPrice: number;
   minimumPayoutAmount: number;
   gaCode: string;
+  csvboxLicenseKey: string;
 }

@@ -44,7 +44,11 @@ function Footer({
             </Link>
           </li>
           <li key="signup" className={router.pathname === '/auth/register' ? 'active' : ''}>
-            <Link href="/auth/register">
+            <Link href={{
+              pathname: '/auth/register',
+              query: { previous: router.asPath }
+            }}
+            >
               Sign up
             </Link>
           </li>

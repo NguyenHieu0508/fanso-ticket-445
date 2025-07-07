@@ -13,6 +13,7 @@ import Link from 'next/link';
 import Logo from '@components/common/base/logo';
 import { IUser } from '@interfaces/user';
 import { useSelector } from 'react-redux';
+import { useRouter } from 'next/router';
 import style from './contact.module.scss';
 
 const { TextArea } = Input;
@@ -21,7 +22,7 @@ function ContactForm() {
   const { loading, data: settings } = useSettings(['loginPlaceholderImage']);
   const user: IUser = useSelector((state: any) => state.user.current);
   const [submiting, setsubmiting] = useState(false);
-
+  const router = useRouter();
   const numCountdown = 60;
   const { countTime, setCountdown } = useCountdown();
 
@@ -118,22 +119,22 @@ function ContactForm() {
             </Form>
             <div className="text-center">
               {!user?._id && (
-              <p>
-                Have an account already?
-                &nbsp;
-                <Link href="/auth/login">
-                  Log in here.
-                </Link>
-              </p>
+                <p>
+                  Have an account already?
+                  &nbsp;
+                  <Link href="/auth/login">
+                    Log in here.
+                  </Link>
+                </p>
               )}
               {(!user?._id || !user?.isPerformer) && (
-              <p>
-                Are you a athlete?
-                &nbsp;
-                <Link href="/auth/athlete-register">
-                  Sign up here.
-                </Link>
-              </p>
+                <p>
+                  Are you a athlete?
+                  &nbsp;
+                  <Link href={{ pathname: '/auth/athlete-register', query: { previous: router.asPath } }}>
+                    Sign up here.
+                  </Link>
+                </p>
               )}
             </div>
           </div>

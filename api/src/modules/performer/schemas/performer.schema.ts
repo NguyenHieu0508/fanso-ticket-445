@@ -25,6 +25,16 @@ const performerSchema = new mongoose.Schema({
     // uniq if not null
     sparse: true
   },
+  parent1Email: {
+    type: String,
+    lowercase: true,
+    trim: true
+  },
+  parent2Email: {
+    type: String,
+    lowercase: true,
+    trim: true
+  },
   status: {
     type: String,
     index: true
@@ -86,6 +96,7 @@ const performerSchema = new mongoose.Schema({
     type: Boolean,
     default: false
   },
+  // Once verifyDocumentStatus is "verified" , account done identity with stripe.
   verifyDocumentStatus: {
     type: String
   },
@@ -409,6 +420,15 @@ const performerSchema = new mongoose.Schema({
   },
   inviteCode: {
     type: String
+  },
+  editedProfile: {
+    type: Boolean,
+    default: false
+  },
+  // register via team invitation
+  isViaTeam: {
+    type: Boolean,
+    default: false
   }
 });
 

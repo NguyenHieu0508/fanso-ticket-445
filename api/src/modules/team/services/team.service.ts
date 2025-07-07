@@ -10,9 +10,9 @@ import { FileDto } from 'src/modules/file';
 import { Team, TeamRole } from 'src/modules/team/schemas';
 import { FileService } from 'src/modules/file/services';
 import { REF_TYPE } from 'src/modules/file/constants';
-import { EntityNotFoundException, QueueEventService } from 'src/kernel';
+import { EntityNotFoundException, ForbiddenException, QueueEventService } from 'src/kernel';
 import { merge } from 'lodash';
-import { isObjectId, toObjectId } from 'src/kernel/helpers/string.helper';
+import { isObjectId, normalizeUSPhoneNumber, toObjectId } from 'src/kernel/helpers/string.helper';
 import { StripeService } from 'src/modules/payment/services';
 import { PerformerService } from 'src/modules/performer/services';
 import { SubscriptionService } from 'src/modules/subscription/services/subscription.service';
@@ -26,6 +26,10 @@ import { OTHER_SCHOOL_PROVIDER, PERFORMER_MODEL_PROVIDER, REFERRAL_PROVIDER } fr
 import { MessageService } from 'src/modules/message/services';
 import { STATUS } from 'src/kernel/constants';
 import { PerformerDto } from 'src/modules/performer/dtos';
+import { ActionTrackingService } from 'src/modules/action-tracking/services';
+import { TeamInvitationService } from 'src/modules/team-invitation/services';
+import { FeedService } from 'src/modules/feed/services';
+import { FeedSearchRequest } from 'src/modules/feed/payloads';
 import {
   CreateTeamPayload, MemberTeamPayload, ResponseJoinTeamPayload, UpdateTeamPayload
 } from '../payloads';
@@ -41,6 +45,7 @@ export class TeamService {
     private readonly performerModel: Model<PerformerModel>,
     @InjectModel(Team.name) private TeamModel: Model<Team>,
     @InjectModel(TeamRole.name) private TeamRoleModel: Model<TeamRole>,
+    @Inject(forwardRef(() => FileService))
     private readonly fileService: FileService,
     @Inject(forwardRef(() => StripeService))
     private readonly stripeService: StripeService,
@@ -56,12 +61,18 @@ export class TeamService {
     private readonly referralModel: Model<ReferralModel>,
     private readonly queueEventService: QueueEventService,
     @Inject(OTHER_SCHOOL_PROVIDER)
-    private readonly otherSchoolModel: Model<OtherSchoolModel>
-
+    private readonly otherSchoolModel: Model<OtherSchoolModel>,
+    private readonly actionTrackingService: ActionTrackingService,
+    private readonly teamInvitationService: TeamInvitationService,
+    private readonly feedService: FeedService
   ) { }
 
   public async find(query) {
     return this.TeamModel.find(query).lean();
+  }
+
+  public async findOne(query) {
+    return this.TeamModel.findOne(query).lean();
   }
 
   public async findById(id) {
@@ -86,6 +97,10 @@ export class TeamService {
 
   public async updateOne(query: any, params: any, options = {}) {
     return this.TeamModel.updateOne(query, params, options);
+  }
+
+  public async updateMany(query: any, params: any, options = {}) {
+    return this.TeamModel.updateMany(query, params, options);
   }
 
   public async findByAthleteId(athleteId: string | Types.ObjectId) {
@@ -215,8 +230,26 @@ export class TeamService {
     if (slugCheck) {
       throw new HttpException('Slug has existed', 400);
     }
-
-    const data = { ...payload, owners: [creatorId.toString()] };
+    // get data from team invitation
+    let logoId = null;
+    let posterId = null;
+    if (payload.invitationCode) {
+      const teamInvitation = await this.teamInvitationService.findOne({ code: payload.invitationCode });
+      if (teamInvitation) {
+        teamInvitation.userId = new ObjectId(creatorId);
+        teamInvitation.status = 'done';
+        await teamInvitation.save();
+      }
+      if (teamInvitation.logoId) {
+        logoId = teamInvitation.logoId;
+      }
+      if (teamInvitation.posterId) {
+        posterId = teamInvitation.posterId;
+      }
+    }
+    const data = {
+      ...payload, owners: [creatorId.toString()], logoId, posterId
+    };
     const team = new this.TeamModel(data);
     if (educationType === 'High School') {
       team.yearlySubscriptionPrice = 10;
@@ -229,6 +262,19 @@ export class TeamService {
         objectId: team._id,
         objectType: 'team',
         displayName: payload.otherSchoolName
+      });
+    }
+    // add ref after creating team from team invitation
+    if (team.logoId) {
+      await this.fileService.addRef(team.logoId, {
+        itemId: team._id,
+        itemType: REF_TYPE.TEAM
+      });
+    }
+    if (team.posterId) {
+      await this.fileService.addRef(team.posterId, {
+        itemId: team._id,
+        itemType: REF_TYPE.TEAM
       });
     }
     const teamRole = new this.TeamRoleModel({
@@ -452,8 +498,8 @@ export class TeamService {
     teamId: string,
     managerId: string | ObjectId
   ) {
-    const { rostersPayload, emailToUser } = payload;
-    const performerIds: ObjectId[] = [];
+    const { rostersPayload, emailToUser, textToUser } = payload;
+    const existPerformerIds: ObjectId[] = [];
     const virtualMemberIds: ObjectId[] = [];
     const existingPerformerEmails: string[] = [];
 
@@ -473,13 +519,14 @@ export class TeamService {
         throw new BadRequestException(`Roster with email ${performer.email} already exists in team`);
       }
       existingPerformerEmails.push(performer.email.toLowerCase());
-      performerIds.push(performer._id);
+      existPerformerIds.push(performer._id);
     }
     const newPerformers = rostersPayload
       .filter((roster) => !existingPerformerEmails.includes(roster.email.toLowerCase()))
       .map((roster) => ({
         ...roster,
         email: roster.email.toLowerCase(),
+        name: !roster.name ? [roster.firstName || '', roster.lastName || ''].join(' ') : roster.name,
         createdAt: new Date(),
         updatedAt: new Date()
       }));
@@ -501,20 +548,24 @@ export class TeamService {
         channel: INVITE_JOIN_TEAM_CHANNEL,
         eventName: TEAM_EVENT.INVITE_JOIN_TEAM,
         data: {
-          performerIds,
+          performerIds: existPerformerIds,
           managerId,
           teamId
         }
       }
     );
 
-    if (emailToUser) {
+    if (emailToUser || textToUser) {
       await this.queueEventService.publish(
         TEAM_REFERRAL_CHANNEL,
         {
           channel: TEAM_REFERRAL_CHANNEL,
           eventName: TEAM_EVENT.TEAM_REFERRAL,
           data: {
+            options: {
+              emailToUser,
+              textToUser
+            },
             performerIds: virtualMemberIds,
             managerId,
             teamId
@@ -525,7 +576,7 @@ export class TeamService {
     // update lists members
     await this.TeamModel.updateOne(
       { _id: teamId },
-      { $addToSet: { virtualMemberIds: { $each: virtualMemberIds }, pendingMemberIds: { $each: performerIds } } }
+      { $addToSet: { virtualMemberIds: { $each: virtualMemberIds }, pendingMemberIds: { $each: existPerformerIds } } }
     );
     return [...insertedNewPerformers, ...insertedExistPerformers];
   }
@@ -589,6 +640,13 @@ export class TeamService {
     }
     await this.TeamModel.updateOne({ _id: team._id }, { $addToSet: { memberIds: performer._id }, $pull: { pendingMemberIds: performer._id } });
     await this.performerModel.updateOne({ _id: performer._id }, { $addToSet: { teamIds: team._id } });
+    // track subscribe team via referral
+    await this.actionTrackingService.create({
+      actionObjectId: performer._id,
+      type: 'subscribe-team',
+      inviteCode: referral.code,
+      targetId: team._id
+    });
     const responseUrl = `${process.env.USER_URL}/team/${team.slug}?status=success-join`;
     return responseUrl;
   }
@@ -630,5 +688,165 @@ export class TeamService {
       }
     );
     return { success: true };
+  }
+
+  public async uploadMemberAvatar(user: UserDto, performerId: string | Types.ObjectId, file: FileDto) {
+    // currently only uploads are allowed for virtual members
+    const team = await this.findOne({ creatorId: user._id.toString(), virtualMemberIds: toObjectId(performerId) });
+    if (!team) {
+      throw new ForbiddenException();
+    }
+    return this.performerService.updateAvatar(performerId, file);
+  }
+
+  public async uploadMemberCover(user: UserDto, performerId: string | Types.ObjectId, file: FileDto) {
+    // currently only uploads are allowed for virtual members
+    const team = await this.findOne({ creatorId: user._id.toString(), virtualMemberIds: toObjectId(performerId) });
+    if (!team) {
+      throw new ForbiddenException();
+    }
+    return this.performerService.updateCover(performerId, file);
+  }
+
+  public async checkIsCoach(sourceId: string | Types.ObjectId): Promise<boolean> {
+    const hasRoleCoach = await this.TeamRoleModel.findOne({
+      userId: sourceId,
+      role: 'coach'
+    }).lean();
+    return !!hasRoleCoach;
+  }
+
+  public async checkInvitedByCoach(sourceId: string | Types.ObjectId): Promise<boolean> {
+    const invitedByCoach = await this.referralModel.aggregate([
+      {
+        $match: {
+          userId: sourceId,
+          status: 'completed'
+        }
+      },
+      {
+        $lookup: {
+          from: 'teamroles',
+          localField: 'sponsorId',
+          foreignField: 'userId',
+          as: 'sponsorRoles'
+        }
+      },
+      {
+        $unwind: '$sponsorRoles'
+      },
+      {
+        $match: {
+          'sponsorRoles.role': 'coach'
+        }
+      },
+      {
+        $limit: 1
+      }
+    ]);
+    return invitedByCoach.length > 0;
+  }
+
+  public async csvboxCallhook(payload: Record<string, string>[]) {
+    if (!payload?.length) return;
+    await payload.reduce(async (lp, csv: any) => {
+      await lp;
+      const rowData = csv.row_data;
+      const userExisted = await this.userService.checkExistedEmailorUsername(rowData);
+      if (userExisted) return;
+      const teamId = toObjectId(csv.custom_fields.team_id);
+      const team = await this.findOne({ _id: teamId, creatorId: csv.custom_fields.user_id });
+      if (!team) return;
+      const managerId = toObjectId(csv.custom_fields.user_id);
+      const performerExisted = await this.performerService.findOne({ email: rowData.email });
+      if (performerExisted && !performerExisted.isVirtualPerformer) {
+        // performer already exists
+        await this.TeamModel.updateOne(
+          { _id: teamId },
+          { $addToSet: { pendingMemberIds: performerExisted._id } }
+        );
+        const existedInTeam = await this.checkTeamExistPerformer(teamId, performerExisted._id);
+        if (!existedInTeam) {
+          await this.queueEventService.publish(
+            INVITE_JOIN_TEAM_CHANNEL,
+            {
+              channel: INVITE_JOIN_TEAM_CHANNEL,
+              eventName: TEAM_EVENT.INVITE_JOIN_TEAM,
+              data: {
+                performerIds: [performerExisted._id],
+                managerId,
+                teamId
+              }
+            }
+          );
+        }
+      } else {
+        // performer does not exist, add new
+        const existedEmail = await this.performerService.checkExistedEmailorUsername(rowData);
+        if (existedEmail) return;
+        const newPerformerPayload = {
+          ...rowData,
+          email: rowData.email.toLowerCase(),
+          name: !rowData.name ? [rowData.firstName || '', rowData.lastName || ''].join(' ') : rowData.name,
+          phone: normalizeUSPhoneNumber(rowData.phone),
+          isVirtualPerformer: true,
+          status: 'active',
+          sport: team.sport,
+          educationType: team.educationType,
+          education: team.education,
+          schoolCity: team.schoolCity,
+          schoolState: team.schoolState,
+          schoolCountry: team.schoolCountry,
+          country: team.schoolCountry || 'US',
+          state: team.schoolState,
+          city: team.schoolCity,
+          createdAt: new Date(),
+          updatedAt: new Date()
+        };
+        const newPerformer = await this.performerService.insertOne(newPerformerPayload);
+        await this.TeamModel.updateOne(
+          { _id: teamId },
+          { $addToSet: { virtualMemberIds: newPerformer._id } }
+        );
+        if (rowData.emailNewUser === 'yes' || rowData.textNewUser === 'yes') {
+          await this.queueEventService.publish(
+            TEAM_REFERRAL_CHANNEL,
+            {
+              channel: TEAM_REFERRAL_CHANNEL,
+              eventName: TEAM_EVENT.TEAM_REFERRAL,
+              data: {
+                options: {
+                  emailToUser: rowData.emailNewUser === 'yes',
+                  textToUser: rowData.textNewUser === 'yes'
+                },
+                performerIds: [newPerformer._id],
+                managerId,
+                teamId
+              }
+            }
+          );
+        }
+      }
+      return Promise.resolve();
+    }, Promise.resolve());
+  }
+
+  public async getModerationTeamFeeds(slug: string, req: FeedSearchRequest, user: UserDto, jwToken: string) {
+    const query = !isObjectId(slug) ? {
+      slug: slug.trim()
+    } : { _id: slug };
+    const team = await this.TeamModel.findOne(query).lean();
+    if (!team) throw new NotFoundException('Team not found');
+
+    // Only owners can moderate content
+    const ownerIds = team.owners.map((t) => t.toString());
+    if (!ownerIds.includes(user._id.toString())) throw new ForbiddenException();
+
+    const memberIds = team.memberIds.map((t) => t);
+    const defaultQuery = {
+      fromSourceId: { $in: memberIds }
+    };
+    const teamFeeds = await this.feedService.search(req, user, jwToken, defaultQuery);
+    return teamFeeds;
   }
 }

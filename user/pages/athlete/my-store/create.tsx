@@ -34,7 +34,7 @@ function CreateProduct(props: IProps) {
 
   useEffect(() => {
     const { user } = props;
-    if (!user || !user.verifiedDocument) {
+    if (!user || (!user.verifiedDocument && !user.canPostContentWithoutVerify)) {
       message.warning('Your ID documents are not verified yet! You could not post any content right now.');
       Router.back();
     }

@@ -299,6 +299,25 @@ export class PerformerDto {
 
   otherSchool: any;
 
+  editedProfile: boolean;
+
+  // register via team invitation
+  isViaTeam: boolean;
+
+  hasInvitedUsers: boolean;
+
+  isVirtualMemberOfTeam: boolean;
+
+  parent1Email: string;
+
+  parent2Email: string;
+
+  canPostContentWithoutVerify : boolean;
+
+  isUploadedAvatar: boolean;
+
+  isUploadedCover: boolean;
+
   constructor(data: Partial<any>) {
     Object.assign(
       this,
@@ -421,7 +440,16 @@ export class PerformerDto {
         'receiveSuperSupport',
         'isVirtualPerformer',
         'stripeStatus',
-        'otherSchool'
+        'otherSchool',
+        'editedProfile',
+        'isViaTeam',
+        'hasInvitedUsers',
+        'isVirtualMemberOfTeam',
+        'parent1Email',
+        'parent2Email',
+        'canPostContentWithoutVerify',
+        'isUploadedAvatar',
+        'isUploadedCover'
       ])
     );
   }
@@ -541,6 +569,14 @@ export class PerformerDto {
       teamIds: this.teamIds,
       stripeStatus: this.stripeStatus,
       otherSchool: this.otherSchool,
+      isViaTeam: this.isViaTeam,
+      editedProfile: this.editedProfile,
+      hasInvitedUsers: this.hasInvitedUsers,
+      parent1Email: this.parent1Email,
+      parent2Email: this.parent2Email,
+      canPostContentWithoutVerify: this.canPostContentWithoutVerify,
+      isUploadedAvatar: this.isUploadedAvatar,
+      isUploadedCover: this.isUploadedCover,
       createdAt: this.createdAt,
       updatedAt: this.updatedAt
     };
@@ -604,6 +640,11 @@ export class PerformerDto {
       class: this.class,
       teamRole: this.teamRole
     } as any;
+  }
+
+  // to do
+  toPublicResponse() {
+    return this.toSearchResponse();
   }
 
   toPublicDetailsResponse() {
@@ -694,7 +735,12 @@ export class PerformerDto {
       descriptionSupport: this.descriptionSupport,
       descriptionSuperSupport: this.descriptionSuperSupport,
       receiveSupport: this.receiveSupport,
-      receiveSuperSupport: this.receiveSuperSupport
+      receiveSuperSupport: this.receiveSuperSupport,
+      hasInvitedUsers: this.hasInvitedUsers,
+      isViaTeam: this.isViaTeam,
+      isVirtualMemberOfTeam: this.isVirtualMemberOfTeam,
+      isUploadedAvatar: this.isUploadedAvatar,
+      isUploadedCover: this.isUploadedCover
     } as any;
   }
 }

@@ -75,13 +75,26 @@
         overflow: none;
         max-height: none;
       }
-    }
 
-    .ant-table-row {
-      td {
-        min-width: 140px;
+      .ant-table-wrapper {
+        .ant-table-cell {
+          &.phone-col {
+            width: 100px;
+          }
+
+          &.jersey-col,
+          &.position-col {
+            width: 70px;
+          }
+        }
       }
     }
+
+    // .ant-table-row {
+    //   td {
+    //     min-width: 140px;
+    //   }
+    // }
   }
 }
 

@@ -10,7 +10,8 @@ import {
   Post,
   UseInterceptors,
   Query,
-  Res
+  Res,
+  Request
 } from '@nestjs/common';
 import { Response } from 'express';
 import { LoadUser, RoleGuard } from 'src/modules/auth/guards';
@@ -19,6 +20,7 @@ import { CurrentUser, Roles } from 'src/modules/auth';
 import { UserDto } from 'src/modules/user/dtos';
 import { FileUploadInterceptor, FileUploaded, FileDto } from 'src/modules/file';
 import { S3ObjectCannelACL, Storage } from 'src/modules/storage/contants';
+import { FeedSearchRequest } from 'src/modules/feed/payloads';
 import { TeamService, TeamSearchService } from '../services';
 import {
   CreateTeamPayload, ResponseJoinTeamPayload, TeamSearchRequest, UpdateTeamPayload
@@ -30,15 +32,15 @@ export class TeamController {
   constructor(
     private readonly teamService: TeamService,
     private readonly teamSearchService: TeamSearchService
-  ) {}
+  ) { }
 
   @Get('/:slug')
   @UseGuards(LoadUser)
   @HttpCode(HttpStatus.OK)
   @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async getTeam(
-  @Param('slug') slug: string,
-  @CurrentUser() user: UserDto
+    @Param('slug') slug: string,
+    @CurrentUser() user: UserDto
   ) {
     const data = await this.teamService.findBySlug(slug, user);
     return DataResponse.ok(data);
@@ -72,7 +74,7 @@ export class TeamController {
   @Put('/:teamId')
   async updateTeam(
     @Param('teamId') teamId: string,
-    @Body()payload : UpdateTeamPayload
+    @Body() payload: UpdateTeamPayload
   ) {
     const data = await this.teamService.seftUpdateTeam(teamId, payload);
     return DataResponse.ok(data);
@@ -83,7 +85,7 @@ export class TeamController {
   @UseGuards(LoadUser)
   @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async createTeam(
-    @Body() payload : CreateTeamPayload
+    @Body() payload: CreateTeamPayload
   ) {
     const data = await this.teamService.userCreateTeam(payload);
     return DataResponse.ok(data);
@@ -215,6 +217,80 @@ export class TeamController {
     @Body() payload: ResponseJoinTeamPayload
   ) {
     const data = await this.teamService.respondJoinTeamInvitation(payload);
+    return DataResponse.ok(data);
+  }
+
+  @Post('/member/:performerId/avatar/upload')
+  @HttpCode(HttpStatus.OK)
+  @Roles('performer')
+  @UseGuards(RoleGuard)
+  @UseInterceptors(
+    FileUploadInterceptor('avatar', 'avatar', {
+      destination: getConfig('file').avatarDir,
+      uploadImmediately: true,
+      acl: S3ObjectCannelACL.PublicRead,
+      server: Storage.S3
+    })
+  )
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
+  async uploadMemberAvatar(
+    @FileUploaded() file: FileDto,
+    @CurrentUser() currentUser: UserDto,
+    @Param('performerId') performerId: string
+  ): Promise<any> {
+    await this.teamService.uploadMemberAvatar(currentUser, performerId, file);
+    return DataResponse.ok({
+      ...file,
+      url: file.getUrl()
+    });
+  }
+
+  @Post('/member/:performerId/cover/upload')
+  @HttpCode(HttpStatus.OK)
+  @Roles('performer')
+  @UseGuards(RoleGuard)
+  @UseInterceptors(
+    FileUploadInterceptor('cover', 'cover', {
+      destination: getConfig('file').coverDir,
+      uploadImmediately: true,
+      acl: S3ObjectCannelACL.PublicRead,
+      server: Storage.S3
+    })
+  )
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
+  async uploadMemberCover(
+    @FileUploaded() file: FileDto,
+    @CurrentUser() currentUser: UserDto,
+    @Param('performerId') performerId: string
+  ): Promise<any> {
+    await this.teamService.uploadMemberCover(currentUser, performerId, file);
+    return DataResponse.ok({
+      ...file,
+      url: file.getUrl()
+    });
+  }
+
+  @Post('/csvbox/callhook')
+  @HttpCode(HttpStatus.OK)
+  async csvboxCallhook(
+    @Body() payload: Record<string, string>[]
+  ): Promise<any> {
+    await this.teamService.csvboxCallhook(payload);
+    return DataResponse.ok(true);
+  }
+
+  @Get('/feed/moderation/:slug')
+  @UseGuards(RoleGuard)
+  @Roles('performer')
+  @HttpCode(HttpStatus.OK)
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
+  async getModerationTeamFeeds(
+    @Param('slug') slug: string,
+    @Query() query: FeedSearchRequest,
+    @CurrentUser() performer: UserDto,
+    @Request() req: any
+  ): Promise<DataResponse<PageableData<any>>> {
+    const data = await this.teamService.getModerationTeamFeeds(slug, query, performer, req.jwToken);
     return DataResponse.ok(data);
   }
 }

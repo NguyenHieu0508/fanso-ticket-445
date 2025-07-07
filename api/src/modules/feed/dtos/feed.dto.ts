@@ -83,6 +83,8 @@ export class FeedDto {
 
   isFirst: boolean;
 
+  moderation: any;
+
   constructor(data: Partial<FeedDto>) {
     Object.assign(
       this,
@@ -125,7 +127,8 @@ export class FeedDto {
         'scheduleAt',
         'streamingScheduled',
         'isFollowed',
-        'isFirst'
+        'isFirst',
+        'moderation'
       ])
     );
   }

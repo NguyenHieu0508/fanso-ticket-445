@@ -1,3 +1,4 @@
+import { message } from 'antd';
 import { isMobile, isTablet, isIOS } from 'react-device-detect';
 
 /* eslint-disable no-useless-escape */
@@ -144,7 +145,41 @@ export const convertHeight = (input) => {
   return `${feet}′${inches}″`;
 };
 
-export const rotateFrontToEnd = (arr, n) => {
-  arr.push(...arr.splice(0, n));
-  return arr;
+export const moveManyToEnd = (array, ...strings) => {
+  let filtered = array.filter(item => !strings.includes(item));
+  for (const str of strings) {
+    filtered.push(str);
+  }
+  return filtered;
+};
+
+export const copyLink = (link: string) => {
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(link);
+  } else {
+    const el = document.createElement('textarea');
+    el.value = link;
+    el.setAttribute('readonly', '');
+    el.style.position = 'absolute';
+    el.style.left = '-9999px';
+    document.body.appendChild(el);
+    el.select();
+    document.execCommand('copy');
+    document.body.removeChild(el);
+  }
+  message.success('Copied to clipboard');
+};
+
+export const formatUSPhoneDotStyle = (phone: string) => {
+  if (!phone) {
+    return '';
+  }
+  const digits = phone.replace(/\D/g, '');
+  const cleaned = digits.startsWith('1') && digits.length === 11
+    ? digits.slice(1)
+    : digits;
+  if (cleaned.length !== 10) {
+    return phone;
+  }
+  return `${cleaned.slice(0, 3)}.${cleaned.slice(3, 6)}.${cleaned.slice(6)}`;
 };

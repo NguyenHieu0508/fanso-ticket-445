@@ -57,4 +57,6 @@ export class UserModel extends Document {
   performerSupportId: Types.ObjectId;
 
   isVirtual: boolean;
+
+  sponsorId: Types.ObjectId;
 }

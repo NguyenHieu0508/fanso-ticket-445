@@ -154,6 +154,18 @@ export interface IPerformer {
 
   isVirtualPerformer: boolean;
 
+  isViaTeam: boolean;
+
+  editedProfile: boolean;
+
+  hasInvitedUsers: boolean;
+
+  isVirtualMemberOfTeam: boolean;
+
+  canPostContentWithoutVerify: boolean;
+  isUploadedAvatar: boolean;
+
+  isUploadedCover: boolean;
 }
 
 export interface IBanking {
