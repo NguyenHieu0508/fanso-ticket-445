@@ -313,7 +313,7 @@ function TeamContainer({ team, previousRoute }: IProps) {
           </div>
         </div>
         <div className={style['model-content']}>
-          <Tabs defaultActiveKey="feed" items={items} />
+          <Tabs defaultActiveKey="feed" items={items} indicator={{ size: 0 }} />
         </div>
       </div>
       {showAddCardModal && (
