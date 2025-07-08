@@ -64,6 +64,7 @@ export class TeamService {
     private readonly otherSchoolModel: Model<OtherSchoolModel>,
     private readonly actionTrackingService: ActionTrackingService,
     private readonly teamInvitationService: TeamInvitationService,
+    @Inject(forwardRef(() => FeedService))
     private readonly feedService: FeedService
   ) { }
 

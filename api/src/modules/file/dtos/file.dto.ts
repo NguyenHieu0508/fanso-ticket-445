@@ -46,6 +46,8 @@ export class FileDto {
 
   updatedBy?: Types.ObjectId;
 
+  moderation?: any;
+
   createdAt?: Date;
 
   updatedAt?: Date;
@@ -73,6 +75,7 @@ export class FileDto {
       this.metadata = init.metadata;
       this.width = init.width;
       this.height = init.height;
+      this.moderation = init.moderation;
       this.createdBy = init.createdBy;
       this.updatedBy = init.updatedBy;
       this.createdAt = init.createdAt;

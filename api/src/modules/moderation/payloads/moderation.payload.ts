@@ -13,5 +13,5 @@ export class UpdateModerationPayload {
   @ApiProperty()
   @IsString()
   @IsOptional()
-  note: string;
+  notes: string;
 }

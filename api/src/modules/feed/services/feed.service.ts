@@ -86,6 +86,10 @@ export class FeedService {
     return data;
   }
 
+  public async findOneByQuery(query) {
+    return this.feedModel.findOne(query);
+  }
+
   public async handleCommentStat(feedId: string | Types.ObjectId, num = 1) {
     await this.feedModel.updateOne({ _id: feedId }, { $inc: { totalComment: num } });
   }
@@ -252,13 +256,18 @@ export class FeedService {
       fromSource: 'performer',
       fromSourceId
     } as any);
-    // Content Moderation
-    await this.moderationService.create({ objectId: feed._id, objectType: 'feed', sourceId: fromSourceId }, payload.text);
     if (feed.fileIds && feed.fileIds.length) {
       await Promise.all(feed.fileIds.map((fileId) => this.fileService.addRef((fileId as any), {
         itemId: feed._id,
         itemType: REF_TYPE.FEED
       })));
+      // Content Moderation
+      await this.moderationService.create({
+        objectId: feed._id, objectType: 'feed', sourceId: fromSourceId, status: 'pending'
+      }, payload.text, true);
+    } else {
+      // Content Moderation
+      await this.moderationService.create({ objectId: feed._id, objectType: 'feed', sourceId: fromSourceId }, payload.text, false);
     }
     feed.teaserId && await this.fileService.addRef((feed.teaserId as any), {
       itemId: feed._id,
@@ -315,6 +324,7 @@ export class FeedService {
       }
     }
     const oldStatus = feed.status;
+    await this.moderationService.autoCheckText(feed._id, data.text);
     await this.feedModel.updateOne({ _id: id }, data);
     const newFeed = await this.feedModel.findById(id);
     if (payload.fileIds && payload.fileIds.length) {
@@ -327,13 +337,14 @@ export class FeedService {
       })));
       await Promise.all([
         deleteIds.map((_id) => this.fileService.remove(_id)),
-        this.moderationService.updateOne(
+        deleteIds.map((_id) => this.moderationService.updateOne(
           { objectId: feed._id },
           {
             status: 'pending',
+            $pull: { 'metadata.files': { fileId: toObjectId(_id) } },
             updatedAt: Date.now()
           }
-        )
+        ))
       ]);
     }
     if ((feed.thumbnailId && `${feed.thumbnailId}` !== `${data.thumbnailId}`) || (feed.thumbnailId && !data.thumbnailId)) {

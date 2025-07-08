@@ -1,5 +1,7 @@
 import { IFeed } from '@interfaces/feed';
-import { Button, Input, message } from 'antd';
+import {
+  Button, Divider, Input, message
+} from 'antd';
 import { showError } from '@lib/utils';
 import { useState } from 'react';
 import { moderationService } from '@services/index';
@@ -13,12 +15,12 @@ type P = {
 export default function ModerationAction({ feed }: P) {
   const [submitting, setSubmitting] = useState(false);
   const [moderation, setModeration] = useState(feed.moderation || null);
-  const [note, setNote] = useState('');
+  const [notes, setNotes] = useState('');
 
   const handleModeration = async (status: 'approved' | 'rejected') => {
     try {
       setSubmitting(true);
-      const resp = await moderationService.updateTeamFeedStatus(feed._id, { status, note });
+      const resp = await moderationService.updateTeamFeedStatus(feed._id, { status, notes });
       setModeration(resp.data);
       if (status === 'approved') {
         message.success('Approved successfully!');
@@ -32,49 +34,86 @@ export default function ModerationAction({ feed }: P) {
     }
   };
 
+  const reasons = Object.entries(moderation?.metadata?.text || {})
+    .filter(([_, value]) => Array.isArray(value.matches) && value.matches.length > 0)
+    .map(([key]) => key);
+
+  const nudity = moderation?.metadata?.files?.find((f) => f?.nudity?.sexual_display > 0.05) // for photo
+    || (moderation?.metadata?.files && moderation?.metadata?.files[0].data?.frames.find((f) => f.nudity.sexual_display > 0.05)); // for video
+
+  if (nudity) {
+    reasons.push('nudity');
+  }
+
   return (
-    <div className={style['moderation-actions-wrapper']}>
-      <div className={style['moderation-note']}>
-        <Input.TextArea
-          placeholder="Notes"
-          value={note}
-          onChange={(e) => setNote(e.target.value)}
-        />
+    <div className={style['moderation-wrapper']}>
+      <div className={style['moderation-auto-info']}>
+        {moderation.moderatorType === 'auto-moderator'
+          && (
+            <>
+              <Divider />
+              <div className={style.status}>
+                AI Moderator:
+                {' '}
+                {moderation.status === 'approved'
+                  ? <span className={style.approved}>Approved</span>
+                  : <span className={style.rejected}>Rejected</span>}
+              </div>
+              {moderation.status === 'rejected' && moderation.moderatorType === 'auto-moderator' && (
+                <span>
+                  Rejection reason:
+                  {' '}
+                  {reasons.map((f) => f)}
+                </span>
+              )}
+            </>
+          )}
+        <Divider />
       </div>
-      <div className={style['moderation-actions']}>
-        {moderation.moderator && moderation.status !== 'pending' && (
-          <div className={style.status}>
-            {moderation.status === 'approved' ? 'Approved' : 'Rejected'}
-            {' '}
-            by
-            {' '}
-            {moderation?.moderator?.name || moderation?.moderator.username}
-            {' '}
-            at
-            {' '}
-            {moment(moderation.updatedAt).format('MMM D, YYYY h:mma')}
+      <div className={style['moderation-action-wrapper']}>
+        <div className={style['moderation-notes']}>
+          <Input.TextArea
+            placeholder="Notes"
+            value={notes}
+            onChange={(e) => setNotes(e.target.value)}
+          />
+        </div>
+        <div className={style['moderation-actions']}>
+          {moderation.moderator && moderation.status !== 'pending' && (
+            <div className={style.status}>
+              {moderation.status === 'approved' ? 'Approved' : 'Rejected'}
+              {' '}
+              by
+              {' '}
+              {moderation?.moderator?.name || moderation?.moderator.username}
+              {' '}
+              at
+              {' '}
+              {moment(moderation.updatedAt).format('MMM D, YYYY h:mma')}
+            </div>
+          )}
+          {moderation.moderatorType === 'auto-moderator' && <div>Manual override:</div>}
+          <div className={style.actions}>
+            <Button
+              danger
+              disabled={submitting || moderation?.status === 'rejected'}
+              onClick={() => handleModeration('rejected')}
+            >
+              Reject
+            </Button>
+            <Button
+              className={style['approve-btn']}
+              disabled={submitting || moderation?.status === 'approved'}
+              onClick={() => handleModeration('approved')}
+            >
+              Approve
+            </Button>
+            <Button>
+              Message
+              {' '}
+              {feed.performer?.name || feed.performer.username}
+            </Button>
           </div>
-        )}
-        <div className={style.actions}>
-          <Button
-            danger
-            disabled={submitting || moderation?.status === 'rejected'}
-            onClick={() => handleModeration('rejected')}
-          >
-            Reject
-          </Button>
-          <Button
-            className={style['approve-btn']}
-            disabled={submitting || moderation?.status === 'approved'}
-            onClick={() => handleModeration('approved')}
-          >
-            Approve
-          </Button>
-          <Button>
-            Message
-            {' '}
-            {feed.performer?.name || feed.performer.username}
-          </Button>
         </div>
       </div>
     </div>

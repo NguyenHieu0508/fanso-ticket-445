@@ -498,7 +498,7 @@ export class FileService {
       }
       // remove old file
       existsSync(videoPath) && unlinkSync(videoPath);
-      // const check = await this.sightengineService.sightengineCheckFile(fileData._id, 'video', newAbsolutePath);
+      const check = await this.sightengineService.sightengineCheckFile({ ...fileData, absolutePath: newAbsolutePath } as FileDto, 'video');
       await this.fileModel.updateOne(
         { _id: fileData._id },
         {
@@ -511,8 +511,8 @@ export class FileService {
             metadata,
             server,
             width,
-            height
-            // moderation: check
+            height,
+            moderation: check
           }
         }
       );
@@ -797,7 +797,7 @@ export class FileService {
         photoPath = toPosixPath(photoPath.replace(publicDir, ''));
         server = Storage.DiskStorage;
       }
-      // const check = await this.sightengineService.sightengineCheckFile(fileData._id, 'photo', absolutePath);
+      const check = await this.sightengineService.sightengineCheckFile({ ...fileData, absolutePath } as FileDto, 'photo');
       await this.fileModel.updateOne(
         { _id: fileData._id },
         {
@@ -814,8 +814,8 @@ export class FileService {
                 path: thumbnailPath,
                 absolutePath: thumbnailAbsolutePath
               }
-            ]
-            // moderation: check
+            ],
+            moderation: check
           }
         }
       );
