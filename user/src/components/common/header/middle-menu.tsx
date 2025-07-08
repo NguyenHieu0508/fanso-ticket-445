@@ -72,8 +72,8 @@ export function MiddleMenu({ currentUser }: IProps & PropsFromRedux) {
         <ul className={style['nav-icons']}>
           {currentUser._id && (
             <>
-              <li className={classNames({ [style.active]: router.pathname === '/home' })}>
-                <Logo link="/home" className={style.homeImg} />
+              <li className={style['logo-nav']}>
+                <Logo />
               </li>
               {currentUser?.isPerformer ? (
                 <li className={classNames({ [style.active]: router.pathname === '/athlete/my-post/create' })}>
