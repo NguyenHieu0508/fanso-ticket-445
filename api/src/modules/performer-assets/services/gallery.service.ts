@@ -53,9 +53,10 @@ export class GalleryService {
     private readonly galleryModel: Model<GalleryModel>,
     @Inject(PERFORMER_PHOTO_MODEL_PROVIDER)
     private readonly photoModel: Model<PhotoModel>,
+    @Inject(forwardRef(() => FileService))
     private readonly fileService: FileService,
     private readonly queueEventService: QueueEventService
-  ) {}
+  ) { }
 
   public async create(
     payload: GalleryCreatePayload,

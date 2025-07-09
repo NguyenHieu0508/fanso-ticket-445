@@ -32,6 +32,7 @@ export const FileSchema = new Schema({
   },
   metadata: Schema.Types.Mixed,
   error: Schema.Types.Mixed,
+  moderation: Schema.Types.Mixed,
   createdBy: Types.ObjectId,
   updatedBy: Types.ObjectId,
   createdAt: { type: Date, default: Date.now },

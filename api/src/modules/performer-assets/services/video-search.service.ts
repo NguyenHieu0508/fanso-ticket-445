@@ -30,8 +30,9 @@ export class VideoSearchService {
     private readonly paymentSearchService: PaymentSearchService,
     @Inject(PERFORMER_VIDEO_MODEL_PROVIDER)
     private readonly videoModel: Model<VideoModel>,
+    @Inject(forwardRef(() => FileService))
     private readonly fileService: FileService
-  ) {}
+  ) { }
 
   public async adminSearch(req: VideoSearchRequest): Promise<PageableData<VideoDto>> {
     const query = {} as any;

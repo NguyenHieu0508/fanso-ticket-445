@@ -10,7 +10,8 @@ import {
   Post,
   UseInterceptors,
   Query,
-  Res
+  Res,
+  Request
 } from '@nestjs/common';
 import { Response } from 'express';
 import { LoadUser, RoleGuard } from 'src/modules/auth/guards';
@@ -19,6 +20,7 @@ import { CurrentUser, Roles } from 'src/modules/auth';
 import { UserDto } from 'src/modules/user/dtos';
 import { FileUploadInterceptor, FileUploaded, FileDto } from 'src/modules/file';
 import { S3ObjectCannelACL, Storage } from 'src/modules/storage/contants';
+import { FeedSearchRequest } from 'src/modules/feed/payloads';
 import { TeamService, TeamSearchService } from '../services';
 import {
   CreateTeamPayload, ResponseJoinTeamPayload, TeamSearchRequest, UpdateTeamPayload
@@ -275,5 +277,20 @@ export class TeamController {
   ): Promise<any> {
     await this.teamService.csvboxCallhook(payload);
     return DataResponse.ok(true);
+  }
+
+  @Get('/feed/moderation/:slug')
+  @UseGuards(RoleGuard)
+  @Roles('performer')
+  @HttpCode(HttpStatus.OK)
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
+  async getModerationTeamFeeds(
+    @Param('slug') slug: string,
+    @Query() query: FeedSearchRequest,
+    @CurrentUser() performer: UserDto,
+    @Request() req: any
+  ): Promise<DataResponse<PageableData<any>>> {
+    const data = await this.teamService.getModerationTeamFeeds(slug, query, performer, req.jwToken);
+    return DataResponse.ok(data);
   }
 }

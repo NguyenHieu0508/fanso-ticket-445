@@ -42,6 +42,7 @@ import { BoosterGroupModule } from './modules/booster-group/booster-group.module
 import { ActionTrackingModule } from './modules/action-tracking/action-tracking.module';
 import { TeamInvitationModule } from './modules/team-invitation/team-invitation.module';
 import { SlugModule } from './modules/slug/slug.module';
+import { ModerationModule } from './modules/moderation/moderation.module';
 
 @Module({
   imports: [
@@ -99,7 +100,8 @@ import { SlugModule } from './modules/slug/slug.module';
     BoosterGroupModule,
     ActionTrackingModule,
     TeamInvitationModule,
-    SlugModule
+    SlugModule,
+    ModerationModule
   ],
   controllers: [AppController],
   providers: [AppService]
