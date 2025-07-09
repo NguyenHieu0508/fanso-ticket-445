@@ -23,6 +23,10 @@
     align-items: center;
     gap: 5px;
 
+    @media screen and (max-width: 550px) {
+      display: block;
+    }
+
     div {
       flex: 1;
     }

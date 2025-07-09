@@ -20,7 +20,7 @@ import { CurrentUser, Roles } from 'src/modules/auth';
 import { UserDto } from 'src/modules/user/dtos';
 import { FileUploadInterceptor, FileUploaded, FileDto } from 'src/modules/file';
 import { S3ObjectCannelACL, Storage } from 'src/modules/storage/contants';
-import { FeedSearchRequest } from 'src/modules/feed/payloads';
+import { ModerationSearchRequest } from 'src/modules/moderation/payloads/moderation.payload';
 import { TeamService, TeamSearchService } from '../services';
 import {
   CreateTeamPayload, ResponseJoinTeamPayload, TeamSearchRequest, UpdateTeamPayload
@@ -286,7 +286,7 @@ export class TeamController {
   @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async getModerationTeamFeeds(
     @Param('slug') slug: string,
-    @Query() query: FeedSearchRequest,
+    @Query() query: ModerationSearchRequest,
     @CurrentUser() performer: UserDto,
     @Request() req: any
   ): Promise<DataResponse<PageableData<any>>> {

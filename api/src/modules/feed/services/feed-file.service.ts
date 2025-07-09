@@ -8,6 +8,7 @@ import {
 } from 'src/kernel';
 import { FileDto } from 'src/modules/file';
 import { FileService } from 'src/modules/file/services';
+import { UserDto } from 'src/modules/user/dtos';
 import { InvalidFeedTypeException } from '../exceptions';
 
 @Injectable()
@@ -28,26 +29,34 @@ export class FeedFileService {
     return true;
   }
 
-  public async validatePhoto(photo: FileDto): Promise<any> {
+  public async validatePhoto(photo: FileDto, user?: UserDto): Promise<any> {
     if (!photo.isImage()) {
       await this.fileService.remove(photo._id);
       throw new InvalidFeedTypeException('Invalid photo file!');
     }
-    await this.fileService.queueProcessPhoto(photo._id, {
-      thumbnailSize: getConfig('image').blurThumbnail
-    });
+    await this.fileService.queueProcessPhoto(
+      photo._id,
+      {
+        thumbnailSize: getConfig('image').blurThumbnail
+      },
+      user
+    );
     return true;
   }
 
-  public async validateVideo(video: FileDto): Promise<any> {
+  public async validateVideo(video: FileDto, user?: UserDto): Promise<any> {
     if (!video.isVideo()) {
       await this.fileService.remove(video._id);
       throw new InvalidFeedTypeException('Invalid video file!');
     }
-    await this.fileService.queueProcessVideo(video._id, {
-      size: '500x500',
-      count: 1
-    });
+    await this.fileService.queueProcessVideo(
+      video._id,
+      {
+        size: '500x500',
+        count: 1
+      },
+      user
+    );
     return true;
   }
 

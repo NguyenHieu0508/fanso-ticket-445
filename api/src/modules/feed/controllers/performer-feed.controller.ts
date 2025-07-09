@@ -39,7 +39,7 @@ export class PerformerFeedController {
     @Inject(forwardRef(() => AuthService))
     private readonly authService: AuthService,
     private readonly feedFileService: FeedFileService
-  ) {}
+  ) { }
 
   @Post('/')
   @UseGuards(RoleGuard)
@@ -135,9 +135,10 @@ export class PerformerFeedController {
   )
   @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async uploadImage(
-    @FileUploaded() file: FileDto
+    @FileUploaded() file: FileDto,
+    @CurrentUser() user: UserDto
   ): Promise<any> {
-    await this.feedFileService.validatePhoto(file);
+    await this.feedFileService.validatePhoto(file, user);
     return DataResponse.ok({
       success: true,
       ...file.toResponse(),
@@ -158,9 +159,10 @@ export class PerformerFeedController {
   )
   @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async uploadVideo(
-    @FileUploaded() file: FileDto
+    @FileUploaded() file: FileDto,
+    @CurrentUser() user: UserDto
   ): Promise<any> {
-    await this.feedFileService.validateVideo(file);
+    await this.feedFileService.validateVideo(file, user);
     return DataResponse.ok({
       success: true,
       ...file.toResponse(),

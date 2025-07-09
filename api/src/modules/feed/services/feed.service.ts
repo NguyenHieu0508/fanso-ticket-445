@@ -324,14 +324,14 @@ export class FeedService {
       }
     }
     const oldStatus = feed.status;
-    await this.moderationService.autoCheckText(feed._id, data.text);
+    if (payload.text !== feed.text) await this.moderationService.autoCheckText(feed._id, payload.text);
     await this.feedModel.updateOne({ _id: id }, data);
     const newFeed = await this.feedModel.findById(id);
     if (payload.fileIds && payload.fileIds.length) {
-      const ids = feed.fileIds.map((_id) => _id.toString());
-      const Ids = payload.fileIds.filter((_id) => !ids.includes(_id));
+      const fileIds = feed.fileIds.map((_id) => _id.toString());
+      const newFileIds = payload.fileIds.filter((_id) => !fileIds.includes(_id));
       const deleteIds = feed.fileIds.filter((_id) => !payload.fileIds.includes(_id.toString()));
-      await Promise.all(Ids.map((fileId) => this.fileService.addRef((fileId as any), {
+      await Promise.all(newFileIds.map((fileId) => this.fileService.addRef((fileId as any), {
         itemId: feed._id,
         itemType: REF_TYPE.FEED
       })));
@@ -346,6 +346,13 @@ export class FeedService {
           }
         ))
       ]);
+      /*
+       - If the user deletes some photos, it will search the remaining photos to see if any of them are rejected.
+       - If the photo is rejected, the status will still be rejected.
+      */
+      if (payload.fileIds.length !== fileIds.length) {
+        await this.moderationService.checkStatusWhenFileChanges(feed._id, payload.fileIds);
+      }
     }
     if ((feed.thumbnailId && `${feed.thumbnailId}` !== `${data.thumbnailId}`) || (feed.thumbnailId && !data.thumbnailId)) {
       await this.fileService.remove(feed.thumbnailId);

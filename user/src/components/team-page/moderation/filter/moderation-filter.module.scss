@@ -1,0 +1,37 @@
+.moderation-filter-wrapper {
+  display: flex;
+  justify-content: space-evenly;
+  align-items: center;
+  margin-bottom: 10px;
+
+  .item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    @media screen and (max-width: 550px) {
+      .title {
+        display: none;
+      }
+    }
+
+    :global .ant-btn {
+      font-size: 20px;
+      color: var(--colorDarkGrey);
+      border-radius: 3px;
+      background: none;
+      border: none;
+      outline: none;
+      box-shadow: none;
+      padding: 0 5px;
+
+      &.active {
+        color: var(--colorPrimary);
+      }
+    }
+
+    &:last-child {
+      gap: 0
+    }
+  }
+}

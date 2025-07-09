@@ -29,7 +29,8 @@ import { PerformerDto } from 'src/modules/performer/dtos';
 import { ActionTrackingService } from 'src/modules/action-tracking/services';
 import { TeamInvitationService } from 'src/modules/team-invitation/services';
 import { FeedService } from 'src/modules/feed/services';
-import { FeedSearchRequest } from 'src/modules/feed/payloads';
+import { ModerationSearchRequest } from 'src/modules/moderation/payloads/moderation.payload';
+import { ModerationService } from 'src/modules/moderation/services';
 import {
   CreateTeamPayload, MemberTeamPayload, ResponseJoinTeamPayload, UpdateTeamPayload
 } from '../payloads';
@@ -65,7 +66,9 @@ export class TeamService {
     private readonly actionTrackingService: ActionTrackingService,
     private readonly teamInvitationService: TeamInvitationService,
     @Inject(forwardRef(() => FeedService))
-    private readonly feedService: FeedService
+    private readonly feedService: FeedService,
+    @Inject(forwardRef(() => ModerationService))
+    private readonly moderationService: ModerationService
   ) { }
 
   public async find(query) {
@@ -832,7 +835,7 @@ export class TeamService {
     }, Promise.resolve());
   }
 
-  public async getModerationTeamFeeds(slug: string, req: FeedSearchRequest, user: UserDto, jwToken: string) {
+  public async getModerationTeamFeeds(slug: string, req: ModerationSearchRequest, user: UserDto, jwToken: string) {
     const query = !isObjectId(slug) ? {
       slug: slug.trim()
     } : { _id: slug };
@@ -846,7 +849,16 @@ export class TeamService {
     const memberIds = team.memberIds.map((t) => t);
     const defaultQuery = {
       fromSourceId: { $in: memberIds }
-    };
+    } as any;
+
+    const moderationQuery = {} as any;
+    if (req.status === 'pending') {
+      moderationQuery.status = 'pending';
+    }
+    const moderation = await this.moderationService.find(moderationQuery);
+    if (!moderation.length) {
+      defaultQuery._id = moderation.map((m) => m._id);
+    }
     const teamFeeds = await this.feedService.search(req, user, jwToken, defaultQuery);
     return teamFeeds;
   }

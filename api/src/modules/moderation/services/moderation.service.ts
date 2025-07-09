@@ -52,23 +52,56 @@ export class ModerationService implements OnModuleInit {
     if (!moderation) return;
     const textChecked = await this.sightengineService.sightengineCheckText(text);
     if (textChecked) {
-      let _status = 'pending';
-      if (textChecked.profanity.matches.find((p) => p.intensity === 'high')) {
-        _status = 'rejected';
-      } else {
-        _status = 'approved';
+      let status = 'pending';
+      if (textChecked?.profanity?.matches.find((p) => p.intensity === 'high')) {
+        status = 'rejected';
+      } else if (!textChecked?.profanity?.matches?.length) {
+        status = 'approved';
       }
-      await this.moderationModel.updateOne(
+      await this.updateOne(
         { objectId: moderation.objectId },
         {
           $set: {
             moderatorType: 'auto-moderator',
-            status: _status,
-            $push: { 'metadata.text': textChecked }
+            status,
+            textStatus: status,
+            $push: { 'metadata.text': textChecked },
+            updatedAt: Date.now()
           }
         }
       );
     }
+  }
+
+  public async checkStatusWhenFileChanges(objectId: string | Types.ObjectId, payloadFileIds: string[] | Types.ObjectId[]) {
+    const moderation = await this.moderationModel.findOne({ objectId });
+    if (!moderation) return;
+    const fileStringIds = moderation?.metadata?.files?.map((file) => file.fileId.toString()) || [];
+    /*
+     - If the performer deletes some files, it will find the status of the remaining files.
+     - If the remaining files have status reject, update the status to reject.
+     - If the performer replaces the old file with a new file, the status will be updated to pending, then the status will be updated again when the new file is processed.
+    */
+    const remainingFiles = moderation?.metadata?.files?.filter((file) => payloadFileIds.includes(file.fileId.toString())) || [];
+    const isHaveRejected = remainingFiles.find((f) => f.summary.action === 'reject');
+    const newFileIds = payloadFileIds.filter((id) => !fileStringIds.includes(id));
+    let status = 'pending';
+    if (newFileIds.length) {
+      status = 'pending';
+    } else if (isHaveRejected) {
+      status = 'rejected';
+    } else {
+      status = 'approved';
+    }
+    await this.updateOne(
+      { objectId: moderation.objectId },
+      {
+        $set: {
+          status,
+          updatedAt: Date.now()
+        }
+      }
+    );
   }
 
   public async create(payload: {
@@ -84,9 +117,9 @@ export class ModerationService implements OnModuleInit {
     const textChecked = await this.sightengineService.sightengineCheckText(text);
     if (textChecked) {
       let _status = 'pending';
-      if (textChecked.profanity.matches.find((p) => p.intensity === 'high')) {
+      if (textChecked?.profanity?.matches.find((p) => p.intensity === 'high')) {
         _status = 'rejected';
-      } else {
+      } else if ((textChecked?.profanity?.matches.find((p) => ['medium', 'low'].includes(p.intensity)))) {
         _status = 'approved';
       }
       /*
@@ -123,16 +156,17 @@ export class ModerationService implements OnModuleInit {
     const team = await this.teamService.findOne({ owners: { $in: user._id } });
     if (!team) throw new ForbiddenException();
 
-    await this.moderationModel.updateOne(
+    await this.updateOne(
       { _id: moderation._id },
       {
-        ...payload,
-        moderatorId: user._id,
-        moderatorType: 'moderator',
-        updatedAt: Date.now()
+        $set: {
+          ...payload,
+          moderatorId: user._id,
+          moderatorType: 'moderator',
+          updatedAt: Date.now()
+        }
       }
     );
-    await this.syncCache();
     return {
       moderator: user,
       status: payload.status,
