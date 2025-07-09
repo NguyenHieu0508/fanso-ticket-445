@@ -1166,9 +1166,44 @@ export class PerformerService {
     return sport;
   }
 
+  public async checkIsSport(name: string): Promise<boolean> {
+    const exists = await this.sportModel.exists({
+      slug: name
+    });
+    return !!exists;
+  }
+
   public async findSchoolById(id: string): Promise<any> {
     const school = await this.schoolModel.findOne({ id });
     return school;
+  }
+
+  public async checkIsSchool(name: string): Promise<boolean> {
+    const exists = await this.schoolModel.exists({
+      id: name
+    });
+    return !!exists;
+  }
+
+  public async checkIsHighSchool(name: string): Promise<boolean> {
+    const exists = await this.schoolModel.exists({
+      id: name
+    });
+    return !!exists;
+  }
+
+  public async checkIsCollege(name: string): Promise<boolean> {
+    const exists = await this.schoolModel.exists({
+      id: name
+    });
+    return !!exists;
+  }
+
+  public async checkIsState(name: string): Promise<boolean> {
+    const exists = await this.schoolModel.exists({
+      id: name
+    });
+    return !!exists;
   }
 
   public async adminSearchSchools(req: SearchRequest): Promise<PageableData<any>> {

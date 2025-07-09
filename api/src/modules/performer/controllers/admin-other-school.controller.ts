@@ -16,14 +16,14 @@ import { DataResponse, PageableData, SearchRequest } from 'src/kernel';
 import { Roles } from 'src/modules/auth';
 import { RoleGuard } from 'src/modules/auth/guards';
 import { OtherSchoolPayload } from 'src/modules/performer/payloads';
-import { OtherSchoolService } from '../services';
+import { SchoolService } from '../services';
 import { OtherSchoolDto } from '../dtos';
 
 @Injectable()
 @Controller('admin/other-school')
 export class AdminOtherSchoolController {
   constructor(
-    private readonly otherSchoolService: OtherSchoolService
+    private readonly schoolService: SchoolService
   ) { }
 
   @Get('/')
@@ -34,7 +34,7 @@ export class AdminOtherSchoolController {
   async getList(
     @Query() req: SearchRequest
   ): Promise<DataResponse<PageableData<OtherSchoolDto>>> {
-    const list = await this.otherSchoolService.search(req);
+    const list = await this.schoolService.search(req);
     return DataResponse.ok(list);
   }
 
@@ -45,7 +45,7 @@ export class AdminOtherSchoolController {
     @Param('id') id: string,
     @Body() payload: OtherSchoolPayload
   ): Promise<DataResponse<any>> {
-    const data = await this.otherSchoolService.updateStatus(id, payload);
+    const data = await this.schoolService.updateStatus(id, payload);
     return DataResponse.ok(data);
   }
 }

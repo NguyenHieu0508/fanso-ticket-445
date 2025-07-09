@@ -1,19 +1,25 @@
-import { Inject, Injectable } from '@nestjs/common';
+import {
+  HttpException, Inject, Injectable, NotFoundException
+} from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 import { EntityNotFoundException, SearchRequest } from 'src/kernel';
+import { isObjectId } from 'src/kernel/helpers/string.helper';
 import { OtherSchoolDto } from 'src/modules/performer/dtos';
-import { OtherSchoolModel, PerformerModel } from 'src/modules/performer/models';
+import { OtherSchoolModel, PerformerModel, SchoolModel } from 'src/modules/performer/models';
 import { OtherSchoolPayload } from 'src/modules/performer/payloads';
-import { OTHER_SCHOOL_PROVIDER, PERFORMER_MODEL_PROVIDER } from 'src/modules/performer/providers';
+import { OTHER_SCHOOL_PROVIDER, PERFORMER_MODEL_PROVIDER, SCHOOL_PROVIDER } from 'src/modules/performer/providers';
 import { Team } from 'src/modules/team/schemas';
+import { UserDto } from 'src/modules/user/dtos';
 
 @Injectable()
-export class OtherSchoolService {
+export class SchoolService {
   constructor(
     @InjectModel(Team.name) private TeamModel: Model<Team>,
     @Inject(OTHER_SCHOOL_PROVIDER)
     private readonly otherSchoolModel: Model<OtherSchoolModel>,
+    @Inject(SCHOOL_PROVIDER)
+    private readonly schoolModel: Model<SchoolModel>,
     @Inject(PERFORMER_MODEL_PROVIDER)
     private readonly performerModel: Model<PerformerModel>
   ) { }
@@ -62,5 +68,17 @@ export class OtherSchoolService {
     if (!otherSchool) throw new EntityNotFoundException();
     await this.otherSchoolModel.updateOne({ _id: id }, { $set: { status: payload.status, updatedAt: new Date() } });
     return true;
+  }
+
+  async findBySlug(slug: string, user: UserDto): Promise<any> {
+    try {
+      const query = !isObjectId(slug) ? {
+        slug: slug.trim()
+      } : { _id: slug };
+      const school = await this.schoolModel.findOne(query).lean();
+      if (!school) throw new NotFoundException('School not found');
+    } catch (e) {
+      throw new HttpException(e?.raw?.message || e?.response || e || 'Something went wrong, please recheck again!', 400);
+    }
   }
 }

@@ -41,6 +41,7 @@ import { TeamModule } from './modules/team/team.module';
 import { BoosterGroupModule } from './modules/booster-group/booster-group.module';
 import { ActionTrackingModule } from './modules/action-tracking/action-tracking.module';
 import { TeamInvitationModule } from './modules/team-invitation/team-invitation.module';
+import { SlugModule } from './modules/slug/slug.module';
 
 @Module({
   imports: [
@@ -97,7 +98,8 @@ import { TeamInvitationModule } from './modules/team-invitation/team-invitation.
     TwilioModule,
     BoosterGroupModule,
     ActionTrackingModule,
-    TeamInvitationModule
+    TeamInvitationModule,
+    SlugModule
   ],
   controllers: [AppController],
   providers: [AppService]

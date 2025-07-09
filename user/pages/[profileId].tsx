@@ -70,6 +70,21 @@ export const getServerSideProps = async (ctx: NextPageContext) => {
   try {
     const { query } = ctx;
     const { token } = nextCookie(ctx);
+
+    // const aliasRes = await fetch(`https://your-api.com/public/aliases/${query.profileId}`);
+    // if (aliasRes.ok) {
+    //   const alias = await aliasRes.json();
+
+    //   if (alias.entityType === 'performer') {
+    //     const performerRes = await fetch(`https://your-api.com/performers/${alias.entityId}`);
+    //     if (performerRes.ok) {
+    //       const performer = await performerRes.json();
+    //       return { props: { performer } };
+    //     }
+    //   }
+    //   return { notFound: true }; // Alias không phải performer thì không hỗ trợ
+    // }
+
     const performer = await performerService.findOne(`${query.profileId}`, {
       Authorization: token || '',
       baseEndpoint: publicRuntimeConfig.API_ENDPOINT

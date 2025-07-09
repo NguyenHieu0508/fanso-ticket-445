@@ -705,11 +705,11 @@ export class TeamService {
   }
 
   public async checkIsCoach(sourceId: string | Types.ObjectId): Promise<boolean> {
-    const hasRoleCoach = await this.TeamRoleModel.findOne({
+    const exists = await this.TeamRoleModel.exists({
       userId: sourceId,
       role: 'coach'
-    }).lean();
-    return !!hasRoleCoach;
+    });
+    return !!exists;
   }
 
   public async checkInvitedByCoach(sourceId: string | Types.ObjectId): Promise<boolean> {
