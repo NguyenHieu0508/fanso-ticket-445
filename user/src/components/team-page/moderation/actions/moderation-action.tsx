@@ -35,7 +35,7 @@ export default function ModerationAction({ feed }: P) {
   };
 
   const reasons = Object.entries(moderation?.metadata?.text || {})
-    .filter(([_, value]) => Array.isArray(value.matches) && value.matches.length > 0)
+    .filter(([_, value]: any) => Array.isArray(value.matches) && value.matches.length > 0)
     .map(([key]) => key);
 
   const nudity = moderation?.metadata?.files?.find((f) => f?.nudity?.sexual_display > 0.05) // for photo
