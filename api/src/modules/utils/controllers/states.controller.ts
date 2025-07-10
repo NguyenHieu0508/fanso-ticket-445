@@ -24,4 +24,15 @@ export class StateController {
   ) {
     return DataResponse.ok(this.stateService.getStatesByCountry(code));
   }
+
+  @Get('/:countryCode/:stateName')
+  @HttpCode(HttpStatus.OK)
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
+  checkIsState(
+    @Param('countryCode') code: string,
+    @Param('stateName') stateName: string
+
+  ) {
+    return DataResponse.ok(this.stateService.checkIsState(code, stateName));
+  }
 }

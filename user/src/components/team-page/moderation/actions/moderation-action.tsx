@@ -1,24 +1,29 @@
 import { IFeed } from '@interfaces/feed';
-import { Button, Input, message } from 'antd';
+import {
+  Button, Divider, Input, message
+} from 'antd';
 import { showError } from '@lib/utils';
 import { useState } from 'react';
 import { moderationService } from '@services/index';
 import moment from 'moment';
+import { uniq } from 'lodash';
+import classNames from 'classnames';
 import style from './moderation-action.module.scss';
 
 type P = {
   feed: IFeed;
+  isGrid?: boolean;
 };
 
-export default function ModerationAction({ feed }: P) {
+export default function ModerationAction({ feed, isGrid }: P) {
   const [submitting, setSubmitting] = useState(false);
   const [moderation, setModeration] = useState(feed.moderation || null);
-  const [note, setNote] = useState('');
+  const [notes, setNotes] = useState('');
 
   const handleModeration = async (status: 'approved' | 'rejected') => {
     try {
       setSubmitting(true);
-      const resp = await moderationService.updateTeamFeedStatus(feed._id, { status, note });
+      const resp = await moderationService.updateTeamFeedStatus(feed._id, { status, notes });
       setModeration(resp.data);
       if (status === 'approved') {
         message.success('Approved successfully!');
@@ -32,51 +37,109 @@ export default function ModerationAction({ feed }: P) {
     }
   };
 
+  const reasonsFileRejection = moderation?.metadata?.files?.flatMap((item) => item.summary.reject_reason.map((reason) => reason.text)) || [];
+  const profanityText = moderation?.metadata?.text?.profanity?.matches?.length ? 'Profanity' : null;
+  const reasonsRejection = profanityText ? uniq([...reasonsFileRejection, profanityText]) : uniq(reasonsFileRejection);
+
+  const total = moderation?.metadata?.files?.reduce((sum, item) => sum + item.summary.reject_prob, 0);
+  const average = moderation?.metadata?.files?.length > 0 ? total / (moderation?.metadata?.files?.length || 0) : 0;
+  const avgPercent = `${(average * 100).toFixed(2)}%`;
+
   return (
-    <div className={style['moderation-actions-wrapper']}>
-      <div className={style['moderation-note']}>
-        <Input.TextArea
-          placeholder="Notes"
-          value={note}
-          onChange={(e) => setNote(e.target.value)}
-        />
+    <div className={classNames({
+      [style['moderation-wrapper']]: true,
+      [style['grid-card']]: isGrid
+    })}
+    >
+      <div className={style['moderation-auto-info']}>
+        {moderation.moderatorType === 'auto-moderator'
+          && (
+            <>
+              {moderation.status !== 'pending' && (
+                <>
+                  <Divider />
+                  <div className={style.status}>
+                    AI Moderator:
+                    {' '}
+                    {moderation.status === 'approved'
+                      ? <span className={style.approved}>Approved</span>
+                      : <span className={style.rejected}>Rejected</span>}
+                  </div>
+                </>
+              )}
+              {moderation.status === 'rejected' && moderation.moderatorType === 'auto-moderator' && (
+                <>
+                  <div>
+                    Rejection reason:
+                    {' '}
+                    {reasonsRejection.join(', ')}
+                  </div>
+                  <div>
+                    Confidence score:
+                    {' '}
+                    {avgPercent}
+                  </div>
+                </>
+              )}
+            </>
+          )}
+        <Divider />
       </div>
-      <div className={style['moderation-actions']}>
-        {moderation.moderator && moderation.status !== 'pending' && (
-          <div className={style.status}>
-            {moderation.status === 'approved' ? 'Approved' : 'Rejected'}
-            {' '}
-            by
-            {' '}
-            {moderation?.moderator?.name || moderation?.moderator.username}
-            {' '}
-            at
-            {' '}
-            {moment(moderation.updatedAt).format('MMM D, YYYY h:mma')}
+      <div
+        className={classNames({
+          [style['moderation-action-wrapper']]: true,
+          [style['grid-card']]: isGrid
+        })}
+      >
+        <div className={style['moderation-notes']}>
+          <Input.TextArea
+            placeholder="Notes"
+            value={notes}
+            onChange={(e) => setNotes(e.target.value)}
+          />
+        </div>
+        <div className={style['moderation-actions']}>
+          {moderation.moderator && moderation.status !== 'pending' && (
+            <div className={style.status}>
+              {moderation.status === 'approved' ? 'Approved' : 'Rejected'}
+              {' '}
+              by
+              {' '}
+              {moderation?.moderator?.name || moderation?.moderator.username}
+              {' '}
+              at
+              {' '}
+              {moment(moderation.updatedAt).format('MMM D, YYYY h:mma')}
+            </div>
+          )}
+          {moderation.moderatorType === 'auto-moderator' && moderation.status !== 'pending' && <div>Manual override:</div>}
+          <div className={style.actions}>
+            <Button
+              danger
+              disabled={submitting || moderation?.status === 'rejected'}
+              onClick={() => handleModeration('rejected')}
+            >
+              Reject
+            </Button>
+            <Button
+              className={style['approve-btn']}
+              disabled={submitting || moderation?.status === 'approved'}
+              onClick={() => handleModeration('approved')}
+            >
+              Approve
+            </Button>
+            <Button>
+              Message
+              {' '}
+              {feed.performer?.name || feed.performer.username}
+            </Button>
           </div>
-        )}
-        <div className={style.actions}>
-          <Button
-            danger
-            disabled={submitting || moderation?.status === 'rejected'}
-            onClick={() => handleModeration('rejected')}
-          >
-            Reject
-          </Button>
-          <Button
-            className={style['approve-btn']}
-            disabled={submitting || moderation?.status === 'approved'}
-            onClick={() => handleModeration('approved')}
-          >
-            Approve
-          </Button>
-          <Button>
-            Message
-            {' '}
-            {feed.performer?.name || feed.performer.username}
-          </Button>
         </div>
       </div>
     </div>
   );
 }
+
+ModerationAction.defaultProps = {
+  isGrid: false
+};

@@ -11,11 +11,12 @@ import { SettingModule } from '../settings/setting.module';
 import { performerProviders } from './providers';
 import {
   CategoryService, CategorySearchService, PerformerService, PerformerSearchService, OnboardingService,
-  OtherSchoolService
+  SchoolService
 } from './services';
 import {
   CategoryController, AdminCategoryController, AdminPerformerController, PerformerController,
-  AdminOtherSchoolController
+  AdminOtherSchoolController,
+  SchoolController
 } from './controllers';
 import { UserModule } from '../user/user.module';
 import { FileModule } from '../file/file.module';
@@ -73,14 +74,16 @@ import { PaymentModule } from '../payment/payment.module';
     CategoryDeletedListener,
     PerformerSubscriptionStatsListener,
     PerformerStripeJob,
-    OtherSchoolService
+    SchoolService
   ],
   controllers: [
     CategoryController,
     AdminCategoryController,
     AdminPerformerController,
     PerformerController,
-    AdminOtherSchoolController
+    AdminOtherSchoolController,
+    SchoolController
+
   ],
   exports: [
     ...performerProviders,

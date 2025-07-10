@@ -13,17 +13,18 @@ import Router from 'next/router';
 import style from './grid-card.module.scss';
 
 const ScheduledStreamingContent = dynamic(() => import('./card-container/scheduled-streaming'));
+const FeedModerationGridCard = dynamic(() => import('@components/team-page/moderation/card/feed-moderation-grid-card'));
 
 interface IProps {
   feed: IFeed;
   parentContentType?: string;
   onSubscribe?: Function;
   team?: ITeam;
-
+  isModerationCard?: boolean;
 }
 
 function FeedGridCard({
-  feed, parentContentType, onSubscribe, team
+  feed, parentContentType, onSubscribe, team, isModerationCard
 }: IProps) {
   const user = useSelector((state: any) => state.user.current);
   const canView = (!feed.isSale && feed.isSubscribed)
@@ -37,6 +38,10 @@ function FeedGridCard({
   const videos = feed.files && feed.files.filter((f) => f.type === 'feed-video');
   const thumbUrl = (canView ? ((feed?.thumbnail?.url) || (images && images[0] && images[0]?.url) || (videos && videos[0] && videos[0].thumbnails && videos[0].thumbnails[0]) || (feed?.teaser && feed?.teaser?.thumbnails && feed?.teaser?.thumbnails[0]))
     : getThumbnail(feed, '/leaf.jpg'));
+
+  if (isModerationCard) {
+    return <FeedModerationGridCard feed={feed} />;
+  }
 
   const renderFeedElement = () => {
     if (feed.type === 'text') {
@@ -146,7 +151,8 @@ function FeedGridCard({
 FeedGridCard.defaultProps = {
   parentContentType: 'performer',
   onSubscribe: () => { },
-  team: null
+  team: null,
+  isModerationCard: false
 };
 
 export default FeedGridCard;

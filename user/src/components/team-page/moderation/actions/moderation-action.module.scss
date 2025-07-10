@@ -1,39 +1,83 @@
-.moderation-actions-wrapper {
-  margin-top: 10px;
-  display: flex;
-  align-items: center;
-  gap: 5px;
+.moderation-wrapper {
+  font-size: 12px;
 
-  div {
-    flex: 1;
-  }
+  &.grid-card {
+    font-size: 11px;
+    line-height: normal;
 
-  .moderation-actions {
-    .status {
-      font-size: 12px;
-      text-align: center;
+    .moderation-auto-info {
+      :global {
+        .ant-divider {
+          margin: 2px 0;
+        }
+      }
     }
 
-    .actions {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
+    .moderation-action-wrapper {
+      margin-top: 5px;
+      display: block;
+    }
+  }
 
-      .approve-btn {
+  .moderation-auto-info {
+    .status {
+      .approved {
         color: var(--colorSuccess);
-        border-color: var(--colorSuccess);
+      }
 
-        &:hover {
+      .rejected {
+        color: var(--colorError);
+      }
+    }
+
+    :global {
+      .ant-divider {
+        margin: 10px 0;
+      }
+    }
+  }
+
+  .moderation-action-wrapper {
+    margin-top: 10px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+
+    @media screen and (max-width: 550px) {
+      display: block;
+    }
+
+    div {
+      flex: 1;
+    }
+
+    .moderation-actions {
+      .status {
+        font-size: 12px;
+        text-align: center;
+      }
+
+      .actions {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+
+        .approve-btn {
           color: var(--colorSuccess);
           border-color: var(--colorSuccess);
-        }
 
-        &:disabled {
-          cursor: not-allowed;
-          border-color: #d9d9d9;
-          color: rgba(0, 0, 0, 0.25);
-          background: rgba(0, 0, 0, 0.04);
-          box-shadow: none;
+          &:hover {
+            color: var(--colorSuccess);
+            border-color: var(--colorSuccess);
+          }
+
+          &:disabled {
+            cursor: not-allowed;
+            border-color: #d9d9d9;
+            color: rgba(0, 0, 0, 0.25);
+            background: rgba(0, 0, 0, 0.04);
+            box-shadow: none;
+          }
         }
       }
     }

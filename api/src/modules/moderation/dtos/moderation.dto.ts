@@ -14,6 +14,8 @@ export class ModerationDto {
 
   status: String;
 
+  metadata: any;
+
   createdAt: Date;
 
   updatedAt: Date;
@@ -27,6 +29,7 @@ export class ModerationDto {
         'moderatorId',
         'moderatorType',
         'status',
+        'metadata',
         'updatedAt'
       ])
     );

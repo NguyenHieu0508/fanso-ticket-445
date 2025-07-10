@@ -35,10 +35,19 @@ export class Moderation extends Document {
   })
   status: String;
 
+  // for temporarily save the status of the text
+  @Prop({
+    type: String,
+    index: true,
+    enum: ['pending', 'approved', 'rejected'],
+    default: 'pending'
+  })
+  textStatus: String;
+
   @Prop({
     type: String
   })
-  note: String;
+  notes: String;
 
   @Prop({
     type: {}

@@ -58,8 +58,10 @@ export abstract class APIRequest {
     const { API_ENDPOINT } = APIRequest;
     if (API_ENDPOINT) return API_ENDPOINT;
 
-    const { publicRuntimeConfig } = getConfig();
-    return publicRuntimeConfig.API_ENDPOINT;
+    const config = getConfig();
+    const publicRuntimeConfig = config ? config.publicRuntimeConfig : null;
+    if (publicRuntimeConfig?.API_ENDPOINT) return publicRuntimeConfig?.API_ENDPOINT;
+    return process.env.API_ENDPOINT;
   }
 
   request(

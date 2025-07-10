@@ -26,6 +26,7 @@ import { QueueEvent } from 'src/kernel/infras/queue/constants';
 import { S3ObjectCannelACL, Storage } from 'src/modules/storage/contants';
 import { S3Service, S3StorageService } from 'src/modules/storage/services';
 import { SightengineService } from 'src/modules/moderation/services';
+import { UserDto } from 'src/modules/user/dtos';
 import { FileDto } from '../dtos';
 import { IFileUploadOptions } from '../lib';
 import { IMulterUploadedFile } from '../lib/multer/multer.utils';
@@ -384,7 +385,8 @@ export class FileService {
       publishChannel?: string;
       size?: string; // 500x500
       count?: number; // num of thumbnails
-    }
+    },
+    user?: UserDto
   ) {
     // add queue and convert file to mp4 and generate thumbnail
     const file = await this.fileModel.findOne({ _id: fileId });
@@ -398,7 +400,8 @@ export class FileService {
         eventName: 'processVideo',
         data: {
           file: new FileDto(file),
-          options
+          options,
+          user
         }
       }
     );
@@ -417,6 +420,7 @@ export class FileService {
     let newAbsolutePath = fileData.absolutePath;
     let newPath = fileData.path;
     let { metadata = {}, server } = fileData;
+    const user = event.data.user as UserDto || null;
     if (existsSync(fileData.absolutePath)) {
       videoPath = fileData.absolutePath;
     } else if (existsSync(join(publicDir, fileData.path))) {
@@ -498,7 +502,7 @@ export class FileService {
       }
       // remove old file
       existsSync(videoPath) && unlinkSync(videoPath);
-      // const check = await this.sightengineService.sightengineCheckFile(fileData._id, 'video', newAbsolutePath);
+      const check = await this.sightengineService.sightengineCheckFile({ ...fileData, absolutePath: newAbsolutePath } as FileDto, user?.sport);
       await this.fileModel.updateOne(
         { _id: fileData._id },
         {
@@ -511,8 +515,8 @@ export class FileService {
             metadata,
             server,
             width,
-            height
-            // moderation: check
+            height,
+            moderation: check
           }
         }
       );
@@ -693,7 +697,8 @@ export class FileService {
         width: number;
         height: number;
       };
-    }
+    },
+    user?: UserDto
   ) {
     // add queue and convert file to mp4 and generate thumbnail
     const file = await this.fileModel.findOne({ _id: fileId });
@@ -707,7 +712,8 @@ export class FileService {
         eventName: 'processPhoto',
         data: {
           file: new FileDto(file),
-          options
+          options,
+          user
         }
       }
     );
@@ -726,6 +732,7 @@ export class FileService {
     let thumbnailPath = '';
     let { absolutePath } = fileData;
     let photoPath = join(publicDir, fileData.path);
+    const user = event.data.user as UserDto || null;
 
     if (existsSync(fileData.absolutePath)) {
       photoPath = fileData.absolutePath;
@@ -797,7 +804,7 @@ export class FileService {
         photoPath = toPosixPath(photoPath.replace(publicDir, ''));
         server = Storage.DiskStorage;
       }
-      // const check = await this.sightengineService.sightengineCheckFile(fileData._id, 'photo', absolutePath);
+      const check = await this.sightengineService.sightengineCheckFile({ ...fileData, absolutePath } as FileDto, user?.sport);
       await this.fileModel.updateOne(
         { _id: fileData._id },
         {
@@ -814,8 +821,8 @@ export class FileService {
                 path: thumbnailPath,
                 absolutePath: thumbnailAbsolutePath
               }
-            ]
-            // moderation: check
+            ],
+            moderation: check
           }
         }
       );

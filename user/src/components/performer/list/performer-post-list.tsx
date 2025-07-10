@@ -45,17 +45,14 @@ function PerformerPostListing() {
     try {
       await feedService.delete(feed._id);
       message.success('Post deleted successfully');
-      router.replace({
-        pathname: router.pathname,
-        query: router.query
-      });
+      mutate();
     } catch (e) {
       showError(e);
     }
   };
 
   const {
-    data, error, isLoading, handleFilter, handleTableChange
+    data, error, isLoading, handleFilter, handleTableChange, mutate
   } = useClientFetch(buildUrl(feedService.performerSearchUrl(), {
     ...router.query,
     sort,

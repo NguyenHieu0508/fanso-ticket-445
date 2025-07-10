@@ -86,6 +86,10 @@ export class FeedService {
     return data;
   }
 
+  public async findOneByQuery(query) {
+    return this.feedModel.findOne(query);
+  }
+
   public async handleCommentStat(feedId: string | Types.ObjectId, num = 1) {
     await this.feedModel.updateOne({ _id: feedId }, { $inc: { totalComment: num } });
   }
@@ -252,13 +256,18 @@ export class FeedService {
       fromSource: 'performer',
       fromSourceId
     } as any);
-    // Content Moderation
-    await this.moderationService.create({ objectId: feed._id, objectType: 'feed', sourceId: fromSourceId }, payload.text);
     if (feed.fileIds && feed.fileIds.length) {
       await Promise.all(feed.fileIds.map((fileId) => this.fileService.addRef((fileId as any), {
         itemId: feed._id,
         itemType: REF_TYPE.FEED
       })));
+      // Content Moderation when have file
+      await this.moderationService.create({
+        objectId: feed._id, objectType: 'feed', sourceId: fromSourceId, status: 'pending'
+      }, payload.text, true);
+    } else {
+      // Content Moderation when not have file
+      await this.moderationService.create({ objectId: feed._id, objectType: 'feed', sourceId: fromSourceId }, payload.text, false);
     }
     feed.teaserId && await this.fileService.addRef((feed.teaserId as any), {
       itemId: feed._id,
@@ -315,26 +324,35 @@ export class FeedService {
       }
     }
     const oldStatus = feed.status;
+    if (payload.text !== feed.text) await this.moderationService.autoCheckText(feed._id, payload.text);
     await this.feedModel.updateOne({ _id: id }, data);
     const newFeed = await this.feedModel.findById(id);
     if (payload.fileIds && payload.fileIds.length) {
-      const ids = feed.fileIds.map((_id) => _id.toString());
-      const Ids = payload.fileIds.filter((_id) => !ids.includes(_id));
+      const fileIds = feed.fileIds.map((_id) => _id.toString());
+      const newFileIds = payload.fileIds.filter((_id) => !fileIds.includes(_id));
       const deleteIds = feed.fileIds.filter((_id) => !payload.fileIds.includes(_id.toString()));
-      await Promise.all(Ids.map((fileId) => this.fileService.addRef((fileId as any), {
+      await Promise.all(newFileIds.map((fileId) => this.fileService.addRef((fileId as any), {
         itemId: feed._id,
         itemType: REF_TYPE.FEED
       })));
       await Promise.all([
         deleteIds.map((_id) => this.fileService.remove(_id)),
-        this.moderationService.updateOne(
+        deleteIds.map((_id) => this.moderationService.updateOne(
           { objectId: feed._id },
           {
             status: 'pending',
+            $pull: { 'metadata.files': { fileId: toObjectId(_id) } },
             updatedAt: Date.now()
           }
-        )
+        ))
       ]);
+      /*
+       - If the user deletes some photos, it will search the remaining photos to see if any of them are rejected.
+       - If the photo is rejected, the status will still be rejected.
+      */
+      if (payload.fileIds.length !== fileIds.length) {
+        await this.moderationService.checkStatusWhenFileChanges(feed._id, payload.fileIds);
+      }
     }
     if ((feed.thumbnailId && `${feed.thumbnailId}` !== `${data.thumbnailId}`) || (feed.thumbnailId && !data.thumbnailId)) {
       await this.fileService.remove(feed.thumbnailId);
@@ -431,9 +449,15 @@ export class FeedService {
       query.text = { $regex: regexp };
     }
 
-    const sort = {
+    let sort = {
       updatedAt: -1
     } as any;
+
+    if (req.sort && req.sortBy) {
+      sort = {
+        [req.sortBy]: req.sort
+      };
+    }
 
     const [data, total] = await Promise.all([
       this.feedModel

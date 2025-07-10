@@ -2,6 +2,7 @@ import { ApiProperty } from '@nestjs/swagger';
 import {
   IsIn, IsNotEmpty, IsOptional, IsString
 } from 'class-validator';
+import { FeedSearchRequest } from 'src/modules/feed/payloads';
 
 export class UpdateModerationPayload {
   @ApiProperty()
@@ -13,5 +14,12 @@ export class UpdateModerationPayload {
   @ApiProperty()
   @IsString()
   @IsOptional()
-  note: string;
+  notes: string;
+}
+
+export class ModerationSearchRequest extends FeedSearchRequest {
+  @ApiProperty()
+  @IsString()
+  @IsOptional()
+  status: string;
 }

@@ -89,6 +89,7 @@ function ScrollListModerationTeamFeed({
               <FeedGridCard
                 feed={item}
                 key={item._id}
+                isModerationCard
               />
             );
           }
