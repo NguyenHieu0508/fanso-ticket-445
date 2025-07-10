@@ -56,7 +56,7 @@ function ScrollListModerationTeamFeed({
   useEffect(() => {
     offset.current = 0;
     getItems();
-  }, [JSON.stringify(query)]);
+  }, [JSON.stringify(query), id]);
 
   useEffect(() => {
     // Get the hash from the URL (e.g., #post-3)

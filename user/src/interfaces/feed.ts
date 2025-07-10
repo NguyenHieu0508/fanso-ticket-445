@@ -1,3 +1,4 @@
+import { IModeration } from './moderation';
 import { IPerformer } from './performer';
 
 export interface IFeed {
@@ -37,5 +38,5 @@ export interface IFeed {
   pollDescription: string;
   isFollowed: boolean;
   streamingScheduled: Date; // for scheduled streaming only
-  moderation: any;
+  moderation: IModeration;
 }

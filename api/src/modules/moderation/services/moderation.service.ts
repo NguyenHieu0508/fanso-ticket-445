@@ -3,13 +3,17 @@ import {
   OnModuleInit
 } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
+import { uniq } from 'lodash';
 import moment = require('moment');
 import { Model, Types } from 'mongoose';
+import { PageableData } from 'src/kernel';
 import { toObjectId } from 'src/kernel/helpers/string.helper';
 import { ModerationDto } from 'src/modules/moderation/dtos/moderation.dto';
 import { ModerationSearchRequest, UpdateModerationPayload } from 'src/modules/moderation/payloads/moderation.payload';
 import { Moderation } from 'src/modules/moderation/schemas/moderation.schema';
 import { SightengineService } from 'src/modules/moderation/services/sightengine.service';
+import { PerformerDto } from 'src/modules/performer/dtos';
+import { PerformerService } from 'src/modules/performer/services';
 import { TeamService } from 'src/modules/team/services';
 import { UserDto } from 'src/modules/user/dtos';
 
@@ -20,7 +24,8 @@ export class ModerationService implements OnModuleInit {
     @Inject(forwardRef(() => TeamService))
     private readonly teamService: TeamService,
     @Inject(forwardRef(() => SightengineService))
-    private readonly sightengineService: SightengineService
+    private readonly sightengineService: SightengineService,
+    private readonly performerService: PerformerService
   ) { }
 
   static notModeratedCache = [];
@@ -141,11 +146,13 @@ export class ModerationService implements OnModuleInit {
     return resp;
   }
 
-  public async search(req: ModerationSearchRequest) {
+  public async search(req: ModerationSearchRequest, isAdmin = false): Promise<PageableData<ModerationDto>> {
     const query = {} as any;
-    if (req.status === 'pending') {
-      query.status = 'pending';
+
+    if (req.status) {
+      query.status = req.status;
     }
+
     let sort = {
       createdAt: -1
     } as any;
@@ -165,6 +172,30 @@ export class ModerationService implements OnModuleInit {
         .skip(req.offset),
       this.moderationModel.countDocuments(query)
     ]);
+
+    if (isAdmin) {
+      const sourceIds = uniq(data.map((d) => d.sourceId));
+      const moderatorIds = uniq(data.map((d) => d.moderatorId));
+      const [sources, moderators] = await Promise.all([
+        sourceIds.length ? this.performerService.findByIds(sourceIds) : [],
+        moderatorIds.length ? this.performerService.findByIds(moderatorIds) : []
+      ]);
+      const moderations = data.map((v) => new ModerationDto(v));
+      moderations.forEach((moderation: ModerationDto) => {
+        const sourceInfo = sources.find((s) => s?._id?.toString() === moderation?.sourceId?.toString());
+        // eslint-disable-next-line no-param-reassign
+        moderation.sourceInfo = new PerformerDto(sourceInfo).toResponse(true, true);
+
+        const moderatorInfo = moderators.find((m) => m?._id?.toString() === moderation?.moderatorId?.toString());
+        // eslint-disable-next-line no-param-reassign
+        moderation.moderatorInfo = new PerformerDto(moderatorInfo).toResponse(true, true);
+      });
+
+      return {
+        data: moderations,
+        total
+      };
+    }
 
     return {
       data,

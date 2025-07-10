@@ -25,3 +25,4 @@ export * from './payout';
 export * from './stream';
 export * from './team';
 export * from './action-tracking';
+export * from './moderation';

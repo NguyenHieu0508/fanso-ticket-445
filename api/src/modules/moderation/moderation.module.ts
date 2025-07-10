@@ -5,8 +5,9 @@ import { TeamModule } from 'src/modules/team/team.module';
 import { FeedModule } from 'src/modules/feed/feed.module';
 import { FileModule } from 'src/modules/file/file.module';
 import { ModerationService, SightengineService } from 'src/modules/moderation/services';
-import { ModerationController } from './controllers/moderation.controller';
+import { PerformerModule } from 'src/modules/performer/performer.module';
 import { Moderation, ModerationSchema } from './schemas/moderation.schema';
+import { AdminModerationController, ModerationController } from './controllers';
 
 @Module({
   imports: [
@@ -19,10 +20,11 @@ import { Moderation, ModerationSchema } from './schemas/moderation.schema';
     forwardRef(() => AuthModule),
     forwardRef(() => TeamModule),
     forwardRef(() => FeedModule),
-    forwardRef(() => FileModule)
+    forwardRef(() => FileModule),
+    forwardRef(() => PerformerModule)
   ],
   providers: [ModerationService, SightengineService],
-  controllers: [ModerationController],
+  controllers: [ModerationController, AdminModerationController],
   exports: [ModerationService, SightengineService]
 })
 export class ModerationModule { }

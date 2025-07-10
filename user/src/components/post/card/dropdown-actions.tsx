@@ -22,7 +22,6 @@ function DropdownActions({
   feed
 }: Props) {
   const user = useSelector((state: any) => state.user.current);
-  const str = `${window.location.origin}/post/${feed.slug || feed._id}`;
 
   // const handleDelete = async () => {
   //   if (user._id !== feed.fromSourceId) {
@@ -54,6 +53,7 @@ function DropdownActions({
         <a
           aria-hidden
           onClick={() => {
+            const str = `${window.location.origin}/post/${feed.slug || feed._id}`;
             copyLink(str);
           }}
         >

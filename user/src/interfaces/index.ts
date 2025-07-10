@@ -25,3 +25,4 @@ export * from './utils';
 export * from './video';
 export * from './team';
 export * from './booster';
+export * from './moderation';

@@ -9,7 +9,7 @@ import classNames from 'classnames';
 import style from './moderation-filter.module.scss';
 
 const options: CheckboxGroupProps<string>['options'] = [
-  { label: 'All', value: 'all' },
+  { label: 'All', value: '' },
   { label: 'Unmoderated', value: 'pending' }
 ];
 
@@ -42,7 +42,7 @@ export default function ModerationFilter({ handleStatus, handleSort, handleViewG
         <Radio.Group
           options={options}
           onChange={(e) => onChangeStatus(e.target.value)}
-          defaultValue="all"
+          defaultValue=""
           optionType="button"
           buttonStyle="solid"
         />

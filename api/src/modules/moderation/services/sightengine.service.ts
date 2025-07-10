@@ -71,8 +71,7 @@ export class SightengineService {
           break;
         case 'feed-video':
           // will call webhook to receive data
-          // console.log(new URL('moderation/sightengine/callhook', getConfig('app').baseUrl).href);
-          data.append('callback_url', 'https://f6542a6eb446.ngrok-free.app/moderation/sightengine/callhook');
+          data.append('callback_url', new URL('moderation/sightengine/callhook', getConfig('app').baseUrl).href);
           url = 'https://api.sightengine.com/1.0/video/check-workflow.json';
           // men/woman archery, rifle, wrestling video feed
           if (/archery|rifle|wrestling/.test(sport)) {
@@ -88,7 +87,7 @@ export class SightengineService {
             url = 'https://api.sightengine.com/1.0/check.json';
           }
           if (file.type.includes('video')) {
-            data.append('callback_url', 'https://f6542a6eb446.ngrok-free.app/moderation/sightengine/callhook');
+            data.append('callback_url', new URL('moderation/sightengine/callhook', getConfig('app').baseUrl).href);
             url = 'https://api.sightengine.com/1.0/video/check.json';
           }
           break;
