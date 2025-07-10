@@ -8,7 +8,7 @@
     .ant-collapse-header {
       padding: 12px 0;
       margin-top: 10px;
-      color: var(--colorSecondary);
+      color: var(--fuchsia);
       font-weight: 600;
     }
 
@@ -37,11 +37,12 @@
     margin-bottom: 15px;
     padding-bottom: 10px;
     // border-bottom: 1px dashed var(--colorGray);
-    color: var(--colorBlack);
+    color: var(--colorDarkGrey);
   }
 
   .performer-info {
     font-weight: 500;
+    color: var(--colorDarkGrey);
 
     .custom-instagram-link {
       display: flex;
@@ -87,6 +88,6 @@
 
 [data-theme='dark'] .about-block {
   :global .ant-collapse .ant-collapse-content {
-    color: var(--colorBlack);
+    color: var(--colorDarkGrey);
   }
 }

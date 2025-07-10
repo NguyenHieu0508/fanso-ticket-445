@@ -1,7 +1,7 @@
 /* eslint-disable react/jsx-no-useless-fragment */
 /* eslint-disable react/no-array-index-key */
 import {
-  ArrowLeftOutlined, FireOutlined, ShoppingOutlined,
+  ArrowLeftOutlined, FireFilled, ShoppingFilled,
   StarOutlined
 } from '@ant-design/icons';
 import StatsRow from '@components/performer/profile/stats-row';
@@ -148,7 +148,7 @@ function ProfileContainer({
   const items = [
     {
       key: 'post',
-      label: <FireOutlined />,
+      label: <FireFilled />,
       children: <PostTab performer={performer} />
     },
 
@@ -159,7 +159,7 @@ function ProfileContainer({
     // },
     {
       key: 'store',
-      label: <ShoppingOutlined />,
+      label: <ShoppingFilled />,
       children: <ProductTab performer={performer} />
     }
   ];
@@ -376,6 +376,7 @@ function ProfileContainer({
           <Tabs
             defaultActiveKey="post"
             items={items}
+            indicator={{size:0}}
           />
         </div>
         {currentUser?._id?.toString() === performer?._id.toString()

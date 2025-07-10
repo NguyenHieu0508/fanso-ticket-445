@@ -1,12 +1,13 @@
 .main-header {
   padding: 0;
   border-bottom: 1px solid var(--colorGreyBorder);
-  background-color: var(--colorWhite);
+  background-color: var(--beige);
   position: fixed;
   top: 0;
   left: 0;
   width: 100%;
   z-index: 99;
-  height: var(--navHeight);
+  height: 60px;
   line-height: var(--navHeight);
+  box-shadow: 0 2px 5px 0 rgba(0, 0, 0, 0.1);
 }

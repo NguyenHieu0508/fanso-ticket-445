@@ -72,11 +72,8 @@ export function MiddleMenu({ currentUser }: IProps & PropsFromRedux) {
         <ul className={style['nav-icons']}>
           {currentUser._id && (
             <>
-              <li className={classNames({ [style.active]: router.pathname === '/home' })}>
-                <Link href="/home">
-                  {/* <HomeIcon /> */}
-                  <img src="/booster-logo.png" className={style.homeImg} alt="booster-logo" />
-                </Link>
+              <li className={style['logo-nav']}>
+                <Logo />
               </li>
               {currentUser?.isPerformer ? (
                 <li className={classNames({ [style.active]: router.pathname === '/athlete/my-post/create' })}>
@@ -85,13 +82,13 @@ export function MiddleMenu({ currentUser }: IProps & PropsFromRedux) {
                   </Link>
                 </li>
               ) : (
-                <li key="model" className={classNames({ [style.active]: router.pathname === '/athlete' })}>
+                <li key="model" className={classNames(style.icon, { [style.active]: router.pathname === '/athlete' })}>
                   <Link href="/athlete">
                     <ModelIcon />
                   </Link>
                 </li>
               )}
-              <li key="messenger" className={classNames({ [style.active]: router.pathname === '/messages' })}>
+              <li key="messenger" className={classNames(style.icon, { [style.active]: router.pathname === '/messages' })}>
                 <Link href="/messages">
                   <MessageIcon />
                   <Badge

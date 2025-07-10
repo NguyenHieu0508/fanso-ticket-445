@@ -92,12 +92,14 @@ export function AboutPerformer({
         >
           <Descriptions className={style['performer-info']}>
             <Descriptions.Item span={3}>
-              <p
-                className={style.bio}
-                // eslint-disable-next-line react/no-danger
-                dangerouslySetInnerHTML={{ __html: (user._id === performer._id || performer.bio) ? replaceURLs(performer.bio || 'No bio yet...') : '' }}
-                ref={ref}
-              />
+              {performer.bio && (
+                <p
+                  className={style.bio}
+                  // eslint-disable-next-line react/no-danger
+                  dangerouslySetInnerHTML={{ __html: replaceURLs(performer.bio) }}
+                  ref={ref}
+                />
+              )}
             </Descriptions.Item>
             <Descriptions.Item span={3}>
               {performer.city}
@@ -109,7 +111,6 @@ export function AboutPerformer({
                   </>
                 )}
               {performer.state}
-              &nbsp;
               {performer.country !== 'US'
                 && (
                   <>

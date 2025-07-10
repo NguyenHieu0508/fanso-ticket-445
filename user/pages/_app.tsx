@@ -25,12 +25,12 @@ import Script from 'next/script';
 import { Store } from 'redux';
 import { ThemeProvider } from 'next-themes';
 // eslint-disable-next-line camelcase
-import { Merriweather_Sans } from 'next/font/google';
+import { Montserrat } from 'next/font/google';
 import { pageWithUTM, trackWithUTM } from '@lib/utmAnalytics';
 import { useEffect } from 'react';
 import analytics from '@lib/analytics';
 
-const myFont = Merriweather_Sans({ subsets: ['latin'] });
+const myFont = Montserrat({ subsets: ['latin'] });
 
 async function auth(
   ctx: NextPageContext,
