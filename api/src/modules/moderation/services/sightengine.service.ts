@@ -31,8 +31,8 @@ export class SightengineService {
       // personal,link,drug,weapon,spam,content-trade,money-transaction,extremism,violence,self-harm,medical
       data.append('categories', 'profanity');
       data.append('mode', 'rules');
-      data.append('api_user', '474155894');
-      data.append('api_secret', 'rEk9GG6tDnS8f9Av39FgXcqbn2kAJMTB');
+      data.append('api_user', '926228339');
+      data.append('api_secret', 'WHzBUXaePZiDugnz5zBdXN9ZtPfPkiu7');
       const response = await axios({
         method: 'post',
         url: 'https://api.sightengine.com/1.0/text/check.json',
@@ -54,8 +54,8 @@ export class SightengineService {
     try {
       const data = new FormData();
       data.append('media', fs.createReadStream(file.absolutePath));
-      data.append('api_user', '474155894');
-      data.append('api_secret', 'rEk9GG6tDnS8f9Av39FgXcqbn2kAJMTB');
+      data.append('api_user', '926228339');
+      data.append('api_secret', 'WHzBUXaePZiDugnz5zBdXN9ZtPfPkiu7');
 
       let url = '';
       switch (file.type) {
@@ -63,10 +63,10 @@ export class SightengineService {
           url = 'https://api.sightengine.com/1.0/check-workflow.json';
           // men/woman archery, rifle, wrestling photo feed
           if (/archery|rifle|wrestling/.test(sport)) {
-            data.append('workflow', 'wfl_iNrR4BHXhYdEQnE4taQN9');
+            data.append('workflow', 'wfl_iNo9Rr0OlxYJXnqZi35bW');
           } else {
             // default for photo feed
-            data.append('workflow', 'wfl_iNu2WSsqZkp7tFZcOIrLl');
+            data.append('workflow', 'wfl_iNmutKvumxdXnyX5B4dZX');
           }
           break;
         case 'feed-video':
@@ -76,10 +76,10 @@ export class SightengineService {
           url = 'https://api.sightengine.com/1.0/video/check-workflow.json';
           // men/woman archery, rifle, wrestling video feed
           if (/archery|rifle|wrestling/.test(sport)) {
-            data.append('workflow', 'wfl_iNu1uPTn1bU4lZK3DO2P0');
+            data.append('workflow', 'wfl_iNoaiRI6UGCQ8zTt0X3m0');
           } else {
             // default for video feed
-            data.append('workflow', 'wfl_iNrzsywbbPuquzcc29vaV');
+            data.append('workflow', 'wfl_iNmwyS2HiRLo5EktceNJF');
           }
           break;
         default:
@@ -112,8 +112,6 @@ export class SightengineService {
           } else {
             status = moderation.textStatus as string;
           }
-          console.log(response.data);
-          console.log(file._id);
           await this.moderationService.updateOne(
             { _id: moderation._id },
             {
@@ -136,8 +134,8 @@ export class SightengineService {
   //   try {
   //     const response = await axios.get('https://api.sightengine.com/1.0/upload/create-video.json', {
   //       params: {
-  //         api_user: '474155894',
-  //         api_secret: 'rEk9GG6tDnS8f9Av39FgXcqbn2kAJMTB'
+  //         api_user: '926228339',
+  //         api_secret: 'WHzBUXaePZiDugnz5zBdXN9ZtPfPkiu7'
   //       }
   //     });
   //     return response.data;
@@ -169,8 +167,8 @@ export class SightengineService {
   //     console.log(media);
   //     data.append('media', media);
   //     data.append('models', 'nudity-2.1, violence');
-  //     data.append('api_user', '474155894');
-  //     data.append('api_secret', 'rEk9GG6tDnS8f9Av39FgXcqbn2kAJMTB');
+  //     data.append('api_user', '926228339');
+  //     data.append('api_secret', 'WHzBUXaePZiDugnz5zBdXN9ZtPfPkiu7');
   //     data.append('callback_url', 'https://webhook.site/c7353c09-0b74-4a42-a3c0-6eb0671e40ac');
 
   //     const response = await axios({

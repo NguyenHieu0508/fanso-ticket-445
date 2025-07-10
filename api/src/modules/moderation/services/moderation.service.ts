@@ -7,7 +7,7 @@ import moment = require('moment');
 import { Model, Types } from 'mongoose';
 import { toObjectId } from 'src/kernel/helpers/string.helper';
 import { ModerationDto } from 'src/modules/moderation/dtos/moderation.dto';
-import { UpdateModerationPayload } from 'src/modules/moderation/payloads/moderation.payload';
+import { ModerationSearchRequest, UpdateModerationPayload } from 'src/modules/moderation/payloads/moderation.payload';
 import { Moderation } from 'src/modules/moderation/schemas/moderation.schema';
 import { SightengineService } from 'src/modules/moderation/services/sightengine.service';
 import { TeamService } from 'src/modules/team/services';
@@ -119,7 +119,7 @@ export class ModerationService implements OnModuleInit {
       let _status = 'pending';
       if (textChecked?.profanity?.matches.find((p) => p.intensity === 'high')) {
         _status = 'rejected';
-      } else if ((textChecked?.profanity?.matches.find((p) => ['medium', 'low'].includes(p.intensity)))) {
+      } else if (!textChecked?.profanity?.matches?.length) {
         _status = 'approved';
       }
       /*
@@ -139,6 +139,37 @@ export class ModerationService implements OnModuleInit {
     const resp = await this.moderationModel.create(dataPayload);
     await this.syncCache();
     return resp;
+  }
+
+  public async search(req: ModerationSearchRequest) {
+    const query = {} as any;
+    if (req.status === 'pending') {
+      query.status = 'pending';
+    }
+    let sort = {
+      createdAt: -1
+    } as any;
+
+    if (req.sort && req.sortBy) {
+      sort = {
+        [req.sortBy]: req.sort
+      };
+    }
+
+    const [data, total] = await Promise.all([
+      this.moderationModel
+        .find(query)
+        .lean()
+        .sort(sort)
+        .limit(req.limit)
+        .skip(req.offset),
+      this.moderationModel.countDocuments(query)
+    ]);
+
+    return {
+      data,
+      total
+    };
   }
 
   public async find(query?: any) {

@@ -290,7 +290,7 @@ export class TeamController {
     @CurrentUser() performer: UserDto,
     @Request() req: any
   ): Promise<DataResponse<PageableData<any>>> {
-    const data = await this.teamService.getModerationTeamFeeds(slug, query, performer, req.jwToken);
+    const data = await this.teamSearchService.getModerationTeamFeeds(slug, query, performer, req.jwToken);
     return DataResponse.ok(data);
   }
 }

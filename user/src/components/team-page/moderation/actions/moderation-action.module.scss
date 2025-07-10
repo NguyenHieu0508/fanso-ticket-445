@@ -1,4 +1,24 @@
 .moderation-wrapper {
+  font-size: 12px;
+
+  &.grid-card {
+    font-size: 11px;
+    line-height: normal;
+
+    .moderation-auto-info {
+      :global {
+        .ant-divider {
+          margin: 2px 0;
+        }
+      }
+    }
+
+    .moderation-action-wrapper {
+      margin-top: 5px;
+      display: block;
+    }
+  }
+
   .moderation-auto-info {
     .status {
       .approved {

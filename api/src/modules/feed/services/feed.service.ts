@@ -261,12 +261,12 @@ export class FeedService {
         itemId: feed._id,
         itemType: REF_TYPE.FEED
       })));
-      // Content Moderation
+      // Content Moderation when have file
       await this.moderationService.create({
         objectId: feed._id, objectType: 'feed', sourceId: fromSourceId, status: 'pending'
       }, payload.text, true);
     } else {
-      // Content Moderation
+      // Content Moderation when not have file
       await this.moderationService.create({ objectId: feed._id, objectType: 'feed', sourceId: fromSourceId }, payload.text, false);
     }
     feed.teaserId && await this.fileService.addRef((feed.teaserId as any), {
@@ -449,9 +449,15 @@ export class FeedService {
       query.text = { $regex: regexp };
     }
 
-    const sort = {
+    let sort = {
       updatedAt: -1
     } as any;
+
+    if (req.sort && req.sortBy) {
+      sort = {
+        [req.sortBy]: req.sort
+      };
+    }
 
     const [data, total] = await Promise.all([
       this.feedModel
