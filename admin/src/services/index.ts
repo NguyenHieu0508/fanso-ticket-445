@@ -18,3 +18,4 @@ export * from './payout-request.service';
 export * from './token-transaction.service';
 export * from './setting.service';
 export * from './action-tracking.service';
+export * from './moderation.service';

@@ -7,7 +7,7 @@ import {
   VideoCameraOutlined, CameraOutlined, StopOutlined, FileImageOutlined,
   SkinOutlined, DollarOutlined, HeartOutlined, MenuOutlined,
   FireOutlined, MailOutlined, NotificationOutlined, AreaChartOutlined, TeamOutlined, FileUnknownOutlined,
-  TrophyOutlined, BarChartOutlined
+  TrophyOutlined, BarChartOutlined, SafetyOutlined
 } from '@ant-design/icons';
 import Header from '@components/common/layout/header';
 import { Router } from 'next/router';
@@ -312,6 +312,18 @@ function PrimaryLayout({
           id: 'create_post',
           name: 'Create new',
           route: '/feed/create'
+        }
+      ]
+    },
+    {
+      id: 'moderation',
+      name: 'Content moderation',
+      icon: <SafetyOutlined />,
+      children: [
+        {
+          id: 'moderation-listing',
+          name: 'All moderation',
+          route: '/moderation'
         }
       ]
     },

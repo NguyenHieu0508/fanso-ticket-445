@@ -8,7 +8,7 @@ const ScrollListModerationTeamFeed = dynamic(() => import('@components/team-page
 
 function ModerationTeamFeeds() {
   const [isGrid, setIsGrid] = useState(false);
-  const [status, setStatus] = useState('all');
+  const [status, setStatus] = useState('');
   const [sort, setSort] = useState('desc');
 
   const handleStatus = (value) => {
