@@ -28,7 +28,8 @@ export class SightengineService {
       const data = new FormData();
       data.append('text', text);
       data.append('lang', 'en');
-      data.append('categories', 'profanity,personal,link,drug,weapon,spam,content-trade,money-transaction,extremism,violence,self-harm,medical');
+      // personal,link,drug,weapon,spam,content-trade,money-transaction,extremism,violence,self-harm,medical
+      data.append('categories', 'profanity');
       data.append('mode', 'rules');
       data.append('api_user', '926228339');
       data.append('api_secret', 'WHzBUXaePZiDugnz5zBdXN9ZtPfPkiu7');
@@ -40,12 +41,12 @@ export class SightengineService {
       });
       return response.data;
     } catch (error) {
-      this.logger?.error?.(error, { context: 'sightengine.service' });
-      return error;
+      this.logger?.error?.(error.response.data, { context: 'sightengine.service' });
+      return error.response.data;
     }
   }
 
-  public async sightengineCheckFile(file: FileDto, type: string) {
+  public async sightengineCheckFile(file: FileDto, sport?: string) {
     // sightengine trial version only allows uploading files under 50MB
     if (file.size >= 50000000) {
       return null;
@@ -53,23 +54,43 @@ export class SightengineService {
     try {
       const data = new FormData();
       data.append('media', fs.createReadStream(file.absolutePath));
-      data.append('models', 'nudity-2.1, violence');
       data.append('api_user', '926228339');
       data.append('api_secret', 'WHzBUXaePZiDugnz5zBdXN9ZtPfPkiu7');
 
       let url = '';
-      switch (type) {
-        case 'photo':
-          url = 'https://api.sightengine.com/1.0/check.json';
+      switch (file.type) {
+        case 'feed-photo':
+          url = 'https://api.sightengine.com/1.0/check-workflow.json';
+          // men/woman archery, rifle, wrestling photo feed
+          if (/archery|rifle|wrestling/.test(sport)) {
+            data.append('workflow', 'wfl_iNo9Rr0OlxYJXnqZi35bW');
+          } else {
+            // default for photo feed
+            data.append('workflow', 'wfl_iNmutKvumxdXnyX5B4dZX');
+          }
           break;
-        case 'video':
+        case 'feed-video':
           // will call webhook to receive data
           // console.log(new URL('moderation/sightengine/callhook', getConfig('app').baseUrl).href);
-          data.append('callback_url', 'https://f053a0872e66.ngrok-free.app/moderation/sightengine/callhook');
-          url = 'https://api.sightengine.com/1.0/video/check.json';
+          data.append('callback_url', 'https://f6542a6eb446.ngrok-free.app/moderation/sightengine/callhook');
+          url = 'https://api.sightengine.com/1.0/video/check-workflow.json';
+          // men/woman archery, rifle, wrestling video feed
+          if (/archery|rifle|wrestling/.test(sport)) {
+            data.append('workflow', 'wfl_iNoaiRI6UGCQ8zTt0X3m0');
+          } else {
+            // default for video feed
+            data.append('workflow', 'wfl_iNmwyS2HiRLo5EktceNJF');
+          }
           break;
         default:
-          url = '';
+          data.append('models', 'nudity-2.1, violence');
+          if (file.type.includes('photo')) {
+            url = 'https://api.sightengine.com/1.0/check.json';
+          }
+          if (file.type.includes('video')) {
+            data.append('callback_url', 'https://f6542a6eb446.ngrok-free.app/moderation/sightengine/callhook');
+            url = 'https://api.sightengine.com/1.0/video/check.json';
+          }
           break;
       }
       const response = await axios({
@@ -78,25 +99,34 @@ export class SightengineService {
         data,
         headers: data.getHeaders()
       });
-      if (type === 'photo') {
+      if (file.type === 'feed-photo') {
         const feed = await this.feedService.findOneByQuery({ fileIds: file._id });
         if (feed) {
           const moderation = await this.moderationService.findOne({ objectId: feed._id });
-          const { nudity } = response.data;
-          const isNudityPhoto = nudity.sexual_display > 0.05;
+          // const { nudity } = response.data;
+          // const isNudityPhoto = nudity.sexual_display > 0.05;
+          const isHaveRejected = moderation?.metadata?.files?.find((f) => f.summary.action === 'reject');
+          let status = 'pending';
+          if (response.data.summary.action === 'reject' || !!isHaveRejected) {
+            status = 'rejected';
+          } else {
+            status = moderation.textStatus as string;
+          }
           await this.moderationService.updateOne(
             { _id: moderation._id },
             {
-              status: isNudityPhoto ? 'rejected' : moderation.textStatus,
-              $push: { 'metadata.files': { ...response.data, fileId: toObjectId(file._id) } }
+              // status: isNudityPhoto ? 'rejected' : moderation.textStatus,
+              status,
+              $push: { 'metadata.files': { ...response.data, fileId: toObjectId(file._id) } },
+              updatedAt: Date.now()
             }
           );
         }
       }
       return response.data;
     } catch (error) {
-      this.logger?.error?.(error, { context: 'sightengine.service' });
-      return error;
+      this.logger?.error?.(error.response.data, { context: 'sightengine.service' });
+      return error.response.data;
     }
   }
 
@@ -171,13 +201,21 @@ export class SightengineService {
     );
     const feed = await this.feedService.findOneByQuery({ fileIds: file._id });
     if (feed) {
-      const isNudityVideo = payload.data.frames.find((f) => f.nudity.sexual_display > 0.05);
+      // const isNudityVideo = payload.data.frames.find((f) => f.nudity.sexual_display > 0.05);
       const moderation = await this.moderationService.findOne({ objectId: feed._id });
+      let status = 'pending';
+      if (payload.summary.action === 'reject') {
+        status = 'rejected';
+      } else {
+        status = moderation.textStatus as string;
+      }
       await this.moderationService.updateOne(
         { _id: moderation._id },
         {
-          status: isNudityVideo ? 'rejected' : moderation.textStatus,
-          $push: { 'metadata.files': { ...payload, fileId: toObjectId(file._id) } }
+          // status: isNudityVideo ? 'rejected' : moderation.textStatus,
+          status,
+          $push: { 'metadata.files': { ...payload, fileId: toObjectId(file._id) } },
+          updatedAt: Date.now()
         }
       );
     }

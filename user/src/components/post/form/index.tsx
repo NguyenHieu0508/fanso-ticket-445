@@ -252,10 +252,10 @@ export function FeedForm({
             result.status = 'uploading';
             let resp: any = {};
             if (type === 'photo') {
-              resp = await feedService.uploadPhoto(result, {}, (r) => onUploading(result, r));
+              resp = await feedService.uploadPhoto(result, { performerId: user._id }, (r) => onUploading(result, r));
               _fileIds = [..._fileIds, ...[resp.data._id]];
             } else if (type === 'video') {
-              resp = await feedService.uploadVideo(result, {}, (r) => onUploading(result, r));
+              resp = await feedService.uploadVideo(result, { performerId: user._id }, (r) => onUploading(result, r));
               _fileIds = [resp.data._id];
             } else if (type === 'audio') {
               resp = await feedService.uploadAudio(result, {}, (r) => onUploading(result, r));

@@ -28,8 +28,6 @@ import { STATUS } from 'src/kernel/constants';
 import { PerformerDto } from 'src/modules/performer/dtos';
 import { ActionTrackingService } from 'src/modules/action-tracking/services';
 import { TeamInvitationService } from 'src/modules/team-invitation/services';
-import { FeedService } from 'src/modules/feed/services';
-import { FeedSearchRequest } from 'src/modules/feed/payloads';
 import {
   CreateTeamPayload, MemberTeamPayload, ResponseJoinTeamPayload, UpdateTeamPayload
 } from '../payloads';
@@ -63,9 +61,7 @@ export class TeamService {
     @Inject(OTHER_SCHOOL_PROVIDER)
     private readonly otherSchoolModel: Model<OtherSchoolModel>,
     private readonly actionTrackingService: ActionTrackingService,
-    private readonly teamInvitationService: TeamInvitationService,
-    @Inject(forwardRef(() => FeedService))
-    private readonly feedService: FeedService
+    private readonly teamInvitationService: TeamInvitationService
   ) { }
 
   public async find(query) {
@@ -830,24 +826,5 @@ export class TeamService {
       }
       return Promise.resolve();
     }, Promise.resolve());
-  }
-
-  public async getModerationTeamFeeds(slug: string, req: FeedSearchRequest, user: UserDto, jwToken: string) {
-    const query = !isObjectId(slug) ? {
-      slug: slug.trim()
-    } : { _id: slug };
-    const team = await this.TeamModel.findOne(query).lean();
-    if (!team) throw new NotFoundException('Team not found');
-
-    // Only owners can moderate content
-    const ownerIds = team.owners.map((t) => t.toString());
-    if (!ownerIds.includes(user._id.toString())) throw new ForbiddenException();
-
-    const memberIds = team.memberIds.map((t) => t);
-    const defaultQuery = {
-      fromSourceId: { $in: memberIds }
-    };
-    const teamFeeds = await this.feedService.search(req, user, jwToken, defaultQuery);
-    return teamFeeds;
   }
 }

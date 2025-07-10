@@ -6,13 +6,16 @@ import { showError } from '@lib/utils';
 import { useState } from 'react';
 import { moderationService } from '@services/index';
 import moment from 'moment';
+import { uniq } from 'lodash';
+import classNames from 'classnames';
 import style from './moderation-action.module.scss';
 
 type P = {
   feed: IFeed;
+  isGrid?: boolean;
 };
 
-export default function ModerationAction({ feed }: P) {
+export default function ModerationAction({ feed, isGrid }: P) {
   const [submitting, setSubmitting] = useState(false);
   const [moderation, setModeration] = useState(feed.moderation || null);
   const [notes, setNotes] = useState('');
@@ -34,43 +37,60 @@ export default function ModerationAction({ feed }: P) {
     }
   };
 
-  const reasons = Object.entries(moderation?.metadata?.text || {})
-    .filter(([_, value]: any) => Array.isArray(value.matches) && value.matches.length > 0)
-    .map(([key]) => key);
+  const reasonsFileRejection = moderation?.metadata?.files?.flatMap((item) => item.summary.reject_reason.map((reason) => reason.text)) || [];
+  const profanityText = moderation?.metadata?.text?.profanity?.matches?.length ? 'Profanity' : null;
+  const reasonsRejection = profanityText ? uniq([...reasonsFileRejection, profanityText]) : uniq(reasonsFileRejection);
 
-  const nudity = moderation?.metadata?.files?.find((f) => f?.nudity?.sexual_display > 0.05) // for photo
-    || (moderation?.metadata?.files && moderation?.metadata?.files[0].data?.frames.find((f) => f.nudity.sexual_display > 0.05)); // for video
-
-  if (nudity) {
-    reasons.push('nudity');
-  }
+  const total = moderation?.metadata?.files?.reduce((sum, item) => sum + item.summary.reject_prob, 0);
+  const average = moderation?.metadata?.files?.length > 0 ? total / (moderation?.metadata?.files?.length || 0) : 0;
+  const avgPercent = `${(average * 100).toFixed(2)}%`;
 
   return (
-    <div className={style['moderation-wrapper']}>
+    <div className={classNames({
+      [style['moderation-wrapper']]: true,
+      [style['grid-card']]: isGrid
+    })}
+    >
       <div className={style['moderation-auto-info']}>
         {moderation.moderatorType === 'auto-moderator'
           && (
             <>
-              <Divider />
-              <div className={style.status}>
-                AI Moderator:
-                {' '}
-                {moderation.status === 'approved'
-                  ? <span className={style.approved}>Approved</span>
-                  : <span className={style.rejected}>Rejected</span>}
-              </div>
+              {moderation.status !== 'pending' && (
+                <>
+                  <Divider />
+                  <div className={style.status}>
+                    AI Moderator:
+                    {' '}
+                    {moderation.status === 'approved'
+                      ? <span className={style.approved}>Approved</span>
+                      : <span className={style.rejected}>Rejected</span>}
+                  </div>
+                </>
+              )}
               {moderation.status === 'rejected' && moderation.moderatorType === 'auto-moderator' && (
-                <span>
-                  Rejection reason:
-                  {' '}
-                  {reasons.map((f) => f)}
-                </span>
+                <>
+                  <div>
+                    Rejection reason:
+                    {' '}
+                    {reasonsRejection.join(', ')}
+                  </div>
+                  <div>
+                    Confidence score:
+                    {' '}
+                    {avgPercent}
+                  </div>
+                </>
               )}
             </>
           )}
         <Divider />
       </div>
-      <div className={style['moderation-action-wrapper']}>
+      <div
+        className={classNames({
+          [style['moderation-action-wrapper']]: true,
+          [style['grid-card']]: isGrid
+        })}
+      >
         <div className={style['moderation-notes']}>
           <Input.TextArea
             placeholder="Notes"
@@ -92,7 +112,7 @@ export default function ModerationAction({ feed }: P) {
               {moment(moderation.updatedAt).format('MMM D, YYYY h:mma')}
             </div>
           )}
-          {moderation.moderatorType === 'auto-moderator' && <div>Manual override:</div>}
+          {moderation.moderatorType === 'auto-moderator' && moderation.status !== 'pending' && <div>Manual override:</div>}
           <div className={style.actions}>
             <Button
               danger
@@ -119,3 +139,7 @@ export default function ModerationAction({ feed }: P) {
     </div>
   );
 }
+
+ModerationAction.defaultProps = {
+  isGrid: false
+};

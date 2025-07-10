@@ -1,5 +1,6 @@
 /* eslint-disable no-param-reassign */
 import {
+  ForbiddenException,
   HttpException,
   Inject, Injectable, NotFoundException, forwardRef
 } from '@nestjs/common';
@@ -7,13 +8,18 @@ import { InjectModel } from '@nestjs/mongoose';
 import { flattenDeep } from 'lodash';
 import { Model } from 'mongoose';
 import { PageableData } from 'src/kernel';
+import { isObjectId } from 'src/kernel/helpers/string.helper';
+import { FeedService } from 'src/modules/feed/services';
 import { FileService } from 'src/modules/file/services';
+import { ModerationSearchRequest } from 'src/modules/moderation/payloads/moderation.payload';
+import { ModerationService } from 'src/modules/moderation/services';
 import { OtherSchoolModel } from 'src/modules/performer/models';
 import { OTHER_SCHOOL_PROVIDER } from 'src/modules/performer/providers';
 import { PerformerService } from 'src/modules/performer/services';
 import { TeamDto } from 'src/modules/team/dtos';
 import { TeamSearchRequest } from 'src/modules/team/payloads';
 import { Team } from 'src/modules/team/schemas';
+import { UserDto } from 'src/modules/user/dtos';
 
 @Injectable()
 export class TeamSearchService {
@@ -24,7 +30,11 @@ export class TeamSearchService {
     @Inject(forwardRef(() => PerformerService))
     private readonly performerService: PerformerService,
     @Inject(OTHER_SCHOOL_PROVIDER)
-    private readonly otherSchoolModel: Model<OtherSchoolModel>
+    private readonly otherSchoolModel: Model<OtherSchoolModel>,
+    @Inject(forwardRef(() => FeedService))
+    private readonly feedService: FeedService,
+    @Inject(forwardRef(() => ModerationService))
+    private readonly moderationService: ModerationService
 
   ) { }
 
@@ -144,5 +154,28 @@ export class TeamSearchService {
     } catch (e) {
       throw new HttpException(e?.raw?.message || e?.response || e || 'Retrieve Customer on Stripe error, please try again later', 400);
     }
+  }
+
+  public async getModerationTeamFeeds(slug: string, req: ModerationSearchRequest, user: UserDto, jwToken: string) {
+    const query = !isObjectId(slug) ? {
+      slug: slug.trim()
+    } : { _id: slug };
+    const team = await this.TeamModel.findOne(query).lean();
+    if (!team) throw new NotFoundException('Team not found');
+
+    // Only owners can moderate content
+    const ownerIds = team.owners.map((t) => t.toString());
+    if (!ownerIds.includes(user._id.toString())) throw new ForbiddenException();
+    const memberIds = team.memberIds.map((t) => t);
+    const resp = await this.moderationService.search(req);
+    const moderationObjectIds = resp.data.map((m) => m.objectId) || [];
+
+    const defaultQuery = {
+      fromSourceId: { $in: memberIds },
+      _id: { $in: moderationObjectIds }
+    } as any;
+
+    const teamFeeds = await this.feedService.search(req, user, jwToken, defaultQuery);
+    return teamFeeds;
   }
 }

@@ -58,6 +58,8 @@ export class UserDto {
 
   isVisitedProfile: boolean;
 
+  sport?: string;
+
   createdAt: Date;
 
   updatedAt: Date;
@@ -92,6 +94,7 @@ export class UserDto {
         'teamIds',
         'subscriptionStatus',
         'isVisitedProfile',
+        'sport',
         'createdAt',
         'updatedAt'
       ])

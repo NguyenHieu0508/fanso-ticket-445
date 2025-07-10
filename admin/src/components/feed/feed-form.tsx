@@ -277,6 +277,7 @@ function FormFeed({ feed, onDelete }: IProps) {
         }
       }
 
+      const performerId = formRef.getFieldValue('fromSourceId');
       // upload media
       let _fileIds = fileIds;
       if (fileList.length > 0) {
@@ -288,10 +289,10 @@ function FormFeed({ feed, onDelete }: IProps) {
               result.status = 'uploading';
               let resp: any = {};
               if (type === 'photo') {
-                resp = await feedService.uploadPhoto(result, {}, (r) => onUploading(result, r));
+                resp = await feedService.uploadPhoto(result, { performerId: feed?.fromSourceId || performerId || null }, (r) => onUploading(result, r));
                 _fileIds = [..._fileIds, ...[resp.data._id]];
               } else if (type === 'video') {
-                resp = await feedService.uploadVideo(result, {}, (r) => onUploading(result, r));
+                resp = await feedService.uploadVideo(result, { performerId: feed?.fromSourceId || performerId || null }, (r) => onUploading(result, r));
                 _fileIds = [resp.data._id];
               } else if (type === 'audio') {
                 resp = await feedService.uploadAudio(result, {}, (r) => onUploading(result, r));
