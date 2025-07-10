@@ -415,7 +415,7 @@ export class FeedService {
     return { success: true };
   }
 
-  public async search(req: FeedSearchRequest, user: UserDto, jwToken: string, defaultQuery?: any) {
+  public async search(req: FeedSearchRequest, user: UserDto, jwToken: string, defaultQuery = {} as any) {
     const query = {
       ...defaultQuery
     } as any;
