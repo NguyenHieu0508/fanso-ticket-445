@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { State } from 'country-state-city';
 
 const states = require('countrycitystatejson');
 
@@ -11,8 +12,8 @@ export class StateService {
     return data;
   }
 
-  public checkIsState(code: string, state : string) {
-    const data = states.getStatesByShort(code);
-    return data.some((st) => st.name.toLowerCase() === state.toLowerCase());
+  public checkIsState(countryCode: string, stateCode: string): boolean {
+    const stateList = State.getStatesOfCountry(countryCode.toUpperCase());
+    return stateList.some((state) => state.isoCode.toLowerCase() === stateCode.toLowerCase());
   }
 }

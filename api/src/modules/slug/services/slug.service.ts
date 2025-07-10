@@ -1,6 +1,9 @@
 import { Injectable, Inject } from '@nestjs/common';
 import { Model, Types } from 'mongoose';
 import { PerformerService } from 'src/modules/performer/services';
+import { StateService } from 'src/modules/utils/services';
+import slugify from 'slugify';
+import { PerformerDto } from 'src/modules/performer/dtos';
 import { ALIAS_MODEL_PROVIDER } from '../providers';
 import { AliasModel } from '../models/alias.model';
 
@@ -9,7 +12,8 @@ export class SlugService {
   constructor(
     @Inject(ALIAS_MODEL_PROVIDER)
     private readonly AliasUrlModel: Model<AliasModel>,
-    private readonly performerService : PerformerService
+    private readonly performerService : PerformerService,
+    private readonly stateService : StateService
   ) {}
 
   async create(payload: {
@@ -46,7 +50,6 @@ export class SlugService {
   async setPrimary(id: string): Promise<void> {
     const current = await this.AliasUrlModel.findById(id);
     if (!current) return;
-
     // Reset tất cả slug khác của entity về isPrimary: false
     await this.AliasUrlModel.updateMany(
       {
@@ -55,7 +58,6 @@ export class SlugService {
       },
       { $set: { isPrimary: false } }
     );
-
     current.isPrimary = true;
     await current.save();
   }
@@ -80,5 +82,48 @@ export class SlugService {
 
   async checkIsCollege(college: string) {
     return this.performerService.checkIsCollege(college);
+  }
+
+  async checkIsState(state: string) {
+    return this.stateService.checkIsState('US', state);
+  }
+
+  async checkIsSport(sport: string) {
+    return this.performerService.checkIsSport(sport);
+  }
+
+  async buildDefaultAlias(performer: PerformerDto): Promise<string> {
+    const baseName = performer.name || performer.username;
+    const baseSlug = slugify(baseName, { lower: true, strict: true });
+    const exists = await this.AliasUrlModel.exists({ slug: baseSlug });
+    if (!exists) return baseSlug;
+
+    let schoolPart = '';
+    if (performer.educationType === 'College') {
+      const schoolId = performer?.education.id;
+      if (schoolId) {
+        const school = await this.performerService.findSchoolById(schoolId);
+        schoolPart = slugify(school.displayName || school.slug, { lower: true, strict: true });
+      }
+    } else if (performer.educationType === 'High School') {
+      schoolPart = slugify(performer.schoolName || performer.schoolState, { lower: true, strict: true });
+    }
+
+    if (schoolPart) {
+      const slugWithSchool = `${baseSlug}-${schoolPart}`;
+      const existsWithSchool = await this.AliasUrlModel.exists({ slug: slugWithSchool });
+      if (!existsWithSchool) return slugWithSchool;
+    }
+    // can't generate base on school => random
+    let finalSlug = '';
+    let suffixCount = 1;
+    do {
+      const randomSuffix = Math.floor(1000 + Math.random() * 9000); // 4 chữ số
+      finalSlug = `${baseSlug}-${randomSuffix}`;
+      suffixCount += 1;
+      if (suffixCount > 10) break;
+    // eslint-disable-next-line no-await-in-loop
+    } while (await this.AliasUrlModel.exists({ slug: finalSlug }));
+    return finalSlug;
   }
 }

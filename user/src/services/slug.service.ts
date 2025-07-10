@@ -6,12 +6,15 @@ class SlugService extends APIRequest {
   }
 
   async isCollege(college: string) {
-    console.log('College :', college);
     return this.get(`/slug/check-college/${college}`);
   }
 
   async isState(state: string) {
     return this.get(`/slug/check-state/${state}`);
+  }
+
+  async isSport(sport: string) {
+    return this.get(`/slug/check-sport/${sport}`);
   }
 }
 

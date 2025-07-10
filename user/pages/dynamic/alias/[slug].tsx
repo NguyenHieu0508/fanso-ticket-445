@@ -8,7 +8,7 @@ import { IError } from '@interfaces/setting';
 import getConfig from 'next/config';
 import { IPerformer } from '@interfaces/performer';
 import { getServerSideProps } from 'next/dist/build/templates/pages';
-import College from '../college/[collegeId]';
+import College from '../college/[collegeId]/[sport]';
 
 const { publicRuntimeConfig } = getConfig();
 

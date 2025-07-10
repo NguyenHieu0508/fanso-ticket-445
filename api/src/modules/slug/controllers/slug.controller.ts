@@ -1,21 +1,22 @@
 import {
-  Controller, Get, Post, Param, Delete, Query,
+  Controller, Get, Post, Param,
   NotFoundException,
   HttpCode,
   HttpStatus,
   UsePipes,
-  ValidationPipe
+  ValidationPipe,
+  UseGuards
 } from '@nestjs/common';
-import { Types } from 'mongoose';
 import { DataResponse } from 'src/kernel';
+import { PerformerDto } from 'src/modules/performer/dtos';
+import { CurrentUser, Roles } from 'src/modules/auth';
+import { RoleGuard } from 'src/modules/auth/guards';
 import { SlugService } from '../services/slug.service';
 
 @Controller('slug')
 export class SlugController {
   constructor(
-    private readonly slugService: SlugService,
-    private readonly aliasService: SlugService
-
+    private readonly slugService: SlugService
   ) {}
 
   @Get(':slug')
@@ -27,7 +28,6 @@ export class SlugController {
   async resolveSlug(@Param('slug') slug: string) {
     const aliasEntry = await this.slugService.findBySlug(slug);
     if (!aliasEntry) throw new NotFoundException('slug not found');
-
     return {
       entityType: aliasEntry.entityType,
       entityId: aliasEntry.entityId,
@@ -45,22 +45,35 @@ export class SlugController {
     return DataResponse.ok(data);
   }
 
-  @Get()
-  async getByEntity(
-    @Query('entityType') entityType: string,
-    @Query('entityId') entityId: string
+  @Get('/check-state/:state')
+  @HttpCode(HttpStatus.OK)
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
+  async checkIsState(
+    @Param('state') state: string
   ) {
-    return this.slugService.findByEntity(entityType as any, new Types.ObjectId(entityId));
+    const data = await this.slugService.checkIsState(state);
+    return DataResponse.ok(data);
   }
 
-  @Delete(':id')
-  async delete(@Param('id') id: string) {
-    return this.slugService.deleteById(id);
+  @Get('/check-sport/:sport')
+  @HttpCode(HttpStatus.OK)
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
+  async checkIsSport(
+    @Param('sport') sport: string
+  ) {
+    const data = await this.slugService.checkIsSport(sport);
+    return DataResponse.ok(data);
   }
 
-  @Post(':id/set-primary')
-  async setPrimary(@Param('id') id: string) {
-    await this.slugService.setPrimary(id);
-    return { success: true };
+  @Post('generate-alias')
+  @UseGuards(RoleGuard)
+  @Roles('performer')
+  @HttpCode(HttpStatus.OK)
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
+  async generateAlias(
+    @CurrentUser() performer: PerformerDto
+  ) {
+    const slug = await this.slugService.buildDefaultAlias(performer);
+    return { suggestedAlias: slug };
   }
 }

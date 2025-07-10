@@ -22,6 +22,7 @@ const STATIC_ROUTE_PREFIXES = [
   '/product',
   '/streaming',
   '/team',
+  '/t',
   '/video',
   '/wallet'
 ];
@@ -57,33 +58,24 @@ export async function middleware(request: NextRequest) {
     const collegeSlug = segments[0];
     const checkIsCollege = (await slugService.isCollege(collegeSlug)).data;
     if (checkIsCollege) {
-      if (segments.length === 1) {
-        return NextResponse.rewrite(new URL(`/dynamic/college/${collegeSlug}`, request.url));
-      }
-      if (segments[1] === 'sport' && segments[2]) {
-        return NextResponse.rewrite(new URL(`/dynamic/college/${collegeSlug}/sport/${segments[2]}`, request.url));
-      }
-      if (segments[1] === 'athlete' && segments[2]) {
-        return NextResponse.rewrite(new URL(`/dynamic/college/${collegeSlug}/athlete/${segments[2]}`, request.url));
-      }
+      return NextResponse.rewrite(new URL(`/dynamic/college/${collegeSlug}/${segments[1]}`, request.url));
     }
   }
 
   // handle high-school
   if (segments.length >= 3 && segments.length <= 5) {
     const [state, district, school] = segments;
-
+    const checkIsState = (await slugService.isState(state)).data;
     if (
-      await slugService.isState(state)
+      checkIsState
     ) {
       if (segments.length === 3) {
         return NextResponse.rewrite(new URL(`/dynamic/high-school/${state}/${district}/${school}`, request.url));
       }
-      if (segments[3] === 'sport' && segments[4]) {
-        return NextResponse.rewrite(new URL(`/dynamic/high-school/${state}/${district}/${school}/sport/${segments[4]}`, request.url));
-      }
-      if (segments[3] === 'athlete' && segments[4]) {
-        return NextResponse.rewrite(new URL(`/dynamic/high-school/${state}/${district}/${school}/athlete/${segments[4]}`, request.url));
+      if (segments.length === 4) {
+        const checkIsSport = (await slugService.isSport(segments[3])).data;
+        if (checkIsSport) return NextResponse.rewrite(new URL(`/dynamic/high-school/${state}/${district}/${school}/sport/${segments[3]}`, request.url));
+        return NextResponse.rewrite(new URL(`/dynamic/high-school/${state}/${district}/${school}/athlete/${segments[3]}`, request.url));
       }
     }
   }

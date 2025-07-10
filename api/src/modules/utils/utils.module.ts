@@ -46,6 +46,6 @@ import { AuthModule } from '../auth/auth.module';
     UserAdditionalInfoService, RecaptchaService,
     StateService, CityService
   ],
-  exports: [CountryService, LanguageService, PhoneCodeService]
+  exports: [CountryService, LanguageService, PhoneCodeService, StateService]
 })
 export class UtilsModule { }

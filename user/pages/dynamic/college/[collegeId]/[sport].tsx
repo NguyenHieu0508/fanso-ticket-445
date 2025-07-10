@@ -17,15 +17,15 @@ type IProps = {
   error: IError;
 };
 
-function Athlete({
+function Sport({
   college, previousRoute, error
 }: IProps) {
   return (
-    <div />
+    <div> sport </div>
   );
 }
 
-Athlete.noredirect = true;
+Sport.noredirect = true;
 
 // export const getServerSideProps = async (ctx: NextPageContext) => {
 //   try {
@@ -66,4 +66,4 @@ Athlete.noredirect = true;
 //   }
 // };
 
-export default Athlete;
+export default Sport;
