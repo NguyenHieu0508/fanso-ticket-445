@@ -1,5 +1,6 @@
 import { Module, forwardRef } from '@nestjs/common';
 import { MongoDBModule } from 'src/kernel';
+import { TeamModule } from 'src/modules/team/team.module';
 import { AuthModule } from '../auth/auth.module';
 import { UserModule } from '../user/user.module';
 import { FileModule } from '../file/file.module';
@@ -29,7 +30,8 @@ import { ScheduleNotificationDMAgendaJob } from './job';
     forwardRef(() => SubscriptionModule),
     forwardRef(() => BlockModule),
     forwardRef(() => StreamModule),
-    forwardRef(() => MailerModule)
+    forwardRef(() => MailerModule),
+    forwardRef(() => TeamModule)
 
   ],
   providers: [

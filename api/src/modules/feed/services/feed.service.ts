@@ -477,13 +477,16 @@ export class FeedService {
   }
 
   public async userSearchFeeds(req: FeedSearchRequest, user: UserDto, jwToken: string) {
+    const query = {
+      status: STATUS.ACTIVE
+    } as any;
+
     // content not moderated
     const moderatedContents = await this.moderationService.getUnModerated();
     const hiddenFeedIds = moderatedContents.map((p) => p.objectId);
-    const query = {
-      status: STATUS.ACTIVE,
-      _id: { $nin: hiddenFeedIds }
-    } as any;
+    if (req?.performerId !== user?._id?.toString()) {
+      query._id = { $nin: hiddenFeedIds };
+    }
 
     // check hidden account
     const hideAccounts = await this.performerService.findHiddenAccounts();

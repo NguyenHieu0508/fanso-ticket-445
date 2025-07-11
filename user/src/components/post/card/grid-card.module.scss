@@ -7,6 +7,16 @@
   cursor: pointer;
   text-align: center;
 
+  .hidden-card {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background-color: lightgray;
+    font-weight: 600;
+  }
+
   // img {
   //   transition: transform 0.2s ease-in-out;
   //   height: 100%;
