@@ -328,6 +328,7 @@ function Settings() {
           <Menu.Item key="analytics">GG Analytics</Menu.Item>
           <Menu.Item key="twilio">Twilio</Menu.Item>
           <Menu.Item key="csvbox">CSVbox</Menu.Item>
+          <Menu.Item key="sightengine">Sightengine</Menu.Item>
         </Menu>
 
         {loading ? (

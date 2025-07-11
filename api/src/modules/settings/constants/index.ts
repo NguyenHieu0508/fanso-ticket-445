@@ -84,7 +84,15 @@ export const SETTING_KEYS = {
   TWILIO_SMS_ENABLED: 'twilioSmsEnabled',
   TWILIO_SMS_ACCOUNT_SID: 'twilioSmsAccountSid',
   TWILIO_SMS_AUTH_TOKEN: 'twilioSmsAuthToken',
-  TWILIO_SMS_SENDER_NUMBER: 'twilioSmsSender'
+  TWILIO_SMS_SENDER_NUMBER: 'twilioSmsSender',
+  SIGHTENGINE_ENABLED: 'sightengineEnabled',
+  SIGHTENGINE_API_USER: 'sightengineApiUser',
+  SIGHTENGINE_API_SECRET: 'sightengineApiSecret',
+  SIGHTENGINE_WORKFLOW_ARCHERY_RIFLE_WRESTLING_PHOTO_FEED: 'sightengineWorkflowArcheryRifleWrestlingPhotoFeed',
+  SIGHTENGINE_WORKFLOW_ARCHERY_RIFLE_WRESTLING_VIDEO_FEED: 'sightengineWorkflowArcheryRifleWrestlingVideoFeed',
+  SIGHTENGINE_WORKFLOW_DEFAULT_PHOTO_FEED: 'sightengineWorkflowDefaultPhotoFeed',
+  SIGHTENGINE_WORKFLOW_DEFAULT_VIDEO_FEED: 'sightengineWorkflowDefaultVideoFeed',
+  SIGHTENGINE_WORKFLOW_PHOTO_PROFILE: 'sightengineWorkflowPhotoProfile'
 };
 
 export const MENU_SECTION = {

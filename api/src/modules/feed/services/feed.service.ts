@@ -324,7 +324,7 @@ export class FeedService {
       }
     }
     const oldStatus = feed.status;
-    if (payload.text !== feed.text) await this.moderationService.autoCheckText(feed._id, payload.text);
+    if (payload.text !== feed.text) await this.moderationService.checkText(feed._id, payload.text);
     await this.feedModel.updateOne({ _id: id }, data);
     const newFeed = await this.feedModel.findById(id);
     if (payload.fileIds && payload.fileIds.length) {
