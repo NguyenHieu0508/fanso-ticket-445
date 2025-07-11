@@ -13,6 +13,7 @@ import { PerformerDto } from 'src/modules/performer/dtos';
 import { StreamDto } from 'src/modules/stream/dtos';
 import { SocketUserService } from 'src/modules/socket/services/socket-user.service';
 import { PerformerBlockService } from 'src/modules/block/services';
+import { TeamService } from 'src/modules/team/services';
 import { ConversationSearchPayload, ConversationUpdatePayload } from '../payloads';
 import { ConversationDto } from '../dtos';
 import { CONVERSATION_TYPE } from '../constants';
@@ -46,8 +47,10 @@ export class ConversationService {
     private readonly conversationModel: Model<ConversationModel>,
     private readonly socketService: SocketUserService,
     @Inject(NOTIFICATION_MESSAGE_MODEL_PROVIDER)
-    private readonly notiticationMessageModel: Model<NotificationMessageModel>
-  ) {}
+    private readonly notiticationMessageModel: Model<NotificationMessageModel>,
+    @Inject(forwardRef(() => TeamService))
+    private readonly teamService: TeamService
+  ) { }
 
   public async findOne(params): Promise<ConversationModel> {
     const data = await this.conversationModel.findOne(params);
@@ -81,11 +84,14 @@ export class ConversationService {
     if (receiver.source === 'performer') {
       const per = await this.performerService.findById(receiver.sourceId);
       if (per) {
-        const subscribed = await this.subscriptionService.checkSubscribed(
-          per._id,
-          sender.sourceId
-        );
-        if (!subscribed) {
+        const [subscribed, team] = await Promise.all([
+          this.subscriptionService.checkSubscribed(per._id, sender.sourceId),
+          this.teamService.findOne({ memberIds: per._id })]);
+
+        // allows coaches to text with athletes
+        const ownerStringIds = team?.owners?.map((o) => o.toString()) || [];
+        const isOwner = ownerStringIds.includes(sender.sourceId.toString());
+        if (!subscribed && !isOwner) {
           throw new HttpException('Please subscribe to start conversation with this athlete', 400);
         }
       }

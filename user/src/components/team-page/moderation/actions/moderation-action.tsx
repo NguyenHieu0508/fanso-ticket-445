@@ -8,6 +8,7 @@ import { moderationService } from '@services/index';
 import moment from 'moment';
 import { uniq } from 'lodash';
 import classNames from 'classnames';
+import { useRouter } from 'next/router';
 import style from './moderation-action.module.scss';
 
 type P = {
@@ -19,6 +20,7 @@ export default function ModerationAction({ feed, isGrid }: P) {
   const [submitting, setSubmitting] = useState(false);
   const [moderation, setModeration] = useState(feed.moderation || null);
   const [notes, setNotes] = useState('');
+  const router = useRouter();
 
   const handleModeration = async (status: 'approved' | 'rejected') => {
     try {
@@ -36,6 +38,14 @@ export default function ModerationAction({ feed, isGrid }: P) {
       setSubmitting(false);
     }
   };
+
+  const handleMessage = async () => router.push({
+    pathname: '/messages',
+    query: {
+      toSource: 'performer',
+      toId: feed.performer._id || ''
+    }
+  });
 
   const reasonsFileRejection = moderation?.metadata?.files?.flatMap((item) => item.summary.reject_reason.map((reason) => reason.text)) || [];
   const profanityText = moderation?.metadata?.text?.profanity?.matches?.length ? 'Profanity' : null;
@@ -74,11 +84,13 @@ export default function ModerationAction({ feed, isGrid }: P) {
                     {' '}
                     {reasonsRejection.join(', ')}
                   </div>
-                  <div>
-                    Confidence score:
-                    {' '}
-                    {avgPercent}
-                  </div>
+                  {moderation?.metadata?.files?.length > 0 && (
+                    <div>
+                      Confidence score:
+                      {' '}
+                      {avgPercent}
+                    </div>
+                  )}
                 </>
               )}
             </>
@@ -128,7 +140,7 @@ export default function ModerationAction({ feed, isGrid }: P) {
             >
               Approve
             </Button>
-            <Button>
+            <Button onClick={() => handleMessage()}>
               Message
               {' '}
               {feed.performer?.name || feed.performer.username}
