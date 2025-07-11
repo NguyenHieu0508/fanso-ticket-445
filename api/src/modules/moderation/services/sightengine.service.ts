@@ -127,13 +127,15 @@ export class SightengineService {
           }
           break;
         default:
-          data.append('models', 'nudity-2.1, violence');
+          // data.append('models', 'nudity-2.1, violence');
           if (file.type.includes('photo')) {
-            url = 'https://api.sightengine.com/1.0/check.json';
+            url = 'https://api.sightengine.com/1.0/check-workflow.json';
+            data.append('workflow', workflowDefaultPhotoFeed);
           }
           if (file.type.includes('video')) {
             data.append('callback_url', new URL('moderation/sightengine/callhook', getConfig('app').baseUrl).href);
-            url = 'https://api.sightengine.com/1.0/video/check.json';
+            url = 'https://api.sightengine.com/1.0/video/check-workflow.json';
+            data.append('workflow', workflowDefaultVideoFeed);
           }
           break;
       }
