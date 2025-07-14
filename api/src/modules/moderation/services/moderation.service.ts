@@ -218,6 +218,8 @@ export class ModerationService implements OnModuleInit {
     const team = await this.teamService.findOne({ owners: { $in: user._id } });
     if (!team) throw new ForbiddenException();
 
+    if (moderation.sourceId.toString() === user._id.toString()) throw new ForbiddenException();
+
     await this.updateOne(
       { _id: moderation._id },
       {

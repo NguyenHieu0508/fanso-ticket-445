@@ -9,6 +9,8 @@ import moment from 'moment';
 import { uniq } from 'lodash';
 import classNames from 'classnames';
 import { useRouter } from 'next/router';
+import { IUser } from '@interfaces/user';
+import { useSelector } from 'react-redux';
 import style from './moderation-action.module.scss';
 
 type P = {
@@ -17,6 +19,7 @@ type P = {
 };
 
 export default function ModerationAction({ feed, isGrid }: P) {
+  const user: IUser = useSelector((state: any) => state.user.current);
   const [submitting, setSubmitting] = useState(false);
   const [moderation, setModeration] = useState(feed.moderation || null);
   const [notes, setNotes] = useState('');
@@ -95,59 +98,63 @@ export default function ModerationAction({ feed, isGrid }: P) {
               )}
             </>
           )}
-        <Divider />
       </div>
-      <div
-        className={classNames({
-          [style['moderation-action-wrapper']]: true,
-          [style['grid-card']]: isGrid
-        })}
-      >
-        <div className={style['moderation-notes']}>
-          <Input.TextArea
-            placeholder="Notes"
-            value={notes}
-            onChange={(e) => setNotes(e.target.value)}
-          />
-        </div>
-        <div className={style['moderation-actions']}>
-          {moderation.moderator && moderation.status !== 'pending' && (
-            <div className={style.status}>
-              {moderation.status === 'approved' ? 'Approved' : 'Rejected'}
-              {' '}
-              by
-              {' '}
-              {moderation?.moderator?.name || moderation?.moderator.username}
-              {' '}
-              at
-              {' '}
-              {moment(moderation.updatedAt).format('MMM D, YYYY h:mma')}
+      {user._id !== moderation.sourceId && (
+        <>
+          <Divider />
+          <div
+            className={classNames({
+              [style['moderation-action-wrapper']]: true,
+              [style['grid-card']]: isGrid
+            })}
+          >
+            <div className={style['moderation-notes']}>
+              <Input.TextArea
+                placeholder="Notes"
+                value={notes}
+                onChange={(e) => setNotes(e.target.value)}
+              />
             </div>
-          )}
-          {moderation.moderatorType === 'auto-moderator' && moderation.status !== 'pending' && <div>Manual override:</div>}
-          <div className={style.actions}>
-            <Button
-              danger
-              disabled={submitting || moderation?.status === 'rejected'}
-              onClick={() => handleModeration('rejected')}
-            >
-              Reject
-            </Button>
-            <Button
-              className={style['approve-btn']}
-              disabled={submitting || moderation?.status === 'approved'}
-              onClick={() => handleModeration('approved')}
-            >
-              Approve
-            </Button>
-            <Button onClick={() => handleMessage()}>
-              Message
-              {' '}
-              {feed.performer?.name || feed.performer.username}
-            </Button>
+            <div className={style['moderation-actions']}>
+              {moderation.moderator && moderation.status !== 'pending' && (
+                <div className={style.status}>
+                  {moderation.status === 'approved' ? 'Approved' : 'Rejected'}
+                  {' '}
+                  by
+                  {' '}
+                  {moderation?.moderator?.name || moderation?.moderator.username}
+                  {' '}
+                  at
+                  {' '}
+                  {moment(moderation.updatedAt).format('MMM D, YYYY h:mma')}
+                </div>
+              )}
+              {moderation.moderatorType === 'auto-moderator' && moderation.status !== 'pending' && <div>Manual override:</div>}
+              <div className={style.actions}>
+                <Button
+                  danger
+                  disabled={submitting || moderation?.status === 'rejected'}
+                  onClick={() => handleModeration('rejected')}
+                >
+                  Reject
+                </Button>
+                <Button
+                  className={style['approve-btn']}
+                  disabled={submitting || moderation?.status === 'approved'}
+                  onClick={() => handleModeration('approved')}
+                >
+                  Approve
+                </Button>
+                <Button onClick={() => handleMessage()}>
+                  Message
+                  {' '}
+                  {feed.performer?.name || feed.performer.username}
+                </Button>
+              </div>
+            </div>
           </div>
-        </div>
-      </div>
+        </>
+      )}
     </div>
   );
 }
