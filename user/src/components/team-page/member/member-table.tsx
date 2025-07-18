@@ -151,8 +151,7 @@ export default function MemberList({ team }: Props) {
     key: '1', _id: '', role: '', name: '', email: '', phone: ''
   }]);
   const [fetching, setFetching] = useState(false);
-  const [submittingRoster, setSubmittingRoster] = useState(false);
-  const [submittingStaff, setSubmittingStaff] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
 
   const [totalExistsRoster, setTotalExistsRoster] = useState(0);
   const [totalExistsStaff, setTotalExistsStaff] = useState(0);
@@ -314,12 +313,15 @@ export default function MemberList({ team }: Props) {
   const handleAddRoster = async () => {
     // remove existing athletes and empty email
     const rosterPayload = rosterData.filter((r) => !r?._id && r.email);
+    if (!rosterPayload.length) {
+      return;
+    }
     try {
       if (!validateData(rosterPayload, 'Roster')) {
         message.error('Please fill in all required fields.');
         return;
       }
-      setSubmittingRoster(true);
+      setSubmitting(true);
       const rosterDataPayload = rosterPayload.map(({ _id, ...roster }) => ({
         ...roster,
         isVirtualPerformer: true,
@@ -338,11 +340,6 @@ export default function MemberList({ team }: Props) {
         textToUser,
         isNew: true
       }));
-      if (!rosterDataPayload.length) {
-        message.error('Please add roster data');
-        setSubmittingRoster(false);
-        return;
-      }
       const newRosters = (await teamService.addRoster(team._id, { rostersPayload: rosterDataPayload, emailToUser, textToUser })).data;
       // join existing Roster with new Roster and create empty row
       const existingRosters = rosterData.filter((r) => r._id);
@@ -353,17 +350,21 @@ export default function MemberList({ team }: Props) {
       const err = await error;
       message.error(err?.message || 'Error occurred, please try again later');
     } finally {
-      setSubmittingRoster(false);
+      setSubmitting(false);
     }
   };
 
   const handleAddStaff = async () => {
+    const staffPayload = staffData.filter((r) => !r?._id && r.email);
+    if (!staffPayload.length) {
+      return;
+    }
     try {
       if (!validateData(staffData, 'Staff')) {
         message.error('Please fill in all required fields.');
         return;
       }
-      setSubmittingStaff(true);
+      setSubmitting(true);
       const staffDataPayload = staffData.slice(totalExistsStaff, -1).map(({ key, _id, ...rest }) => ({
         ...rest,
         isVirtualPerformer: true,
@@ -376,12 +377,17 @@ export default function MemberList({ team }: Props) {
       setStaffData([...staffData.slice(0, totalExistsStaff).concat(newStaffs), createEmptyRow(staffData.length - 1)]);
       setTotalExistsStaff(staffData.length - 1);
       message.success('Added staffs to team successfully');
-      setSubmittingStaff(false);
     } catch (error) {
       const e = await error;
       message.error(e?.message || 'Error occurred, please try again later');
-      setSubmittingStaff(false);
+    } finally {
+      setSubmitting(false);
     }
+  };
+
+  const handleAddUsers = () => {
+    handleAddStaff();
+    handleAddRoster();
   };
 
   return (
@@ -395,12 +401,28 @@ export default function MemberList({ team }: Props) {
           columns={renderColumns('Staff', staffColumns, setStaffData)}
           pagination={false}
         />
-        <div className="text-center">
+        {/* <div className="text-center">
           <Button type="primary" onClick={handleAddStaff} disabled={(fetching || submittingStaff)}>
             Add Staff
           </Button>
+        </div> */}
+        <div className={style['roster-header']}>
+          <h2>Roster</h2>
+          <CSVBoxButton
+            licenseKey={csvboxLicenseKey}
+            user={{
+              user_id: currentUser._id,
+              team_id: team._id
+            }}
+            onImport={(result, data) => {
+              if (result) {
+                getTeamRoster();
+                message.success('File upload successful, it may take a few minutes for the data to update!');
+              }
+            }}
+            render={(launch, isLoading) => <Button disabled={isLoading} onClick={launch}>Upload CSV/XLS</Button>}
+          />
         </div>
-        <h2>Roster</h2>
         <Table
           components={{ body: { cell: EditableCell } }}
           bordered
@@ -420,28 +442,12 @@ export default function MemberList({ team }: Props) {
         <div className="text-center">
           <Space direction="vertical">
             <Text type="secondary">Athletes will be part of the team upon accepting the invitation</Text>
-            <div className={style['submit-wrapper']}>
-              <CSVBoxButton
-                licenseKey={csvboxLicenseKey}
-                user={{
-                  user_id: currentUser._id,
-                  team_id: team._id
-                }}
-                onImport={(result, data) => {
-                  if (result) {
-                    getTeamRoster();
-                    message.success('File upload successful, it may take a few minutes for the data to update!');
-                  }
-                }}
-                render={(launch, isLoading) => <Button disabled={isLoading} onClick={launch}>Upload CSV/XLS</Button>}
-              />
-              <Button type="primary" onClick={handleAddRoster} disabled={(fetching || submittingRoster)}>
-                Send Invitation
-              </Button>
-            </div>
+            <Button type="primary" onClick={handleAddUsers} disabled={(fetching || submitting)}>
+              Add Users
+            </Button>
           </Space>
         </div>
-        {(fetching || submittingStaff || submittingRoster) && <div className="text-center"><Spin /></div>}
+        {(fetching) && <div className="text-center"><Spin /></div>}
       </Content>
     </div>
   );

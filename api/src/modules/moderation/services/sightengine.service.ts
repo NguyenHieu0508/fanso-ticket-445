@@ -1,4 +1,6 @@
-import { forwardRef, Inject, Injectable } from '@nestjs/common';
+import {
+  forwardRef, HttpException, Inject, Injectable
+} from '@nestjs/common';
 import { getConfig } from 'src/kernel';
 import { DBLoggerService } from 'src/modules/logger';
 // import got from 'got';
@@ -7,6 +9,8 @@ import { ModerationService } from 'src/modules/moderation/services/moderation.se
 import { FileDto } from 'src/modules/file';
 import { FeedService } from 'src/modules/feed/services';
 import { toObjectId } from 'src/kernel/helpers/string.helper';
+import { SettingService } from 'src/modules/settings';
+import { SETTING_KEYS } from 'src/modules/settings/constants';
 
 const axios = require('axios');
 const FormData = require('form-data');
@@ -23,7 +27,40 @@ export class SightengineService {
     private readonly feedService: FeedService
   ) { }
 
+  private getSettings() {
+    const enabled = SettingService.getValueByKey(SETTING_KEYS.SIGHTENGINE_ENABLED);
+    const apiUser = SettingService.getValueByKey(SETTING_KEYS.SIGHTENGINE_API_USER);
+    const apiSecret = SettingService.getValueByKey(SETTING_KEYS.SIGHTENGINE_API_SECRET);
+    const workflowArcheryRifleWrestlingPhotoFeed = SettingService.getValueByKey(SETTING_KEYS.SIGHTENGINE_WORKFLOW_ARCHERY_RIFLE_WRESTLING_PHOTO_FEED);
+    const workflowArcheryRifleWrestlingVideoFeed = SettingService.getValueByKey(SETTING_KEYS.SIGHTENGINE_WORKFLOW_ARCHERY_RIFLE_WRESTLING_VIDEO_FEED);
+    const workflowDefaultPhotoFeed = SettingService.getValueByKey(SETTING_KEYS.SIGHTENGINE_WORKFLOW_DEFAULT_PHOTO_FEED);
+    const workflowDefaultVideoFeed = SettingService.getValueByKey(SETTING_KEYS.SIGHTENGINE_WORKFLOW_DEFAULT_VIDEO_FEED);
+    // const workflowPhotoProfile = SettingService.getValueByKey(SETTING_KEYS.SIGHTENGINE_WORKFLOW_PHOTO_PROFILE);
+
+    if (enabled
+      && (!apiUser
+        || !apiSecret
+        || !workflowArcheryRifleWrestlingPhotoFeed
+        || !workflowArcheryRifleWrestlingVideoFeed
+        || !workflowDefaultPhotoFeed
+        || !workflowDefaultVideoFeed)) {
+      throw new HttpException('Sightengine configuration not complete', 409);
+    }
+
+    return {
+      enabled,
+      apiUser,
+      apiSecret,
+      workflowArcheryRifleWrestlingPhotoFeed,
+      workflowArcheryRifleWrestlingVideoFeed,
+      workflowDefaultPhotoFeed,
+      workflowDefaultVideoFeed
+    };
+  }
+
   public async sightengineCheckText(text: string) {
+    const { enabled, apiUser, apiSecret } = this.getSettings();
+    if (!enabled) return null;
     try {
       const data = new FormData();
       data.append('text', text);
@@ -31,8 +68,8 @@ export class SightengineService {
       // personal,link,drug,weapon,spam,content-trade,money-transaction,extremism,violence,self-harm,medical
       data.append('categories', 'profanity');
       data.append('mode', 'rules');
-      data.append('api_user', '926228339');
-      data.append('api_secret', 'WHzBUXaePZiDugnz5zBdXN9ZtPfPkiu7');
+      data.append('api_user', apiUser);
+      data.append('api_secret', apiSecret);
       const response = await axios({
         method: 'post',
         url: 'https://api.sightengine.com/1.0/text/check.json',
@@ -47,6 +84,14 @@ export class SightengineService {
   }
 
   public async sightengineCheckFile(file: FileDto, sport?: string) {
+    const {
+      enabled, apiUser, apiSecret,
+      workflowArcheryRifleWrestlingPhotoFeed,
+      workflowArcheryRifleWrestlingVideoFeed,
+      workflowDefaultPhotoFeed,
+      workflowDefaultVideoFeed
+    } = this.getSettings();
+    if (!enabled) return null;
     // sightengine trial version only allows uploading files under 50MB
     if (file.size >= 50000000) {
       return null;
@@ -54,8 +99,8 @@ export class SightengineService {
     try {
       const data = new FormData();
       data.append('media', fs.createReadStream(file.absolutePath));
-      data.append('api_user', '926228339');
-      data.append('api_secret', 'WHzBUXaePZiDugnz5zBdXN9ZtPfPkiu7');
+      data.append('api_user', apiUser);
+      data.append('api_secret', apiSecret);
 
       let url = '';
       switch (file.type) {
@@ -63,10 +108,10 @@ export class SightengineService {
           url = 'https://api.sightengine.com/1.0/check-workflow.json';
           // men/woman archery, rifle, wrestling photo feed
           if (/archery|rifle|wrestling/.test(sport)) {
-            data.append('workflow', 'wfl_iNo9Rr0OlxYJXnqZi35bW');
+            data.append('workflow', workflowArcheryRifleWrestlingPhotoFeed);
           } else {
             // default for photo feed
-            data.append('workflow', 'wfl_iNmutKvumxdXnyX5B4dZX');
+            data.append('workflow', workflowDefaultPhotoFeed);
           }
           break;
         case 'feed-video':
@@ -75,20 +120,22 @@ export class SightengineService {
           url = 'https://api.sightengine.com/1.0/video/check-workflow.json';
           // men/woman archery, rifle, wrestling video feed
           if (/archery|rifle|wrestling/.test(sport)) {
-            data.append('workflow', 'wfl_iNoaiRI6UGCQ8zTt0X3m0');
+            data.append('workflow', workflowArcheryRifleWrestlingVideoFeed);
           } else {
             // default for video feed
-            data.append('workflow', 'wfl_iNmwyS2HiRLo5EktceNJF');
+            data.append('workflow', workflowDefaultVideoFeed);
           }
           break;
         default:
-          data.append('models', 'nudity-2.1, violence');
+          // data.append('models', 'nudity-2.1, violence');
           if (file.type.includes('photo')) {
-            url = 'https://api.sightengine.com/1.0/check.json';
+            url = 'https://api.sightengine.com/1.0/check-workflow.json';
+            data.append('workflow', workflowDefaultPhotoFeed);
           }
           if (file.type.includes('video')) {
             data.append('callback_url', new URL('moderation/sightengine/callhook', getConfig('app').baseUrl).href);
-            url = 'https://api.sightengine.com/1.0/video/check.json';
+            url = 'https://api.sightengine.com/1.0/video/check-workflow.json';
+            data.append('workflow', workflowDefaultVideoFeed);
           }
           break;
       }

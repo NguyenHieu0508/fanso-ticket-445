@@ -786,6 +786,8 @@ export class TeamService {
           email: rowData.email.toLowerCase(),
           name: !rowData.name ? [rowData.firstName || '', rowData.lastName || ''].join(' ') : rowData.name,
           phone: normalizeUSPhoneNumber(rowData.phone),
+          parent1Email: rowData.parent1Email.toLowerCase(),
+          parent2Email: rowData.parent2Email.toLowerCase(),
           isVirtualPerformer: true,
           status: 'active',
           sport: team.sport,

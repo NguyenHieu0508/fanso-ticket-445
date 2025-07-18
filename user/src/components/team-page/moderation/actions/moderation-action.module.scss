@@ -1,15 +1,19 @@
 .moderation-wrapper {
   font-size: 12px;
 
+  :global {
+    .ant-divider {
+      margin: 10px 0;
+    }
+  }
+
   &.grid-card {
     font-size: 11px;
     line-height: normal;
 
-    .moderation-auto-info {
-      :global {
-        .ant-divider {
-          margin: 2px 0;
-        }
+    :global {
+      .ant-divider {
+        margin: 2px 0;
       }
     }
 
@@ -27,12 +31,6 @@
 
       .rejected {
         color: var(--colorError);
-      }
-    }
-
-    :global {
-      .ant-divider {
-        margin: 10px 0;
       }
     }
   }

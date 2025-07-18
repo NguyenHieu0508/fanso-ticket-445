@@ -432,6 +432,10 @@
     }
 
     .video-js {
+      .vjs-tech {
+        pointer-events: none;
+      }
+
       .vjs-control-bar {
         @media screen and (max-width: 550px) {
           display: none;

@@ -171,9 +171,12 @@ export class TeamSearchService {
     const moderationObjectIds = resp.data.map((m) => m.objectId) || [];
 
     const defaultQuery = {
-      fromSourceId: { $in: memberIds },
-      _id: { $in: moderationObjectIds }
+      fromSourceId: { $in: memberIds }
     } as any;
+
+    if (req.status === 'pending') {
+      defaultQuery._id = { $in: moderationObjectIds };
+    }
 
     const teamFeeds = await this.feedService.search(req, user, jwToken, defaultQuery);
     return teamFeeds;

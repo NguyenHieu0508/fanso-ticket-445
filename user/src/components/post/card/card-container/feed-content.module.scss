@@ -80,6 +80,15 @@
     }
   }
 
+  .hidden-card {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100px;
+    background-color: var(--colorLightGrey);
+    font-weight: 600;
+  }
+
   .feed-container {
     .feed-text {
       margin: 10px 0;

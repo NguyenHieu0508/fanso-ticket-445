@@ -6,7 +6,7 @@ import {
   getThumbnail, shortenLargeNumber, videoDuration
 } from '@lib/index';
 import { Button, Tooltip } from 'antd';
-import { IFeed, ITeam } from 'src/interfaces';
+import { IFeed, ITeam, IUser } from 'src/interfaces';
 import { useSelector } from 'react-redux';
 import dynamic from 'next/dynamic';
 import Router from 'next/router';
@@ -26,7 +26,7 @@ interface IProps {
 function FeedGridCard({
   feed, parentContentType, onSubscribe, team, isModerationCard
 }: IProps) {
-  const user = useSelector((state: any) => state.user.current);
+  const user: IUser = useSelector((state: any) => state.user.current);
   const canView = (!feed.isSale && feed.isSubscribed)
     || feed.isBought
     || ['text', 'scheduled-streaming'].includes(feed.type)
@@ -104,9 +104,19 @@ function FeedGridCard({
       id={`post-${feed._id}`}
       key={feed._id}
     >
-      <Tooltip title={feed.text || ''}>
-        {renderFeedElement()}
-      </Tooltip>
+      {(feed?.moderation?.sourceId === user._id && ['pending', 'rejected'].includes(feed?.moderation?.status))
+        ? (
+          <div className={style['hidden-card']}>
+            {feed?.moderation?.status === 'rejected'
+              ? `Your post was hidden by ${feed.moderation.moderatorType === 'moderator' ? 'a moderator' : 'auto-moderator'}`
+              : 'Your post is awaiting moderation'}
+          </div>
+        )
+        : (
+          <Tooltip title={feed.text || ''}>
+            {renderFeedElement()}
+          </Tooltip>
+        )}
       <div className={style['card-bottom']}>
         {feed?.performer?.isShowStats ? (
           <div className={style.stats}>

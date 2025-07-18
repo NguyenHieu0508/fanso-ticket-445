@@ -52,30 +52,30 @@ export class ModerationService implements OnModuleInit {
     return resp;
   }
 
-  public async autoCheckText(objectId: string | Types.ObjectId, text: string) {
+  public async checkText(objectId: string | Types.ObjectId, text: string) {
     const moderation = await this.moderationModel.findOne({ objectId });
     if (!moderation) return;
-    const textChecked = await this.sightengineService.sightengineCheckText(text);
-    if (textChecked) {
-      let status = 'pending';
-      if (textChecked?.profanity?.matches.find((p) => p.intensity === 'high')) {
+    const autoCheckText = await this.sightengineService.sightengineCheckText(text);
+    let status = 'pending';
+    if (autoCheckText) {
+      if (autoCheckText?.profanity?.matches.find((p) => p.intensity === 'high')) {
         status = 'rejected';
-      } else if (!textChecked?.profanity?.matches?.length) {
+      } else if (!autoCheckText?.profanity?.matches?.length) {
         status = 'approved';
       }
-      await this.updateOne(
-        { objectId: moderation.objectId },
-        {
-          $set: {
-            moderatorType: 'auto-moderator',
-            status,
-            textStatus: status,
-            $push: { 'metadata.text': textChecked },
-            updatedAt: Date.now()
-          }
-        }
-      );
     }
+    await this.updateOne(
+      { objectId: moderation.objectId },
+      {
+        $set: {
+          moderatorType: autoCheckText ? 'auto-moderator' : 'moderator',
+          status,
+          textStatus: status,
+          $push: { 'metadata.text': autoCheckText || {} },
+          updatedAt: Date.now()
+        }
+      }
+    );
   }
 
   public async checkStatusWhenFileChanges(objectId: string | Types.ObjectId, payloadFileIds: string[] | Types.ObjectId[]) {
@@ -119,28 +119,28 @@ export class ModerationService implements OnModuleInit {
     metadata?: any;
   }, text?: string, isHaveFile = false as boolean) {
     let dataPayload = payload as any;
-    const textChecked = await this.sightengineService.sightengineCheckText(text);
-    if (textChecked) {
-      let _status = 'pending';
-      if (textChecked?.profanity?.matches.find((p) => p.intensity === 'high')) {
+    const autoCheckText = await this.sightengineService.sightengineCheckText(text);
+    let _status = 'pending';
+    if (autoCheckText) {
+      if (autoCheckText?.profanity?.matches.find((p) => p.intensity === 'high')) {
         _status = 'rejected';
-      } else if (!textChecked?.profanity?.matches?.length) {
+      } else if (!autoCheckText?.profanity?.matches?.length) {
         _status = 'approved';
       }
-      /*
-       - save moderation of temporary text to textStatus
-       - to check moderation of file -> if file rejected status will be rejected, otherwise will get textStatus
-      */
-      dataPayload = {
-        ...payload,
-        moderatorType: 'auto-moderator',
-        status: isHaveFile ? 'pending' : _status,
-        textStatus: _status,
-        metadata: {
-          text: textChecked
-        }
-      };
     }
+    /*
+      - save moderation of temporary text to textStatus
+      - to check moderation of file -> if file rejected status will be rejected, otherwise will get textStatus
+    */
+    dataPayload = {
+      ...payload,
+      moderatorType: autoCheckText ? 'auto-moderator' : 'moderator',
+      status: isHaveFile ? 'pending' : _status,
+      textStatus: _status,
+      metadata: {
+        text: autoCheckText || {}
+      }
+    };
     const resp = await this.moderationModel.create(dataPayload);
     await this.syncCache();
     return resp;
@@ -217,6 +217,8 @@ export class ModerationService implements OnModuleInit {
 
     const team = await this.teamService.findOne({ owners: { $in: user._id } });
     if (!team) throw new ForbiddenException();
+
+    if (moderation.sourceId.toString() === user._id.toString()) throw new ForbiddenException();
 
     await this.updateOne(
       { _id: moderation._id },

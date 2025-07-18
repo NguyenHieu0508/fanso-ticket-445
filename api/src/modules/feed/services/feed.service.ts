@@ -324,7 +324,7 @@ export class FeedService {
       }
     }
     const oldStatus = feed.status;
-    if (payload.text !== feed.text) await this.moderationService.autoCheckText(feed._id, payload.text);
+    if (payload.text !== feed.text) await this.moderationService.checkText(feed._id, payload.text);
     await this.feedModel.updateOne({ _id: id }, data);
     const newFeed = await this.feedModel.findById(id);
     if (payload.fileIds && payload.fileIds.length) {
@@ -415,7 +415,7 @@ export class FeedService {
     return { success: true };
   }
 
-  public async search(req: FeedSearchRequest, user: UserDto, jwToken: string, defaultQuery?: any) {
+  public async search(req: FeedSearchRequest, user: UserDto, jwToken: string, defaultQuery = {} as any) {
     const query = {
       ...defaultQuery
     } as any;
@@ -477,13 +477,16 @@ export class FeedService {
   }
 
   public async userSearchFeeds(req: FeedSearchRequest, user: UserDto, jwToken: string) {
+    const query = {
+      status: STATUS.ACTIVE
+    } as any;
+
     // content not moderated
     const moderatedContents = await this.moderationService.getUnModerated();
     const hiddenFeedIds = moderatedContents.map((p) => p.objectId);
-    const query = {
-      status: STATUS.ACTIVE,
-      _id: { $nin: hiddenFeedIds }
-    } as any;
+    if (req?.performerId !== user?._id?.toString()) {
+      query._id = { $nin: hiddenFeedIds };
+    }
 
     // check hidden account
     const hideAccounts = await this.performerService.findHiddenAccounts();

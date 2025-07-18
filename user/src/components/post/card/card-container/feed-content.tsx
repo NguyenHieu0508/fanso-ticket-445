@@ -129,20 +129,30 @@ export default function FeedContent({
           )}
         </div>
       </div>
-      <div className={style['feed-container']}>
-        <div className={style['feed-text']}>
-          {feed.text}
-        </div>
-        {feed.polls.length > 0 && <FeedPolls feed={feed} />}
-        {feed.type === 'scheduled-streaming' && <ScheduledStreamingContent feed={feed} />}
-        {!['text', 'scheduled-streaming'].includes(feed.type) && (
-          // eslint-disable-next-line react/jsx-no-useless-fragment
-          <>
-            {canView ? (<ViewMediaPopupContainer><FeedSlider feed={feed} /></ViewMediaPopupContainer>
-            ) : <LockContentMiddle team={team} feed={feed} />}
-          </>
+      {(feed?.moderation?.sourceId === user._id && ['pending', 'rejected'].includes(feed?.moderation?.status))
+        ? (
+          <div className={style['hidden-card']}>
+            {feed?.moderation?.status === 'rejected'
+              ? `Your post was hidden by ${feed.moderation.moderatorType === 'moderator' ? 'a moderator' : 'auto-moderator'}`
+              : 'Your post is awaiting moderation'}
+          </div>
+        )
+        : (
+          <div className={style['feed-container']}>
+            <div className={style['feed-text']}>
+              {feed.text}
+            </div>
+            {feed.polls.length > 0 && <FeedPolls feed={feed} />}
+            {feed.type === 'scheduled-streaming' && <ScheduledStreamingContent feed={feed} />}
+            {!['text', 'scheduled-streaming'].includes(feed.type) && (
+              // eslint-disable-next-line react/jsx-no-useless-fragment
+              <>
+                {canView ? (<ViewMediaPopupContainer><FeedSlider feed={feed} /></ViewMediaPopupContainer>
+                ) : <LockContentMiddle team={team} feed={feed} />}
+              </>
+            )}
+          </div>
         )}
-      </div>
     </div>
   );
 }
