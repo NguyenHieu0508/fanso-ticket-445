@@ -20,7 +20,7 @@ export class SlugAdminController {
   async create(
     @Body()
       payload: {
-      entityType: 'school' | 'athlete' | 'college' | 'district';
+      entityType: 'school' | 'performer' | 'college' | 'district';
       entityId: string;
       slug: string;
       isPrimary?: boolean;

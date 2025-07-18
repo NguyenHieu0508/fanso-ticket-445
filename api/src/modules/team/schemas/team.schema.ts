@@ -22,6 +22,9 @@ export class Team extends Document {
     schoolCity: string;
 
   @Prop()
+    schoolDistrict: string;
+
+  @Prop()
     schoolState: string;
 
   @Prop()

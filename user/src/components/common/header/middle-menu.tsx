@@ -73,7 +73,7 @@ export function MiddleMenu({ currentUser }: IProps & PropsFromRedux) {
           {currentUser._id && (
             <>
               <li className={style['logo-nav']}>
-                <Logo />
+                <Logo loggedIn={!!currentUser._id} />
               </li>
               {currentUser?.isPerformer ? (
                 <li className={classNames({ [style.active]: router.pathname === '/athlete/my-post/create' })}>

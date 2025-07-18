@@ -4,13 +4,16 @@ import { slugService } from '@services/slug.service';
 
 // TODO : need handle auto get route list
 const STATIC_ROUTE_PREFIXES = [
+  '/alias',
   '/athlete',
   '/auth',
   '/booster',
+  '/college',
   '/contact',
   '/dynamic',
   '/gallery',
   '/home',
+  '/hs',
   '/invite',
   '/landing',
   '/messages',
@@ -22,7 +25,6 @@ const STATIC_ROUTE_PREFIXES = [
   '/product',
   '/streaming',
   '/team',
-  '/t',
   '/video',
   '/wallet'
 ];
@@ -44,42 +46,35 @@ export async function middleware(request: NextRequest) {
   if (isStatic) {
     return NextResponse.next();
   }
-  // TODO handle aliass
-  // const firstSegment = segments[0];
-  // if (firstSegment?.startsWith('@')) {
-  //   const aliasSlug = firstSegment.substring(1);
-  //   if (await slugService.isAlias(aliasSlug)) {
-  //     return NextResponse.rewrite(new URL(`/dynamic/alias/${aliasSlug}`, request.url));
-  //   }
-  // }
 
-  // handle college
-  if (segments.length >= 1 && segments.length <= 3) {
-    const collegeSlug = segments[0];
-    const checkIsCollege = (await slugService.isCollege(collegeSlug)).data;
-    if (checkIsCollege) {
-      return NextResponse.rewrite(new URL(`/dynamic/college/${collegeSlug}/${segments[1]}`, request.url));
+  if (segments.length === 1) {
+    try {
+      const aliasSlug = segments[0];
+      const aliasInfo = (await slugService.getAliasBySlug(aliasSlug)).data;
+      if (!aliasInfo) return NextResponse.next();
+
+      let rewriteUrl = '';
+      switch (aliasInfo.entityType) {
+        case 'performer':
+          rewriteUrl = `/${aliasInfo.entityInfo.education}/${aliasInfo.entityInfo.username}`;
+          break;
+        case 'team':
+          rewriteUrl = `/college/${aliasInfo.entityInfo.education}/${aliasInfo.entityInfo.slug}`;
+          break;
+        case 'college':
+          rewriteUrl = `/college/${aliasInfo.entityInfo.education}/${aliasInfo.entityInfo.slug}`;
+          break;
+        case 'school':
+          rewriteUrl = aliasInfo.canonicalUrl || `/hs/${aliasInfo.state}/${aliasInfo.district}/${aliasInfo.slug}`;
+          break;
+        default:
+          return NextResponse.next();
+      }
+      return NextResponse.rewrite(new URL(rewriteUrl, request.url));
+    } catch (err) {
+      return NextResponse.next();
     }
   }
-
-  // handle high-school
-  if (segments.length >= 3 && segments.length <= 5) {
-    const [state, district, school] = segments;
-    const checkIsState = (await slugService.isState(state)).data;
-    if (
-      checkIsState
-    ) {
-      if (segments.length === 3) {
-        return NextResponse.rewrite(new URL(`/dynamic/high-school/${state}/${district}/${school}`, request.url));
-      }
-      if (segments.length === 4) {
-        const checkIsSport = (await slugService.isSport(segments[3])).data;
-        if (checkIsSport) return NextResponse.rewrite(new URL(`/dynamic/high-school/${state}/${district}/${school}/sport/${segments[3]}`, request.url));
-        return NextResponse.rewrite(new URL(`/dynamic/high-school/${state}/${district}/${school}/athlete/${segments[3]}`, request.url));
-      }
-    }
-  }
-
   return NextResponse.next();
 }
 

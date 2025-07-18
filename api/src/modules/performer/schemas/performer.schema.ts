@@ -322,6 +322,9 @@ const performerSchema = new mongoose.Schema({
   schoolCity: {
     type: String
   },
+  schoolDistrict: {
+    type: String
+  },
   schoolState: {
     type: String
   },

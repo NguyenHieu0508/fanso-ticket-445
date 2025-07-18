@@ -80,6 +80,8 @@ export class TeamDto {
 
   schoolCity: string;
 
+  schoolDistrict: string;
+
   schoolState: string;
 
   schoolCountry: string;
@@ -149,6 +151,7 @@ export class TeamDto {
           'pendingBalance',
           'schoolName',
           'schoolCity',
+          'schoolDistrict',
           'schoolState',
           'schoolCountry',
           'educationType',
@@ -195,6 +198,7 @@ export class TeamDto {
       pendingBalance: this.pendingBalance,
       schoolName: this.schoolName,
       schoolCity: this.schoolCity,
+      schoolDistrict: this.schoolDistrict,
       schoolState: this.schoolState,
       schoolCountry: this.schoolCountry,
       educationType: this.educationType,

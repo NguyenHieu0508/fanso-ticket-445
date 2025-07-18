@@ -7,9 +7,10 @@ import { useSelector } from 'react-redux';
 
 type P = {
   isLoginRedirect?: boolean;
+  loggedIn?: boolean;
 };
 
-function Logo({ isLoginRedirect }: P) {
+function Logo({ isLoginRedirect, loggedIn }: P) {
   const { theme } = useTheme();
   const { darkmodeLogo, logo, siteName }: IUIConfig = useSelector((state: any) => state.ui);
   return (
@@ -19,7 +20,7 @@ function Logo({ isLoginRedirect }: P) {
         // to handle reverse proxy
         if (!isLoginRedirect) {
           e.preventDefault();
-          window.location.href = '/';
+          window.location.href = loggedIn ? '/home' : '/';
         }
       }}
     >
@@ -39,6 +40,7 @@ function Logo({ isLoginRedirect }: P) {
 }
 
 Logo.defaultProps = {
-  isLoginRedirect: false
+  isLoginRedirect: false,
+  loggedIn: false
 };
 export default Logo;

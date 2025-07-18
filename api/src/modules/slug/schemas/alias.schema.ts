@@ -3,18 +3,17 @@ import { Schema, Types } from 'mongoose';
 export const AliasSchema = new Schema({
   entityType: {
     type: String,
-    enum: ['school', 'athlete', 'college', 'district'],
+    enum: ['high-school', 'performer', 'college', 'team'],
     required: true
   },
   entityId: {
     type: Types.ObjectId,
-    required: true,
     index: true
   },
-  slug: {
+  alias: {
     type: String,
     required: true,
-    unique: true, // mỗi slug chỉ có một
+    unique: true,
     index: true
   },
   isPrimary: {
@@ -25,8 +24,11 @@ export const AliasSchema = new Schema({
     type: Boolean,
     default: false
   },
-  createdBy: Types.ObjectId,
   createdAt: {
+    type: Date,
+    default: Date.now
+  },
+  updatedAt: {
     type: Date,
     default: Date.now
   }

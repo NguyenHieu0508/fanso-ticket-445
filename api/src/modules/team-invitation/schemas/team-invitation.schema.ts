@@ -39,6 +39,9 @@ export class TeamInvitation extends Document {
   schoolCity: string;
 
   @Prop()
+  schoolDistrict: string;
+
+  @Prop()
   schoolState: string;
 
   @Prop()

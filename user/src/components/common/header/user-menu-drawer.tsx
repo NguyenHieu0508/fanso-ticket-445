@@ -3,7 +3,7 @@ import {
   DollarOutlined, FireOutlined, HeartOutlined, HistoryOutlined, LogoutOutlined,
   NotificationOutlined, PlusCircleOutlined, ShoppingCartOutlined,
   ShoppingOutlined, UserOutlined, TeamOutlined, UserAddOutlined,
-  UsergroupAddOutlined, CrownOutlined, SafetyOutlined
+  UsergroupAddOutlined, CrownOutlined, SafetyOutlined, LinkOutlined
 } from '@ant-design/icons';
 
 import { shortenLargeNumber } from '@lib/number';
@@ -373,6 +373,17 @@ function UserMenuDrawer({
               <CrownOutlined />
               &nbsp;
               Add Boosters
+            </div>
+          </Link>
+          <Link href="/alias/claim">
+            <div
+              className={classNames(style['menu-item'], {
+                [style.active]: router.asPath === '/alias/claim'
+              })}
+            >
+              <LinkOutlined />
+              &nbsp;
+              Claim Alias
             </div>
           </Link>
           <Divider />

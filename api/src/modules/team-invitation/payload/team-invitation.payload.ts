@@ -48,6 +48,11 @@ export class CreateTeamInvitationPayload {
   @ApiProperty()
   @IsString()
   @IsOptional()
+  schoolDistrict: string;
+
+  @ApiProperty()
+  @IsString()
+  @IsOptional()
   schoolState: string;
 
   @ApiProperty()

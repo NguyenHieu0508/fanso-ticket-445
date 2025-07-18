@@ -18,6 +18,8 @@ export class TeamInvitationDto {
 
   schoolCity: string;
 
+  schoolDistrict: string;
+
   schoolState: string;
 
   schoolCountry: string;
@@ -51,6 +53,7 @@ export class TeamInvitationDto {
           'message',
           'schoolName',
           'schoolCity',
+          'schoolDistrict',
           'schoolState',
           'schoolCountry',
           'educationType',
@@ -77,6 +80,7 @@ export class TeamInvitationDto {
       schoolCity: this.schoolCity,
       schoolState: this.schoolState,
       schoolCountry: this.schoolCountry,
+      schoolDistrict: this.schoolDistrict,
       educationType: this.educationType,
       education: this.education,
       sport: this.sport,

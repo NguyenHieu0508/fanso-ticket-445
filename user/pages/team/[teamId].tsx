@@ -9,6 +9,7 @@ import { IError } from '@interfaces/setting';
 import getConfig from 'next/config';
 import { ITeam } from '@interfaces/team';
 import { teamService } from '@services/team.service';
+import { slugService } from '@services/slug.service';
 
 const { publicRuntimeConfig } = getConfig();
 
@@ -71,14 +72,25 @@ export const getServerSideProps = async (ctx: NextPageContext) => {
   try {
     const { query } = ctx;
     const { token } = nextCookie(ctx);
-    const team = await teamService.findOne(`${query.id}`, {
+    const teamIdOrAlias = `${query.teamId}`;
+    const headers = {
       Authorization: token || '',
       baseEndpoint: publicRuntimeConfig.API_ENDPOINT
-    });
+    };
+    let finalTeamId = teamIdOrAlias;
+    try {
+      const aliasData = (await slugService.getAliasBySlug(teamIdOrAlias, headers)).data;
+      if (aliasData && aliasData.entityType === 'team') {
+        finalTeamId = aliasData.entityId;
+      }
+    } catch (err) {
+      // skip
+    }
+    const teamResp = await teamService.findOne(finalTeamId, headers);
     const previousRoute = ctx?.req?.headers?.referer || null;
     return {
       props: {
-        team: team?.data,
+        team: teamResp?.data,
         previousRoute
       }
     };

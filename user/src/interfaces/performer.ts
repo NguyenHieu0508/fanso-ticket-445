@@ -116,6 +116,8 @@ export interface IPerformer {
 
   schoolCity: string;
 
+  schoolDistrict: string
+
   schoolState: string;
 
   schoolCountry: string;

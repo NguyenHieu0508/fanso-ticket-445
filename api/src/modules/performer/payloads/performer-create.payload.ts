@@ -281,6 +281,11 @@ export class PerformerRegisterPayload {
   @ApiProperty()
   @IsString()
   @IsOptional()
+    schoolDistrict: string;
+
+  @ApiProperty()
+  @IsString()
+  @IsOptional()
     schoolState: string;
 
   @ApiProperty()

@@ -178,6 +178,8 @@ export class PerformerModel extends Document {
 
   schoolCity: string;
 
+  schoolDistrict: string;
+
   schoolState: string;
 
   schoolCountry: string;

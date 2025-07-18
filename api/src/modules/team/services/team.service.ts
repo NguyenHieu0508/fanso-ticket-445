@@ -792,6 +792,7 @@ export class TeamService {
           educationType: team.educationType,
           education: team.education,
           schoolCity: team.schoolCity,
+          schoolDistrict: team.schoolDistrict,
           schoolState: team.schoolState,
           schoolCountry: team.schoolCountry,
           country: team.schoolCountry || 'US',

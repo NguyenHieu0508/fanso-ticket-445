@@ -376,7 +376,7 @@ function ProfileContainer({
           <Tabs
             defaultActiveKey="post"
             items={items}
-            indicator={{size:0}}
+            indicator={{ size: 0 }}
           />
         </div>
         {currentUser?._id?.toString() === performer?._id.toString()

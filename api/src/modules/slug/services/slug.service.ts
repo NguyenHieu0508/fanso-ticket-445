@@ -17,7 +17,7 @@ export class SlugService {
   ) {}
 
   async create(payload: {
-    entityType: 'school' | 'athlete' | 'college' | 'district';
+    entityType: 'school' | 'performer' | 'college' | 'district';
     entityId: Types.ObjectId;
     slug: string;
     isPrimary?: boolean;
@@ -37,7 +37,7 @@ export class SlugService {
   }
 
   async findByEntity(
-    entityType: 'school' | 'athlete' | 'college' | 'district',
+    entityType: 'school' | 'performer' | 'college' | 'district',
     entityId: Types.ObjectId
   ): Promise<AliasModel[]> {
     return this.AliasUrlModel.find({ entityType, entityId }).sort({ isPrimary: -1, createdAt: -1 });
@@ -64,7 +64,7 @@ export class SlugService {
 
   async generateCanonicalUrl(entityType: string): Promise<string> {
     if (entityType === 'school') return '/ca/lausd/LincolnHS';
-    if (entityType === 'athlete') return '/ca/lausd/LincolnHS/dan_gould';
+    if (entityType === 'performer') return '/ca/lausd/LincolnHS/dan_gould';
     if (entityType === 'college') return '/stanford';
     return '/';
   }

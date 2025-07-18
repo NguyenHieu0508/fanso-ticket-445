@@ -10,7 +10,6 @@ import { OtherSchoolModel, PerformerModel, SchoolModel } from 'src/modules/perfo
 import { OtherSchoolPayload } from 'src/modules/performer/payloads';
 import { OTHER_SCHOOL_PROVIDER, PERFORMER_MODEL_PROVIDER, SCHOOL_PROVIDER } from 'src/modules/performer/providers';
 import { Team } from 'src/modules/team/schemas';
-import { UserDto } from 'src/modules/user/dtos';
 
 @Injectable()
 export class SchoolService {
@@ -70,7 +69,7 @@ export class SchoolService {
     return true;
   }
 
-  async findBySlug(slug: string, user: UserDto): Promise<any> {
+  async findBySlug(slug: string): Promise<any> {
     try {
       const query = !isObjectId(slug) ? {
         slug: slug.trim()

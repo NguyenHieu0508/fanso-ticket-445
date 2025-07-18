@@ -75,6 +75,8 @@ export interface ITeam {
 
   schoolCountry: string;
 
+  schoolDistrict: string;
+
   sport: any;
 
   stripeInfo : any;

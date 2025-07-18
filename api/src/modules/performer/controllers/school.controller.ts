@@ -10,9 +10,7 @@ import {
   UseGuards
 } from '@nestjs/common';
 import { DataResponse } from 'src/kernel';
-import { CurrentUser } from 'src/modules/auth';
 import { LoadUser } from 'src/modules/auth/guards';
-import { UserDto } from 'src/modules/user/dtos';
 import { SchoolService } from '../services';
 
 @Injectable()
@@ -27,10 +25,9 @@ export class SchoolController {
   @HttpCode(HttpStatus.OK)
   @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async getTeam(
-    @Param('slug') slug: string,
-    @CurrentUser() user: UserDto
+    @Param('slug') slug: string
   ) {
-    const data = await this.schoolService.findBySlug(slug, user);
+    const data = await this.schoolService.findBySlug(slug);
     return DataResponse.ok(data);
   }
 }

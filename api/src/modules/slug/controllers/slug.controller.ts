@@ -1,39 +1,26 @@
 import {
-  Controller, Get, Post, Param,
-  NotFoundException,
+  Controller, Get, Post, Param, Body,
   HttpCode,
   HttpStatus,
   UsePipes,
   ValidationPipe,
-  UseGuards
+  UseGuards,
+  Query
 } from '@nestjs/common';
 import { DataResponse } from 'src/kernel';
 import { PerformerDto } from 'src/modules/performer/dtos';
 import { CurrentUser, Roles } from 'src/modules/auth';
 import { RoleGuard } from 'src/modules/auth/guards';
-import { SlugService } from '../services/slug.service';
+import { SlugService, AliasService } from '../services';
+import { AliasSearchPayload } from '../payloads';
+import { AliasDto } from '../dtos';
 
 @Controller('slug')
 export class SlugController {
   constructor(
-    private readonly slugService: SlugService
+    private readonly slugService: SlugService,
+    private readonly aliasService: AliasService
   ) {}
-
-  @Get(':slug')
-  async getBySlug(@Param('slug') slug: string) {
-    return this.slugService.findBySlug(slug);
-  }
-
-  @Get(':slug')
-  async resolveSlug(@Param('slug') slug: string) {
-    const aliasEntry = await this.slugService.findBySlug(slug);
-    if (!aliasEntry) throw new NotFoundException('slug not found');
-    return {
-      entityType: aliasEntry.entityType,
-      entityId: aliasEntry.entityId,
-      canonicalUrl: this.slugService.generateCanonicalUrl(aliasEntry.entityType)
-    };
-  }
 
   @Get('/check-college/:college')
   @HttpCode(HttpStatus.OK)
@@ -65,15 +52,53 @@ export class SlugController {
     return DataResponse.ok(data);
   }
 
-  @Post('generate-alias')
+  @Get('/alias-entity')
+  @UseGuards(RoleGuard)
+  @Roles('performer')
+  @HttpCode(HttpStatus.OK)
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
+  async getPerformerAlias(
+    @CurrentUser() performer: PerformerDto,
+    @Query() req:AliasSearchPayload
+  ): Promise<DataResponse<AliasDto>> {
+    const data = await this.aliasService.findByEntity(req);
+    return DataResponse.ok(data);
+  }
+
+  @Get('/alias/:alias')
+  async getAlias(@Param('alias') alias: string) {
+    const data = await this.aliasService.findBySlug(alias);
+    return DataResponse.ok(data);
+  }
+
+  @Get('/check-alias/:alias')
+  async checkAlias(@Param('alias') alias: string) {
+    const data = await this.aliasService.checkExistsAlias(alias);
+    return DataResponse.ok(data);
+  }
+
+  @Post('/user/default-alias')
+  @UseGuards(RoleGuard)
+  @Roles('performer')
+  @HttpCode(HttpStatus.OK)
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
+  async buildDefaultAlias(
+    @CurrentUser() performer: PerformerDto
+  ) {
+    const slug = await this.slugService.buildDefaultAlias(performer);
+    return { suggestedAlias: slug };
+  }
+
+  @Post('/user/generate-alias')
   @UseGuards(RoleGuard)
   @Roles('performer')
   @HttpCode(HttpStatus.OK)
   @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async generateAlias(
-    @CurrentUser() performer: PerformerDto
+    @CurrentUser() performer: PerformerDto,
+    @Body() payload : any
   ) {
-    const slug = await this.slugService.buildDefaultAlias(performer);
-    return { suggestedAlias: slug };
+    const data = await this.aliasService.create(performer, payload);
+    return DataResponse.ok(data);
   }
 }

@@ -247,6 +247,8 @@ export class PerformerDto {
 
   schoolCity: string;
 
+  schoolDistrict: string;
+
   schoolState: string;
 
   schoolCountry: string;
@@ -415,6 +417,7 @@ export class PerformerDto {
         'schoolName',
         'previousSchoolName',
         'schoolCity',
+        'schoolDistrict',
         'schoolState',
         'schoolCountry',
         'invitationCode',
@@ -511,6 +514,7 @@ export class PerformerDto {
       schoolName: this.schoolName,
       previousSchoolName: this.previousSchoolName,
       schoolCity: this.schoolCity,
+      schoolDistrict: this.schoolDistrict,
       schoolState: this.schoolState,
       schoolCountry: this.schoolCountry,
       invitationCode: this.invitationCode,
@@ -632,6 +636,13 @@ export class PerformerDto {
       isFeatured: this.isFeatured,
       sport: this.sport,
       education: this.education,
+      educationType: this.educationType,
+      schoolName: this.schoolName,
+      previousSchoolName: this.previousSchoolName,
+      schoolCity: this.schoolCity,
+      schoolDistrict: this.schoolDistrict,
+      schoolState: this.schoolState,
+      schoolCountry: this.schoolCountry,
       teams: this.teams,
       isVirtualPerformer: this.isVirtualPerformer,
       height: this.height,
@@ -716,9 +727,10 @@ export class PerformerDto {
       managerName: this.managerName,
       company: this.company,
       managerEmail: this.managerEmail,
-      schoolName: this.schoolName,
       previousSchoolName: this.previousSchoolName,
+      schoolName: this.schoolName,
       schoolCity: this.schoolCity,
+      schoolDistrict: this.schoolDistrict,
       schoolState: this.schoolState,
       schoolCountry: this.schoolCountry,
       personalWeb: this.personalWeb,

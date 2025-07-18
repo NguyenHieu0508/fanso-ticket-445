@@ -16,6 +16,22 @@ class SlugService extends APIRequest {
   async isSport(sport: string) {
     return this.get(`/slug/check-sport/${sport}`);
   }
+
+  async getAliasBySlug(slug: string, headers?: { [key: string]: string; }) {
+    return this.get(`/slug/alias/${slug}`, headers);
+  }
+
+  async checkAliasBySlug(slug: string, headers?: { [key: string]: string; }) {
+    return this.get(`/slug/check-alias/${slug}`, headers);
+  }
+
+  async getEntityAlias(query: { [key: string]: any }) {
+    return this.get(this.buildUrl('/slug/alias-entity', query));
+  }
+
+  async generateAliasService(payload: any) {
+    return this.post('/slug/user/generate-alias', payload);
+  }
 }
 
 export const slugService = new SlugService();

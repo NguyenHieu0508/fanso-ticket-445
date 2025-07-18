@@ -1,13 +1,15 @@
 import { Document, Types } from 'mongoose';
 
 export class AliasModel extends Document {
-  entityType: 'school' | 'athlete' | 'college' | 'district';
+  entityType: 'school' | 'performer' | 'college' | 'district';
 
   entityId: Types.ObjectId;
 
-  slug: string;
+  alias: string;
 
   isPrimary: boolean;
 
   createdAt: Date;
+
+  updatedAt: Date;
 }

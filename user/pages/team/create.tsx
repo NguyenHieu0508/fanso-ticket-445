@@ -4,7 +4,6 @@ import FormRegisterTeam from '@components/team-page/form-register-team';
 import { message } from 'antd';
 import { teamService } from '@services/team.service';
 import { cookieService } from '@services/cookies.service';
-import { performerService } from '@services/performer.service';
 import { NextPageContext } from 'next';
 import { ITeam } from '@interfaces/team';
 

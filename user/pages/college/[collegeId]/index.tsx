@@ -17,43 +17,23 @@ type IProps = {
   error: IError;
 };
 
-function Sport({
+function College({
   college, previousRoute, error
 }: IProps) {
   return (
-    <div> high-school / sport</div>
+    <div>College</div>
   );
 }
 
-Sport.noredirect = true;
+College.noredirect = true;
 
 // export const getServerSideProps = async (ctx: NextPageContext) => {
 //   try {
 //     const { query } = ctx;
 //     const { token } = nextCookie(ctx);
-
-//     // const aliasRes = await fetch(`https://your-api.com/public/aliases/${query.profileId}`);
-//     // if (aliasRes.ok) {
-//     //   const alias = await aliasRes.json();
-
-//     //   if (alias.entityType === 'college') {
-//     //     const performerRes = await fetch(`https://your-api.com/performers/${alias.entityId}`);
-//     //     if (performerRes.ok) {
-//     //       const college = await performerRes.json();
-//     //       return { props: { college } };
-//     //     }
-//     //   }
-//     //   return { notFound: true }; // Alias không phải college thì không hỗ trợ
-//     // }
-
-//     // const college = await performerService.findOne(`${query.profileId}`, {
-//     //   Authorization: token || '',
-//     //   baseEndpoint: publicRuntimeConfig.API_ENDPOINT
-//     // });
 //     const previousRoute = ctx?.req?.headers?.referer || null;
 //     return {
 //       props: {
-//         college: {},
 //         previousRoute
 //       }
 //     };
@@ -66,4 +46,4 @@ Sport.noredirect = true;
 //   }
 // };
 
-export default Sport;
+export default College;

@@ -88,7 +88,8 @@ import { PaymentModule } from '../payment/payment.module';
   exports: [
     ...performerProviders,
     PerformerService,
-    PerformerSearchService
+    PerformerSearchService,
+    SchoolService
   ]
 })
 export class PerformerModule { }
