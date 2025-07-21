@@ -379,7 +379,7 @@ function TeamContainer({ team, previousRoute }: IProps) {
                   </div>
                   <Divider>You can add up to 10 cards.</Divider>
                 </SubscriptionProvider>
-              )}
+            )}
           </>
         </Modal>
       )}

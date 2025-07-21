@@ -6,6 +6,7 @@ import Router from 'next/router';
 import { useSelector } from 'react-redux';
 import { TickIcon } from 'src/icons';
 import { IPerformer, IUser } from 'src/interfaces';
+import { getPerformerLinkProps } from '@lib/common';
 
 import { COUNTRIES } from 'src/constants/countries';
 import Image from 'next/image';
@@ -22,6 +23,7 @@ interface IProps {
 
 export function PerformerCard({ performer, onFollow }: IProps) {
   const user = useSelector((state: any) => state.user.current) as IUser;
+  const { pathname, query, as } = getPerformerLinkProps(performer);
 
   const handleJoinStream = () => {
     if (!user._id) {
@@ -47,11 +49,8 @@ export function PerformerCard({ performer, onFollow }: IProps) {
   return (
     <div className={style['model-card']}>
       <Link
-        href={{
-          pathname: '/[profileId]',
-          query: { profileId: performer?.username || performer?._id }
-        }}
-        as={`/${performer?.username || performer?._id}`}
+        href={{ pathname, query }}
+        as={as}
       >
         <ImageWithFallback
           options={{
@@ -72,11 +71,8 @@ export function PerformerCard({ performer, onFollow }: IProps) {
       {performer?.live > 0 && <span className={style['live-tag']} aria-hidden onClick={() => handleJoinStream()}>Live</span>}
       <FollowButton performer={performer} onFollow={onFollow} classes="follow-btn" />
       <Link
-        href={{
-          pathname: '/[profileId]',
-          query: { profileId: performer?.username || performer?._id }
-        }}
-        as={`/${performer?.username || performer?._id}`}
+        href={{ pathname, query }}
+        as={as}
       >
         <div className={style['card-avatar']}>
           <div className={style['avatar-img']}>

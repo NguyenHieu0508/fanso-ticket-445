@@ -4,9 +4,9 @@ import Link from 'next/link';
 import { connect } from 'react-redux';
 import { TickIcon } from 'src/icons';
 import { IPerformer, IUser } from 'src/interfaces';
-import { COUNTRIES } from 'src/constants/countries';
 import { ImageWithFallback } from '@components/common';
 import classNames from 'classnames';
+import { getPerformerLinkProps } from '@lib/common';
 import style from './grid-card.module.scss';
 import FollowButton from '../buttons/follow-button';
 
@@ -23,46 +23,7 @@ interface ILink {
 }
 
 function PerformerGridCard({ performer, user, isTeamPage }: IProps) {
-  const country = COUNTRIES.find((c) => c.code === performer.country);
-
-  function getPerformerLinkProps(): ILink {
-    const isHighSchool = performer?.educationType === 'High School';
-    const isCollege = performer?.educationType === 'College';
-    const profileId = performer?.username || performer?._id;
-
-    if (isHighSchool) {
-      return {
-        pathname: 'hs/[state]/[district]/[school]/athlete/[profileId]',
-        query: {
-          state: performer?.schoolState,
-          district: performer?.schoolDistrict,
-          school: performer?.schoolName,
-          profileId
-        },
-        as: `hs/${performer?.schoolState}/${performer?.schoolDistrict}/${performer?.schoolName}/athlete/${profileId}`
-      };
-    }
-
-    if (isCollege) {
-      return {
-        pathname: '[collegeId]/[profileId]',
-        query: {
-          collegeId: performer?.education?.id || 'ind',
-          profileId
-        },
-        as: performer?.education?.id ? `${performer?.education?.id}/${profileId}` : `ind/${profileId}`
-      };
-    }
-
-    // Default fallback (Individual)
-    return {
-      pathname: 'ind/[profileId]',
-      query: { profileId },
-      as: `ind/${profileId}`
-    };
-  }
-
-  const { pathname, query, as } = getPerformerLinkProps();
+  const { pathname, query, as } = getPerformerLinkProps(performer);
   return (
     <div className={classNames(
       style['grid-card'],

@@ -65,7 +65,7 @@ export async function middleware(request: NextRequest) {
           rewriteUrl = `/college/${aliasInfo.entityInfo.education}/${aliasInfo.entityInfo.slug}`;
           break;
         case 'school':
-          rewriteUrl = aliasInfo.canonicalUrl || `/hs/${aliasInfo.state}/${aliasInfo.district}/${aliasInfo.slug}`;
+          rewriteUrl = aliasInfo.canonicalUrl || `/hs/${aliasInfo.state}/${aliasInfo.slug}`;
           break;
         default:
           return NextResponse.next();

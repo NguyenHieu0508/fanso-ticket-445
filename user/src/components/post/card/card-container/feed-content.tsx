@@ -16,6 +16,7 @@ import analytics from '@lib/analytics';
 import { ISettings } from '@interfaces/setting';
 import { useSelector } from 'react-redux';
 import { SocketContext } from 'src/socket';
+import { getPerformerLinkProps } from '@lib/common';
 import style from './feed-content.module.scss';
 
 const JoinStreamButton = dynamic(() => import('@components/action-buttons/join-live-button'), { ssr: false, loading: skeletonLoadingBtn });
@@ -40,6 +41,7 @@ export default function FeedContent({
   const init = useRef(false);
   const { socket } = useContext(SocketContext);
   const [isBought, setIsBought] = useState(feed.isBought);
+  const { pathname, query, as } = getPerformerLinkProps(performer);
 
   const onPaymentSuccess = ({ item }) => {
     // TODO refetch url video if S3
@@ -77,7 +79,10 @@ export default function FeedContent({
   return (
     <div className={style['feed-content']}>
       <div className={style['feed-top']}>
-        <Link href={{ pathname: '/[profileId]', query: { profileId: performer?.username || performer?._id } }} as={`/${performer?.username || performer?._id}`}>
+        <Link
+          href={{ pathname, query }}
+          as={as}
+        >
           <div className={style['feed-top-left']}>
             <ImageWithFallback
               options={{

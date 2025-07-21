@@ -4,6 +4,7 @@ import { IPerformer, IUser } from 'src/interfaces';
 import { ImageWithFallback } from '@components/common';
 import classNames from 'classnames';
 import { convertHeight } from 'src/lib';
+import { getPerformerLinkProps } from '@lib/common';
 import style from './grid-card.module.scss';
 
 interface IProps {
@@ -11,16 +12,15 @@ interface IProps {
 }
 
 function PerformerGridCardTeamPage({ performer }: IProps) {
+  const { pathname, query, as } = getPerformerLinkProps(performer);
+
   return (
     <Link
-      href={{
-        pathname: '/[profileId]',
-        query: { profileId: performer?.username || performer?._id }
-      }}
+      href={{ pathname, query }}
+      as={as}
       aria-disabled={performer.isVirtualPerformer}
       style={{ pointerEvents: performer.isVirtualPerformer ? 'none' : 'auto' }}
       tabIndex={performer.isVirtualPerformer ? -1 : undefined}
-      as={`/${performer?.username || performer?._id}`}
     >
       <div className={classNames(
         style['grid-card-team'],
