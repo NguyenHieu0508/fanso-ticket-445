@@ -1,0 +1,17 @@
+.complete-school-information-wrapper {
+  .item {
+    &:hover {
+      background-color: var(--colorLight);
+    }
+
+    &.active {
+      background-color: var(--colorLight);
+      color: var(--colorBlack) !important;
+    }
+
+    :global .ant-list-item-meta-title {
+      color: var(--colorBlack) !important;
+      font-size: 13px;
+    }
+  }
+}

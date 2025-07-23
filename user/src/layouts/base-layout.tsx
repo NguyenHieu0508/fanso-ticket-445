@@ -14,7 +14,7 @@ const MaintenaceLayout = dynamic(() => import('./maintenance-layout'));
 const PrimaryLayout = dynamic(() => import('./primary-layout'));
 const HomeLayout = dynamic(() => import('./home-layout'));
 const LandingLayout = dynamic(() => import('./landing-layout'));
-
+const CompleteSchoolInformation = dynamic(() => import('@components/performer/common/complete-school-information'), { ssr: false });
 
 declare global {
   interface Window {
@@ -34,7 +34,7 @@ const LayoutMap = {
   public: PublicLayout,
   blank: BlankLayout,
   home: HomeLayout,
-  landing: LandingLayout,
+  landing: LandingLayout
 };
 
 export default function BaseLayout({ children, layout, maintenance = false }: DefaultProps) {
@@ -79,6 +79,7 @@ export default function BaseLayout({ children, layout, maintenance = false }: De
   return (
     <Container>
       {children}
+      <CompleteSchoolInformation />
       <Loader active={routerChange} customText="" />
     </Container>
   );

@@ -11,14 +11,17 @@ export interface IUser {
   isOnline: number;
   verifiedEmail: boolean;
   verifiedAccount: boolean;
-  verifiedStripe:boolean;
+  verifiedStripe: boolean;
   twitterConnected: boolean;
   googleConnected: boolean;
   cover: string;
   dateOfBirth: Date;
   balance: number;
   stats: any;
-  stripeInfo : any
-  bankingInformation : any;
-
+  stripeInfo: any;
+  bankingInformation: any;
+  education: any;
+  schoolName: string;
+  otherSchool: any;
+  otherSchoolName: string;
 }
