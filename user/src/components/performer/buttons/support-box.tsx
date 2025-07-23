@@ -65,7 +65,10 @@ function SupportBox({ performer, feedId }: Props) {
   return (
     <Card className={styles.supportBox}>
       <div className={styles.teamTitle}>
-        <h2>Support {performer?.name || performer?.username || 'Athlete'}</h2>
+        <h2>
+          Support
+          {performer?.name || performer?.username || 'Athlete'}
+        </h2>
       </div>
       <div>
         <Radio.Group
@@ -131,8 +134,8 @@ function SupportBox({ performer, feedId }: Props) {
               ? handleSubscribe(supportType)
               : handleRedirect(performer._id, supportType);
           }}
-          disabled={(!currentUser._id || currentUser.isPerformer )}
-          >
+          disabled={(!currentUser._id || currentUser.isPerformer)}
+        >
           Support now
         </Button>
       </div>

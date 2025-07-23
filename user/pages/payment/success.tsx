@@ -8,6 +8,7 @@ import { useEffect, useState } from 'react';
 import { connect } from 'react-redux';
 import { ModelIcon } from 'src/icons';
 import { IPerformer, ITeam, IUser } from 'src/interfaces';
+import { getPerformerLinkProps, getTeamLinkProps } from '@lib/common';
 
 interface IProps {
   user: IUser;
@@ -18,11 +19,14 @@ function PaymentSuccess(props: IProps) {
   const router = useRouter(); // Add this line to get the router instance
   const [performer, setPerformer] = useState(null as IPerformer);
   const [team, setTeam] = useState(null as ITeam);
+  const [link, setLink] = useState({} as any);
 
   const getPerformer = async (performerId : string) => {
     try {
       const result = (await performerService.findOne(performerId)).data;
       result && setPerformer(result);
+      const { as, pathname, query } = getPerformerLinkProps(result);
+      setLink({ as, pathname, query });
     } catch (error) {
       message.error(error.message || 'Something went wrong');
     }
@@ -31,6 +35,8 @@ function PaymentSuccess(props: IProps) {
     try {
       const result = (await teamService.findOne(teamId)).data;
       result && setTeam(result);
+      const { as, pathname, query } = getTeamLinkProps(result);
+      setLink({ as, pathname, query });
     } catch (error) {
       message.error(error.message || 'Something went wrong');
     }
@@ -56,7 +62,7 @@ function PaymentSuccess(props: IProps) {
               className="primary"
               onClick={() => Router.push(
                 {
-                  pathname: team?._id ? `/team/${team?.slug}` : `/${performer?._id}`
+                  pathname: team?._id ? `${link.as}/${team?.slug}` : `/${link.as}`
                 }
               )}
             >
@@ -77,10 +83,8 @@ function PaymentSuccess(props: IProps) {
                 user.isPerformer
                   ? Router.push(
                     {
-                      pathname: `${user?._id}`,
-                      query: {
-                        performerId: user?._id
-                      }
+                      pathname: `${link.pathname}`,
+                      query: link.query
                     }
                   ) : Router.push('/booster/account');
               }}

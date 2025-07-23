@@ -108,7 +108,7 @@ function FeedGridCard({
         ? (
           <div className={style['hidden-card']}>
             {feed?.moderation?.status === 'rejected'
-              ? `Your post was hidden by ${feed.moderation.moderatorType === 'moderator' ? 'a moderator' : 'auto-moderator'}`
+              ? `Your post was hidden by ${feed.moderation?.moderatorType === 'moderator' ? 'a moderator' : 'auto-moderator'}`
               : 'Your post is awaiting moderation'}
           </div>
         )

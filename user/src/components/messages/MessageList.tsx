@@ -11,6 +11,7 @@ import classNames from 'classnames';
 import { IConversation } from '@interfaces/message';
 import { IUser } from '@interfaces/user';
 import dynamic from 'next/dynamic';
+import { getPerformerLinkProps } from '@lib/common';
 import style from './MessageList.module.scss';
 
 const ViewMediaPopupContainer = dynamic(() => import('src/context/view-media-popup/view-media-popup-container'), { ssr: false });
@@ -133,6 +134,8 @@ export function MessageList({
     conversation?._id && onDeactiveConversation(conversation._id);
   };
 
+  const { pathname, query, as } = getPerformerLinkProps(conversation?.recipientInfo);
+
   return (
     <div
       className={classNames(
@@ -148,7 +151,7 @@ export function MessageList({
               <span
                 className={style.recipient}
                 aria-hidden
-                onClick={() => conversation?.recipientInfo?.isPerformer && Router.push({ pathname: '/[profileId]', query: { profileId: conversation?.recipientInfo?.username || conversation?.recipientInfo?._id } }, `/${conversation?.recipientInfo?.username || conversation?.recipientInfo?._id}`)}
+                onClick={() => conversation?.recipientInfo?.isPerformer && Router.push({ pathname, query }, as)}
               >
                 <Avatar alt="avatar" src={conversation?.recipientInfo?.avatar || '/no-avatar.jpg'} />
                 {' '}
@@ -163,7 +166,7 @@ export function MessageList({
               {renderMessages()}
               {!fetching && !items.length && <p className="text-center" style={{ margin: '30px 0' }}>Let&apos;s talk</p>}
               {(!conversation.isSubscribed && conversation.createdBy !== 'performer') && (
-              <Link href={{ pathname: '/[profileId]', query: { profileId: conversation?.recipientInfo?.username || conversation?.recipientInfo?._id } }} as={`/${conversation?.recipientInfo?.username || conversation?.recipientInfo?._id}`}>
+              <Link href={{ pathname, query }} as={as}>
                 <div className={style['sub-text']}>Please subscribe to this athlete to start the conversation!</div>
               </Link>
               )}

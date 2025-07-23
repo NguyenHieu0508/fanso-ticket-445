@@ -1,7 +1,7 @@
 import { createSagas } from '@lib/redux';
 import { message } from 'antd';
 import { flatten } from 'lodash';
-import Router, { useRouter } from 'next/router';
+import Router from 'next/router';
 import { put } from 'redux-saga/effects';
 import {
   ILogin,
@@ -11,6 +11,7 @@ import {
 import {
   authService, cookieService, performerService, teamService, userService
 } from 'src/services';
+import { getPerformerLinkProps, getTeamLinkProps } from '@lib/common';
 
 import { updateCurrentUser } from '../user/actions';
 import {
@@ -44,18 +45,15 @@ const authSagas = [
         yield put(loginSuccess());
         const team = teamId && (yield teamService.findOne(teamId)).data as ITeam;
         cookieService.removeCookie('teamId');
+        const { pathname, query, as } = getPerformerLinkProps(userResp?.data);
+        const { pathname: teamPathName, query: teamQuery, as: teamAs } = getTeamLinkProps(team);
 
         if (userResp?.data?.isPerformer) {
           if (team) {
-            const teamPathName = `/team/${team?.slug || team._id}`;
-            const teamQuery = `/team/${team?.slug || team._id}`;
-            // if (skipStripe) {
-            //   return Router.push(`/team/skip-stripe?id=${team._id}`);
-            // }
             return Router.push({
-              pathname: teamPathName,
-              query: { teamId: team?.slug || team._id }
-            }, teamQuery);
+              pathname: `${teamPathName}/${team?.slug || team._id}`,
+              query: teamQuery
+            }, teamAs);
           }
           // eslint-disable-next-line no-nested-ternary
           !userResp?.data?.verifiedDocument
@@ -63,9 +61,9 @@ const authSagas = [
             : (!userResp.data.email || !userResp.data.username)
               ? Router.push('/athlete/account')
               : Router.push({
-                pathname: '/[profileId]',
-                query: { profileId: userResp.data.username || userResp.data._id }
-              }, `/${userResp.data.username || userResp.data._id}`);
+                pathname,
+                query
+              }, as);
         }
         if (!userResp?.data?.isPerformer) {
           const performer = performerId && (yield performerService.findOne(performerId)).data as IPerformer;
@@ -77,20 +75,15 @@ const authSagas = [
           } else {
             if (performer) {
               return Router.push({
-                pathname: '/[profileId]',
-                query: { profileId: performer.username || performer._id }
-              }, `/${performer.username || performer._id}`);
+                pathname,
+                query
+              }, as);
             }
             if (team) {
-              const teamPathName = `/team/${team?.slug || team._id}`;
-              const teamQuery = `/team/${team?.slug || team._id}`;
-              // if (skipStripe) {
-              //   return Router.push(`/team/skip-stripe?id=${team._id}`);
-              // }
               return Router.push({
-                pathname: teamPathName,
-                query: { teamId: team?.slug || team._id }
-              }, teamQuery);
+                pathname: `${teamPathName}/${team?.slug || team._id}`,
+                query: teamQuery
+              }, teamAs);
             }
             (!performer && !team) && Router.push((!userResp.data.email || !userResp.data.username) ? '/booster/account' : '/home');
           }
@@ -113,11 +106,13 @@ const authSagas = [
         const userResp = yield userService.me();
         yield put(updateCurrentUser(userResp.data));
         yield put(loginSuccess());
+        const { pathname, query, as } = getPerformerLinkProps(userResp?.data);
+
         if (!userResp?.data?.isPerformer) {
           Router.push((!userResp.data.email || !userResp.data.username) ? '/booster/account' : '/home');
         }
         if (userResp?.data?.isPerformer) {
-          (!userResp.data.email || !userResp.data.username) ? Router.push('/athlete/account') : Router.push({ pathname: '/[profileId]', query: { profileId: userResp.data.username || userResp.data._id } }, `/${userResp.data.username || userResp.data._id}`);
+          (!userResp.data.email || !userResp.data.username) ? Router.push('/athlete/account') : Router.push({ pathname, query }, as);
         }
       } catch (e) {
         const error = yield Promise.resolve(e);

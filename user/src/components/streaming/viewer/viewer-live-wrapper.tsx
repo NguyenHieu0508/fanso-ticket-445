@@ -21,6 +21,7 @@ import {
 } from '@ant-design/icons';
 import classNames from 'classnames';
 import { IConversation } from '@interfaces/message';
+import { getPerformerLinkProps } from '@lib/common';
 import { STREAM_EVENT } from '../constants';
 import style from '../streaming.module.scss';
 import { MuteButton } from './mute-button';
@@ -67,6 +68,7 @@ function ViewerLiveWrapper({
   const viewerStatRef = useRef(null);
   const subscriberRef = useRef(null);
   const [total, setTotal] = useState(0);
+  const { pathname, query, as } = getPerformerLinkProps(performer);
 
   const onChangeMembers = ({ total: _total, conversationId: cId }) => {
     if (conversation._id === cId) {
@@ -97,9 +99,9 @@ function ViewerLiveWrapper({
     }
     message.info('Streaming session has ended!');
     router.push({
-      pathname: '/[profileId]',
-      query: { profileId: performer.username }
-    }, `/${performer.username}`);
+      pathname,
+      query
+    }, as);
   };
 
   const leaveChat = () => {

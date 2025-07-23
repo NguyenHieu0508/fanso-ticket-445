@@ -6,6 +6,7 @@ import {
 import Link from 'next/link';
 import { isMobile } from 'react-device-detect';
 import { ITransaction } from 'src/interfaces';
+import { getPerformerLinkProps } from '@lib/common';
 
 interface IProps {
   dataSource: ITransaction[];
@@ -28,23 +29,21 @@ function PaymentTableList({
       dataIndex: '_id',
       key: 'id',
       render(data, record) {
+        const { pathname, query: queryUrl, as: asUrl } = getPerformerLinkProps(record?.performerInfo);
+
         let url = '/auth/login';
         let as = '/';
         let query = {};
         switch (record.target) {
           case 'performer':
-            url = '/[profileId]';
-            as = `/${record?.performerInfo?.username || record?.performerInfo?._id}`;
-            query = {
-              profileId: record?.performerInfo?.username || record?.performerInfo?._id
-            };
+            url = pathname;
+            as = asUrl;
+            query = queryUrl;
             break;
           case 'stream':
-            url = '/[profileId]';
-            as = `/${record?.performerInfo?.username || record?.performerInfo?._id}`;
-            query = {
-              profileId: record?.performerInfo?.username || record?.performerInfo?._id
-            };
+            url = pathname;
+            as = asUrl;
+            query = queryUrl;
             break;
           case 'message':
             url = '/messages';

@@ -9,6 +9,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { ITeam } from '@interfaces/team';
 import { cookieService } from '@services/cookies.service';
 import Link from 'next/link';
+import { getPerformerLinkProps, getTeamLinkProps } from '@lib/common';
 import styles from './support-box.module.scss';
 
 interface IProps {
@@ -20,6 +21,7 @@ function SupportBox({ team, isShowTeamName }: IProps) {
   const currentUser = useSelector((state: any) => state.user.current) as IUser;
   const dispatch = useDispatch();
   const router = useRouter();
+  const { pathname, query, as } = getTeamLinkProps(team);
 
   const handleSubscribe = async (subscriptionType) => {
     if (!currentUser._id) {
@@ -73,7 +75,7 @@ function SupportBox({ team, isShowTeamName }: IProps) {
             <h2>
               Support
               {' '}
-              <Link href={{ pathname: `/team/${team.slug}`, query: { previous: router.asPath } }}>{team.name}</Link>
+              <Link href={{ pathname: `${pathname}/${team.slug}`, query }}>{team.name}</Link>
             </h2>
           ) : <h2>Support the team</h2>}
         </div>

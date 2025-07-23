@@ -8,6 +8,7 @@ import getConfig from 'next/config';
 import { IError } from '@interfaces/setting';
 import { ITeam } from '@interfaces/team';
 import { useState, useEffect } from 'react';
+import { getPerformerLinkProps, getTeamLinkProps } from '@lib/common';
 
 const { publicRuntimeConfig } = getConfig();
 
@@ -20,6 +21,8 @@ type IProps = {
 function SkipStripePage({ team, previousRoute, error }: IProps) {
   const router = useRouter();
   const [err, setErr] = useState(error);
+
+  const { as } = getTeamLinkProps(team);
 
   useEffect(() => {
     if (router.query.msg) {
@@ -46,7 +49,7 @@ function SkipStripePage({ team, previousRoute, error }: IProps) {
   }
 
   const handleContinue = () => {
-    Router.push(`/team/manager/${team.slug}?tab=roster`);
+    Router.push(`${as}/manager/${team.slug}?tab=roster`);
   };
 
   return (

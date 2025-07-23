@@ -8,6 +8,8 @@ import { formatDate } from '@lib/date';
 import Link from 'next/link';
 import { DropdownAction } from '@components/common/dropdown-action';
 import { ITeam } from '@interfaces/team';
+import { getPerformerLinkProps, getTeamLinkProps } from '@lib/common';
+import { title } from 'process';
 
 interface IProps {
   dataSource: any;
@@ -22,32 +24,38 @@ export function TableListTeam(props: IProps) {
     {
       title: 'Logo',
       dataIndex: 'logo',
-      render: (logo: any, record: ITeam) => (
-        <Link
-          href={{
-            pathname: '/team/manager/[id]',
-            query: { id: record.slug }
-          }}
-          as={`/team/manager/${record.slug}`}
-        >
-          <Avatar src={logo?.url || '/no-avatar.jpg'} />
-        </Link>
-      )
+      render: (logo: any, record: ITeam) => {
+        const { pathname, query, as } = getTeamLinkProps(record);
+        return (
+          <Link
+            href={{
+              pathname: `${pathname}/manager/[id]`,
+              query
+            }}
+            as={`${as}/manager/${record.slug}`}
+          >
+            <Avatar src={logo?.url || '/no-avatar.jpg'} />
+          </Link>
+        );
+      }
     },
     {
       title: 'Name',
       dataIndex: 'name',
-      render: (name: string, record: ITeam) => (
-        <Link
-          href={{
-            pathname: '/team/manager/[id]',
-            query: { id: record.slug }
-          }}
-          as={`/team/manager/${record.slug}`}
-        >
-          {name}
-        </Link>
-      )
+      render: (name: string, record: ITeam) => {
+        const { pathname, query, as } = getTeamLinkProps(record);
+        return (
+          <Link
+            href={{
+              pathname: `${pathname}/manager/[id]`,
+              query
+            }}
+            as={`${as}/manager/${record.slug}`}
+          >
+            {name}
+          </Link>
+        );
+      }
     },
     {
       title: 'Num of Staff',
@@ -92,29 +100,33 @@ export function TableListTeam(props: IProps) {
     {
       title: 'Action',
       dataIndex: '_id',
-      render: (id: string) => (
-        <DropdownAction
-          menuOptions={[
-            {
-              key: 'update',
-              name: 'Update',
-              children: (
-                <Link
-                  href={{
-                    pathname: '/team/manager/[id]',
-                    query: { id }
-                  }}
-                  as={`/team/manager/${id}`}
-                >
-                  <EditOutlined />
-                  {' '}
-                  Update
-                </Link>
-              )
-            }
-          ]}
-        />
-      )
+      render: (id: string, record: ITeam) => {
+        const { pathname, query, as } = getTeamLinkProps(record);
+
+        return (
+          <DropdownAction
+            menuOptions={[
+              {
+                key: 'update',
+                name: 'Update',
+                children: (
+                  <Link
+                    href={{
+                      pathname: `${pathname}/manager/[id]`,
+                      query
+                    }}
+                    as={`${as}/manager/${id}`}
+                  >
+                    <EditOutlined />
+                    {' '}
+                    Update
+                  </Link>
+                )
+              }
+            ]}
+          />
+        );
+      }
     }
   ];
   const {

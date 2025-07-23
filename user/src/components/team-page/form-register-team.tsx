@@ -34,6 +34,7 @@ import { cookieService } from '@services/cookies.service';
 import 'react-phone-number-input/style.css';
 import { useRouter } from 'next/router';
 import { moveManyToEnd } from '@lib/string';
+import { getTeamLinkProps } from '@lib/common';
 import style from './form-team.module.scss';
 
 const { Option } = Select;
@@ -360,10 +361,9 @@ function FormRegisterTeam({
         invitationCode: teamInvitation?.code
       }) as ITeam;
       if (team) {
-        // if (skipStripe && currentUser._id) {
-        //   return router.push(`/team/skip-stripe?id=${team._id}`);
-        // }
-        currentUser._id ? router.push(`/team/${team?.slug || team?._id}`) : cookieService.setCookie('teamId', team._id, 1);
+        const { pathname, query, as } = getTeamLinkProps(team);
+
+        currentUser._id ? router.push(`${as}/${team?.slug || team?._id}`) : cookieService.setCookie('teamId', team._id, 1);
         message.success('Team created successfully');
       }
     } catch (e) {

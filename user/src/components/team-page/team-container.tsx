@@ -278,26 +278,6 @@ function TeamContainer({ team, previousRoute }: IProps) {
                   </a>
                 </Descriptions.Item>
               )}
-              {/* {!team.isStripeConnected && currentUser?._id?.toString() === team?.creatorId?.toString() && (
-              <Alert
-                type="warning"
-                message={(
-                  <div className={style.stripeDialog}>
-                    <div className={style.content}>
-                      <h2>
-                        Connect Stripe to
-                        {' '}
-                        {team.name || 'Team'}
-                      </h2>
-                      If the team has a business account (and proper legal documents), you can link that team account.
-                      <br />
-                      Otherwise, you can link a personal account. Even if you&apos;ve linked it to your personal booster page, you&apos;ll have to re-enter the bank account info here.
-                    </div>
-                    <Button type="primary" onClick={() => { Router.push(`/team/manager/${team._id}`); }}> Connect Stripe</Button>
-                  </div>
-          )}
-              />
-              )} */}
               {currentUser?._id?.toString() === team?.creatorId?.toString() && <TeamCompletionBox team={team} />}
               {(!team.isTeamSubscribed && team.isStripeConnected) && (
                 <div className={style.rightSection}>

@@ -65,7 +65,7 @@ export default function ModerationAction({ feed, isGrid }: P) {
     })}
     >
       <div className={style['moderation-auto-info']}>
-        {moderation.moderatorType === 'auto-moderator'
+        {moderation?.moderatorType === 'auto-moderator'
           && (
             <>
               {moderation.status !== 'pending' && (
@@ -80,7 +80,7 @@ export default function ModerationAction({ feed, isGrid }: P) {
                   </div>
                 </>
               )}
-              {moderation.status === 'rejected' && moderation.moderatorType === 'auto-moderator' && (
+              {moderation.status === 'rejected' && moderation?.moderatorType === 'auto-moderator' && (
                 <>
                   <div>
                     Rejection reason:
@@ -129,7 +129,7 @@ export default function ModerationAction({ feed, isGrid }: P) {
                   {moment(moderation.updatedAt).format('MMM D, YYYY h:mma')}
                 </div>
               )}
-              {moderation.moderatorType === 'auto-moderator' && moderation.status !== 'pending' && <div>Manual override:</div>}
+              {moderation?.moderatorType === 'auto-moderator' && moderation.status !== 'pending' && <div>Manual override:</div>}
               <div className={style.actions}>
                 <Button
                   danger

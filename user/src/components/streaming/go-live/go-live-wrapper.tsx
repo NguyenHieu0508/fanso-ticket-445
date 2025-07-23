@@ -19,6 +19,7 @@ import { useRouter } from 'next/router';
 import { LiveIcon, WalletIcon } from 'src/icons';
 import { IStream } from '@interfaces/stream';
 import classNames from 'classnames';
+import { getPerformerLinkProps } from '@lib/common';
 import StartBtn from './start-btn';
 import EditStream from './edit-stream';
 import CallTime from '../call-time';
@@ -56,6 +57,7 @@ function GoLiveWrapper() {
   const dispatch = useDispatch();
   const router = useRouter();
   const conversation = useRef(null);
+  const { pathname, query, as } = getPerformerLinkProps(user);
 
   const updateStreamDuration = async () => {
     setDurationStreamTimeOut.current && clearTimeout(setDurationStreamTimeOut.current);
@@ -87,11 +89,9 @@ function GoLiveWrapper() {
     leavePublicRoom();
     message.success('Stream session has ended! Redirecting...');
     router.push({
-      pathname: '/[profileId]',
-      query: {
-        profileId: user.username || user._id
-      }
-    }, `/${user.username || user._id}`);
+      pathname,
+      query
+    }, as);
   };
 
   const onStreamStatusChange = (started: boolean) => {

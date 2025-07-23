@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useSelector } from 'react-redux';
 import Router from 'next/router';
 import { performerService } from '@services/performer.service';
+import { getPerformerLinkProps } from '@lib/common';
 import style from './live-button.module.scss';
 
 interface P {
@@ -25,15 +26,17 @@ function LiveButton({ performer }: P) {
       setOnline(resp.isOnline);
       timeout.current = setTimeout(() => fetchPerformer(), 15000);
     } catch (e) {
+      const { pathname, query, as } = getPerformerLinkProps(performer);
+
       const err = await e;
       Router.replace({
-        pathname: '/[profileId]',
+        pathname,
         query: {
-          profileId: performer.username,
+          ...query,
           message: err?.message || 'Not Found',
           statusCode: err?.statusCode || 404
         }
-      }, `/${performer.username}?message=${err?.message || 'Not Found'}&statusCode=${err?.statusCode || 404}`);
+      }, `/${as}?message=${err?.message || 'Not Found'}&statusCode=${err?.statusCode || 404}`);
     }
   };
 

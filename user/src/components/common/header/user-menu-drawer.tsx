@@ -30,6 +30,7 @@ import classNames from 'classnames';
 import { ISettings } from '@interfaces/setting';
 import dynamic from 'next/dynamic';
 import useSettings from 'src/hooks/use-settings';
+import { getPerformerLinkProps, getTeamLinkProps } from '@lib/common';
 import style from './user-menu-drawer.module.scss';
 
 const DarkmodeSwitch = dynamic(() => import('@components/common/base/darkmode-switch'), { ssr: false });
@@ -65,6 +66,7 @@ function UserMenuDrawer({
   const router = useRouter();
   const { id: teamSlug } = router.query;
   const { getSocket } = useContext(SocketContext);
+  const { pathname, query, as } = getPerformerLinkProps(currentUser);
 
   const beforeLogout = () => {
     const token = authService.getToken();
@@ -162,38 +164,41 @@ function UserMenuDrawer({
       {currentUser.isPerformer && (
         <div className={style['profile-menu-item']}>
           {currentUser.teams.length > 0 && (
-            currentUser.teams.map((t) => (
-              <Collapse key={t._id} defaultActiveKey={teamSlug} style={{ marginBottom: '5px' }}>
-                <Collapse.Panel header={t.name} key={t.slug}>
-                  <Link
-                    href={{
-                      pathname: '/team/[id]',
-                      query: { id: t.slug }
-                    }}
-                    as={`/team/${t.slug}`}
-                  >
-                    <div className={classNames(style['menu-item'], {
-                      [style.active]: router.asPath === `/team/${t.slug}`
-                    })}
+            currentUser.teams.map((t) => {
+              const { pathname: teamPathname, query: teamQuery, as: teamAs } = getTeamLinkProps(t);
+
+              return (
+                <Collapse key={t._id} defaultActiveKey={teamSlug} style={{ marginBottom: '5px' }}>
+                  <Collapse.Panel header={t.name} key={t.slug}>
+                    <Link
+                      href={{
+                        pathname: `${teamPathname}/[id]`,
+                        query: teamQuery
+                      }}
+                      as={`${teamAs}/${t.slug}`}
                     >
-                      <HomeIcon />
-                      {' '}
-                      {t.name}
-                      {' '}
-                      Home
-                    </div>
-                  </Link>
-                  {t.creatorId === currentUser._id && (
+                      <div className={classNames(style['menu-item'], {
+                        [style.active]: router.asPath === `${teamAs}/${t.slug}`
+                      })}
+                      >
+                        <HomeIcon />
+                        {' '}
+                        {t.name}
+                        {' '}
+                        Home
+                      </div>
+                    </Link>
+                    {t.creatorId === currentUser._id && (
                     <>
                       <Link
                         href={{
-                          pathname: '/team/manager/[id]?tab=update',
-                          query: { id: t.slug }
+                          pathname: `${teamPathname}/manager/[teamId]?tab=update`,
+                          query: { ...teamQuery, tab: 'update' }
                         }}
-                        as={`/team/manager/${t.slug}?tab=update`}
+                        as={`${teamAs}/manager/${t.slug}?tab=update`}
                       >
                         <div className={classNames(style['menu-item'], {
-                          [style.active]: router.asPath === `/team/manager/${t.slug}?tab=update`
+                          [style.active]: router.asPath === `${teamAs}/manager/${t.slug}?tab=update`
                         })}
                         >
                           <TeamOutlined />
@@ -205,13 +210,14 @@ function UserMenuDrawer({
                       </Link>
                       <Link
                         href={{
-                          pathname: '/team/manager/[id]?tab=stripe',
-                          query: { id: t.slug }
+                          pathname: `${teamPathname}/manager/[teamId]?tab=stripe`,
+                          query: { ...teamQuery, tab: 'stripe' }
+
                         }}
-                        as={`/team/manager/${t.slug}?tab=stripe`}
+                        as={`${teamAs}/manager/${t.slug}?tab=stripe`}
                       >
                         <div className={classNames(style['menu-item'], {
-                          [style.active]: router.asPath === `/team/manager/${t.slug}?tab=stripe`
+                          [style.active]: router.asPath === `${teamAs}/manager/${t.slug}?tab=stripe`
                         })}
                         >
                           <BankOutlined />
@@ -223,13 +229,14 @@ function UserMenuDrawer({
                       </Link>
                       <Link
                         href={{
-                          pathname: '/team/manager/[id]?tab=roster',
-                          query: { id: t.slug }
+                          pathname: `${teamPathname}/manager/[teamId]?tab=roster`,
+                          query: { ...teamQuery, tab: 'roster' }
+
                         }}
-                        as={`/team/manager/${t.slug}?tab=roster`}
+                        as={`${teamAs}/manager/${t.slug}?tab=roster`}
                       >
                         <div className={classNames(style['menu-item'], {
-                          [style.active]: router.asPath === `/team/manager/${t.slug}?tab=roster`
+                          [style.active]: router.asPath === `${teamAs}/manager/${t.slug}?tab=roster`
                         })}
                         >
                           <UsergroupAddOutlined />
@@ -240,27 +247,29 @@ function UserMenuDrawer({
                         </div>
                       </Link>
                     </>
-                  )}
-                  {t.owners.includes(currentUser._id) && (
+                    )}
+                    {t.owners.includes(currentUser._id) && (
                     <Link
                       href={{
-                        pathname: '/team/moderation/[id]',
-                        query: { id: t.slug }
+                        pathname: `${teamPathname}/moderation/[teamId]`,
+                        query: teamQuery
                       }}
-                      as={`/team/moderation/${t.slug}`}
+                      as={`${teamAs}/moderation/${t.slug}`}
                     >
                       <div className={classNames(style['menu-item'], {
-                        [style.active]: router.asPath === `/team/moderation/${t.slug}`
+                        [style.active]: router.asPath === `${teamAs}/moderation/${t.slug}`
                       })}
                       >
                         <SafetyOutlined />
                         Content Moderation
                       </div>
                     </Link>
-                  )}
-                </Collapse.Panel>
-              </Collapse>
-            ))
+                    )}
+                  </Collapse.Panel>
+                </Collapse>
+
+              );
+            })
           )}
           {streamSettings.agoraEnable && streamSettings.agoraAppId && (
             <>
@@ -288,7 +297,10 @@ function UserMenuDrawer({
               <Divider />
             </>
           )}
-          <Link href={{ pathname: '/[profileId]', query: { profileId: currentUser.username || currentUser._id } }} as={`/${currentUser.username || currentUser._id}`}>
+          <Link
+            href={{ pathname, query }}
+            as={as}
+          >
             <div className={classNames(style['menu-item'], {
               [style.active]: router.asPath === `/${currentUser.username || currentUser._id}`
             })}

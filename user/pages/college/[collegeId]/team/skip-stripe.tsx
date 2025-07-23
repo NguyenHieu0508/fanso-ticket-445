@@ -1,17 +1,15 @@
+import { Button, Result, message } from 'antd';
 import SeoMetaHead from '@components/common/seo-meta-head';
-import { Result, message } from 'antd';
-import { useRouter } from 'next/router';
+import Router, { useRouter } from 'next/router';
 import nextCookie from 'next-cookies';
-import { useEffect, useState } from 'react';
-import { NextPageContext } from 'next/types';
-import { IError } from '@interfaces/setting';
-import getConfig from 'next/config';
-import { ITeam } from '@interfaces/team';
+import { NextPageContext } from 'next';
 import { teamService } from '@services/team.service';
-import ManageTeamTabs from '@components/performer/tabs/manageTeamTabs';
-import { useSelector } from 'react-redux';
-import { cookieService } from '@services/cookies.service';
-import style from './member.module.scss';
+import getConfig from 'next/config';
+import { IError } from '@interfaces/setting';
+import { ITeam } from '@interfaces/team';
+import { useState, useEffect } from 'react';
+
+import { getTeamLinkProps } from '@lib/common';
 
 const { publicRuntimeConfig } = getConfig();
 
@@ -21,16 +19,17 @@ type IProps = {
   error: IError;
 };
 
-function Team({
-  team, previousRoute, error
-}: IProps) {
+function SkipStripePage({ team, previousRoute, error }: IProps) {
   const router = useRouter();
   const [err, setErr] = useState(error);
-  const currentUser = useSelector((state: any) => state.user.current);
+  const { as } = getTeamLinkProps(team);
 
   useEffect(() => {
     if (router.query.msg) {
       message.info(router.query.msg);
+    }
+    if (router.query.status === 'success-join') {
+      message.success("Welcome to the team! 🎉 We're excited to have you on board");
     }
     if (error || (router.query.message && router.query.statusCode)) {
       setErr({
@@ -38,21 +37,7 @@ function Team({
         message: (error?.message || router.query.message) as string
       });
     }
-    if (currentUser && currentUser?._id?.toString() !== team?.creatorId?.toString()) {
-      message.error('You not have permission to manage this team.', 10);
-      setErr({
-        statusCode: parseInt(`${'403'}`, 10),
-        message: 'Unauthorized'
-      });
-    }
   }, [router.query, error]);
-
-  useEffect(() => {
-    const previousStep = cookieService.getCookie('createTeamStep');
-    if (previousStep === 'create') {
-      cookieService.setCookie('createTeamStep', 'connectStripe', 5);
-    }
-  }, []);
 
   if (err) {
     return (
@@ -63,26 +48,23 @@ function Team({
     );
   }
 
+  const handleContinue = () => {
+    Router.push(`${as}/manager/${team.slug}?tab=roster`);
+  };
+
   return (
     <>
-      <SeoMetaHead
-        canonicalUrl={`${publicRuntimeConfig.SITE_URL}${router.asPath}`}
-        item={team}
-        imageUrl={team?.logo?.url}
-      />
+      <SeoMetaHead pageTitle="Skip Stripe" />
       <div className="main-container">
-        {/* <PageHeading title="Manager Team" /> */}
-        <h1 className={style['page-heading']}><span>Manager Team</span></h1>
-        <div className={style['manager-team']}>
-          <ManageTeamTabs team={team} />
+        <div className="text-center">
+          <Button type="primary" size="large" onClick={handleContinue}>
+            Stripe Signup would go here
+          </Button>
         </div>
       </div>
     </>
   );
 }
-
-Team.authenticate = true;
-Team.noredirect = true;
 
 export const getServerSideProps = async (ctx: NextPageContext) => {
   try {
@@ -108,4 +90,7 @@ export const getServerSideProps = async (ctx: NextPageContext) => {
   }
 };
 
-export default Team;
+SkipStripePage.authenticate = true;
+SkipStripePage.onlyPerformer = true;
+
+export default SkipStripePage;

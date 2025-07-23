@@ -24,6 +24,7 @@ import style from 'antd/es/affix/style';
 import dynamic from 'next/dynamic';
 import { cookieService } from '@services/cookies.service';
 import { actionTrackingService } from '@services/action-tracking.service';
+import { getPerformerLinkProps, getTeamLinkProps } from '@lib/common';
 
 const StripeCardForm = dynamic(() => import('@components/payment/stripe-card-form'), { ssr: false });
 
@@ -49,6 +50,7 @@ function ConfirmSubscriptionTeam() {
   const router = useRouter();
   const dispatch = useDispatch();
   const previousUrl = router.query?.previous as string;
+  const { pathname, query, as } = getTeamLinkProps(team);
 
   const handleAddCard = async (payload: any) => {
     if (cards.length >= 10) {
@@ -106,7 +108,7 @@ function ConfirmSubscriptionTeam() {
         teamId: team._id,
         paymentGateway,
         cardId,
-        successUrl: `/team/${team._id}?status=SUCCESS`
+        successUrl: `${as}/${team._id}?status=SUCCESS`
       });
       await actionTrackingService.create({
         actionObjectId: user._id,

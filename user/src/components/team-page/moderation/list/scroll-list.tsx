@@ -1,6 +1,5 @@
 import { IFeed, ITeam } from '@interfaces/index';
 import { showError } from '@lib/utils';
-import { feedService } from '@services/feed.service';
 import { Alert, Spin } from 'antd';
 import { useEffect, useRef, useState } from 'react';
 import InfiniteScroll from 'react-infinite-scroll-component';
@@ -20,7 +19,7 @@ function ScrollListModerationTeamFeed({
   isGrid
 }: IProps) {
   const router = useRouter();
-  const { id } = router.query;
+  const { teamId } = router.query;
   const [fetching, setFetching] = useState(true);
   const [items, setItems] = useState<IFeed[]>([]);
   const [total, setTotal] = useState(0);
@@ -31,7 +30,7 @@ function ScrollListModerationTeamFeed({
     try {
       setFetching(true);
       const resp = await teamService.getModerationTeamFeeds(
-        id as string,
+        teamId as string,
         {
           limit: 12,
           offset: offset.current * 12,
@@ -56,7 +55,7 @@ function ScrollListModerationTeamFeed({
   useEffect(() => {
     offset.current = 0;
     getItems();
-  }, [JSON.stringify(query), id]);
+  }, [JSON.stringify(query), teamId]);
 
   useEffect(() => {
     // Get the hash from the URL (e.g., #post-3)

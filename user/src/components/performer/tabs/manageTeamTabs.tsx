@@ -4,7 +4,7 @@ import dynamic from 'next/dynamic';
 import Image from 'next/image';
 import { FormTeam } from '@components/team-page/form-team';
 import { teamService } from '@services/team.service';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/router';
 import styles from './tabs.module.scss';
 import ClaimAlias from '../alias/claim-alias';
@@ -18,15 +18,13 @@ interface IProp {
 
 function ManageTeamTabs({ team }: IProp) {
   const router = useRouter();
-  const {
-    tab
-  } = router.query;
-  const [defaultTab] = useState(tab || 'stripe') as any;
+  const [defaultTab, setDefaultTab] = useState('stripe') as any;
   const [submitting, setSubmitting] = useState(false);
+
   const submit = async (data: any) => {
     try {
       setSubmitting(true);
-      const resp = await teamService.updateTeam(
+      await teamService.updateTeam(
         team._id,
         { ...data }
       );
@@ -38,10 +36,18 @@ function ManageTeamTabs({ team }: IProp) {
       setSubmitting(false);
     }
   };
+
+  useEffect(() => {
+    const { tab } = router.query;
+    if (typeof tab === 'string') {
+      setDefaultTab(tab);
+    }
+  }, [router.query.tab]);
   return (
     <div className={styles.account_tabs}>
       <Tabs
-        defaultActiveKey={defaultTab}
+        activeKey={defaultTab}
+        onChange={setDefaultTab}
         size="large"
       >
         <Tabs.TabPane

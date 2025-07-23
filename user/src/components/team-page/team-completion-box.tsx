@@ -4,6 +4,7 @@ import { Button, Spin, Typography } from 'antd';
 import Link from 'next/link';
 import { ITeam } from '@interfaces/team';
 import classNames from 'classnames';
+import { getPerformerLinkProps, getTeamLinkProps } from '@lib/common';
 import styles from './team-container.module.scss';
 
 const { Text } = Typography;
@@ -16,6 +17,7 @@ function TeamCompletionBox({ team }: Props) {
   const [visible, setVisible] = useState(true);
   const [loading, setLoading] = useState(true);
   const [completeTeamSteps, setCompleteTeamSteps] = useState([]);
+  const { pathname, query, as } = getTeamLinkProps(team);
 
   useEffect(() => {
     setLoading(true);
@@ -53,11 +55,11 @@ function TeamCompletionBox({ team }: Props) {
         >
           <Link
             href={{
-              pathname: '/team/manager/[id]?tab=stripe',
-              query: { id: team.slug || team._id }
+              pathname: `${pathname}/manager/[id]?tab=stripe`,
+              query
 
             }}
-            as={`/team/manager/${team.slug || team._id}?tab=stripe`}
+            as={`${as}/manager/${team.slug || team._id}?tab=stripe`}
           >
             Connect
             {' '}
@@ -85,11 +87,11 @@ function TeamCompletionBox({ team }: Props) {
           Add your team&apos;s
           <Link
             href={{
-              pathname: '/team/manager/[id]?tab=roster',
-              query: { id: team.slug || team._id }
+              pathname: `${pathname}/manager/[id]?tab=roster`,
+              query
 
             }}
-            as={`/team/manager/${team.slug || team._id}?tab=roster`}
+            as={`${as}/manager/${team.slug || team._id}?tab=roster`}
           >
             {' '}
             Roster
@@ -115,11 +117,11 @@ function TeamCompletionBox({ team }: Props) {
         >
           <Link
             href={{
-              pathname: '/team/manager/[id]?tab=update',
-              query: { id: team.slug || team._id }
+              pathname: `${pathname}/manager/[id]?tab=update`,
+              query
 
             }}
-            as={`/team/manager/${team.slug || team._id}?tab=update`}
+            as={`${as}/manager/${team.slug || team._id}?tab=update`}
           >
             Customize
           </Link>

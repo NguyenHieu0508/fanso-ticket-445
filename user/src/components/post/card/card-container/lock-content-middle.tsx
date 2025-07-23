@@ -12,12 +12,12 @@ import {
 } from 'antd';
 import Price from '@components/common/price';
 import { videoDuration } from '@lib/duration';
-import Router, { useRouter } from 'next/router';
+import { useRouter } from 'next/router';
 import dynamic from 'next/dynamic';
 import { cookieService } from '@services/cookies.service';
 import { ITeam } from '@interfaces/team';
 import { setSubscription } from '@redux/subscription/actions';
-import { IUser } from '@interfaces/user';
+import { getPerformerLinkProps } from '@lib/common';
 import style from './lock-content-middle.module.scss';
 
 const ConfirmSubscriptionTeam = dynamic(() => import('@components/team-page/confirm-subscription-team'), { ssr: false });
@@ -36,7 +36,7 @@ type Props = {
 function LockContentMiddle({
   feed, team
 }: Props) {
-  const currentUser = useSelector((state:any) => state.user.current) as IUser;
+  const { pathname, query } = getPerformerLinkProps(feed.performer);
   const dispatch = useDispatch();
   const [isHovered, setHover] = useState(false);
   const [showPurchaseModal, setShowPurchaseModal] = useState(false);
@@ -145,10 +145,8 @@ function LockContentMiddle({
             type="primary"
             onClick={() => {
               router.push({
-                pathname: '/[profileId]',
-                query: {
-                  profileId: feed.performer?.username || feed.performer?._id
-                }
+                pathname,
+                query
               });
             }}
           >

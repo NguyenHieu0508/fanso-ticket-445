@@ -1,0 +1,121 @@
+.page-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--colorGrey);
+  margin: 20px 0 10px;
+
+  span {
+    margin-right: 7px;
+    text-transform: capitalize;
+  }
+
+  @media screen and (max-width: 550px) {
+    margin: 10px 0;
+    font-size: 16px;
+  }
+}
+
+.manager-team {
+  margin-bottom: 20px;
+
+  :global .ant-tabs {
+    padding: 0;
+
+    .ant-tabs-tab.ant-tabs-tab-active {
+      border-right: 1px solid;
+      border-left: 1px solid;
+      border-bottom: none !important;
+    }
+
+    .ant-tabs-nav {
+      &:before {
+        border-bottom: none;
+      }
+
+      .ant-tabs-tab {
+        width: 50%;
+        border-bottom: 1px solid var(--colorLightGrey);
+        justify-content: center;
+        margin: 0;
+        padding: 8px;
+        color: var(--colorBlack);
+
+        &.ant-tabs-tab-active {
+          border-left: 1px solid var(--colorLightGrey);
+          border-right: 1px solid var(--colorLightGrey);
+        }
+      }
+    }
+
+    .ant-tabs-ink-bar {
+      bottom: unset !important;
+      top: 0;
+      background-color: var(--colorGray);
+      height: 1px !important;
+    }
+
+    .ant-tabs-nav-wrap {
+      padding: 0 30px;
+
+      &::before {
+        opacity: 1;
+        box-shadow: none;
+        border-bottom: 1px solid var(--colorGray);
+      }
+
+      &::after {
+        opacity: 1;
+        box-shadow: none;
+        border-bottom: 1px solid var(--colorGray);
+      }
+
+      @media screen and (max-width: 550px) {
+        padding: 0;
+
+        &::before {
+          opacity: 0;
+        }
+
+        &::after {
+          opacity: 0;
+        }
+      }
+    }
+
+    .ant-tabs-nav-list {
+      width: 100%;
+    }
+
+    .ant-tabs-content-holder {
+      margin: 0 10px;
+
+      .ant-tabs-tabpane.ant-tabs-tabpane-active {
+        overflow: none;
+        max-height: none;
+      }
+    }
+
+    &.custom {
+      .ant-tabs-nav {
+        .ant-tabs-tab {
+          font-size: 14px;
+        }
+      }
+    }
+
+    .ant-btn {
+      padding: 6px 22px;
+      font-weight: 600;
+    }
+
+    h2 {
+      font-weight: 700;
+      color: var(--colorPrimary);
+    }
+  }
+
+
+}

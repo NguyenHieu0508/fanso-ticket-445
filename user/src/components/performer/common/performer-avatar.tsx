@@ -1,17 +1,17 @@
 import Link from 'next/link';
 import { TickIcon } from 'src/icons';
 import { ImageWithFallback } from '@components/common';
+import { getPerformerLinkProps } from '@lib/common';
 import style from './performer-avatar.module.scss';
 
 function PerformerAvatar({
   performer
 }: any) {
+  const { pathname, query, as } = getPerformerLinkProps(performer);
+
   return (
     <Link
-      href={{
-        pathname: '/[profileId]',
-        query: { profileId: performer?.username || performer?._id }
-      }}
+      href={{ pathname, query }}
     >
       <div className={style['creator-grp']}>
         <ImageWithFallback

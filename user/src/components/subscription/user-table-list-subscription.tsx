@@ -6,6 +6,7 @@ import {
 import Link from 'next/link';
 import { isMobile } from 'react-device-detect';
 import { ISubscription } from 'src/interfaces';
+import { getPerformerLinkProps, getTeamLinkProps } from '@lib/common';
 
 interface IProps {
   dataSource: ISubscription[];
@@ -32,13 +33,15 @@ export function UserTableListSubscription({
       dataIndex: 'performerInfo',
       render(data, records: ISubscription) {
         if (records.subscriptionType.includes('team')) {
+          const { pathname, query, as } = getTeamLinkProps(records?.teamInfo);
+
           return (
             <Link
               href={{
-                pathname: '/team/[slug]',
-                query: { slug: records?.teamInfo?.slug || records?.teamInfo?._id }
+                pathname: `${pathname}/[slug]`,
+                query
               }}
-              as={`/team/${records?.teamInfo?.slug || records?.teamInfo?._id}`}
+              as={`${as}/${records?.teamInfo?.slug || records?.teamInfo?._id}`}
             >
               <Avatar src={records?.teamInfo?.logo || '/no-avatar.jpg'} />
               {' '}
