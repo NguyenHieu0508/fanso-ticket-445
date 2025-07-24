@@ -6,6 +6,7 @@ import { useEffect } from 'react';
 import { authService } from '@services/auth.service';
 import { userService } from '@services/user.service';
 import Router from 'next/router';
+import { getPerformerLinkProps, getTeamLinkProps } from '@lib/common';
 import style from './login.module.scss';
 
 const SocialLoginGroup = dynamic(() => import('@components/auth/social-login-group'));
@@ -29,6 +30,7 @@ function Login({
 }: Props) {
   const handleLoggedInRedirect = async () => {
     const token = authService.getToken();
+
     if (!token) return;
     try {
       const user = await userService.me({
@@ -36,7 +38,9 @@ function Login({
       });
 
       if (user.data.isPerformer) {
-        Router.push(`/${user.data.username}`);
+        const { as } = getPerformerLinkProps(user.data);
+
+        Router.push(`${as}`);
         return;
       }
       Router.push('/home');
