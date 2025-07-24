@@ -925,7 +925,16 @@ export class StripeService {
         const clientSecret = verificationSession.client_secret;
         return clientSecret;
       }
-      throw new HttpException('Please connect to Stripe with your account', 404);
+
+      const verificationSession = await stripe.identity.verificationSessions.create({
+        type: 'document',
+        client_reference_id: user._id.toString(),
+        metadata: {
+          user_id: user._id.toString()
+        }
+      });
+      const clientSecret = verificationSession.client_secret;
+      return clientSecret;
     } catch (e) {
       throw new HttpException(e?.raw?.message || e?.response || 'Get verification session error, please try again later', 400);
     }

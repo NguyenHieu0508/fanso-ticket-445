@@ -15,6 +15,7 @@ import { getConfig, QueueEventService } from 'src/kernel';
 import { PerformerDto } from 'src/modules/performer/dtos';
 import { MessageService } from 'src/modules/message/services';
 import { UserDto } from 'src/modules/user/dtos';
+import { getPerformerLinkProps } from 'src/kernel/helpers/link.helper';
 import {
   BOOSTER_GROUP_ACTION, BOOSTER_GROUP_EVENT, INVITE_BOOSTER_TO_JOIN_BOOSTER_GROUP_CHANNEL, INVITE_NEW_BOOSTER_TO_JOIN_BOOSTER_GROUP_CHANNEL
 } from '../constants';
@@ -199,8 +200,9 @@ export class BoosterGroupService {
     });
 
     if (!referral) throw new Error('Failed to create referral record');
+    const { as } = getPerformerLinkProps(performer);
 
-    const profileLink = `${process.env.USER_URL}/${performer.username}`;
+    const profileLink = `${process.env.USER_URL}${as}`;
     const inviteLink = new URL(`booster-group/join-email/success?invite=${referral.code}`, getConfig('app').baseUrl).href;
     const twilioEnabled = SettingService.getValueByKey(SETTING_KEYS.TWILIO_SMS_ENABLED);
     if (twilioEnabled && user?.phone) {
@@ -240,8 +242,9 @@ export class BoosterGroupService {
     });
 
     if (!referral) throw new Error('Failed to create referral record');
+    const { as } = getPerformerLinkProps(performer);
 
-    const profileLink = `${process.env.USER_URL}/${performer.username}`;
+    const profileLink = `${process.env.USER_URL}${as}`;
     const inviteLink = `${process.env.DOMAIN}/auth/booster-register?invite=${referral.code}`;
     const twilioEnabled = SettingService.getValueByKey(SETTING_KEYS.TWILIO_SMS_ENABLED);
     if (twilioEnabled && user?.phone) {
@@ -326,7 +329,10 @@ export class BoosterGroupService {
       { sourceId: performer._id },
       { $addToSet: { boosterIds: user._id }, $pull: { pendingBoosterIds: user._id } }
     );
-    const responseUrl = `${process.env.USER_URL}/${performer.username}?status=join-booster-group-success`;
+
+    const { as } = getPerformerLinkProps(performer);
+
+    const responseUrl = `${process.env.USER_URL}${as}?status=join-booster-group-success`;
     return responseUrl;
   }
 

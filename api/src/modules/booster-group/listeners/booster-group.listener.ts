@@ -10,6 +10,7 @@ import { Model } from 'mongoose';
 import { ReferralModel } from 'src/modules/performer/models';
 import { REFERRAL_PROVIDER } from 'src/modules/performer/providers';
 import { randomString } from 'src/kernel/helpers/string.helper';
+import { getPerformerLinkProps } from 'src/kernel/helpers/link.helper';
 import {
   BOOSTER_GROUP_ACTION, BOOSTER_GROUP_EVENT, INVITE_BOOSTER_TO_JOIN_BOOSTER_GROUP_CHANNEL, INVITE_NEW_BOOSTER_TO_JOIN_BOOSTER_GROUP_CHANNEL
 } from '../constants';
@@ -100,7 +101,8 @@ export class BoosterGroupListener {
       { source: 'user', sourceId: recipientId }
     );
     if (conversation) {
-      const profileLink = `${process.env.USER_URL}/${performer.username}`;
+      const { as } = getPerformerLinkProps(performer);
+      const profileLink = `${process.env.USER_URL}${as}`;
       this.messageService.createPrivateMessage(
         conversation._id,
         {
