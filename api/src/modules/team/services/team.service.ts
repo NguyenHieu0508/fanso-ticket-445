@@ -757,6 +757,15 @@ export class TeamService {
       const managerId = toObjectId(csv.custom_fields.user_id);
       const performerExisted = await this.performerService.findOne({ email: rowData.email });
       if (performerExisted && !performerExisted.isVirtualPerformer) {
+        if (!performerExisted.parent1Email) {
+          performerExisted.parent1Email = rowData.parent1Email.toLowerCase();
+          if (rowData.parent1Email) performerExisted.updatedAt = new Date();
+        }
+        if (!performerExisted.parent2Email) {
+          performerExisted.parent2Email = rowData.parent2Email.toLowerCase();
+          if (rowData.parent2Email) performerExisted.updatedAt = new Date();
+        }
+        await performerExisted.save();
         // performer already exists
         await this.TeamModel.updateOne(
           { _id: teamId },
