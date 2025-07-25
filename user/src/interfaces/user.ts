@@ -22,6 +22,6 @@ export interface IUser {
   bankingInformation: any;
   education: any;
   schoolName: string;
-  otherSchool: any;
+  educationType: string;
   otherSchoolName: string;
 }

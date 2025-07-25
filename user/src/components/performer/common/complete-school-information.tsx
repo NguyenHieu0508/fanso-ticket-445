@@ -43,7 +43,7 @@ const otherCollege = [{
 
 export default function CompleteSchoolInformation() {
   const currentUser: IUser = useSelector((state: any) => state.user.current);
-  const [isOpen, setIsOpen] = useState((currentUser.isPerformer && (!currentUser.education && !currentUser.schoolName && !currentUser.otherSchool)) || false);
+  const [isOpen, setIsOpen] = useState((currentUser.isPerformer && !currentUser.schoolName && currentUser.educationType !== 'Other') || false);
   const [educationType, setEducationType] = useState('College');
   const [educationTabValue, setEducationTabValue] = useState('College');
   const [educationTabName, setEducationTabName] = useState('College');
