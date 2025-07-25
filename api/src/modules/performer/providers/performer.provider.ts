@@ -7,7 +7,8 @@ import {
   SchoolSchema,
   SportSchema,
   ReferralSchema,
-  OtherSchoolSchema
+  OtherSchoolSchema,
+  SchoolDistrictSchema
 } from '../schemas';
 import { PaymentGatewaySettingSchema } from '../schemas/payment-gateway-setting.schema';
 
@@ -19,6 +20,7 @@ export const SPORT_PROVIDER = 'SPORT_PROVIDER';
 export const SCHOOL_PROVIDER = 'SCHOOL_PROVIDER';
 export const REFERRAL_PROVIDER = 'REFERRAL_PROVIDER';
 export const OTHER_SCHOOL_PROVIDER = 'OTHER_SCHOOL_PROVIDER';
+export const SCHOOL_DISTRICT_PROVIDER = 'SCHOOL_DISTRICT_PROVIDER';
 
 export const performerProviders = [
   {
@@ -62,6 +64,11 @@ export const performerProviders = [
   {
     provide: OTHER_SCHOOL_PROVIDER,
     useFactory: (connection: Connection) => connection.model('OtherSchool', OtherSchoolSchema),
+    inject: [MONGO_DB_PROVIDER]
+  },
+  {
+    provide: SCHOOL_DISTRICT_PROVIDER,
+    useFactory: (connection: Connection) => connection.model('SchoolDistrict', SchoolDistrictSchema),
     inject: [MONGO_DB_PROVIDER]
   }
 ];
