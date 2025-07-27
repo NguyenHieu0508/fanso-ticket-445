@@ -108,6 +108,7 @@ function FormRegisterTeam({
   } else if (tab === 'oth') {
     preFillSchool = 'Other';
   }
+  const currentUser = useSelector((state: any) => state.user.current) as IUser;
   const [loading, setLoading] = useState(false);
   const [registerSubmitting, setRegisterSubmitting] = useState(false);
   const [teamFormRef] = Form.useForm();
@@ -140,6 +141,12 @@ function FormRegisterTeam({
   const [isEnterTeamInfo, setIsEnterTeamInfo] = useState(false);
 
   useEffect(() => {
+    if (currentUser._id && !currentUser?.isPerformer) {
+      router.push('/home');
+    }
+  }, [currentUser._id]);
+
+  useEffect(() => {
     if (teamInvitation?.status === 'done') {
       message.error('This invitation has expired!');
     }
@@ -158,8 +165,6 @@ function FormRegisterTeam({
     skipStripe && cookieService.setCookie('skipStripe', true, 5);
     handleGetStates('US');
   }, []);
-
-  const currentUser = useSelector((state: any) => state.user.current) as IUser;
 
   const getSchoolsList = async (more = false, refresh = false) => {
     try {
