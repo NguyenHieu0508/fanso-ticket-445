@@ -111,7 +111,7 @@ export class AliasService {
 
     let schoolPart = '';
     if (performer.educationType === 'College') {
-      const schoolId = performer?.education.id;
+      const schoolId = performer?.educationInfo.id;
       if (schoolId) {
         const school = await this.performerService.findSchoolById(schoolId);
         schoolPart = slugify(school.displayName || school.slug, { lower: true, strict: true });

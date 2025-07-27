@@ -328,7 +328,7 @@ export default function MemberList({ team }: Props) {
         status: 'active',
         sport: team.sport,
         educationType: team.educationType,
-        education: team.education,
+        education: team.educationInfo,
         schoolCity: team.schoolCity,
         schoolState: team.schoolState,
         schoolCountry: team.schoolCountry,
@@ -368,7 +368,7 @@ export default function MemberList({ team }: Props) {
       const staffDataPayload = staffData.slice(totalExistsStaff, -1).map(({ key, _id, ...rest }) => ({
         ...rest,
         isVirtualPerformer: true,
-        education: team.education,
+        education: team.educationInfo,
         sport: team.sport,
         educationType: team.educationType,
         status: 'active'

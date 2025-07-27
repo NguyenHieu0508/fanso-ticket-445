@@ -65,17 +65,17 @@ export function AboutPerformer({
         <Descriptions.Item>
           {`${performer.firstName} ${performer.lastName}`}
           {' '}
-          {(performer.education || performer.sport) && '('}
-          {performer.education && (
+          {(performer.educationInfo || performer.sport) && '('}
+          {performer.educationInfo && (
             <>
-              {performer.education.displayName}
+              {performer.educationInfo.displayName}
               {' '}
-              {performer.education.nickName}
+              {performer.educationInfo.nickName}
               -
             </>
           )}
           {!!performer.sport && performer.sport.sport}
-          {(performer.education || performer.sport) && ')'}
+          {(performer.educationInfo || performer.sport) && ')'}
         </Descriptions.Item>
       </Descriptions>
     </div>

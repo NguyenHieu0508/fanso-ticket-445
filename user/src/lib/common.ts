@@ -20,7 +20,7 @@ export function getPerformerLinkProps(performer): ILink {
         school: performer?.schoolName,
         profileId
       },
-      as: `/hs/${performer?.schoolState}/${performer?.schoolName}/athlete/${profileId}`
+      as: `/hs/${performer?.schoolState.replace(/\s+/g, '')}/${performer?.schoolName.replace(/\s+/g, '')}/athlete/${profileId}`
     };
   }
 
@@ -28,10 +28,10 @@ export function getPerformerLinkProps(performer): ILink {
     return {
       pathname: '/[collegeId]/[profileId]',
       query: {
-        collegeId: performer?.education?.id || 'ind',
+        collegeId: performer?.educationInfo?.id || performer?.education || 'ind',
         profileId
       },
-      as: performer?.education?.id ? `/${performer?.education?.id}/${profileId}` : `/ind/${profileId}`
+      as: performer?.education ? `/${performer?.educationInfo?.id || performer?.education}/${profileId}` : `/ind/${profileId}`
     };
   }
 
@@ -57,7 +57,7 @@ export function getTeamLinkProps(team : ITeam): ILink {
         school: team?.schoolName,
         teamId
       },
-      as: `/hs/${team?.schoolState}/${team?.schoolName}/team`
+      as: `/hs/${team?.schoolState.replace(/\s+/g, '')}/${team?.schoolName.replace(/\s+/g, '')}/team`
     };
   }
 
@@ -65,11 +65,11 @@ export function getTeamLinkProps(team : ITeam): ILink {
     return {
       pathname: '/college/[collegeId]/team',
       query: {
-        collegeId: team?.education?.id || 'ind',
+        collegeId: team?.educationInfo?.id || team?.education || 'ind',
         teamId
       },
       // eslint-disable-next-line no-nested-ternary
-      as: `/college/${team?.education?.id}/team`
+      as: `/college/${team?.educationInfo?.id || team?.education}/team`
     };
   }
 

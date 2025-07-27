@@ -167,7 +167,7 @@ export class PerformerSearchService {
       const stripeAccount = stripeAccounts.find((s) => s.sourceId.toString() === performer._id.toString());
       const otherSchool = otherSchools.find((s) => s.objectId.toString() === performer._id.toString());
       // eslint-disable-next-line no-param-reassign
-      performer.education = school;
+      performer.educationInfo = school;
       performer.sport = sport;
       performer.stripeStatus = stripeAccount?.status || 'notConnected';
       if (otherSchool) {
@@ -331,7 +331,7 @@ export class PerformerSearchService {
       const teamRole = teamRoles.find((t) => `${t.userId}` === `${performer._id}`);
 
       performer.isFollowed = !!followed;
-      performer.education = school;
+      performer.educationInfo = school;
       performer.sport = sport;
       performer.teamRole = teamRole?.role;
     });

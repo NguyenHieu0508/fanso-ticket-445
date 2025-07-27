@@ -167,7 +167,9 @@ export class PerformerDto {
 
   educationType: string;
 
-  education: {
+  education : string;
+
+  educationInfo: {
     id: string;
 
     displayName: string;
@@ -400,6 +402,7 @@ export class PerformerDto {
         'commissionPercentage',
         'isFeatured',
         'education',
+        'educationInfo',
         'educationType',
         'sport',
         'position',
@@ -498,6 +501,7 @@ export class PerformerDto {
       isFeatured: this.isFeatured,
       sport: this.sport,
       education: this.education,
+      educationInfo: this.educationInfo,
       educationType: this.educationType,
       position: this.position,
       jersey: this.jersey,
@@ -636,6 +640,7 @@ export class PerformerDto {
       isFeatured: this.isFeatured,
       sport: this.sport,
       education: this.education,
+      educationInfo: this.educationInfo,
       educationType: this.educationType,
       schoolName: this.schoolName,
       previousSchoolName: this.previousSchoolName,
@@ -715,6 +720,7 @@ export class PerformerDto {
       isFollowed: this.isFollowed,
       isFeatured: this.isFeatured,
       education: this.education,
+      educationInfo: this.educationInfo,
       educationType: this.educationType,
       sport: this.sport,
       position: this.position,

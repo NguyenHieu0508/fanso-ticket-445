@@ -58,7 +58,7 @@ export function FormTeam({
       initialValues={team ? {
         ...team,
         sport: (team.sport && team.sport.slug),
-        education: (team.education && team.education.id)
+        education: (team.educationInfo && team.educationInfo.id)
       } : {
         monthlySubscriptionPrice: 5,
         yearlySubscriptionPrice: 20

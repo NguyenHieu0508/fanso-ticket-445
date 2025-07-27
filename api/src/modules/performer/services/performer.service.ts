@@ -274,7 +274,7 @@ export class PerformerService {
       return team;
     });
     dto.teams = teamArray;
-    dto.education = schoolInfo;
+    dto.educationInfo = schoolInfo;
     dto.sport = sportInfo;
     dto.stripeInfo = stripeInfo;
     dto.isSubscribed = !!isSubscribed;
@@ -415,7 +415,7 @@ export class PerformerService {
     dto.blockCountries = blockCountries;
     dto.bankingInformation = bankingInformation;
     dto.ccbillSetting = ccbillSetting;
-    dto.education = schoolInfo;
+    dto.educationInfo = schoolInfo;
     dto.sport = sportInfo;
     if (otherSchool) {
       dto.otherSchool = otherSchool;
@@ -1385,7 +1385,7 @@ export class PerformerService {
     referral.status = 'opened';
     referral.save();
     const performerDto = new PerformerDto(performer);
-    performerDto.education = schoolInfo;
+    performerDto.educationInfo = schoolInfo;
     performerDto.sport = sportInfo;
     return performerDto;
   }

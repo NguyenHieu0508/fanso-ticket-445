@@ -4,7 +4,7 @@ import { Avatar, Button, Spin } from 'antd';
 import moment from 'moment';
 import Link from 'next/link';
 import Router from 'next/router';
-import { useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { connect } from 'react-redux';
 import { TickIcon } from 'src/icons';
 import classNames from 'classnames';
@@ -35,6 +35,7 @@ export function MessageList({
 }: IProps) {
   const messagesRef = useRef<HTMLDivElement>();
   const offset = useRef(0);
+  const [link, setLink] = useState({} as any);
 
   const { fetching, items, total } = messageState;
 
@@ -134,7 +135,12 @@ export function MessageList({
     conversation?._id && onDeactiveConversation(conversation._id);
   };
 
-  const { pathname, query, as } = getPerformerLinkProps(conversation?.recipientInfo);
+  useEffect(() => {
+    if (conversation && conversation._id) {
+      const { pathname, query, as } = getPerformerLinkProps(conversation?.recipientInfo);
+      setLink({ pathname, query, as });
+    }
+  }, [conversation?.recipientInfo]);
 
   return (
     <div
@@ -151,7 +157,7 @@ export function MessageList({
               <span
                 className={style.recipient}
                 aria-hidden
-                onClick={() => conversation?.recipientInfo?.isPerformer && Router.push({ pathname, query }, as)}
+                onClick={() => conversation?.recipientInfo?.isPerformer && Router.push({ pathname: link.pathname, query: link.query }, link.as)}
               >
                 <Avatar alt="avatar" src={conversation?.recipientInfo?.avatar || '/no-avatar.jpg'} />
                 {' '}
@@ -166,7 +172,7 @@ export function MessageList({
               {renderMessages()}
               {!fetching && !items.length && <p className="text-center" style={{ margin: '30px 0' }}>Let&apos;s talk</p>}
               {(!conversation.isSubscribed && conversation.createdBy !== 'performer') && (
-              <Link href={{ pathname, query }} as={as}>
+              <Link href={{ pathname: link.pathname, query: link.query }} as={link.as}>
                 <div className={style['sub-text']}>Please subscribe to this athlete to start the conversation!</div>
               </Link>
               )}

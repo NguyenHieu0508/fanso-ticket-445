@@ -88,12 +88,12 @@ function PerformerGridCard({ performer, user, isTeamPage }: IProps) {
               {(performer.firstName && performer.lastName) ? `${performer.firstName} ${performer.lastName}` : performer.name}
             </h3>
             <p>
-              {performer.education && (
+              {performer.educationInfo && (
               <>
                 {' '}
-                {performer.education.displayName}
+                {performer.educationInfo.displayName}
                 {' '}
-                {performer.education.nickName}
+                {performer.educationInfo.nickName}
                 -
               </>
               )}

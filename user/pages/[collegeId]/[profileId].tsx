@@ -92,8 +92,8 @@ export const getServerSideProps = async (ctx: NextPageContext) => {
     if (
       !performer
       || ((performer.educationType !== 'College'
-      || slugify(performer?.education?.id || '', { lower: true, strict: true }) !== slugify(`${query.collegeId}` || '', { lower: true, strict: true })
-      ) && slugify(`${query.collegeId}` || '', { lower: true, strict: true }) !== 'ind')
+      || slugify(performer?.educationInfo?.id || performer?.education || '', { lower: true, strict: true }).replace(/-/g, '') !== slugify(`${query.collegeId}` || '', { lower: true, strict: true }).replace(/-/g, '')
+      ) && slugify(`${query.collegeId}` || '', { lower: true, strict: true }).replace(/-/g, '') !== 'ind')
     ) {
       return { notFound: true };
     }
