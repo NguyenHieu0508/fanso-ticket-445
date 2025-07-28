@@ -43,7 +43,7 @@ const otherCollege = [{
 
 export default function CompleteSchoolInformation() {
   const currentUser: IUser = useSelector((state: any) => state.user.current);
-  const [isOpen, setIsOpen] = useState((currentUser.isPerformer && !currentUser.schoolName && currentUser.educationType !== 'Other') || false);
+  const [isOpen, setIsOpen] = useState((currentUser.isPerformer && !currentUser?.education && !currentUser?.schoolName && !currentUser?.otherSchool) || false);
   const [educationType, setEducationType] = useState('College');
   const [educationTabValue, setEducationTabValue] = useState('College');
   const [educationTabName, setEducationTabName] = useState('College');
@@ -184,7 +184,7 @@ export default function CompleteSchoolInformation() {
     // eslint-disable-next-line react/jsx-no-useless-fragment
     <>
       {isOpen && (
-        <Modal closable={false} footer={false} open={isOpen}>
+        <Modal footer={false} open={isOpen} onCancel={() => setIsOpen(false)}>
           <Form
             name="creator_register"
             initialValues={{
