@@ -20,8 +20,8 @@ export interface IUser {
   stats: any;
   stripeInfo: any;
   bankingInformation: any;
-  education: any;
+  education: string;
   schoolName: string;
-  educationType: string;
+  otherSchool: any;
   otherSchoolName: string;
 }
