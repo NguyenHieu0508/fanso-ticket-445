@@ -20,7 +20,6 @@ import { useRouter } from 'next/router';
 import { TickIcon } from 'src/icons';
 import { skeletonLoading } from '@lib/loading';
 import { LoadingGridItems } from '@components/video/loading-grid-items';
-import { IUser } from '@interfaces/user';
 import Link from 'next/link';
 import { stripeService } from '@services/stripe.service';
 import { useState, useEffect } from 'react';

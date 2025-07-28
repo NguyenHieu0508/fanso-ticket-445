@@ -10,6 +10,7 @@ import getConfig from 'next/config';
 import { ITeam } from '@interfaces/team';
 import { teamService } from '@services/team.service';
 import { slugService } from '@services/slug.service';
+import slugify from 'slugify';
 
 const { publicRuntimeConfig } = getConfig();
 
@@ -79,18 +80,28 @@ export const getServerSideProps = async (ctx: NextPageContext) => {
     };
     let finalTeamId = teamIdOrAlias;
     try {
-      const aliasData = (await slugService.getAliasBySlug(teamIdOrAlias, headers)).data;
-      if (aliasData && aliasData.entityType === 'team') {
-        finalTeamId = aliasData.entityId;
+      const aliasData = await slugService.getAliasBySlug(teamIdOrAlias, headers);
+      if (aliasData?.data && aliasData?.data?.entityType === 'team') {
+        finalTeamId = aliasData?.data?.entityId;
       }
     } catch (err) {
       // skip
     }
-    const teamResp = await teamService.findOne(finalTeamId, headers);
+    const team = (await teamService.findOne(finalTeamId, headers)).data;
+    if (
+      !team
+      || team.educationType !== 'High School'
+      || slugify(team?.schoolState || '', { strict: true }).replace(/-/g, '') !== slugify(`${query.state}` || '', { strict: true }).replace(/-/g, '')
+      // || slugify(team?.schoolDistrict || '', { strict: true }) !== slugify(`${query.district}` || '', { strict: true })
+      || slugify(team?.schoolName || '', { strict: true }).replace(/-/g, '') !== slugify(`${query.school}` || '', { strict: true }).replace(/-/g, '')
+    ) {
+      return { notFound: true };
+    }
+
     const previousRoute = ctx?.req?.headers?.referer || null;
     return {
       props: {
-        team: teamResp?.data,
+        team,
         previousRoute
       }
     };

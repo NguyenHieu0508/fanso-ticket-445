@@ -10,6 +10,7 @@ import getConfig from 'next/config';
 import { ITeam } from '@interfaces/team';
 import { teamService } from '@services/team.service';
 import { slugService } from '@services/slug.service';
+import slugify from 'slugify';
 
 const { publicRuntimeConfig } = getConfig();
 
@@ -86,11 +87,19 @@ export const getServerSideProps = async (ctx: NextPageContext) => {
     } catch (err) {
       // skip
     }
-    const teamResp = await teamService.findOne(finalTeamId, headers);
+    const team = (await teamService.findOne(finalTeamId, headers)).data;
+    if (
+      !team
+      || ((team.educationType !== 'College'
+      || slugify(team?.educationInfo?.id || team?.education || '', { lower: true, strict: true }).replace(/-/g, '') !== slugify(`${query.collegeId}` || '', { lower: true, strict: true }).replace(/-/g, '')
+      ) && slugify(`${query.collegeId}` || '', { lower: true, strict: true }).replace(/-/g, '') !== 'ind')
+    ) {
+      return { notFound: true };
+    }
     const previousRoute = ctx?.req?.headers?.referer || null;
     return {
       props: {
-        team: teamResp?.data,
+        team,
         previousRoute
       }
     };
