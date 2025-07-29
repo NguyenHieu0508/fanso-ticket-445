@@ -46,11 +46,27 @@ export function TableListSubscription({
       title: 'Athlete',
       dataIndex: 'performerInfo',
       render(data, records) {
+        if (!records?.performerInfo) return null;
         return (
           <span>
             <Avatar src={records?.performerInfo?.avatar || '/no-avatar.jpg'} />
             {' '}
             {`${records?.performerInfo?.name || records?.performerInfo?.username || 'N/A'}`}
+          </span>
+        );
+      }
+    },
+    {
+      title: 'Team',
+      dataIndex: 'teamInfo',
+      render(data, records) {
+        if (!records?.teamInfo) return null;
+
+        return (
+          <span>
+            <Avatar src={records?.teamInfo?.avatar || '/no-avatar.jpg'} />
+            {' '}
+            {`${records?.teamInfo?.name || records?.teamInfo?.username || 'N/A'}`}
           </span>
         );
       }

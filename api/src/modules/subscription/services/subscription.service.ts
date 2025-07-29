@@ -205,21 +205,29 @@ export class SubscriptionService {
     const subscriptions = data.map((d) => new SubscriptionDto(d));
     const UIds = data.map((d) => d.userId);
     const PIds = data.map((d) => d.performerId);
-    const [users, performers] = await Promise.all([
+    const TIds = data.map((d) => d.teamId);
+
+    const [users, performers, teams] = await Promise.all([
       UIds.length ? this.userService.findByIds(UIds) : [],
-      PIds.length ? this.performerService.findByIds(PIds) : []
+      PIds.length ? this.performerService.findByIds(PIds) : [],
+      TIds.length ? this.teamService.findByIds(TIds) : []
     ]);
     subscriptions.forEach((subscription: SubscriptionDto) => {
       const performer = performers.find(
-        (p) => p._id.toString() === subscription.performerId.toString()
+        (p) => p._id.toString() === subscription?.performerId?.toString()
+      );
+      const team = teams.find(
+        (t) => t._id.toString() === subscription?.teamId?.toString()
       );
       const user = users.find(
-        (u) => u._id.toString() === subscription.userId.toString()
+        (u) => u._id.toString() === subscription?.userId?.toString()
       );
       // eslint-disable-next-line no-param-reassign
       subscription.userInfo = (user && new UserDto(user).toResponse()) || null;
       // eslint-disable-next-line no-param-reassign
       subscription.performerInfo = (performer && new PerformerDto(performer).toResponse()) || null;
+      // eslint-disable-next-line no-param-reassign
+      subscription.teamInfo = (team && new TeamDto(team).toResponse()) || null;
     });
     return {
       data: subscriptions,
