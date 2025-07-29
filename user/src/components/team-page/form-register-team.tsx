@@ -927,30 +927,34 @@ function FormRegisterTeam({
                             </Form.Item>
                           </div>
                         </Col>
-                        <Col span={12}>
-                          <Form.Item
-                            name="position"
-                            validateTrigger={['onChange', 'onBlur']}
-                          >
-                            <Input placeholder="Position (optional)" autoCapitalize="words" />
-                          </Form.Item>
-                        </Col>
-                        <Col span={12}>
-                          <Form.Item
-                            name="jersey"
-                            validateTrigger={['onChange', 'onBlur']}
-                            rules={[
-                              { min: 1 },
-                              { max: 4 },
-                              {
-                                pattern: /^[0-9\b\\+ ]+$/,
-                                message: 'The jersey is not in the correct format'
-                              }
-                            ]}
-                          >
-                            <Input placeholder="Jersey # (optional)" autoCapitalize="words" />
-                          </Form.Item>
-                        </Col>
+                        {creatorRole === 'athlete' && (
+                          <>
+                            <Col span={12}>
+                              <Form.Item
+                                name="position"
+                                validateTrigger={['onChange', 'onBlur']}
+                              >
+                                <Input placeholder="Position (optional)" autoCapitalize="words" />
+                              </Form.Item>
+                            </Col>
+                            <Col span={12}>
+                              <Form.Item
+                                name="jersey"
+                                validateTrigger={['onChange', 'onBlur']}
+                                rules={[
+                                  { min: 1 },
+                                  { max: 4 },
+                                  {
+                                    pattern: /^[0-9\b\\+ ]+$/,
+                                    message: 'The jersey is not in the correct format'
+                                  }
+                                ]}
+                              >
+                                <Input placeholder="Jersey # (optional)" autoCapitalize="words" />
+                              </Form.Item>
+                            </Col>
+                          </>
+                        )}
                         {creatorRole === 'athlete' && (
                           <>
                             <Divider>Socials (all optional)</Divider>
