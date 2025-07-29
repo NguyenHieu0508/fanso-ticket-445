@@ -1,13 +1,15 @@
-import { Document, Types } from 'mongoose';
+import { Document } from 'mongoose';
 
 export class SchoolDistrictModel extends Document {
-  objectId: Types.ObjectId;
+  name: string;
 
-  objectType: string;
+  state: string;
 
-  displayName: string;
+  website: string;
 
-  status: string;
+  stateLeadId: string;
+
+  leadId: Number;
 
   createdAt: Date;
 

@@ -7,3 +7,4 @@ export * from './sport.schema';
 export * from './referral.schema';
 export * from './other-school.schema';
 export * from './school-district.schema';
+export * from './high-school.schema';
