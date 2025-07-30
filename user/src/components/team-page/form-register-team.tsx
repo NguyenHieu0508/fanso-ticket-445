@@ -35,6 +35,7 @@ import 'react-phone-number-input/style.css';
 import { useRouter } from 'next/router';
 import { moveManyToEnd } from '@lib/string';
 import { getTeamLinkProps } from '@lib/common';
+import { actionTrackingService } from '@services/action-tracking.service';
 import style from './form-team.module.scss';
 
 const { Option } = Select;
@@ -101,6 +102,7 @@ function FormRegisterTeam({
   submit, submitting, handleLogin, loginAuth, pendingTeam, teamInvitation, accountAction, accountType
 }: IProps) {
   const router = useRouter();
+  const previousUrl = router.query?.previous as string;
   const { skipStripe, tab } = router.query;
   let preFillSchool = 'College';
   if (tab === 'hs') {
@@ -322,10 +324,22 @@ function FormRegisterTeam({
       }
       const { username } = data;
       setRegisterSubmitting(true);
-      await authService.registerPerformer(data, () => { });
+      const performerRegister = await authService.registerPerformer(data, () => { });
+      if (performerRegister?.data) {
+        const registerInviteCode = registerFormRef.getFieldValue('invitationCode');
+        const referralResp = registerInviteCode ? await performerService.getReferral(registerInviteCode) : null;
+        await actionTrackingService.create({
+          actionObjectId: performerRegister.data._id,
+          type: 'signup',
+          actionUrl: router.pathname,
+          previousUrl,
+          inviteCode: referralResp?.data?.code,
+          targetId: referralResp?.data?.sponsorId
+        });
+      }
       const user = (await performerService.findOne(username)).data as IUser;
       if (user) {
-        const team = await createTeam(user);
+        await createTeam(user);
         await handleLogin({ password: data.password, username: data.email, remember: true });
       }
     } catch (e) {

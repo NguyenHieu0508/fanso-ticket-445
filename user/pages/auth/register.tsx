@@ -58,6 +58,16 @@ function Register({
     setLoginAs(value);
   };
 
+  const renderTitle = () => {
+    switch (loginAs) {
+      case 'performer':
+        return <h3>Athlete Benefits</h3>;
+      case 'create-team':
+        return <h3>Team Benefits</h3>;
+      default: return <h3>booster Benefits</h3>;
+    }
+  };
+
   return (
     <>
       <SeoMetaHead pageTitle="Register" />
@@ -91,14 +101,16 @@ function Register({
               >
                 Athlete Signup
               </Button>
+              <Button
+                type={loginAs === 'create-team' ? 'primary' : 'default'}
+                onClick={() => handleSwitch('create-team')}
+              >
+                Team Signup
+              </Button>
             </div>
             <div className={style['welcome-content']}>
-              <h3>
-                {loginAs === 'user' ? 'booster' : 'Athlete'}
-                {' '}
-                Benefits
-              </h3>
-              {loginAs === 'performer' ? (
+              {renderTitle()}
+              {loginAs === 'performer' && (
                 <>
                   {/* eslint-disable-next-line react/no-danger */}
                   <div dangerouslySetInnerHTML={{ __html: modelBenefit }} />
@@ -106,12 +118,29 @@ function Register({
                     <Button type="primary" className="primary">Athlete Sign Up</Button>
                   </Link>
                 </>
-              ) : (
+              )}
+              {loginAs === 'user' && (
                 <>
                   {/* eslint-disable-next-line react/no-danger */}
                   <div dangerouslySetInnerHTML={{ __html: userBenefit }} />
                   <Link href={previous ? { pathname: '/auth/booster-register', query: { previous } } : '/auth/booster-register'}>
                     <Button type="primary" className="primary">booster Sign Up</Button>
+                  </Link>
+                </>
+              )}
+              {/* Content is just hard code, can be updated later */}
+              {loginAs === 'create-team' && (
+                <>
+                  <div>
+                    <ul>
+                      <li>Build an online community for your team</li>
+                      <li>Raise money more easily than ever</li>
+                      <li>Subscriptions men you don&apos;t need to start from zero each year</li>
+                      <li>Engage parents, friends, alumni and others</li>
+                    </ul>
+                  </div>
+                  <Link href={previous ? { pathname: '/team/create', query: { previous } } : '/team/create'}>
+                    <Button type="primary" className="primary">Team Sign Up</Button>
                   </Link>
                 </>
               )}
