@@ -557,7 +557,7 @@ function FormRegisterTeam({
               </Form.Item>
             </Col>
             <Col span={12}>
-              <Form.Item name="schoolCountry">
+              <Form.Item name="schoolCountry" rules={[{ required: educationType === 'High School' }]}>
                 <Select
                   showSearch
                   optionFilterProp="label"
@@ -574,7 +574,7 @@ function FormRegisterTeam({
               </Form.Item>
             </Col>
             <Col span={12}>
-              <Form.Item name="schoolState">
+              <Form.Item name="schoolState" rules={[{ required: educationType === 'High School' }]}>
                 <Select
                   disabled={teamFormRef.getFieldValue('schoolCountry') !== 'US'}
                   placeholder="State"
@@ -593,6 +593,7 @@ function FormRegisterTeam({
             <Col span={12}>
               <Form.Item
                 name="schoolDistrict"
+                rules={[{ required: educationType === 'High School' }]}
                 validateTrigger={['onChange', 'onBlur']}
               >
                 <Input placeholder="School District" autoCapitalize="words" />

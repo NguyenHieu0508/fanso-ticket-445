@@ -20,7 +20,7 @@ export function getPerformerLinkProps(performer): ILink {
         school: performer?.schoolName,
         profileId
       },
-      as: `/hs/${performer?.schoolState.replace(/\s+/g, '')}/${performer?.schoolName.replace(/\s+/g, '')}/athlete/${profileId}`
+      as: `/hs/${performer?.schoolState?.replace(/\s+/g, '')}/${performer?.schoolName.replace(/\s+/g, '')}/athlete/${profileId}`
     };
   }
 

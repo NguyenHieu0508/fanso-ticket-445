@@ -21,7 +21,7 @@ type IProps = {
   error: IError;
 };
 
-function Team({
+function TeamManager({
   team, previousRoute, error
 }: IProps) {
   const router = useRouter();
@@ -81,8 +81,8 @@ function Team({
   );
 }
 
-Team.authenticate = true;
-Team.noredirect = true;
+TeamManager.authenticate = true;
+TeamManager.noredirect = true;
 
 export const getServerSideProps = async (ctx: NextPageContext) => {
   try {
@@ -108,4 +108,4 @@ export const getServerSideProps = async (ctx: NextPageContext) => {
   }
 };
 
-export default Team;
+export default TeamManager;
