@@ -52,6 +52,11 @@ function Footer({
               Sign up
             </Link>
           </li>
+          <li key="us" className={router.pathname === '/US' ? 'active' : ''}>
+            <Link href={{ pathname: '/US' }}>
+              District/School
+            </Link>
+          </li>
           {footerMenus.map((item) => (
             <li key={item._id} className={router.pathname === item.path ? 'active' : ''}>
               <a rel="noreferrer" href={item.path} target={item.isNewTab ? '_blank' : ''}>
@@ -73,6 +78,11 @@ function Footer({
         <li key="model" className={router.pathname === '/athlete' ? 'active' : ''}>
           <Link href="/athlete">
             Athletes
+          </Link>
+        </li>
+        <li key="us" className={router.pathname === '/US' ? 'active' : ''}>
+          <Link href="/US">
+            District/School
           </Link>
         </li>
         <li key="contact" className={router.pathname === '/contact' ? 'active' : ''}>

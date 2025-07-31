@@ -18,7 +18,7 @@ import { SchoolService } from '../services';
 export class SchoolController {
   constructor(
     private readonly schoolService: SchoolService
-  ) {}
+  ) { }
 
   @Get('/:slug')
   @UseGuards(LoadUser)
@@ -28,6 +28,28 @@ export class SchoolController {
     @Param('slug') slug: string
   ) {
     const data = await this.schoolService.findBySlug(slug);
+    return DataResponse.ok(data);
+  }
+
+  @Get('/districts/:code')
+  @UseGuards(LoadUser)
+  @HttpCode(HttpStatus.OK)
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
+  async findDistrictByCode(
+    @Param('code') code: string
+  ) {
+    const data = await this.schoolService.findDistrictsByCode(code);
+    return DataResponse.ok(data);
+  }
+
+  @Get('/districts/high-schools/:leadId')
+  @UseGuards(LoadUser)
+  @HttpCode(HttpStatus.OK)
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
+  async findSchoolsByleadId(
+    @Param('leadId') leadId: string
+  ) {
+    const data = await this.schoolService.findHighSchoolsByleadId(leadId);
     return DataResponse.ok(data);
   }
 }

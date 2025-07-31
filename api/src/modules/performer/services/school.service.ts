@@ -6,9 +6,14 @@ import { Model } from 'mongoose';
 import { EntityNotFoundException, SearchRequest } from 'src/kernel';
 import { isObjectId } from 'src/kernel/helpers/string.helper';
 import { OtherSchoolDto } from 'src/modules/performer/dtos';
-import { OtherSchoolModel, PerformerModel, SchoolModel } from 'src/modules/performer/models';
+import {
+  HighSchoolModel,
+  OtherSchoolModel, PerformerModel, SchoolDistrictModel, SchoolModel
+} from 'src/modules/performer/models';
 import { OtherSchoolPayload } from 'src/modules/performer/payloads';
-import { OTHER_SCHOOL_PROVIDER, PERFORMER_MODEL_PROVIDER, SCHOOL_PROVIDER } from 'src/modules/performer/providers';
+import {
+  OTHER_SCHOOL_PROVIDER, PERFORMER_MODEL_PROVIDER, SCHOOL_DISTRICT_PROVIDER, SCHOOL_PROVIDER
+} from 'src/modules/performer/providers';
 import { Team } from 'src/modules/team/schemas';
 
 @Injectable()
@@ -20,7 +25,11 @@ export class SchoolService {
     @Inject(SCHOOL_PROVIDER)
     private readonly schoolModel: Model<SchoolModel>,
     @Inject(PERFORMER_MODEL_PROVIDER)
-    private readonly performerModel: Model<PerformerModel>
+    private readonly performerModel: Model<PerformerModel>,
+    @Inject(SCHOOL_DISTRICT_PROVIDER)
+    private readonly schoolDistrictModel: Model<SchoolDistrictModel>,
+    @Inject('HIGH_SCHOOL_PROVIDER')
+    private readonly highSchoolModel: Model<HighSchoolModel>
   ) { }
 
   public async search(req: SearchRequest) {
@@ -76,6 +85,24 @@ export class SchoolService {
       } : { _id: slug };
       const school = await this.schoolModel.findOne(query).lean();
       if (!school) throw new NotFoundException('School not found');
+    } catch (e) {
+      throw new HttpException(e?.raw?.message || e?.response || e || 'Something went wrong, please recheck again!', 400);
+    }
+  }
+
+  public async findDistrictsByCode(code: string): Promise<any> {
+    try {
+      const districts = await this.schoolDistrictModel.find({ state: code }).lean();
+      return districts;
+    } catch (e) {
+      throw new HttpException(e?.raw?.message || e?.response || e || 'Something went wrong, please recheck again!', 400);
+    }
+  }
+
+  public async findHighSchoolsByleadId(leadId: string): Promise<any> {
+    try {
+      const highSchools = await this.highSchoolModel.find({ leadId }).lean();
+      return highSchools;
     } catch (e) {
       throw new HttpException(e?.raw?.message || e?.response || e || 'Something went wrong, please recheck again!', 400);
     }
