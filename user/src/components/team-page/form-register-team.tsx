@@ -769,8 +769,8 @@ function FormRegisterTeam({
                 <Col span={24}>
                   <h2 style={{ width: '100%' }}>I am</h2>
                   <Radio.Group defaultValue="manager" className={style['radio-vertical-group']} value={creatorRole} onChange={(e) => setCreatorRole(e.target.value)}>
-                    <Radio key="manager" value="manager">The team manager or other responsible individual</Radio>
                     <Radio key="coach" value="coach">A team coach</Radio>
+                    <Radio key="manager" value="manager">Athletic director or other responsible person</Radio>
                     <Radio key="athlete" value="athlete">An athlete on the team</Radio>
                   </Radio.Group>
                 </Col>
