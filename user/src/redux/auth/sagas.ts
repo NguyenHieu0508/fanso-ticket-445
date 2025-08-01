@@ -12,7 +12,6 @@ import {
   authService, cookieService, performerService, teamService, userService
 } from 'src/services';
 import { getPerformerLinkProps, getTeamLinkProps } from '@lib/common';
-
 import { updateCurrentUser } from '../user/actions';
 import {
   getCurrentUser,
@@ -53,7 +52,7 @@ const authSagas = [
             return Router.push({
               pathname: `${teamPathName}/${team?.slug || team._id}`,
               query: teamQuery
-            }, teamAs);
+            }, `${teamAs}/${team?.slug || team._id}`);
           }
           // eslint-disable-next-line no-nested-ternary
           !userResp?.data?.verifiedDocument
@@ -83,7 +82,7 @@ const authSagas = [
               return Router.push({
                 pathname: `${teamPathName}/${team?.slug || team._id}`,
                 query: teamQuery
-              }, teamAs);
+              }, `${teamAs}/${team?.slug || team._id}`);
             }
             (!performer && !team) && Router.push((!userResp.data.email || !userResp.data.username) ? '/booster/account' : '/home');
           }

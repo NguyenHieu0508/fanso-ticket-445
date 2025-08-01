@@ -313,12 +313,38 @@ function FormRegisterTeam({
         return message.error('You must agree to all terms in order to register.');
       }
       let registerValues;
+      let teamValues;
       try {
         registerValues = await registerFormRef.validateFields();
+        teamValues = await teamFormRef.validateFields();
       } catch (err) {
         return false;
       }
-      const data = { ...registerValues };
+      // eslint-disable-next-line no-nested-ternary
+      // const data = educationType === 'High School' ? {
+      //   ...registerValues,
+      //   state: teamValues?.schoolState,
+      //   country: teamValues?.schoolCountry,
+      //   schoolName: teamValues?.schoolName,
+      //   schoolState: teamValues?.schoolState,
+      //   schoolCountry: teamValues?.schoolCountry,
+      //   schoolDistrict: teamValues?.schoolDistrict,
+      //   educationType
+      // } : educationType === 'College' ? {
+      //   ...registerValues,
+      //   education: teamValues?.education,
+      //   educationType
+      // } : {
+      //   ...registerValues,
+      //   educationType
+      // };
+      const data = educationType === 'High School' ? {
+        ...registerValues,
+        state: teamValues?.schoolState,
+        country: teamValues?.schoolCountry
+      } : {
+        ...registerValues
+      };
       if (phoneValue) {
         data.phone = phoneValue;
       }
@@ -676,8 +702,8 @@ function FormRegisterTeam({
             <h2 style={{ width: '100%' }}>I am</h2>
             <Col span={24}>
               <Radio.Group defaultValue="manager" className={style['radio-vertical-group']} value={creatorRole} onChange={(e) => setCreatorRole(e.target.value)}>
-                <Radio key="manager" value="manager">The team manager or other responsible individual</Radio>
                 <Radio key="coach" value="coach">A team coach</Radio>
+                <Radio key="manager" value="manager">Athletic director or other responsible person</Radio>
                 <Radio key="athlete" value="athlete">An athlete on the team</Radio>
               </Radio.Group>
             </Col>
@@ -887,7 +913,7 @@ function FormRegisterTeam({
                             <Input.Password placeholder="Confirm password" autoCapitalize="words" />
                           </Form.Item>
                         </Col>
-                        <Col span={12}>
+                        {/* <Col span={12}>
                           <Form.Item name="country" rules={[{ required: true }]}>
                             <Select
                               showSearch
@@ -920,7 +946,7 @@ function FormRegisterTeam({
                               ))}
                             </Select>
                           </Form.Item>
-                        </Col>
+                        </Col> */}
                         <Col span={12}>
                           <div className={style['team-phone-input-wrapper']}>
                             <Form.Item
