@@ -1,15 +1,13 @@
-import { IPostSearch } from 'src/interfaces';
-
 import { APIRequest } from './api-request';
 
-export class PostService extends APIRequest {
-  search(query: IPostSearch) {
-    return this.get(this.buildUrl('/posts/search', query as any));
+export class SchoolService extends APIRequest {
+  findDistrictsByCode(code: string, headers?: { [key: string]: string; }) {
+    return this.get(`/school/districts/${code}`, headers);
   }
 
-  findById(id: string) {
-    return this.get(`/posts/${id}`);
+  findHighSchoolsByleadId(leadId: string, headers?: { [key: string]: string; }) {
+    return this.get(`/school/districts/high-schools/${leadId}`, headers);
   }
 }
 
-export const postService = new PostService();
+export const schoolService = new SchoolService();

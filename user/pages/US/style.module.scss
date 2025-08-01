@@ -1,0 +1,13 @@
+.state-column {
+  columns: 2;
+  column-gap: 400px;
+
+  @media screen and (max-width: 550px) {
+    column-gap: 40px;
+  }
+
+  .state-link {
+    display: block;
+    text-decoration: none;
+  }
+}
