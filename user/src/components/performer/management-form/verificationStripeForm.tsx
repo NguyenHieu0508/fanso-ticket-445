@@ -7,17 +7,20 @@ import { stripeService } from '@services/stripe.service';
 import { showError } from '@lib/utils';
 import { IPerformer } from '@interfaces/performer';
 import { updateCurrentUser } from '@redux/user/actions';
+import { useRouter } from 'next/router';
+import { getPerformerLinkProps } from '@lib/common';
 import style from './verificationForm.module.scss';
 
 interface IProps {
   stripePromise: any;
-  user : IPerformer
+  user: IPerformer;
 }
 
-function VerifyButton({ stripePromise, user } : IProps) {
+function VerifyButton({ stripePromise, user }: IProps) {
   const [stripe, setStripe] = useState<any>(null);
   const [submitted, setSubmitted] = useState(user.submittedDocument);
   const dispatch = useDispatch();
+  const router = useRouter();
 
   useEffect(() => {
     const initializeStripe = async () => {
@@ -44,6 +47,8 @@ function VerifyButton({ stripePromise, user } : IProps) {
         dispatch(updateCurrentUser(user));
         message.success('Verification submitted!');
         setSubmitted(true);
+        const { as } = getPerformerLinkProps(user);
+        router.push(`${as}`);
       }
     } catch (error) {
       showError(error);
@@ -109,29 +114,29 @@ function VerificationStripeForm() {
       <VerifyButton stripePromise={stripePromise} user={currentUser} />
       <br />
       {(!currentUser?.verifyDocumentStatus) && (
-      <Alert
-        type="warning"
-        message={(
-          <div>
-            If you don’t have  identity documents--contact booster and we’ll help! Email
-            {' '}
-            <a href="mailto:identity@booster.club">identity@booster.club.</a>
-            {' '}
-          </div>
-  )}
-      />
+        <Alert
+          type="warning"
+          message={(
+            <div>
+              If you don’t have  identity documents--contact booster and we’ll help! Email
+              {' '}
+              <a href="mailto:identity@booster.club">identity@booster.club.</a>
+              {' '}
+            </div>
+          )}
+        />
       )}
       {(currentUser?.verifyDocumentStatus === 'rejected') && (
-      <Alert
-        type="warning"
-        message={(
-          <div>
-            Sorry, we know many students don’t yet have identity documents.  Please contact us and we’ll get it fixed right away!  Email
-            {' '}
-            <a href="mailto:identity@booster.club">identity@booster.club.</a>
-          </div>
-  )}
-      />
+        <Alert
+          type="warning"
+          message={(
+            <div>
+              Sorry, we know many students don’t yet have identity documents.  Please contact us and we’ll get it fixed right away!  Email
+              {' '}
+              <a href="mailto:identity@booster.club">identity@booster.club.</a>
+            </div>
+          )}
+        />
       )}
     </>
   );
