@@ -375,7 +375,7 @@ export class PerformerService {
           { memberIds: performer._id }
         ]
       }),
-      this.otherSchoolModel.findOne({ objectId: performer._id }),
+      this.boosterGroupService.findBySourceId(performer._id),
       this.teamService.checkIsCoach(performer._id),
       this.teamService.checkInvitedByCoach(performer._id),
       this.fileService.findById(performer.avatarId),
@@ -421,7 +421,7 @@ export class PerformerService {
       dto.otherSchool = otherSchool;
     }
     dto.teams = teams;
-    dto.hasInvitedUsers = !!boosterGroup;
+    dto.hasInvitedUsers = !!boosterGroup?.boosterIds?.length;
     dto.canPostContentWithoutVerify = isCoach || invitedByCoach;
     dto.isUploadedAvatar = avatarFile?.createdBy?.toString() === dto._id.toString();
     dto.isUploadedCover = coverFile?.createdBy?.toString() === dto._id.toString();
@@ -994,6 +994,17 @@ export class PerformerService {
       {
         $inc: { 'stats.subscribers': num },
         verifiedAccount
+      }
+    );
+  }
+
+  public async updateTeamSubscriptionStat(teamId: string | Types.ObjectId, num = 1) {
+    const team = await this.teamService.findById(teamId);
+    if (!team) return;
+    await this.teamService.updateOne(
+      { _id: teamId },
+      {
+        $inc: { 'stats.subscribers': num }
       }
     );
   }

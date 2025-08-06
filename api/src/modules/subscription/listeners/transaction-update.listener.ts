@@ -78,12 +78,9 @@ export class TransactionSubscriptionListener {
           ? SUBSCRIPTION_TYPE.TEAM_YEARLY : SUBSCRIPTION_TYPE.FREE;
 
       if (subscription) {
-        // if (subscription.status !== SUBSCRIPTION_STATUS.ACTIVE || (!subscription.usedFreeSubscription && transaction.type === PAYMENT_TYPE.FREE_SUBSCRIPTION)) {
-        //   await Promise.all([
-        //     this.performerService.updateSubscriptionStat(subscription.performerId, 1),
-        //     this.userService.updateStats(subscription.userId, { 'stats.totalSubscriptions': 1 })
-        //   ]);
-        // }
+        if (subscription.status !== SUBSCRIPTION_STATUS.ACTIVE || (!subscription.usedFreeSubscription && transaction.type === PAYMENT_TYPE.FREE_SUBSCRIPTION)) {
+          await this.userService.updateStats(subscription.userId, { 'stats.totalSubscriptions': 1 });
+        }
         switch (transaction.type) {
           case PAYMENT_TYPE.MONTHLY_SUBSCRIPTION_TEAM:
             expiredAt = moment().isBefore(subscription.expiredAt) ? moment(subscription.expiredAt).add(30, 'days').endOf('day').toDate() : moment().add(30, 'days').endOf('day').toDate();

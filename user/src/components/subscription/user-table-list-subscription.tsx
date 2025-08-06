@@ -49,13 +49,12 @@ export function UserTableListSubscription({
             </Link>
           );
         }
+        const { pathname, query, as } = getPerformerLinkProps(records?.performerInfo);
+
         return (
           <Link
-            href={{
-              pathname: '/athlete/profile',
-              query: { username: records?.performerInfo?.username || records?.performerInfo?._id }
-            }}
-            as={`/${records?.performerInfo?.username || records?.performerInfo?._id}`}
+            href={{ pathname, query }}
+            as={as}
           >
             <Avatar src={records?.performerInfo?.avatar || '/no-avatar.jpg'} />
             {' '}
