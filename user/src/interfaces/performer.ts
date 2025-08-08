@@ -194,6 +194,8 @@ export interface IPerformer {
 
   isViaTeam: boolean;
 
+  isCoach : boolean;
+
   editedProfile: boolean;
 
   hasInvitedUsers: boolean;

@@ -423,6 +423,7 @@ export class PerformerService {
     dto.teams = teams;
     dto.hasInvitedUsers = !!boosterGroup?.boosterIds?.length;
     dto.canPostContentWithoutVerify = isCoach || invitedByCoach;
+    dto.isCoach = isCoach;
     dto.isUploadedAvatar = avatarFile?.createdBy?.toString() === dto._id.toString();
     dto.isUploadedCover = coverFile?.createdBy?.toString() === dto._id.toString();
     return dto;

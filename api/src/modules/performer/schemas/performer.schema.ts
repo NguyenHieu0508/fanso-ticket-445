@@ -432,7 +432,12 @@ const performerSchema = new mongoose.Schema({
   isViaTeam: {
     type: Boolean,
     default: false
-  }
+  },
+  schoolRoles: [
+    {
+      type: String
+    }
+  ]
 });
 
 performerSchema.pre<any>('updateOne', async function preUpdateOne(next) {

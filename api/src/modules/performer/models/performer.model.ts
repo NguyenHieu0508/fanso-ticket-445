@@ -213,6 +213,8 @@ export class PerformerModel extends Document {
 
   teamManageIds: string[];
 
+  schoolRoles: string[];
+
   supportText: string;
 
   adminSupportText: string;

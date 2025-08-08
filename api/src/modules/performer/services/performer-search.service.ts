@@ -308,9 +308,10 @@ export class PerformerSearchService {
 
     const schoolIds = data.map((d) => d.education);
     const sportIds = data.map((d) => d.sport);
-    const [schools, sports] = await Promise.all([
+    const [schools, sports, coaches] = await Promise.all([
       await this.performerService.findSchoolsByIds(schoolIds),
-      await this.performerService.findSportsBySlugs(sportIds)
+      await this.performerService.findSportsBySlugs(sportIds),
+      await this.teamService.findCoaches(performerIds)
     ]);
 
     if (user) {
@@ -329,11 +330,13 @@ export class PerformerSearchService {
       const school = schools.find((s) => s.id === performer.education);
       const sport = sports.find((t) => t.slug === performer.sport);
       const teamRole = teamRoles.find((t) => `${t.userId}` === `${performer._id}`);
+      const isCoach = coaches.find((c) => `${c.userId}` === `${performer._id}`);
 
       performer.isFollowed = !!followed;
       performer.educationInfo = school;
       performer.sport = sport;
       performer.teamRole = teamRole?.role;
+      performer.isCoach = !!isCoach;
     });
     return {
       data: items,
@@ -432,18 +435,23 @@ export class PerformerSearchService {
       { $sample: { size: 50 } }
     ]);
     const items = data.map((item) => new PerformerDto(item).toSearchResponse());
+    const performerIds = data.map((d) => d._id);
+
     let follows = [];
     if (user) {
-      const performerIds = data.map((d) => d._id);
       follows = await this.followService.find({
         followerId: user._id,
         followingId: { $in: performerIds }
       });
     }
+    const coaches = await this.teamService.findCoaches(performerIds);
     items.forEach((performer) => {
       const followed = follows.find((f) => `${f.followingId}` === `${performer._id}`);
+      const isCoach = coaches.find((c) => `${c.userId}` === `${performer._id}`);
+
       // eslint-disable-next-line no-param-reassign
       performer.isFollowed = !!followed;
+      performer.isCoach = !!isCoach;
     });
 
     return {

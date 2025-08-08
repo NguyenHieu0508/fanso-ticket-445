@@ -26,12 +26,13 @@ export function getPerformerLinkProps(performer): ILink {
 
   if (isCollege) {
     return {
-      pathname: '/[collegeId]/[profileId]',
+      pathname: performer?.isCoach ? '/[collegeId]/coach/[profileId]' : '/[collegeId]/athlete/[profileId]',
       query: {
         collegeId: performer?.educationInfo?.id || performer?.education || 'ind',
         profileId
       },
-      as: performer?.education ? `/${performer?.educationInfo?.id || performer?.education}/${profileId}` : `/ind/${profileId}`
+      // eslint-disable-next-line no-nested-ternary
+      as: performer?.education ? (performer?.isCoach ? `/${performer?.educationInfo?.id || performer?.education}/coach/${profileId}` : `/${performer?.educationInfo?.id || performer?.education}/athlete/${profileId}`) : `/ind/${profileId}`
     };
   }
 

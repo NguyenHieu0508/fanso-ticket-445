@@ -713,6 +713,14 @@ export class TeamService {
     return !!exists;
   }
 
+  public async findCoaches(sourceIds: string[] | Types.ObjectId[]): Promise<any> {
+    const coaches = await this.TeamRoleModel.find({
+      userId: { $in: sourceIds },
+      role: 'coach'
+    });
+    return coaches;
+  }
+
   public async checkInvitedByCoach(sourceId: string | Types.ObjectId): Promise<boolean> {
     const invitedByCoach = await this.referralModel.aggregate([
       {
