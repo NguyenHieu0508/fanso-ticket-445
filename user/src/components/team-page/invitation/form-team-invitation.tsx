@@ -461,14 +461,6 @@ function FormTeamInvitation() {
               </Form.Item>
             </Col>
             <Col span={12}>
-              <Form.Item
-                name="schoolCity"
-                validateTrigger={['onChange', 'onBlur']}
-              >
-                <Input placeholder="City" autoCapitalize="words" />
-              </Form.Item>
-            </Col>
-            <Col span={12}>
               <Form.Item name="schoolCountry">
                 <Select
                   showSearch
@@ -499,6 +491,14 @@ function FormTeamInvitation() {
                     </Select.Option>
                   ))}
                 </Select>
+              </Form.Item>
+            </Col>
+            <Col span={12}>
+              <Form.Item
+                name="schoolCity"
+                validateTrigger={['onChange', 'onBlur']}
+              >
+                <Input placeholder="City" autoCapitalize="words" />
               </Form.Item>
             </Col>
             <Col span={12}>

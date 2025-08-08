@@ -434,14 +434,6 @@ function ModelRegisterForm({
                       </Form.Item>
                     </Col>
                     <Col span={12}>
-                      <Form.Item
-                        name="schoolCity"
-                        validateTrigger={['onChange', 'onBlur']}
-                      >
-                        <Input placeholder="City" autoCapitalize="words" />
-                      </Form.Item>
-                    </Col>
-                    <Col span={12}>
                       <Form.Item name="schoolCountry" rules={[{ required: true }]}>
                         <Select
                           showSearch
@@ -473,6 +465,14 @@ function ModelRegisterForm({
                             </Option>
                           ))}
                         </Select>
+                      </Form.Item>
+                    </Col>
+                    <Col span={12}>
+                      <Form.Item
+                        name="schoolCity"
+                        validateTrigger={['onChange', 'onBlur']}
+                      >
+                        <Input placeholder="City" autoCapitalize="words" />
                       </Form.Item>
                     </Col>
                     <Col span={12}>
