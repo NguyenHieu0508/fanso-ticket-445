@@ -22,7 +22,7 @@ import { performerService } from '@services/performer.service';
 import { debounce } from 'lodash';
 import classNames from 'classnames';
 import InfiniteScroll from 'react-infinite-scroll-component';
-import { COUNTRIES } from 'src/constants';
+import { COUNTRIES, US_STATE_AND_TERRITORIES } from 'src/constants';
 import { showError } from '@lib/utils';
 import { utilsService } from '@services/utils.service';
 import { connect, useSelector } from 'react-redux';
@@ -141,6 +141,7 @@ function FormRegisterTeam({
   const [isAgreedStripeTerms, setIsAgreedStripeTerms] = useState(false);
   const [isAgreedNotification, setIsAgreedNotification] = useState(false);
   const [isEnterTeamInfo, setIsEnterTeamInfo] = useState(false);
+  const [usCities, setUSCities] = useState([]);
 
   useEffect(() => {
     if (currentUser._id && !currentUser?.isPerformer) {
@@ -273,6 +274,11 @@ function FormRegisterTeam({
     if (eState) {
       teamFormRef.setFieldsValue({ state: eState });
     }
+    if (!type && countryCode === 'US') {
+      const data = await getUSCitiesByState('AL');
+      const firstState = data[0];
+      teamFormRef.setFieldsValue({ schoolCity: firstState?.city || '' });
+    }
     switch (type) {
       case 'school':
         // set same value for user country
@@ -280,9 +286,12 @@ function FormRegisterTeam({
         if (countryCode === 'US') {
           teamFormRef.setFieldsValue({ schoolState: 'Alabama' });
           registerFormRef.setFieldsValue({ state: 'Alabama' });
+          const firstState = usCities[0];
+          teamFormRef.setFieldsValue({ schoolCity: firstState?.city || '' });
         } else {
           teamFormRef.setFieldsValue({ schoolState: '' });
           registerFormRef.setFieldsValue({ state: '' });
+          teamFormRef.setFieldsValue({ schoolCity: '' });
         }
         break;
       case 'user':
@@ -296,9 +305,24 @@ function FormRegisterTeam({
     }
   };
 
-  const handleSelectStates = (state, type?: 'school' | 'user') => {
+  const getUSCitiesByState = async (stateCode: string) => {
+    try {
+      setLoading(true);
+      const resp = await utilsService.getUSCitiesByState(stateCode);
+      setUSCities(resp?.data || []);
+      return resp?.data || [];
+    } catch (e) { } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleSelectStates = async (state, type?: 'school' | 'user') => {
+    const stateCode = US_STATE_AND_TERRITORIES.find((u) => u.name.includes(state))?.code || '';
     switch (type) {
       case 'school':
+        const data = await getUSCitiesByState(stateCode);
+        const firstState = data ? data[0] : null;
+        teamFormRef.setFieldsValue({ schoolCity: firstState?.city || '' });
         registerFormRef.setFieldsValue({ state });
         break;
       case 'user':
@@ -627,7 +651,20 @@ function FormRegisterTeam({
                 name="schoolCity"
                 validateTrigger={['onChange', 'onBlur']}
               >
-                <Input placeholder="City" autoCapitalize="words" />
+                {teamFormRef.getFieldValue('schoolCountry') !== 'US'
+                  ? <Input placeholder="City" autoCapitalize="words" />
+                  : <Select
+                    disabled={teamFormRef.getFieldValue('schoolCountry') !== 'US' || loading}
+                    placeholder="City"
+                    optionFilterProp="label"
+                    showSearch
+                  >
+                    {usCities.map((c) => (
+                      <Select.Option value={c.city} label={c.city} key={c._id}>
+                        {c.city}
+                      </Select.Option>
+                    ))}
+                  </Select>}
               </Form.Item>
             </Col>
             <Col span={12}>

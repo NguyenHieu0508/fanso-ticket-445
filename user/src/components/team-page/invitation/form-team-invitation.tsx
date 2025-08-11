@@ -20,7 +20,7 @@ import { performerService } from '@services/performer.service';
 import { debounce } from 'lodash';
 import classNames from 'classnames';
 import InfiniteScroll from 'react-infinite-scroll-component';
-import { COUNTRIES } from 'src/constants';
+import { COUNTRIES, US_STATE_AND_TERRITORIES } from 'src/constants';
 import { showError } from '@lib/utils';
 import { utilsService } from '@services/utils.service';
 import { useSelector } from 'react-redux';
@@ -99,6 +99,7 @@ function FormTeamInvitation() {
   const [lastName, setLastName] = useState('');
   const [avatarFile, setAvatarFile] = useState(null);
   const [posterFile, setPosterFile] = useState(null);
+  const [usCities, setUSCities] = useState([]);
 
   useEffect(() => {
     handleGetStates('US');
@@ -201,8 +202,12 @@ function FormTeamInvitation() {
     setState(moveManyToEnd(resp.data, 'AA', 'AE', 'AP'));
     if (countryCode !== 'US') {
       teamFormRef.setFieldsValue({ schoolState: '' });
+      teamFormRef.setFieldsValue({ schoolCity: '' });
     } else {
       teamFormRef.setFieldsValue({ schoolState: 'Alabama' });
+      const data = await getUSCitiesByState('AL');
+      const firstState = data ? data[0] : null;
+      teamFormRef.setFieldsValue({ schoolCity: firstState?.city || '' });
     }
     const eState = resp.data.find((s) => s === currentUser?.bankingInformation?.state);
     if (eState) {
@@ -303,6 +308,31 @@ function FormTeamInvitation() {
     if (!isEnterTeamInfo) {
       setFormVal('name', `${e.target.value} ${selectedSport?.children || ''}`);
       setFormVal('slug', stripSpecialChars(teamFormRef.getFieldValue('name')));
+    }
+  };
+
+  const getUSCitiesByState = async (stateCode: string) => {
+    try {
+      setLoading(true);
+      const resp = await utilsService.getUSCitiesByState(stateCode);
+      setUSCities(resp.data);
+      return resp.data;
+    } catch (e) { } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleSelectStates = async (state, type?: 'school' | 'user') => {
+    const stateCode = US_STATE_AND_TERRITORIES.find((u) => u.name.includes(state))?.code || '';
+    switch (type) {
+      case 'school':
+        const data = await getUSCitiesByState(stateCode);
+        const firstState = data ? data[0] : null;
+        teamFormRef.setFieldsValue({ schoolCity: firstState?.city || '' });
+        break;
+      case 'user':
+        break;
+      default: break;
     }
   };
 
@@ -484,6 +514,7 @@ function FormTeamInvitation() {
                   placeholder="State"
                   optionFilterProp="label"
                   showSearch
+                  onChange={(val: string) => handleSelectStates(val, 'school')}
                 >
                   {states.map((state) => (
                     <Select.Option value={state} label={state} key={state}>
@@ -498,7 +529,20 @@ function FormTeamInvitation() {
                 name="schoolCity"
                 validateTrigger={['onChange', 'onBlur']}
               >
-                <Input placeholder="City" autoCapitalize="words" />
+                {teamFormRef.getFieldValue('schoolCountry') !== 'US'
+                  ? <Input placeholder="City" autoCapitalize="words" />
+                  : <Select
+                    disabled={teamFormRef.getFieldValue('schoolCountry') !== 'US' || loading}
+                    placeholder="City"
+                    optionFilterProp="label"
+                    showSearch
+                  >
+                    {usCities.map((c) => (
+                      <Select.Option value={c.city} label={c.city} key={c._id}>
+                        {c.city}
+                      </Select.Option>
+                    ))}
+                  </Select>}
               </Form.Item>
             </Col>
             <Col span={12}>
