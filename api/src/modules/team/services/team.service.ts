@@ -284,7 +284,7 @@ export class TeamService {
     await Promise.all([
       this.performerService.updateOne(
         { _id: creatorId },
-        { $addToSet: { teamManageIds: team._id } }
+        { $addToSet: { teamManageIds: team._id, schoolRoles: creatorRole } }
       )
     ]);
     const teamDto = new TeamDto(team);
@@ -593,16 +593,23 @@ export class TeamService {
         }
         performer.teamManageIds = [...performer.teamManageIds, teamId];
         performer.updatedAt = new Date();
-        await this.TeamModel.updateOne(
-          { _id: teamId },
-          { $addToSet: { owners: performer._id } }
-        );
         const teamRole = await new this.TeamRoleModel({
           teamId: new ObjectId(teamId),
           userId: performer?._id,
           role: data.teamRole || 'unassigned'
         });
         await performer.save();
+        await teamRole.save();
+        await Promise.all([
+          await this.TeamModel.updateOne(
+            { _id: teamId },
+            { $addToSet: { owners: performer._id } }
+          ),
+          await this.performerModel.updateOne(
+            { _id: performer._id },
+            { $addToSet: { schoolRoles: data.teamRole } }
+          )
+        ]);
         return { ...new PerformerDto(performer), teamRole: teamRole?.role };
       })
     );

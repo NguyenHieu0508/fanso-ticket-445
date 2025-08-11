@@ -13,26 +13,27 @@ export function getPerformerLinkProps(performer): ILink {
 
   if (isHighSchool) {
     return {
-      pathname: '/hs/[state]/[school]/athlete/[profileId]',
+      pathname: performer?.schoolRoles?.includes('coach') ? '/hs/[state]/[school]/coach/[profileId]' : '/hs/[state]/[school]/athlete/[profileId]',
       query: {
         state: performer?.schoolState,
         // district: performer?.schoolDistrict,
         school: performer?.schoolName,
         profileId
       },
-      as: `/hs/${performer?.schoolState?.replace(/\s+/g, '')}/${performer?.schoolName.replace(/\s+/g, '')}/athlete/${profileId}`
+      as: performer?.schoolRoles?.includes('coach') ? `/hs/${performer?.schoolState?.replace(/\s+/g, '')}/${performer?.schoolName.replace(/\s+/g, '')}/coach/${profileId}` : `/hs/${performer?.schoolState?.replace(/\s+/g, '')}/${performer?.schoolName.replace(/\s+/g, '')}/athlete/${profileId}`
     };
   }
 
   if (isCollege) {
     return {
-      pathname: performer?.isCoach ? '/[collegeId]/coach/[profileId]' : '/[collegeId]/athlete/[profileId]',
+      // eslint-disable-next-line no-nested-ternary
+      pathname: performer?.education ? (performer?.schoolRoles?.includes('coach') ? '/[collegeId]/coach/[profileId]' : '/[collegeId]/athlete/[profileId]') : '/ind/[profileId]',
       query: {
         collegeId: performer?.educationInfo?.id || performer?.education || 'ind',
         profileId
       },
       // eslint-disable-next-line no-nested-ternary
-      as: performer?.education ? (performer?.isCoach ? `/${performer?.educationInfo?.id || performer?.education}/coach/${profileId}` : `/${performer?.educationInfo?.id || performer?.education}/athlete/${profileId}`) : `/ind/${profileId}`
+      as: performer?.education ? (performer?.schoolRoles?.includes('coach') ? `/${performer?.educationInfo?.id || performer?.education}/coach/${profileId}` : `/${performer?.educationInfo?.id || performer?.education}/athlete/${profileId}`) : `/ind/${profileId}`
     };
   }
 

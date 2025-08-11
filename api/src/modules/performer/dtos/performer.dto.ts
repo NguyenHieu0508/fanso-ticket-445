@@ -310,8 +310,6 @@ export class PerformerDto {
   // register via team invitation
   isViaTeam: boolean;
 
-  isCoach : boolean;
-
   hasInvitedUsers: boolean;
 
   isVirtualMemberOfTeam: boolean;
@@ -453,7 +451,7 @@ export class PerformerDto {
         'otherSchool',
         'editedProfile',
         'isViaTeam',
-        'isCoach',
+        'schoolRoles',
         'hasInvitedUsers',
         'isVirtualMemberOfTeam',
         'parent1Email',
@@ -541,7 +539,7 @@ export class PerformerDto {
       receiveSuperSupport: this.receiveSuperSupport,
       isVirtualPerformer: this.isVirtualPerformer,
       otherSchool: this.otherSchool,
-      isCoach: this.isCoach
+      schoolRoles: this.schoolRoles
     };
     const privateInfo = {
       firstName: this.firstName,
@@ -660,7 +658,8 @@ export class PerformerDto {
       jersey: this.jersey,
       position: this.position,
       class: this.class,
-      teamRole: this.teamRole
+      teamRole: this.teamRole,
+      schoolRoles: this.schoolRoles
     } as any;
   }
 
@@ -765,7 +764,7 @@ export class PerformerDto {
       isVirtualMemberOfTeam: this.isVirtualMemberOfTeam,
       isUploadedAvatar: this.isUploadedAvatar,
       isUploadedCover: this.isUploadedCover,
-      isCoach: this.isCoach
+      schoolRoles: this.schoolRoles
     } as any;
   }
 }
