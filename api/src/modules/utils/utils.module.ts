@@ -1,6 +1,8 @@
 import { Module, forwardRef } from '@nestjs/common';
 import { HttpModule } from '@nestjs/axios';
 import { SettingModule } from 'src/modules/settings/setting.module';
+import { MongooseModule } from '@nestjs/mongoose';
+import { USCities, USCitiesSchema } from 'src/modules/utils/schemas';
 import {
   CountryService,
   LanguageService,
@@ -24,6 +26,12 @@ import { AuthModule } from '../auth/auth.module';
 
 @Module({
   imports: [
+    MongooseModule.forFeature([
+      {
+        name: USCities.name,
+        schema: USCitiesSchema
+      }
+    ]),
     HttpModule.register({
       timeout: 5000,
       maxRedirects: 5

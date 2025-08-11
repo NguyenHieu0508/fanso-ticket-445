@@ -10,7 +10,7 @@ import { useSelector, useDispatch } from 'react-redux';
 import { showError } from '@lib/utils';
 import { debounce } from 'lodash';
 import InfiniteScroll from 'react-infinite-scroll-component';
-import { COUNTRIES } from 'src/constants';
+import { COUNTRIES, US_STATE_AND_TERRITORIES } from 'src/constants';
 import { moveManyToEnd } from '@lib/string';
 import { performerService } from '@services/performer.service';
 import { utilsService } from '@services/utils.service';
@@ -57,6 +57,7 @@ export default function CompleteSchoolInformation() {
   const [isOtherCollege, setIsOtherCollege] = useState(false);
   const limit = 99;
   const [q, setQ] = useState('');
+  const [usCities, setUSCities] = useState([]);
   const sortBy = 'displayName';
   const sort = 'asc';
   const [formRef] = Form.useForm();
@@ -147,14 +148,22 @@ export default function CompleteSchoolInformation() {
     if (countryCode === 'US') {
       formRef.setFieldsValue({ schoolState: 'Alabama' });
       formRef.setFieldsValue({ state: 'Alabama' });
+      const data = await getUSCitiesByState('AL');
+      const firstState = data ? data[0] : null;
+      formRef.setFieldsValue({ schoolCity: firstState?.city || '' });
     } else {
       formRef.setFieldsValue({ schoolState: '' });
       formRef.setFieldsValue({ state: '' });
+      formRef.setFieldsValue({ schoolCity: '' });
     }
   };
 
-  const handleSelectStates = (state) => {
+  const handleSelectStates = async (state) => {
+    const stateCode = US_STATE_AND_TERRITORIES.find((u) => u.name.includes(state))?.code || '';
     formRef.setFieldsValue({ state });
+    const data = await getUSCitiesByState(stateCode);
+    const firstState = data ? data[0] : null;
+    formRef.setFieldsValue({ schoolCity: firstState?.city || '' });
   };
 
   const onSubmit = async (values: any) => {
@@ -177,6 +186,18 @@ export default function CompleteSchoolInformation() {
       setIsOpen(true);
     } finally {
       setSubmitting(false);
+    }
+  };
+
+  const getUSCitiesByState = async (stateCode: string) => {
+    try {
+      setLoading(true);
+      const resp = await utilsService.getUSCitiesByState(stateCode);
+      setUSCities(resp?.data || []);
+      console.log(resp);
+      return resp?.data || [];
+    } catch (e) { } finally {
+      setLoading(false);
     }
   };
 
@@ -312,7 +333,20 @@ export default function CompleteSchoolInformation() {
                         name="schoolCity"
                         validateTrigger={['onChange', 'onBlur']}
                       >
-                        <Input placeholder="City" autoCapitalize="words" />
+                        {formRef.getFieldValue('schoolCountry') !== 'US'
+                          ? <Input placeholder="City" autoCapitalize="words" />
+                          : <Select
+                            disabled={formRef.getFieldValue('schoolCountry') !== 'US' || loading}
+                            placeholder="City"
+                            optionFilterProp="label"
+                            showSearch
+                          >
+                            {usCities.map((c) => (
+                              <Select.Option value={c.city} label={c.city} key={c._id}>
+                                {c.city}
+                              </Select.Option>
+                            ))}
+                          </Select>}
                       </Form.Item>
                     </Col>
                     <Col span={12}>

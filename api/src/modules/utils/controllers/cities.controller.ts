@@ -14,7 +14,16 @@ import { CityService } from '../services/city.service';
 @Injectable()
 @Controller('cities')
 export class CityController {
-  constructor(private readonly cityService: CityService) {}
+  constructor(private readonly cityService: CityService) { }
+
+  @Get('/US/:state')
+  @HttpCode(HttpStatus.OK)
+  async getUSCitiesByState(
+    @Param('state') state: string
+  ) {
+    const data = await this.cityService.getUSCitiesByState(state);
+    return DataResponse.ok(data);
+  }
 
   @Get('/:countryCode/:state')
   @HttpCode(HttpStatus.OK)

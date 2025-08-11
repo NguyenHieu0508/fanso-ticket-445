@@ -58,6 +58,10 @@ export class UtilsService extends APIRequest {
   verifyRecaptcha(token: string) {
     return this.post('/re-captcha/verify', { token });
   }
+
+  async getUSCitiesByState(state: string) {
+    return this.get(`/cities/US/${state}`);
+  }
 }
 
 export const utilsService = new UtilsService();
