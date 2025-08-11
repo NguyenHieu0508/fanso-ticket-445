@@ -274,14 +274,6 @@ export default function CompleteSchoolInformation() {
                       </Form.Item>
                     </Col>
                     <Col span={12}>
-                      <Form.Item
-                        name="schoolCity"
-                        validateTrigger={['onChange', 'onBlur']}
-                      >
-                        <Input placeholder="City" autoCapitalize="words" />
-                      </Form.Item>
-                    </Col>
-                    <Col span={12}>
                       <Form.Item name="schoolCountry" rules={[{ required: true }]}>
                         <Select
                           showSearch
@@ -313,6 +305,14 @@ export default function CompleteSchoolInformation() {
                             </Option>
                           ))}
                         </Select>
+                      </Form.Item>
+                    </Col>
+                    <Col span={12}>
+                      <Form.Item
+                        name="schoolCity"
+                        validateTrigger={['onChange', 'onBlur']}
+                      >
+                        <Input placeholder="City" autoCapitalize="words" />
                       </Form.Item>
                     </Col>
                     <Col span={12}>

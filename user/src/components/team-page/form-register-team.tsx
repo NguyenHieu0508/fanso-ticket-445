@@ -589,14 +589,6 @@ function FormRegisterTeam({
               </Form.Item>
             </Col>
             <Col span={12}>
-              <Form.Item
-                name="schoolCity"
-                validateTrigger={['onChange', 'onBlur']}
-              >
-                <Input placeholder="City" autoCapitalize="words" />
-              </Form.Item>
-            </Col>
-            <Col span={12}>
               <Form.Item name="schoolCountry" rules={[{ required: educationType === 'High School' }]}>
                 <Select
                   showSearch
@@ -628,6 +620,14 @@ function FormRegisterTeam({
                     </Select.Option>
                   ))}
                 </Select>
+              </Form.Item>
+            </Col>
+            <Col span={12}>
+              <Form.Item
+                name="schoolCity"
+                validateTrigger={['onChange', 'onBlur']}
+              >
+                <Input placeholder="City" autoCapitalize="words" />
               </Form.Item>
             </Col>
             <Col span={12}>
