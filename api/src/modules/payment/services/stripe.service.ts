@@ -483,13 +483,13 @@ export class StripeService {
     return this.stripeConnectAccountModel.find(query);
   }
 
-  public async getConnectAccount(sourceId: Types.ObjectId, type?: string, teamId?: string | Types.ObjectId) {
-    if (type === 'team') return this.stripeConnectAccountModel.findOne({ sourceId, type: 'team_account', teamId });
+  public async getConnectAccount(sourceId?: Types.ObjectId, type?: string, teamId?: string | Types.ObjectId) {
+    if (type === 'team') return this.stripeConnectAccountModel.findOne({ type: 'team_account', teamId });
     return this.stripeConnectAccountModel.findOne({ sourceId, type: 'performer_account' });
   }
 
-  public async getAccountPublicInfo(sourceId: Types.ObjectId, type?: string, teamId?: string | Types.ObjectId) {
-    const account = type === 'team' ? await this.stripeConnectAccountModel.findOne({ sourceId, type: 'team_account', teamId })
+  public async getAccountPublicInfo(sourceId?: Types.ObjectId, type?: string, teamId?: string | Types.ObjectId) {
+    const account = type === 'team' ? await this.stripeConnectAccountModel.findOne({ type: 'team_account', teamId })
       : await this.stripeConnectAccountModel.findOne({ sourceId, type: 'performer_account' });
     return new StripeDto(account).toResponse(false);
   }
@@ -509,10 +509,10 @@ export class StripeService {
 
   public async createIndividualConnectAccount(user: PerformerDto, payload: ConnectAccountPayload) {
     try {
-      if (user?.schoolName) {
+      const { type, teamId } = payload;
+      if (user?.schoolName && type === 'performer_account') {
         throw new UnauthorizedException();
       }
-      const { type, teamId } = payload;
       const stripe = this.getCredentials();
       const team = type === 'team' ? await this.teamService.findById(teamId) : null;
 
@@ -558,7 +558,6 @@ export class StripeService {
       });
 
       let stripeConnectAccount = type === 'team' ? await this.stripeConnectAccountModel.findOne({
-        sourceId: user._id,
         type: 'team_account',
         teamId
       }) : await this.stripeConnectAccountModel.findOne({
@@ -583,8 +582,9 @@ export class StripeService {
         });
       }
       stripeConnectAccount.accountId = account.id;
+      stripeConnectAccount.sourceId = user._id;
       stripeConnectAccount.status = 'pending';
-
+      stripeConnectAccount.business_type = 'individual';
       await stripeConnectAccount.save();
       if (type === 'team') {
         this.teamService.updateOne(
@@ -610,10 +610,10 @@ export class StripeService {
 
   public async createBusinessConnectAccount(user: PerformerDto, payload: ConnectAccountPayload) {
     try {
-      if (user?.schoolName) {
+      const { type, teamId } = payload;
+      if (user?.schoolName && type === 'performer_account') {
         throw new UnauthorizedException();
       }
-      const { type, teamId } = payload;
       const stripe = this.getCredentials();
       const team = type === 'team' ? await this.teamService.findById(teamId) : null;
 
@@ -654,8 +654,7 @@ export class StripeService {
         }
       });
       let stripeConnectAccount = type === 'team' ? await this.stripeConnectAccountModel.findOne({
-        sourceId: user._id,
-        type,
+        type: 'team_account',
         teamId
       }) : await this.stripeConnectAccountModel.findOne({
         sourceId: user._id,
@@ -679,6 +678,9 @@ export class StripeService {
         });
       }
       stripeConnectAccount.accountId = account.id;
+      stripeConnectAccount.sourceId = user._id;
+      stripeConnectAccount.status = 'pending';
+      stripeConnectAccount.business_type = 'company';
       await stripeConnectAccount.save();
       if (type === 'team') {
         this.teamService.updateOne(

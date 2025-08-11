@@ -166,6 +166,7 @@ function UserMenuDrawer({
           {currentUser.teams.length > 0 && (
             currentUser.teams.map((t) => {
               const { pathname: teamPathname, query: teamQuery, as: teamAs } = getTeamLinkProps(t);
+              console.log('Data :', t);
 
               return (
                 <Collapse key={t._id} defaultActiveKey={teamSlug} style={{ marginBottom: '5px' }}>
@@ -188,7 +189,7 @@ function UserMenuDrawer({
                         Home
                       </div>
                     </Link>
-                    {t.creatorId === currentUser._id && (
+                    {t.owners.includes(currentUser._id) && (
                     <>
                       <Link
                         href={{

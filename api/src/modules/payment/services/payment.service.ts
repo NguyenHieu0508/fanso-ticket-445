@@ -127,6 +127,7 @@ export class PaymentService {
 
   private async createTeamSubscriptionPaymentTransaction(
     team: TeamDto,
+    stripeAccount,
     subscriptionType: string,
     user: UserDto,
     paymentGateway: string
@@ -147,7 +148,7 @@ export class PaymentService {
       target: PAYMENT_TARGET_TYPE.TEAM,
       targetId: team._id,
       teamId: team._id,
-      performerId: team.creatorId,
+      performerId: stripeAccount?.sourceId,
       type: subscriptionType,
       originalPrice: price(),
       totalPrice,
@@ -307,6 +308,12 @@ export class PaymentService {
     if (!team) throw new EntityNotFoundException('Team not found!');
     const teamDto = new TeamDto(team);
 
+    const stripeAccount = await this.stripeService.getConnectAccount(null, 'team', team._id);
+
+    if (!stripeAccount) {
+      throw new EntityNotFoundException('Stripe account not found!');
+    }
+
     // Check if the subscription type is free
     if (type === SUBSCRIPTION_TYPE.FREE) {
       const subscription = await this.subscriptionService.findOneSubscription({
@@ -324,6 +331,7 @@ export class PaymentService {
     // Create a subscription transaction
     const transaction = await this.createTeamSubscriptionPaymentTransaction(
       teamDto,
+      stripeAccount,
       subscriptionType,
       user,
       paymentGateway

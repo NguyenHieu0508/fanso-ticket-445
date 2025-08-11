@@ -83,7 +83,7 @@
       .ant-collapse-header {
         font-size: 15px;
         color: var(--colorBlack);
-        text-align: center;
+        text-align: start;
         font-weight: 600;
       }
     }
@@ -98,7 +98,7 @@
       .live-now-icon {
         color: white;
         background-color: var(--colorError);
-        padding: 4px 4px;
+        padding: 3px 3px;
         border-radius: 50%;
         font-weight: bold;
         font-size: 14px;
@@ -108,7 +108,9 @@
       }
 
       :global .anticon {
+        float: left;
         font-size: 18px;
+        margin: 3px 3px 3px 0px;
       }
 
       &.active,
