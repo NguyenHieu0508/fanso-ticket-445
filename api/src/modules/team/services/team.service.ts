@@ -200,6 +200,17 @@ export class TeamService {
         displayName: payload.otherSchoolName,
         status: STATUS.APPROVED
       });
+      if (creatorId) {
+        const performerOtherSchool = await this.otherSchoolModel.findOne({ objectId: new ObjectId(creatorId) });
+        if (!performerOtherSchool) {
+          await this.otherSchoolModel.create({
+            objectId: new ObjectId(creatorId),
+            objectType: 'performer',
+            displayName: payload.otherSchoolName,
+            status: STATUS.APPROVED
+          });
+        }
+      }
     }
     await Promise.all([
       this.performerService.updateMany(
@@ -260,6 +271,16 @@ export class TeamService {
         objectType: 'team',
         displayName: payload.otherSchoolName
       });
+      if (creatorId) {
+        const performerOtherSchool = await this.otherSchoolModel.findOne({ objectId: new ObjectId(creatorId) });
+        if (!performerOtherSchool) {
+          await this.otherSchoolModel.create({
+            objectId: new ObjectId(creatorId),
+            objectType: 'performer',
+            displayName: payload.otherSchoolName
+          });
+        }
+      }
     }
     // add ref after creating team from team invitation
     if (team.logoId) {
