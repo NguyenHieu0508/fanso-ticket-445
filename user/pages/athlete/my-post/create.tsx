@@ -24,7 +24,7 @@ function CreatePost() {
 
   useEffect(() => {
     if (!user || (!user.verifiedDocument && !user.canPostContentWithoutVerify)) {
-      message.warning('Your ID documents are not verified yet! You could not post any content right now.');
+      message.warning('Your ID documents are not verified yet. You can not post until they are verified.');
       router.back();
     }
   }, []);
@@ -46,7 +46,7 @@ function CreatePost() {
         <PageHeading icon={<FireOutlined />} title={` New ${type} Post`} action={() => (queryType ? router.back() : router.push('/athlete/my-post'))} />
         {!chosenType ? (
           <>
-            <h3 className={style['heading-txt']}>Select a post type below:</h3>
+            <h3 className={style['heading-txt']}>Select post type below:</h3>
             <div className={classNames(
               style['post-types']
             )}

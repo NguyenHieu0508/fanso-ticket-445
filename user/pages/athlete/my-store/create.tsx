@@ -35,7 +35,7 @@ function CreateProduct(props: IProps) {
   useEffect(() => {
     const { user } = props;
     if (!user || (!user.verifiedDocument && !user.canPostContentWithoutVerify)) {
-      message.warning('Your ID documents are not verified yet! You could not post any content right now.');
+      message.warning('Your ID documents are not verified yet. You can not post any content until they are verified.');
       Router.back();
     }
   }, []);
@@ -50,11 +50,11 @@ function CreateProduct(props: IProps) {
 
   const submit = async (data: any) => {
     if (!_files.image) {
-      message.error('Please upload a product image!');
+      message.error('Please upload a product image.');
       return;
     }
     if (data.type === 'digital' && !_files.digitalFile) {
-      message.error('Please select digital file!');
+      message.error('Please select digital file.');
       return;
     }
     if (data.type === 'physical') {
@@ -78,7 +78,7 @@ function CreateProduct(props: IProps) {
         data,
         onUploading
       );
-      message.success('New product was successfully created');
+      message.success('New product successfully created');
       Router.push('/athlete/my-store');
     } catch (e) {
       showError(e);

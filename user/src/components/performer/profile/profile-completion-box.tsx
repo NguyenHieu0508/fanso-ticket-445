@@ -111,7 +111,7 @@ function ProfileCompletionBox({ performer }: Props) {
             <Link href="/athlete/my-post">Post</Link>
           </>
         ),
-        description: 'Your supporters will love an action shot.',
+        description: 'Your boosters will love an action shot.',
         show: true
       },
       {
