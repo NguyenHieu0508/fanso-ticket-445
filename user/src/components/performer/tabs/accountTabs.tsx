@@ -104,9 +104,9 @@ function AccountSettingsTabs({
     <>
       {(!currentUser.verifiedDocument && !currentUser.canPostContentWithoutVerify) && (
         <div className="verify-info">
-          Your ID documents are not verified yet! You could not post any content right now.
+          Your ID documents are not verified yet. You can not post any content until they are verified.
           <p>
-            If you have any question, please contact our administrator to get more information.
+            If you have any questions, please contact the booster team for assistance.
           </p>
         </div>
       )}

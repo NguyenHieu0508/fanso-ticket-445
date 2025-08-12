@@ -204,7 +204,7 @@ function ProfileContainer({
                     Your Stripe account has been rejected
                   </div>
                   <div className="alert-description">
-                    Re-authorize with Stripe to avoid an interruption in service.
+                    Please re-authorize with Stripe to avoid an interruption in payments.
                   </div>
                 </div>
                 <div className="alert-action">
@@ -358,13 +358,13 @@ function ProfileContainer({
               type="warning"
               message={(
                 <div className="text-center">
-                  This account have stripe requirements in current due.
+                  Stripe has requested further information for your account.
                   {' '}
                   <br />
-                  Please access your stripe dashboard and provide the requested information to avoid an interruption in service.
+                  To avoid an interruption in service, please update it on Stripe asap.
                   {' '}
                   <a href={connectUrl} rel="noreferrer">
-                    Log in your stripe dashboard
+                    Visit Stripe dashboard
                   </a>
                 </div>
               )}
@@ -384,7 +384,7 @@ function ProfileContainer({
               <Alert
                 message={(
                   <div>
-                    boosters listing your page will see these options to subscribe
+                    boosters visiting your page will see these options to subscribe
                   </div>
                 )}
                 type="warning"

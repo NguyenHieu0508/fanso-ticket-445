@@ -34,7 +34,7 @@ export const getServerSideProps = async (ctx) => {
     const user = resp.data;
 
     if (!user.verifiedDocument) {
-      const path = `/athlete/account?msg=${encodeURI('Your account is not verified ID documents yet! You could not post any content right now.')}`;
+      const path = `/athlete/account?msg=${encodeURI('Your account is not verified ID documents yet. You can not go live until they are verified.')}`;
       return {
         redirect: {
           permanent: false,
