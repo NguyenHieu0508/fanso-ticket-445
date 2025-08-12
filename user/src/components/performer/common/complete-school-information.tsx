@@ -149,7 +149,7 @@ export default function CompleteSchoolInformation() {
       formRef.setFieldsValue({ schoolState: 'Alabama' });
       formRef.setFieldsValue({ state: 'Alabama' });
       const data = await getUSCitiesByState('AL');
-      const firstState = data ? data[0] : null;
+      const firstState = data[0] || null;
       formRef.setFieldsValue({ schoolCity: firstState?.city || '' });
     } else {
       formRef.setFieldsValue({ schoolState: '' });
@@ -161,8 +161,8 @@ export default function CompleteSchoolInformation() {
   const handleSelectStates = async (state) => {
     const stateCode = US_STATE_AND_TERRITORIES.find((u) => u.name.includes(state))?.code || '';
     formRef.setFieldsValue({ state });
-    const data = await getUSCitiesByState(stateCode);
-    const firstState = data ? data[0] : null;
+    const data = stateCode ? await getUSCitiesByState(stateCode) : [];
+    const firstState = data[0] || null;
     formRef.setFieldsValue({ schoolCity: firstState?.city || '' });
   };
 
@@ -194,7 +194,6 @@ export default function CompleteSchoolInformation() {
       setLoading(true);
       const resp = await utilsService.getUSCitiesByState(stateCode);
       setUSCities(resp?.data || []);
-      console.log(resp);
       return resp?.data || [];
     } catch (e) { } finally {
       setLoading(false);
@@ -340,6 +339,7 @@ export default function CompleteSchoolInformation() {
                             placeholder="City"
                             optionFilterProp="label"
                             showSearch
+                            loading={loading}
                           >
                             {usCities.map((c) => (
                               <Select.Option value={c.city} label={c.city} key={c._id}>

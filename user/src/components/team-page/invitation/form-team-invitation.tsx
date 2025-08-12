@@ -206,7 +206,7 @@ function FormTeamInvitation() {
     } else {
       teamFormRef.setFieldsValue({ schoolState: 'Alabama' });
       const data = await getUSCitiesByState('AL');
-      const firstState = data ? data[0] : null;
+      const firstState = data[0] || null;
       teamFormRef.setFieldsValue({ schoolCity: firstState?.city || '' });
     }
     const eState = resp.data.find((s) => s === currentUser?.bankingInformation?.state);
@@ -315,8 +315,8 @@ function FormTeamInvitation() {
     try {
       setLoading(true);
       const resp = await utilsService.getUSCitiesByState(stateCode);
-      setUSCities(resp.data);
-      return resp.data;
+      setUSCities(resp?.data || []);
+      return resp?.data || [];
     } catch (e) { } finally {
       setLoading(false);
     }
@@ -326,8 +326,8 @@ function FormTeamInvitation() {
     const stateCode = US_STATE_AND_TERRITORIES.find((u) => u.name.includes(state))?.code || '';
     switch (type) {
       case 'school':
-        const data = await getUSCitiesByState(stateCode);
-        const firstState = data ? data[0] : null;
+        const data = stateCode ? await getUSCitiesByState(stateCode) : [];
+        const firstState = data[0] || null;
         teamFormRef.setFieldsValue({ schoolCity: firstState?.city || '' });
         break;
       case 'user':
@@ -536,6 +536,7 @@ function FormTeamInvitation() {
                     placeholder="City"
                     optionFilterProp="label"
                     showSearch
+                    loading={loading}
                   >
                     {usCities.map((c) => (
                       <Select.Option value={c.city} label={c.city} key={c._id}>
