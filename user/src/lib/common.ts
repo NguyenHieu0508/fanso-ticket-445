@@ -27,21 +27,21 @@ export function getPerformerLinkProps(performer): ILink {
   if (isCollege) {
     return {
       // eslint-disable-next-line no-nested-ternary
-      pathname: performer?.education ? (performer?.schoolRoles?.includes('coach') ? '/[collegeId]/coach/[profileId]' : '/[collegeId]/athlete/[profileId]') : '/ind/[profileId]',
+      pathname: performer?.education ? (performer?.schoolRoles?.includes('coach') ? '/[collegeId]/coach/[profileId]' : '/[collegeId]/athlete/[profileId]') : '/ind/athlete/[profileId]',
       query: {
         collegeId: performer?.educationInfo?.id || performer?.education || 'ind',
         profileId
       },
       // eslint-disable-next-line no-nested-ternary
-      as: performer?.education ? (performer?.schoolRoles?.includes('coach') ? `/${performer?.educationInfo?.id || performer?.education}/coach/${profileId}` : `/${performer?.educationInfo?.id || performer?.education}/athlete/${profileId}`) : `/ind/${profileId}`
+      as: performer?.education ? (performer?.schoolRoles?.includes('coach') ? `/${performer?.educationInfo?.id || performer?.education}/coach/${profileId}` : `/${performer?.educationInfo?.id || performer?.education}/athlete/${profileId}`) : `/ind/athlete/${profileId}`
     };
   }
 
   // Default fallback (Individual)
   return {
-    pathname: '/ind/[profileId]',
+    pathname: '/ind/athlete/[profileId]',
     query: { profileId },
-    as: `/ind/${profileId}`
+    as: `/ind/athlete/${profileId}`
   };
 }
 
