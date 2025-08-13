@@ -265,7 +265,7 @@ export class TeamService {
     }
 
     await team.save();
-    if (payload.educationType === 'Other') {
+    if (educationType === 'Other') {
       await this.otherSchoolModel.create({
         objectId: team._id,
         objectType: 'team',
@@ -539,12 +539,18 @@ export class TeamService {
       existingPerformerEmails.push(performer.email.toLowerCase());
       existPerformerIds.push(performer._id);
     }
+    const team = await this.findById(teamId);
     const newPerformers = rostersPayload
       .filter((roster) => !existingPerformerEmails.includes(roster.email.toLowerCase()))
       .map((roster) => ({
         ...roster,
         email: roster.email.toLowerCase(),
         name: !roster.name ? [roster.firstName || '', roster.lastName || ''].join(' ') : roster.name,
+        educationType: team?.educationType || 'College',
+        schoolCountry: team?.schoolCountry || '',
+        schoolStateCode: team?.schoolStateCode || '',
+        schoolState: team?.schoolState || '',
+        schoolCity: team?.schoolCity || '',
         createdAt: new Date(),
         updatedAt: new Date()
       }));
@@ -840,6 +846,7 @@ export class TeamService {
           education: team.education,
           schoolCity: team.schoolCity,
           schoolDistrict: team.schoolDistrict,
+          schoolStateCode: team?.schoolStateCode || '',
           schoolState: team.schoolState,
           schoolCountry: team.schoolCountry,
           country: team.schoolCountry || 'US',

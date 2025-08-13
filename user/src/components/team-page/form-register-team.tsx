@@ -142,6 +142,7 @@ function FormRegisterTeam({
   const [isAgreedNotification, setIsAgreedNotification] = useState(false);
   const [isEnterTeamInfo, setIsEnterTeamInfo] = useState(false);
   const [usCities, setUSCities] = useState([]);
+  const [schoolStateCode, setSchoolStateCode] = useState('AL');
 
   useEffect(() => {
     if (currentUser._id && !currentUser?.isPerformer) {
@@ -323,6 +324,7 @@ function FormRegisterTeam({
         const data = stateCode ? await getUSCitiesByState(stateCode) : [];
         const firstState = data[0] || null;
         teamFormRef.setFieldsValue({ schoolCity: firstState?.city || '' });
+        setSchoolStateCode(stateCode);
         registerFormRef.setFieldsValue({ state });
         break;
       case 'user':
@@ -427,6 +429,7 @@ function FormRegisterTeam({
         creatorId: user?._id,
         creatorRole,
         educationType,
+        schoolStateCode,
         invitationCode: teamInvitation?.code
       }) as ITeam;
       if (team) {

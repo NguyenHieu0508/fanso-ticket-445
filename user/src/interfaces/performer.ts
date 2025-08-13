@@ -152,7 +152,9 @@ export interface IPerformer {
 
   schoolCity: string;
 
-  schoolDistrict: string
+  schoolDistrict: string;
+
+  schoolStateCode: string;
 
   schoolState: string;
 
@@ -194,7 +196,7 @@ export interface IPerformer {
 
   isViaTeam: boolean;
 
-  isCoach : boolean;
+  isCoach: boolean;
 
   editedProfile: boolean;
 
