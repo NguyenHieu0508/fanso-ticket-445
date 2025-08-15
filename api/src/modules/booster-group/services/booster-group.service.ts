@@ -41,6 +41,10 @@ export class BoosterGroupService {
     private readonly messageService: MessageService
   ) { }
 
+  public async deleteOne(query: any) {
+    await this.boosterGroupModel.deleteOne(query);
+  }
+
   public async findBySourceId(sourceId: string | Types.ObjectId): Promise<BoosterGroupDto> {
     const boosterGroup = await this.boosterGroupModel.findOne({ sourceId }).lean();
     const nonValue = {

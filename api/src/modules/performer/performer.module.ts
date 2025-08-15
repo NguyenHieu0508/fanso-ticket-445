@@ -29,7 +29,8 @@ import { BoosterGroupModule } from '../booster-group/booster-group.module';
 
 import {
   PerformerAssetsListener, PerformerConnectedListener, UpdatePerformerStatusListener,
-  CategoryDeletedListener, PerformerSubscriptionStatsListener
+  CategoryDeletedListener, PerformerSubscriptionStatsListener,
+  DeletePerformerListener
 } from './listeners';
 import { FollowModule } from '../follow/follow.module';
 import { PaymentModule } from '../payment/payment.module';
@@ -74,7 +75,8 @@ import { PaymentModule } from '../payment/payment.module';
     CategoryDeletedListener,
     PerformerSubscriptionStatsListener,
     PerformerStripeJob,
-    SchoolService
+    SchoolService,
+    DeletePerformerListener
   ],
   controllers: [
     CategoryController,
