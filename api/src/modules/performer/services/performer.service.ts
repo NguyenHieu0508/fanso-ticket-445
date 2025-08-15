@@ -1315,7 +1315,6 @@ export class PerformerService {
         template: 'referral-code'
       });
     }
-
     return referral;
   }
 
@@ -1342,7 +1341,6 @@ export class PerformerService {
       status: 'pending',
       sourceType: 'team'
     });
-
     if (!referral) throw new Error('Failed to create referral record');
 
     const inviteLink = new URL(`team/accept-join-email/success?invite=${referral.code}`, getConfig('app').baseUrl).href;
@@ -1354,7 +1352,10 @@ export class PerformerService {
       If you were not expecting this invitation, you can ignore this message.
       Best regards,
       ${team?.name || team?.slug}`;
-      await this.twilioService.sendTwilioSms(body, performer.phone);
+      try {
+        await this.twilioService.sendTwilioSms(body, performer.phone);
+      // eslint-disable-next-line no-console
+      } catch (err) { console.log(err); }
     }
     await this.mailService.send({
       subject: 'Invitation to Join the Team',
@@ -1370,6 +1371,27 @@ export class PerformerService {
       template: 'invite-join-team'
     });
     return referral;
+  }
+
+  public async sendAcceptJoinTeamEmailToParent(performerId: string | Types.ObjectId, teamId: string, managerId: string | Types.ObjectId) {
+    const [performer, manager, team] = await Promise.all([
+      this.performerModel.findById(performerId),
+      this.performerModel.findById(managerId),
+      this.teamService.findById(teamId)
+    ]);
+    if (!performer) throw new Error('Performer not found');
+    if (!team) throw new Error('Team not found');
+
+    await this.mailService.send({
+      subject: `Accept Invitation for ${performer?.name || performer?.username} to Join ${team?.name}`,
+      to: [performer.parent1Email, performer.parent2Email],
+      senderName: manager?.name || manager.username || 'Team\'s Manager',
+      data: {
+        coachName: manager?.name || manager.username || 'Team\'s Manager',
+        teamName: team?.name || team?.slug
+      },
+      template: 'parent-invite-join-team'
+    });
   }
 
   public async getPerformerInfoByReferralCode(referralCode: string) {

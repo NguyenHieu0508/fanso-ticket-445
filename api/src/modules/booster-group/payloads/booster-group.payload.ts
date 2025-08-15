@@ -36,6 +36,16 @@ export class AddBoosterGroupPayload {
   @IsBoolean()
   @IsOptional()
   emailToUser: boolean;
+
+  @ApiProperty()
+  @IsBoolean()
+  @IsOptional()
+  emailToParent: boolean;
+
+  @ApiProperty()
+  @IsString()
+  @IsOptional()
+  sendMailTimingMode: string;
 }
 
 export class BoosterResponseJoinPayload {

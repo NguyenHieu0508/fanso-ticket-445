@@ -58,6 +58,8 @@ export default function ModerationAction({ feed, isGrid }: P) {
   const average = moderation?.metadata?.files?.length > 0 ? total / (moderation?.metadata?.files?.length || 0) : 0;
   const avgPercent = `${(average * 100).toFixed(2)}%`;
 
+  if (!moderation) return null;
+
   return (
     <div className={classNames({
       [style['moderation-wrapper']]: true,
@@ -99,7 +101,7 @@ export default function ModerationAction({ feed, isGrid }: P) {
             </>
           )}
       </div>
-      {user._id !== moderation.sourceId && (
+      {user._id !== moderation?.sourceId && (
         <>
           <Divider />
           <div

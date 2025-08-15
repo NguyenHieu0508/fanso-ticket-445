@@ -7,11 +7,10 @@ import {
   Layout,
   Spin,
   Checkbox,
-  Col,
-  Row,
   Space,
   Typography,
-  Tag
+  Tag,
+  Radio
 } from 'antd';
 import { teamService } from '@services/team.service';
 import { ITeam } from '@interfaces/team';
@@ -25,8 +24,12 @@ import { IUser } from '@interfaces/user';
 import { ISettings } from '@interfaces/setting';
 import PhoneInput from 'react-phone-number-input';
 import 'react-phone-number-input/style.css';
+import {
+  CopyOutlined
+} from '@ant-design/icons';
 import style from './member-table.module.scss';
 
+const { Title } = Typography;
 const { Text } = Typography;
 
 const {
@@ -58,7 +61,6 @@ function EditableCell({
 }) {
   const inputRef = useRef(null);
   const hasError = (validationErrors[record.key]?.[dataIndex] && validationErrors[record.key]?.memberType === memberType) || false;
-  const [phoneValue, setPhoneValue] = useState('');
 
   useEffect(() => {
     if (hasError && inputRef.current) {
@@ -150,17 +152,31 @@ export default function MemberList({ team }: Props) {
   const [staffData, setStaffData] = useState([{
     key: '1', _id: '', role: '', name: '', email: '', phone: ''
   }]);
+  const [validationErrors, setValidationErrors] = useState({});
   const [fetching, setFetching] = useState(false);
   const [submitting, setSubmitting] = useState(false);
-
+  const [sort] = useState('asc');
+  const [sortBy] = useState('updatedAt');
+  const offset = useRef<number>(0);
   const [totalExistsRoster, setTotalExistsRoster] = useState(0);
   const [totalExistsStaff, setTotalExistsStaff] = useState(0);
   const [emailToUser, setEmailToUser] = useState(false);
   const [textToUser, setTextToUser] = useState(false);
-  const [sort] = useState('asc');
-  const [sortBy] = useState('updatedAt');
+  const [emailToParent, setEmailToParent] = useState(true);
+  const [sendMailTimingMode, setSendMailTimingMode] = useState('later');
+  const [laterMailOption, setLaterMailOption] = useState('system');
+  const fixedText = `Dear Parent,
 
-  const offset = useRef<number>(0);
+  ${team.name} is joining Booster.  Booster is both a community for athletes and fans to connect and a fundraising platform.  Student-athletes can can create profiles where they can privately post behind-the-scenes views and other content from our team.  Fans, including parents, friends and family can subscribe to support our team.  We’ve found this to be a great way to support the team.
+
+  We’ll be sending players invites in a few days and wanted to give you a heads-up!
+
+  Best,
+  Coach ${currentUser.name}`;
+
+  const copyToClipboard = () => {
+    navigator.clipboard.writeText(fixedText);
+  };
 
   useEffect(() => {
     getTeamStaff();
@@ -181,7 +197,6 @@ export default function MemberList({ team }: Props) {
       setFetching(false);
     }
   };
-
   const getTeamStaff = async () => {
     try {
       setFetching(true);
@@ -207,8 +222,6 @@ export default function MemberList({ team }: Props) {
   const createEmptyRow = (index) => ({
     key: `${index + 1}`, _id: '', role: '', name: '', email: '', phone: '', class: '', jersey: '', position: '', isNew: false
   });
-  const [validationErrors, setValidationErrors] = useState({});
-
   const handleSaveData = (setData, memberType) => (key, dataIndex, value) => {
     setData((prevData) => {
       const newData = prevData.map((item) => (item.key === key ? { ...item, [dataIndex]: value } : item));
@@ -225,7 +238,6 @@ export default function MemberList({ team }: Props) {
     });
     setValidationErrors((prevErrors) => {
       const newErrors = { ...prevErrors };
-
       if (dataIndex === 'email' && !emailRegex.test(value)) {
         newErrors[key] = { ...(newErrors[key] || {}), [dataIndex]: true, memberType };
       } else if (value?.trim()) {
@@ -305,7 +317,6 @@ export default function MemberList({ team }: Props) {
         validationErrors,
         team,
         memberType
-
       };
     }
   }));
@@ -338,9 +349,13 @@ export default function MemberList({ team }: Props) {
         city: team.schoolCity,
         emailToUser,
         textToUser,
+        emailToParent,
+        sendMailTimingMode,
         isNew: true
       }));
-      const newRosters = (await teamService.addRoster(team._id, { rostersPayload: rosterDataPayload, emailToUser, textToUser })).data;
+      const newRosters = (await teamService.addRoster(team._id, {
+        rostersPayload: rosterDataPayload, emailToUser, textToUser, emailToParent, sendMailTimingMode
+      })).data;
       // join existing Roster with new Roster and create empty row
       const existingRosters = rosterData.filter((r) => r._id);
       setRosterData([...existingRosters.concat(newRosters), createEmptyRow(existingRosters.length + newRosters.length)]);
@@ -390,9 +405,27 @@ export default function MemberList({ team }: Props) {
     handleAddRoster();
   };
 
+  useEffect(() => {
+    if (sendMailTimingMode === 'immediately') {
+      setTextToUser(true);
+      setEmailToUser(true);
+      return;
+    }
+    setTextToUser(false);
+    setEmailToUser(false);
+  }, [sendMailTimingMode]);
+
+  useEffect(() => {
+    if (laterMailOption === 'system') {
+      setEmailToParent(true);
+      return;
+    }
+    setEmailToParent(false);
+  }, [laterMailOption]);
+
   return (
     <div className="main-container">
-      <Content>
+      <Content className={style['member-table-container']}>
         <h2>Staff</h2>
         <Table
           components={{ body: { cell: EditableCell } }}
@@ -401,11 +434,6 @@ export default function MemberList({ team }: Props) {
           columns={renderColumns('Staff', staffColumns, setStaffData)}
           pagination={false}
         />
-        {/* <div className="text-center">
-          <Button type="primary" onClick={handleAddStaff} disabled={(fetching || submittingStaff)}>
-            Add Staff
-          </Button>
-        </div> */}
         <div className={style['roster-header']}>
           <h2>Roster</h2>
           <CSVBoxButton
@@ -431,6 +459,7 @@ export default function MemberList({ team }: Props) {
           rowClassName={(record) => (record.isNew ? style['row-dimmed'] : '')}
           pagination={false}
         />
+        {team.educationType !== 'High School' && (
         <div className={style['text-email-option']}>
           <Checkbox checked={emailToUser} value={emailToUser} onChange={(val) => setEmailToUser(val.target.checked)}>
             Email new users
@@ -439,11 +468,64 @@ export default function MemberList({ team }: Props) {
             Text new users
           </Checkbox>
         </div>
+        )}
+        {team.educationType === 'High School' && (
+        <Space direction="vertical" size={16}>
+          <Radio.Group
+            value={sendMailTimingMode}
+            onChange={(e) => setSendMailTimingMode(e.target.value)}
+          >
+            <div>
+              <Radio value="immediately">Email/text Athletes Now</Radio>
+            </div>
+            <div>
+              <Radio value="later">Wait! I want to send email to the parents first.</Radio>
+              {sendMailTimingMode === 'later' && (
+              <div className="radio-vertical-child-group">
+                {/* Nested options */}
+                <div>
+                  <Radio.Group
+                    value={laterMailOption}
+                    onChange={(e) => setLaterMailOption(e.target.value)}
+                  >
+                    <div>
+                      <Radio value="system">Send emails from booster</Radio>
+                    </div>
+                    <div>
+                      <Radio value="self">I&apos;ll let them know myself</Radio>
+                    </div>
+                  </Radio.Group>
+                </div>
+                {/* Suggested message */}
+                <div>
+                  <Title level={3}>
+                    Suggested message text
+                  </Title>
+                  <Input.TextArea
+                    value={fixedText}
+                    readOnly
+                    autoSize={{ minRows: 6 }}
+                    style={{ maxWidth: 760 }}
+                  />
+                  <Button
+                    icon={<CopyOutlined />}
+                    onClick={copyToClipboard}
+                    className="copy-to-clipboard"
+                  >
+                    Copy Text
+                  </Button>
+                </div>
+              </div>
+              )}
+            </div>
+          </Radio.Group>
+        </Space>
+        )}
         <div className="text-center">
           <Space direction="vertical">
             <Text type="secondary">Athletes will be part of the team upon accepting the invitation</Text>
             <Button type="primary" onClick={handleAddUsers} disabled={(fetching || submitting)}>
-              Add Users
+              {team.educationType === 'High School' ? (sendMailTimingMode === 'immediately' ? 'Send' : 'Done') : 'Add Users' }
             </Button>
           </Space>
         </div>

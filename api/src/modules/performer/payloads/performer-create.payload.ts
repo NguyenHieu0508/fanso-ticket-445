@@ -397,6 +397,11 @@ export class NonUserCreatePayload {
   @ApiProperty()
   @IsString()
   @IsOptional()
+    class: string;
+
+  @ApiProperty()
+  @IsString()
+  @IsOptional()
     dateOfBirth: string;
 
   @ApiProperty()
@@ -439,6 +444,16 @@ export class AddRostersPayload {
   @IsBoolean()
   @IsOptional()
     emailToUser: boolean;
+
+  @ApiProperty()
+  @IsBoolean()
+  @IsOptional()
+    emailToParent: boolean;
+
+  @ApiProperty()
+  @IsString()
+  @IsOptional()
+    sendMailTimingMode: string;
 }
 
 export class StaffsPayload extends NonUserCreatePayload {

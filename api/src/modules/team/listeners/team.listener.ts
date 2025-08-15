@@ -5,7 +5,9 @@ import { QueueEvent } from 'src/kernel/infras/queue/constants';
 import { MailerService } from 'src/modules/mailer/services';
 import { ConversationService, MessageService } from 'src/modules/message/services';
 import { PerformerService } from 'src/modules/performer/services';
-import { INVITE_JOIN_TEAM_CHANNEL, TEAM_REFERRAL_CHANNEL, TEAM_EVENT } from 'src/modules/team/constants';
+import {
+  INVITE_JOIN_TEAM_CHANNEL, TEAM_REFERRAL_CHANNEL, TEAM_EVENT, INVITE_JOIN_TEAM_TO_PARENT_CHANNEL
+} from 'src/modules/team/constants';
 import { PerformerDto } from 'src/modules/performer/dtos';
 import { Model } from 'mongoose';
 import { ReferralModel } from 'src/modules/performer/models';
@@ -14,8 +16,9 @@ import { randomString } from 'src/kernel/helpers/string.helper';
 import { TeamDto } from '../dtos';
 import { TeamService } from '../services';
 
-const INVITE_JOIN_TEAM_TOPIC = 'PERFORMER_STATUS_TOPIC';
-const TEAM_REFERRAL_TOPIC = 'VERIFY_DOCUMENT_STATUS_TOPIC';
+const INVITE_JOIN_TEAM_TOPIC = 'INVITE_JOIN_TEAM_TOPIC';
+const TEAM_REFERRAL_TOPIC = 'TEAM_REFERRAL_TOPIC';
+const INVITE_JOIN_TEAM_TO_PARENT_TOPIC = 'INVITE_JOIN_TEAM_TO_PARENT_TOPIC';
 
 @Injectable()
 export class TeamListener {
@@ -38,6 +41,11 @@ export class TeamListener {
       INVITE_JOIN_TEAM_CHANNEL,
       INVITE_JOIN_TEAM_TOPIC,
       this.handleInviteJoinTeam.bind(this)
+    );
+    this.queueEventService.subscribe(
+      INVITE_JOIN_TEAM_TO_PARENT_CHANNEL,
+      INVITE_JOIN_TEAM_TO_PARENT_TOPIC,
+      this.handleInviteJoinTeamToParent.bind(this)
     );
     this.queueEventService.subscribe(
       TEAM_REFERRAL_CHANNEL,
@@ -82,6 +90,20 @@ export class TeamListener {
     await Promise.all([
       performerIds.map((id) => this.sendDMInviteJoinTeam(id, inviter, new TeamDto(team))),
       performerIds.map((id) => this.performerService.sendAcceptJoinTeamEmailToPerformer(id, teamId, managerId))
+    ]);
+  }
+
+  public async handleInviteJoinTeamToParent({ data: event }: QueueEvent<Record<string, any>>) {
+    if (![TEAM_EVENT.INVITE_JOIN_TEAM_TO_PARENT].includes(event.eventName)) {
+      return;
+    }
+    const {
+      performerIds, teamId, managerId
+    } = event.data;
+    if (!performerIds?.length) return;
+    const coachRole = await this.teamService.findCoachRoleByTeamId(teamId);
+    await Promise.all([
+      performerIds.map((id) => this.performerService.sendAcceptJoinTeamEmailToParent(id, teamId, coachRole?.userId || managerId))
     ]);
   }
 

@@ -1,3 +1,4 @@
+/* eslint-disable no-param-reassign */
 /* eslint-disable consistent-return */
 import {
   BadRequestException,
@@ -33,7 +34,7 @@ import {
 } from '../payloads';
 import { TeamDto } from '../dtos';
 import {
-  INVITE_JOIN_TEAM_CHANNEL, TEAM_ACTION, TEAM_EVENT, TEAM_REFERRAL_CHANNEL
+  INVITE_JOIN_TEAM_CHANNEL, INVITE_JOIN_TEAM_TO_PARENT_CHANNEL, TEAM_ACTION, TEAM_EVENT, TEAM_REFERRAL_CHANNEL
 } from '../constants';
 
 @Injectable()
@@ -495,11 +496,12 @@ export class TeamService {
     teamId: string,
     managerId: string | ObjectId
   ) {
-    const { rostersPayload, emailToUser, textToUser } = payload;
+    const {
+      rostersPayload, emailToUser, textToUser, emailToParent, sendMailTimingMode
+    } = payload;
     const existPerformerIds: ObjectId[] = [];
     const virtualMemberIds: ObjectId[] = [];
     const existingPerformerEmails: string[] = [];
-
     const emails = rostersPayload.map((roster) => roster.email.toLowerCase());
     const existingUsers = await this.userService.checkExistedEmails(emails);
     if (existingUsers) {
@@ -509,15 +511,27 @@ export class TeamService {
     // performmer not exist => create and add to team
     const existingPerformers = await this.performerService.find({ email: { $in: emails } });
     // eslint-disable-next-line no-restricted-syntax
-    for (const performer of existingPerformers) {
+    await Promise.all(
+      existingPerformers.map(async (performer) => {
       // eslint-disable-next-line no-await-in-loop
-      const existPerformer = await this.checkTeamExistPerformer(teamId, performer._id);
-      if (existPerformer) {
-        throw new BadRequestException(`Roster with email ${performer.email} already exists in team`);
-      }
-      existingPerformerEmails.push(performer.email.toLowerCase());
-      existPerformerIds.push(performer._id);
-    }
+        const existPerformerInTeam = await this.checkTeamExistPerformer(teamId, performer._id);
+        if (existPerformerInTeam) {
+          throw new BadRequestException(`Roster with email ${performer.email} already exists in team`);
+        }
+        const rosterData = rostersPayload.find(
+          (r) => r.email.toLowerCase() === performer.email.toLowerCase()
+        );
+        performer.parent1Email = rosterData.parent1Email ? rosterData.parent1Email : performer.parent1Email;
+        performer.parent2Email = rosterData.parent2Email ? rosterData.parent2Email : performer.parent2Email;
+        performer.jersey = rosterData.jersey ? rosterData.jersey : performer.jersey;
+        performer.position = rosterData.position ? rosterData.position : performer.position;
+        performer.class = rosterData.class ? rosterData.class : performer.class;
+        performer.phone = rosterData.phone ? rosterData.phone : performer.phone;
+        await performer.save();
+        existingPerformerEmails.push(performer.email.toLowerCase());
+        existPerformerIds.push(performer._id);
+      })
+    );
     const newPerformers = rostersPayload
       .filter((roster) => !existingPerformerEmails.includes(roster.email.toLowerCase()))
       .map((roster) => ({
@@ -539,18 +553,35 @@ export class TeamService {
       insertedExistPerformers = await this.performerService.find({ email: { $in: existingPerformerEmails } }) || [];
     }
 
-    await this.queueEventService.publish(
-      INVITE_JOIN_TEAM_CHANNEL,
-      {
-        channel: INVITE_JOIN_TEAM_CHANNEL,
-        eventName: TEAM_EVENT.INVITE_JOIN_TEAM,
-        data: {
-          performerIds: existPerformerIds,
-          managerId,
-          teamId
+    if (sendMailTimingMode !== 'later') {
+      await this.queueEventService.publish(
+        INVITE_JOIN_TEAM_CHANNEL,
+        {
+          channel: INVITE_JOIN_TEAM_CHANNEL,
+          eventName: TEAM_EVENT.INVITE_JOIN_TEAM,
+          data: {
+            performerIds: existPerformerIds,
+            managerId,
+            teamId
+          }
         }
-      }
-    );
+      );
+    }
+
+    if (emailToParent) {
+      await this.queueEventService.publish(
+        INVITE_JOIN_TEAM_TO_PARENT_CHANNEL,
+        {
+          channel: INVITE_JOIN_TEAM_TO_PARENT_CHANNEL,
+          eventName: TEAM_EVENT.INVITE_JOIN_TEAM_TO_PARENT,
+          data: {
+            performerIds: [...existPerformerIds, ...virtualMemberIds],
+            managerId,
+            teamId
+          }
+        }
+      );
+    }
 
     if (emailToUser || textToUser) {
       await this.queueEventService.publish(
@@ -561,7 +592,8 @@ export class TeamService {
           data: {
             options: {
               emailToUser,
-              textToUser
+              textToUser,
+              emailToParent
             },
             performerIds: virtualMemberIds,
             managerId,
@@ -720,12 +752,20 @@ export class TeamService {
     return !!exists;
   }
 
-  public async findCoaches(sourceIds: string[] | Types.ObjectId[]): Promise<any> {
-    const coaches = await this.TeamRoleModel.find({
-      userId: { $in: sourceIds },
+  // public async findCoaches(sourceIds: string[] | Types.ObjectId[]): Promise<any> {
+  //   const coaches = await this.TeamRoleModel.find({
+  //     userId: { $in: sourceIds },
+  //     role: 'coach'
+  //   });
+  //   return coaches;
+  // }
+
+  public async findCoachRoleByTeamId(teamId: string | Types.ObjectId): Promise<any> {
+    const coach = await this.TeamRoleModel.find({
+      teamId,
       role: 'coach'
     });
-    return coaches;
+    return coach;
   }
 
   public async checkInvitedByCoach(sourceId: string | Types.ObjectId): Promise<boolean> {

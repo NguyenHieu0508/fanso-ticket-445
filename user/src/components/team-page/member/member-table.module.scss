@@ -30,3 +30,23 @@
     }
   }
 }
+
+.member-table-container {
+  :global {
+    .ant-space-vertical {
+      width: 100%;
+      margin: 15px;
+
+      .radio-vertical-child-group {
+        >* {
+          margin-top: 15px;
+          padding-left: 30px;
+        }
+      }
+
+      .copy-to-clipboard {
+        margin-top: 10px;
+      }
+    }
+  }
+}
