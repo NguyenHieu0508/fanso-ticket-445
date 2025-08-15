@@ -19,7 +19,7 @@ import {
   useEffect, useRef, useState
 } from 'react';
 import { connect, ConnectedProps } from 'react-redux';
-import { COUNTRIES } from 'src/constants/countries';
+import { COUNTRIES, US_STATE_AND_TERRITORIES } from 'src/constants/countries';
 import type { RadioChangeEvent } from 'antd';
 import classNames from 'classnames';
 import { performerService } from '@services/performer.service';
@@ -120,6 +120,7 @@ function ModelRegisterForm({
   const [isAgreedStripeTerms, setIsAgreedStripeTerms] = useState(false);
   const [isAgreedNotification, setIsAgreedNotification] = useState(false);
   const [phoneValue, setPhoneValue] = useState(null);
+  const [usCities, setUSCities] = useState([]);
   const [formRef] = Form.useForm();
   const listRef = useRef<HTMLDivElement>(null);
   const prevSelectedItem = useRef<any>(null); // Track the previous selected item
@@ -197,6 +198,17 @@ function ModelRegisterForm({
     }
   };
 
+  const getUSCitiesByState = async (stateCode: string) => {
+    try {
+      setLoading(true);
+      const resp = await utilsService.getUSCitiesByState(stateCode);
+      setUSCities(resp?.data || []);
+      return resp?.data || [];
+    } catch (e) { } finally {
+      setLoading(false);
+    }
+  };
+
   const handleGetStates = async (countryCode, type?: 'school' | 'user') => {
     const resp = await utilsService.statesList(countryCode);
     // bring 'AA' 'AE' 'AP' to the bottom
@@ -205,6 +217,17 @@ function ModelRegisterForm({
     if (eState) {
       formRef.setFieldsValue({ state: eState });
     }
+    if (!virtualPerformer?.schoolCity && !virtualPerformer?.schoolState && !type && countryCode === 'US') {
+      // for default
+      const data = await getUSCitiesByState('AL');
+      const firstState = data[0] || null;
+      formRef.setFieldsValue({ schoolState: 'Alabama' });
+      formRef.setFieldsValue({ schoolCity: firstState?.city || '' });
+      formRef.setFieldsValue({ state: 'Alabama' });
+    } else {
+      // get cities by state of virtual performer
+      await getUSCitiesByState(virtualPerformer?.schoolStateCode || 'AL');
+    }
     switch (type) {
       case 'school':
         // set same value for user country
@@ -212,6 +235,9 @@ function ModelRegisterForm({
         if (countryCode === 'US') {
           formRef.setFieldsValue({ schoolState: 'Alabama' });
           formRef.setFieldsValue({ state: 'Alabama' });
+          const data = await getUSCitiesByState('AL');
+          const firstState = data[0] || null;
+          formRef.setFieldsValue({ schoolCity: firstState?.city || '' });
         } else {
           formRef.setFieldsValue({ schoolState: '' });
           formRef.setFieldsValue({ state: '' });
@@ -228,7 +254,11 @@ function ModelRegisterForm({
     }
   };
 
-  const handleSelectStates = (state, type?: 'school' | 'user') => {
+  const handleSelectStates = async (state, type?: 'school' | 'user') => {
+    const stateCode = US_STATE_AND_TERRITORIES.find((u) => u.name.includes(state))?.code || '';
+    const data = stateCode ? await getUSCitiesByState(stateCode) : [];
+    const firstState = data[0] || null;
+    formRef.setFieldsValue({ schoolCity: firstState?.city || '' });
     switch (type) {
       case 'school':
         formRef.setFieldsValue({ state });
@@ -451,7 +481,7 @@ function ModelRegisterForm({
                       </Form.Item>
                     </Col>
                     <Col span={12}>
-                      <Form.Item name="schoolState">
+                      <Form.Item name="schoolState" rules={[{ required: educationType === 'High School' }]}>
                         <Select
                           disabled={formRef.getFieldValue('schoolCountry') !== 'US'}
                           placeholder="State"
@@ -460,9 +490,9 @@ function ModelRegisterForm({
                           onChange={(val: string) => handleSelectStates(val, 'school')}
                         >
                           {states.map((state) => (
-                            <Option value={state} label={state} key={state}>
+                            <Select.Option value={state} label={state} key={state}>
                               {state}
-                            </Option>
+                            </Select.Option>
                           ))}
                         </Select>
                       </Form.Item>
@@ -472,7 +502,21 @@ function ModelRegisterForm({
                         name="schoolCity"
                         validateTrigger={['onChange', 'onBlur']}
                       >
-                        <Input placeholder="City" autoCapitalize="words" />
+                        {formRef.getFieldValue('schoolCountry') !== 'US'
+                          ? <Input placeholder="City" autoCapitalize="words" />
+                          : <Select
+                            disabled={formRef.getFieldValue('schoolCountry') !== 'US' || loading}
+                            placeholder="City"
+                            optionFilterProp="label"
+                            showSearch
+                            loading={loading}
+                          >
+                            {usCities.map((c) => (
+                              <Select.Option value={c.city} label={c.city} key={c._id}>
+                                {c.city}
+                              </Select.Option>
+                            ))}
+                          </Select>}
                       </Form.Item>
                     </Col>
                     <Col span={12}>

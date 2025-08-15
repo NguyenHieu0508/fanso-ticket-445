@@ -433,8 +433,6 @@ export class PerformerService {
     const performer = await this.performerModel.findById(id);
     if (!performer) throw new EntityNotFoundException();
     await this.performerModel.deleteOne({ _id: id });
-    const otherSchool = await this.otherSchoolModel.findOne({ objectId: id });
-    if (otherSchool) await this.otherSchoolModel.deleteOne({ _id: otherSchool._id });
     await this.queueEventService.publish(DELETE_PERFORMER_CHANNEL, {
       channel: DELETE_PERFORMER_CHANNEL,
       eventName: EVENT.DELETED,
@@ -783,6 +781,14 @@ export class PerformerService {
       const school = await this.findSchoolById(data.education);
       const sport = await this.findSportBySlug(data.sport);
       data.searchField = `${sport?.sport || ''} ${school?.displayName || ''}`;
+    }
+    const otherSchool = await this.otherSchoolModel.findOne({ objectId: performer._id });
+    if (!otherSchool) {
+      await this.otherSchoolModel.create({
+        objectId: performer._id,
+        objectType: 'performer',
+        displayName: payload.otherSchoolName
+      });
     }
     await this.performerModel.updateOne({ _id: id }, data);
     const newPerformer = await this.performerModel.findById(id);

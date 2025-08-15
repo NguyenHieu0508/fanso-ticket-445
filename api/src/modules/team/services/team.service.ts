@@ -201,6 +201,17 @@ export class TeamService {
         displayName: payload.otherSchoolName,
         status: STATUS.APPROVED
       });
+      if (creatorId) {
+        const performerOtherSchool = await this.otherSchoolModel.findOne({ objectId: new ObjectId(creatorId) });
+        if (!performerOtherSchool) {
+          await this.otherSchoolModel.create({
+            objectId: new ObjectId(creatorId),
+            objectType: 'performer',
+            displayName: payload.otherSchoolName,
+            status: STATUS.APPROVED
+          });
+        }
+      }
     }
     await Promise.all([
       this.performerService.updateMany(
@@ -255,12 +266,22 @@ export class TeamService {
     }
 
     await team.save();
-    if (payload.educationType === 'Other') {
+    if (educationType === 'Other') {
       await this.otherSchoolModel.create({
         objectId: team._id,
         objectType: 'team',
         displayName: payload.otherSchoolName
       });
+      if (creatorId) {
+        const performerOtherSchool = await this.otherSchoolModel.findOne({ objectId: new ObjectId(creatorId) });
+        if (!performerOtherSchool) {
+          await this.otherSchoolModel.create({
+            objectId: new ObjectId(creatorId),
+            objectType: 'performer',
+            displayName: payload.otherSchoolName
+          });
+        }
+      }
     }
     // add ref after creating team from team invitation
     if (team.logoId) {
@@ -532,12 +553,18 @@ export class TeamService {
         existPerformerIds.push(performer._id);
       })
     );
+    const team = await this.findById(teamId);
     const newPerformers = rostersPayload
       .filter((roster) => !existingPerformerEmails.includes(roster.email.toLowerCase()))
       .map((roster) => ({
         ...roster,
         email: roster.email.toLowerCase(),
         name: !roster.name ? [roster.firstName || '', roster.lastName || ''].join(' ') : roster.name,
+        educationType: team?.educationType || 'College',
+        schoolCountry: team?.schoolCountry || '',
+        schoolStateCode: team?.schoolStateCode || '',
+        schoolState: team?.schoolState || '',
+        schoolCity: team?.schoolCity || '',
         createdAt: new Date(),
         updatedAt: new Date()
       }));
@@ -859,6 +886,7 @@ export class TeamService {
           education: team.education,
           schoolCity: team.schoolCity,
           schoolDistrict: team.schoolDistrict,
+          schoolStateCode: team?.schoolStateCode || '',
           schoolState: team.schoolState,
           schoolCountry: team.schoolCountry,
           country: team.schoolCountry || 'US',

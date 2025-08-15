@@ -167,7 +167,7 @@ export class PerformerDto {
 
   educationType: string;
 
-  education : string;
+  education: string;
 
   educationInfo: {
     id: string;
@@ -251,6 +251,8 @@ export class PerformerDto {
 
   schoolDistrict: string;
 
+  schoolStateCode: string;
+
   schoolState: string;
 
   schoolCountry: string;
@@ -279,7 +281,7 @@ export class PerformerDto {
 
   teamIds: string[];
 
-  schoolRoles : string[];
+  schoolRoles: string[];
 
   teams: any;
 
@@ -318,7 +320,7 @@ export class PerformerDto {
 
   parent2Email: string;
 
-  canPostContentWithoutVerify : boolean;
+  canPostContentWithoutVerify: boolean;
 
   isUploadedAvatar: boolean;
 
@@ -423,6 +425,7 @@ export class PerformerDto {
         'previousSchoolName',
         'schoolCity',
         'schoolDistrict',
+        'schoolStateCode',
         'schoolState',
         'schoolCountry',
         'invitationCode',
@@ -522,6 +525,7 @@ export class PerformerDto {
       previousSchoolName: this.previousSchoolName,
       schoolCity: this.schoolCity,
       schoolDistrict: this.schoolDistrict,
+      schoolStateCode: this.schoolStateCode,
       schoolState: this.schoolState,
       schoolCountry: this.schoolCountry,
       invitationCode: this.invitationCode,
@@ -650,6 +654,7 @@ export class PerformerDto {
       previousSchoolName: this.previousSchoolName,
       schoolCity: this.schoolCity,
       schoolDistrict: this.schoolDistrict,
+      schoolStateCode: this.schoolStateCode,
       schoolState: this.schoolState,
       schoolCountry: this.schoolCountry,
       teams: this.teams,
@@ -742,6 +747,7 @@ export class PerformerDto {
       schoolName: this.schoolName,
       schoolCity: this.schoolCity,
       schoolDistrict: this.schoolDistrict,
+      schoolStateCode: this.schoolStateCode,
       schoolState: this.schoolState,
       schoolCountry: this.schoolCountry,
       personalWeb: this.personalWeb,

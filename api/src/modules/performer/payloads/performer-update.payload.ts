@@ -344,6 +344,12 @@ export class SelfUpdatePayload {
   @IsString()
   @IsOptional()
   educationType: string;
+
+  @ApiProperty()
+  @IsString()
+  @ValidateIf((o) => o.educationType === 'Other')
+  @IsNotEmpty()
+  otherSchoolName: string;
 }
 
 export class PerformerUpdatePayload extends SelfUpdatePayload {

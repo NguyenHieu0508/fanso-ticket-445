@@ -84,7 +84,7 @@ export class TeamController {
   @HttpCode(HttpStatus.OK)
   @UseGuards(LoadUser)
   @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
-  async createTeam(
+  async userCreateTeam(
     @Body() payload: CreateTeamPayload
   ) {
     const data = await this.teamService.userCreateTeam(payload);
