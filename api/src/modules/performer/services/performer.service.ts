@@ -1360,7 +1360,7 @@ export class PerformerService {
       ${team?.name || team?.slug}`;
       try {
         await this.twilioService.sendTwilioSms(body, performer.phone);
-      // eslint-disable-next-line no-console
+        // eslint-disable-next-line no-console
       } catch (err) { console.log(err); }
     }
     await this.mailService.send({
@@ -1426,6 +1426,10 @@ export class PerformerService {
     const performerDto = new PerformerDto(performer);
     performerDto.educationInfo = schoolInfo;
     performerDto.sport = sportInfo;
+    const otherSchool = await this.otherSchoolModel.findOne({ objectType: 'performer', objectId: performer._id });
+    if (otherSchool) {
+      performerDto.otherSchool = otherSchool;
+    }
     return performerDto;
   }
 

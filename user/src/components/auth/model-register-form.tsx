@@ -241,6 +241,7 @@ function ModelRegisterForm({
         } else {
           formRef.setFieldsValue({ schoolState: '' });
           formRef.setFieldsValue({ state: '' });
+          formRef.setFieldsValue({ schoolCity: '' });
         }
         break;
       case 'user':
@@ -330,6 +331,9 @@ function ModelRegisterForm({
         setEducationTabValue(value);
         setEducationTabName(educationOptions.filter((s) => s.value === value)[0].label);
         setSelectedSchool(value);
+        if (!formRef.getFieldValue('schoolCountry')) {
+          formRef.setFieldValue('schoolCountry', 'US');
+        }
         break;
       case 'sport':
         setTeamType(value);
@@ -360,6 +364,8 @@ function ModelRegisterForm({
     return team;
   }) : teams.data;
 
+  // console.log(virtualPerformer);
+
   return (
     <div className="main-container">
       <div className={classNames(style['register-box'])}>
@@ -376,7 +382,8 @@ function ModelRegisterForm({
             ...(virtualPerformer && {
               ...virtualPerformer,
               sport: (virtualPerformer?.sport && virtualPerformer?.sport.slug),
-              education: (virtualPerformer?.education && virtualPerformer?.education.id)
+              education: (virtualPerformer?.education && virtualPerformer?.education.id),
+              otherSchoolName: virtualPerformer?.otherSchool?.displayName || '',
             }),
             ...(inviteCode && { inviteCode })
           }}
