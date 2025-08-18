@@ -191,3 +191,10 @@ export class ResponseJoinTeamPayload extends UpdateTeamPayload {
   @IsMongoId()
   messageId: string;
 }
+
+export class AdminHandleJoinTeamPayload {
+  @IsNotEmpty()
+  @IsString()
+  @ApiProperty()
+  action: string;
+}

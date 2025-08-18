@@ -30,6 +30,7 @@ import { PerformerDto } from 'src/modules/performer/dtos';
 import { ActionTrackingService } from 'src/modules/action-tracking/services';
 import { TeamInvitationService } from 'src/modules/team-invitation/services';
 import {
+  AdminHandleJoinTeamPayload,
   CreateTeamPayload, MemberTeamPayload, ResponseJoinTeamPayload, UpdateTeamPayload
 } from '../payloads';
 import { TeamDto } from '../dtos';
@@ -946,5 +947,40 @@ export class TeamService {
       }
       return Promise.resolve();
     }, Promise.resolve());
+  }
+
+  public async adminHandleJoinTeam(teamId: string | ObjectId, performerId: string | ObjectId, payload: AdminHandleJoinTeamPayload) {
+    const team = await this.TeamModel.findById(teamId);
+    if (!team) throw new NotFoundException();
+    const performer = await this.performerService.findById(performerId);
+    const { action } = payload;
+    switch (action) {
+      case 'accept':
+        // await this.TeamModel.updateOne(
+        //   { _id: team._id },
+        //   {
+        //     $addToSet: { memberIds: performer._id },
+        //     $pull: {
+        //       pendingMemberIds: performer._id,
+        //       virtualMemberIds: performer._id
+        //     }
+        //   }
+        // );
+        break;
+      case 'reject':
+        await this.referralModel.deleteOne({ userId: performer._id, teamId: team._id });
+        await this.TeamModel.updateOne(
+          { _id: team._id },
+          {
+            $pull: {
+              pendingMemberIds: performer._id,
+              virtualMemberIds: performer._id
+            }
+          }
+        );
+        break;
+      default:
+        break;
+    }
   }
 }

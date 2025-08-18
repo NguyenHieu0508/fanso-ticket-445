@@ -54,7 +54,7 @@ export class TeamService extends APIRequest {
     ]);
   }
 
-  searchTeams(query?: { [key: string]: any }) {
+  searchTeams(query?: { [key: string]: any; }) {
     return this.get(this.buildUrl('/admin/team/search', query));
   }
 
@@ -62,7 +62,7 @@ export class TeamService extends APIRequest {
     return '/admin/team/search';
   }
 
-  findTeamById(id: string, headers?: { [key: string]: string }) {
+  findTeamById(id: string, headers?: { [key: string]: string; }) {
     return this.get(`/admin/team/${id}/view`, headers);
   }
 
@@ -72,6 +72,14 @@ export class TeamService extends APIRequest {
 
   deleteTeam(id: string) {
     return this.del(`/admin/team/${id}`);
+  }
+
+  searchPendingInvitationsEndPoint(id: string) {
+    return `/admin/team/pending-invitations/${id}`;
+  }
+
+  handleJoinTeam(teamId: string, performerId: string, payload: any) {
+    return this.put(`/admin/team/${teamId}/performer/${performerId}`, payload);
   }
 }
 
