@@ -160,6 +160,8 @@ export interface IPerformer {
 
   schoolCountry: string;
 
+  otherSchool: any;
+
   invitationCode: string;
 
   stripeCurrentlyDue: string[];

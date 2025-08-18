@@ -534,7 +534,7 @@ export class TeamService {
     // eslint-disable-next-line no-restricted-syntax
     await Promise.all(
       existingPerformers.map(async (performer) => {
-      // eslint-disable-next-line no-await-in-loop
+        // eslint-disable-next-line no-await-in-loop
         const existPerformerInTeam = await this.checkTeamExistPerformer(teamId, performer._id);
         if (existPerformerInTeam) {
           throw new BadRequestException(`Roster with email ${performer.email} already exists in team`);
@@ -565,6 +565,7 @@ export class TeamService {
         schoolStateCode: team?.schoolStateCode || '',
         schoolState: team?.schoolState || '',
         schoolCity: team?.schoolCity || '',
+        schoolName: team?.schoolName || '',
         createdAt: new Date(),
         updatedAt: new Date()
       }));
@@ -573,6 +574,20 @@ export class TeamService {
     if (newPerformers.length > 0) {
       insertedNewPerformers = await this.performerService.insertMany(newPerformers) || [];
       virtualMemberIds.push(...insertedNewPerformers.map((p) => p._id));
+      if (team.educationType === 'Other') {
+        const teamOtherSchool = await this.otherSchoolModel.findOne({ objectType: 'team', objectId: team._id });
+        if (teamOtherSchool) {
+          await insertedNewPerformers.reduce(async (lp, performer: PerformerDto) => {
+            await lp;
+            await this.otherSchoolModel.create({
+              objectId: performer._id,
+              objectType: 'performer',
+              displayName: teamOtherSchool.displayName
+            });
+            return Promise.resolve();
+          }, Promise.resolve());
+        }
+      }
     }
 
     let insertedExistPerformers = [];
@@ -896,6 +911,16 @@ export class TeamService {
           updatedAt: new Date()
         };
         const newPerformer = await this.performerService.insertOne(newPerformerPayload);
+        if (team.educationType === 'Other') {
+          const teamOtherSchool = await this.otherSchoolModel.findOne({ objectType: 'team', objectId: team._id });
+          if (teamOtherSchool) {
+            await this.otherSchoolModel.create({
+              objectId: newPerformer._id,
+              objectType: 'performer',
+              displayName: teamOtherSchool.displayName
+            });
+          }
+        }
         await this.TeamModel.updateOne(
           { _id: teamId },
           { $addToSet: { virtualMemberIds: newPerformer._id } }
