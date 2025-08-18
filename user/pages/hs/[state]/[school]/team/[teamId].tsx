@@ -91,9 +91,9 @@ export const getServerSideProps = async (ctx: NextPageContext) => {
     if (
       !team
       || team.educationType !== 'High School'
-      || slugify(team?.schoolState || '', { strict: true }).replace(/-/g, '') !== slugify(`${query.state}` || '', { strict: true }).replace(/-/g, '')
+      || slugify(team?.schoolState || '', { strict: true, lower: true }).replace(/-/g, '') !== slugify(`${query.state}` || '', { strict: true, lower: true }).replace(/-/g, '')
       // || slugify(team?.schoolDistrict || '', { strict: true }) !== slugify(`${query.district}` || '', { strict: true })
-      || slugify(team?.schoolName || '', { strict: true }).replace(/-/g, '') !== slugify(`${query.school}` || '', { strict: true }).replace(/-/g, '')
+      || slugify(team?.schoolName || '', { strict: true, lower: true }).replace(/-/g, '') !== slugify(`${query.school}` || '', { strict: true, lower: true }).replace(/-/g, '')
     ) {
       return { notFound: true };
     }
