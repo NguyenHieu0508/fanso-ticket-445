@@ -20,7 +20,7 @@ export function getPerformerLinkProps(performer): ILink {
         school: performer?.schoolName,
         profileId
       },
-      as: performer?.schoolRoles?.includes('coach') ? `/hs/${performer?.schoolState?.replace(/\s+/g, '')}/${performer?.schoolName.replace(/\s+/g, '')}/coach/${profileId}` : `/hs/${performer?.schoolState?.replace(/\s+/g, '')}/${performer?.schoolName.replace(/\s+/g, '')}/athlete/${profileId}`
+      as: performer?.schoolRoles?.includes('coach') ? `/hs/${performer?.schoolState?.replace(/\s+/g, '')}/${performer?.schoolName?.replace(/\s+/g, '')}/coach/${profileId}` : `/hs/${performer?.schoolState?.replace(/\s+/g, '')}/${performer?.schoolName?.replace(/\s+/g, '')}/athlete/${profileId}`
     };
   }
 
@@ -45,7 +45,7 @@ export function getPerformerLinkProps(performer): ILink {
   };
 }
 
-export function getTeamLinkProps(team : ITeam): ILink {
+export function getTeamLinkProps(team: ITeam): ILink {
   const isHighSchool = team?.educationType === 'High School';
   const isCollege = team?.educationType === 'College';
   const teamId = team?.slug || team?._id;
