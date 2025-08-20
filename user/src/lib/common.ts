@@ -52,14 +52,14 @@ export function getTeamLinkProps(team: ITeam): ILink {
 
   if (isHighSchool) {
     return {
-      pathname: '/hs/[state]/[school]/team',
+      pathname: '/hs/[state]/[city]/[school]/team',
       query: {
-        state: team?.schoolState,
-        // district: performer?.schoolDistrict,
+        state: team?.schoolStateCode || team?.schoolState,
+        city: team?.schoolCity,
         school: team?.schoolName,
         teamId
       },
-      as: `/hs/${team?.schoolState.replace(/\s+/g, '')}/${team?.schoolName.replace(/\s+/g, '')}/team`
+      as: `/hs/${(team?.schoolStateCode || team?.schoolState || '').replace(/\s+/g, '')}/${team?.schoolCity.replace(/\s+/g, '')}/${team?.schoolName.replace(/\s+/g, '')}/team`
     };
   }
 
