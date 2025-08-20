@@ -22,6 +22,7 @@ import {
   IPerformer,
   IPerformerCategory
 } from 'src/interfaces';
+import { US_STATE_AND_TERRITORIES } from 'src/constants';
 
 interface IProps {
   id: string;
@@ -115,12 +116,14 @@ function PerformerUpdate({
       }
       const education = (performer.education && performer.education.id);
       const sport = (performer.sport && performer.sport.slug);
+      const schoolStateCode = US_STATE_AND_TERRITORIES.find((u) => u.name.includes(newData?.schoolState))?.code || '';
 
       setUpdating(true);
       const updated = await performerService.update(id, {
         ...omit(performer, ['welcomeVideoId', 'welcomeVideoName', 'welcomeVideoPath']),
         education,
         sport,
+        schoolStateCode,
         ...newData
       });
       setPerformer(updated.data);

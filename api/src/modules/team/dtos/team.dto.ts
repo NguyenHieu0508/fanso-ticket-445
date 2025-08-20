@@ -84,6 +84,8 @@ export class TeamDto {
 
   schoolState: string;
 
+  schoolStateCode: string;
+
   schoolCountry: string;
 
   educationType: string;
@@ -153,6 +155,7 @@ export class TeamDto {
           'schoolCity',
           'schoolDistrict',
           'schoolState',
+          'schoolStateCode',
           'schoolCountry',
           'educationType',
           'education',
@@ -200,6 +203,7 @@ export class TeamDto {
       schoolCity: this.schoolCity,
       schoolDistrict: this.schoolDistrict,
       schoolState: this.schoolState,
+      schoolStateCode: this.schoolStateCode,
       schoolCountry: this.schoolCountry,
       educationType: this.educationType,
       education: this.education,

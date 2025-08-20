@@ -8,6 +8,7 @@ import { message } from 'antd';
 import Head from 'next/head';
 import Router from 'next/router';
 import { useRef, useState } from 'react';
+import { US_STATE_AND_TERRITORIES } from 'src/constants';
 import {
   IBody,
   IPerformerCategory
@@ -43,8 +44,11 @@ function PerformerCreate({
       }
 
       setCreating(true);
+      const schoolStateCode = US_STATE_AND_TERRITORIES.find((u) => u.name.includes(data?.schoolState))?.code || '';
+
       const resp = await performerService.create({
-        ...data
+        ...data,
+        schoolStateCode
       });
       if (_avatar.current) {
         await performerService.uploadAvatar(_avatar.current, resp.data._id);
