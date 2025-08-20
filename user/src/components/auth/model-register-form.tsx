@@ -204,9 +204,10 @@ function ModelRegisterForm({
       const resp = await utilsService.getUSCitiesByState(stateCode);
       setUSCities(resp?.data || []);
       return resp?.data || [];
-    } catch (e) { } finally {
+    } catch (e) { /* empty */ } finally {
       setLoading(false);
     }
+    return [];
   };
 
   const handleGetStates = async (countryCode, type?: 'school' | 'user') => {
@@ -298,8 +299,13 @@ function ModelRegisterForm({
       if (!isAgreedStripeTerms || !isAgreedNotification) {
         return message.error('You must agree to all terms in order to register.');
       }
+      const schoolStateCode = US_STATE_AND_TERRITORIES.find((u) => u.name.includes(values?.schoolState))?.code || '';
+
       const data = {
-        ...values, phone: phoneValue, educationType
+        ...values,
+        phone: phoneValue,
+        educationType,
+        schoolStateCode
       };
       setSubmitting(true);
       const resp = await authService.registerPerformer(data, () => { });
@@ -383,7 +389,7 @@ function ModelRegisterForm({
               ...virtualPerformer,
               sport: (virtualPerformer?.sport && virtualPerformer?.sport.slug),
               education: (virtualPerformer?.education && virtualPerformer?.education.id),
-              otherSchoolName: virtualPerformer?.otherSchool?.displayName || '',
+              otherSchoolName: virtualPerformer?.otherSchool?.displayName || ''
             }),
             ...(inviteCode && { inviteCode })
           }}
@@ -511,29 +517,31 @@ function ModelRegisterForm({
                       >
                         {formRef.getFieldValue('schoolCountry') !== 'US'
                           ? <Input placeholder="City" autoCapitalize="words" />
-                          : <Select
-                            disabled={formRef.getFieldValue('schoolCountry') !== 'US' || loading}
-                            placeholder="City"
-                            optionFilterProp="label"
-                            showSearch
-                            loading={loading}
-                          >
-                            {usCities.map((c) => (
-                              <Select.Option value={c.city} label={c.city} key={c._id}>
-                                {c.city}
-                              </Select.Option>
-                            ))}
-                          </Select>}
+                          : (
+                            <Select
+                              disabled={formRef.getFieldValue('schoolCountry') !== 'US' || loading}
+                              placeholder="City"
+                              optionFilterProp="label"
+                              showSearch
+                              loading={loading}
+                            >
+                              {usCities.map((c) => (
+                                <Select.Option value={c.city} label={c.city} key={c._id}>
+                                  {c.city}
+                                </Select.Option>
+                              ))}
+                            </Select>
+                          )}
                       </Form.Item>
                     </Col>
-                    <Col span={12}>
+                    {/* <Col span={12}>
                       <Form.Item
                         name="schoolDistrict"
                         validateTrigger={['onChange', 'onBlur']}
                       >
                         <Input placeholder="School District" autoCapitalize="words" />
                       </Form.Item>
-                    </Col>
+                    </Col> */}
                   </>
                 )}
                 {(selectedSchool === 'Other' || (selectedSchool === 'College' && isOtherCollege)) && (

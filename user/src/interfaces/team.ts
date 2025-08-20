@@ -109,6 +109,8 @@ export interface ITeam {
 
   schoolState: string;
 
+  schoolStateCode: string;
+
   schoolCountry: string;
 
   schoolDistrict: string;

@@ -14,7 +14,7 @@ import getConfig from 'next/config';
 import { useEffect, useRef, useState } from 'react';
 import { IBody, IPerformer, ISettings } from 'src/interfaces';
 import dayjs from 'dayjs';
-import { COUNTRIES } from 'src/constants/countries';
+import { COUNTRIES, US_STATE_AND_TERRITORIES } from 'src/constants/countries';
 import { performerService } from '@services/performer.service';
 import { useDispatch, useSelector } from 'react-redux';
 import { updateCurrentUserAvatar, updateCurrentUserCover, updatePerformer } from '@redux/user/actions';
@@ -27,6 +27,7 @@ import dynamic from 'next/dynamic';
 import moment from 'moment';
 import { showError } from '@lib/utils';
 import analytics from '@lib/analytics';
+import { values } from 'lodash';
 import style from './accountFrom.module.scss';
 
 const WYSIWYG = dynamic(() => import('src/wysiwyg'), {

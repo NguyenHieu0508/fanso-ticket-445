@@ -312,16 +312,19 @@ function FormRegisterTeam({
       const resp = await utilsService.getUSCitiesByState(stateCode);
       setUSCities(resp?.data || []);
       return resp?.data || [];
-    } catch (e) { } finally {
+    } catch (e) { /* empty */ } finally {
       setLoading(false);
     }
+    return [];
   };
 
   const handleSelectStates = async (state, type?: 'school' | 'user') => {
     const stateCode = US_STATE_AND_TERRITORIES.find((u) => u.name.includes(state))?.code || '';
     switch (type) {
       case 'school':
+        // eslint-disable-next-line no-case-declarations
         const data = stateCode ? await getUSCitiesByState(stateCode) : [];
+        // eslint-disable-next-line no-case-declarations
         const firstState = data[0] || null;
         teamFormRef.setFieldsValue({ schoolCity: firstState?.city || '' });
         setSchoolStateCode(stateCode);
@@ -656,22 +659,24 @@ function FormRegisterTeam({
               >
                 {teamFormRef.getFieldValue('schoolCountry') !== 'US'
                   ? <Input placeholder="City" autoCapitalize="words" />
-                  : <Select
-                    disabled={teamFormRef.getFieldValue('schoolCountry') !== 'US' || loading}
-                    placeholder="City"
-                    optionFilterProp="label"
-                    showSearch
-                    loading={loading}
-                  >
-                    {usCities.map((c) => (
-                      <Select.Option value={c.city} label={c.city} key={c._id}>
-                        {c.city}
-                      </Select.Option>
-                    ))}
-                  </Select>}
+                  : (
+                    <Select
+                      disabled={teamFormRef.getFieldValue('schoolCountry') !== 'US' || loading}
+                      placeholder="City"
+                      optionFilterProp="label"
+                      showSearch
+                      loading={loading}
+                    >
+                      {usCities.map((c) => (
+                        <Select.Option value={c.city} label={c.city} key={c._id}>
+                          {c.city}
+                        </Select.Option>
+                      ))}
+                    </Select>
+                  )}
               </Form.Item>
             </Col>
-            <Col span={12}>
+            {/* <Col span={12}>
               <Form.Item
                 name="schoolDistrict"
                 rules={[{ required: educationType === 'High School' }]}
@@ -679,7 +684,7 @@ function FormRegisterTeam({
               >
                 <Input placeholder="School District" autoCapitalize="words" />
               </Form.Item>
-            </Col>
+            </Col> */}
           </>
         )}
         {(selectedSchool === 'Other' || (selectedSchool === 'College' && isOtherCollege)) && (

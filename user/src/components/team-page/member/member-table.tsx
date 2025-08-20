@@ -343,7 +343,6 @@ export default function MemberList({ team }: Props) {
         schoolCity: team.schoolCity,
         schoolState: team.schoolState,
         schoolCountry: team.schoolCountry,
-        schoolDistrict: team.schoolDistrict,
         country: team.schoolCountry || 'US',
         state: team.schoolState,
         city: team.schoolCity,

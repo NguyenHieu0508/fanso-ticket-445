@@ -195,9 +195,10 @@ export default function CompleteSchoolInformation() {
       const resp = await utilsService.getUSCitiesByState(stateCode);
       setUSCities(resp?.data || []);
       return resp?.data || [];
-    } catch (e) { } finally {
+    } catch (e) { /* empty */ } finally {
       setLoading(false);
     }
+    return [];
   };
 
   return (
@@ -334,29 +335,31 @@ export default function CompleteSchoolInformation() {
                       >
                         {formRef.getFieldValue('schoolCountry') !== 'US'
                           ? <Input placeholder="City" autoCapitalize="words" />
-                          : <Select
-                            disabled={formRef.getFieldValue('schoolCountry') !== 'US' || loading}
-                            placeholder="City"
-                            optionFilterProp="label"
-                            showSearch
-                            loading={loading}
-                          >
-                            {usCities.map((c) => (
-                              <Select.Option value={c.city} label={c.city} key={c._id}>
-                                {c.city}
-                              </Select.Option>
-                            ))}
-                          </Select>}
+                          : (
+                            <Select
+                              disabled={formRef.getFieldValue('schoolCountry') !== 'US' || loading}
+                              placeholder="City"
+                              optionFilterProp="label"
+                              showSearch
+                              loading={loading}
+                            >
+                              {usCities.map((c) => (
+                                <Select.Option value={c.city} label={c.city} key={c._id}>
+                                  {c.city}
+                                </Select.Option>
+                              ))}
+                            </Select>
+                          )}
                       </Form.Item>
                     </Col>
-                    <Col span={12}>
+                    {/* <Col span={12}>
                       <Form.Item
                         name="schoolDistrict"
                         validateTrigger={['onChange', 'onBlur']}
                       >
                         <Input placeholder="School District" autoCapitalize="words" />
                       </Form.Item>
-                    </Col>
+                    </Col> */}
                   </>
                 )}
                 {(selectedSchool === 'Other' || (selectedSchool === 'College' && isOtherCollege)) && (
