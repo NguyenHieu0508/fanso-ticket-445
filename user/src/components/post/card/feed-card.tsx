@@ -32,6 +32,7 @@ function FeedCard({
 }: Props) {
   const [openComment, setOpenComment] = useState(false);
   const [showUnlockContentModal, setShowUnlockContentModal] = useState(false);
+  const [moderation, setModeration] = useState(feed?.moderation || null);
   const { performer } = feed;
   const router = useRouter();
 
@@ -44,6 +45,10 @@ function FeedCard({
     }
   }, [router.query]);
 
+  const callBackModeration = (data) => {
+    setModeration(data);
+  };
+
   return (
     <>
       <div
@@ -53,7 +58,7 @@ function FeedCard({
         id={`post-${feed._id}`}
         key={feed._id}
       >
-        <FeedContent feed={feed} team={team} isModerationCard={isModerationCard} />
+        <FeedContent feed={feed} team={team} isModerationCard={isModerationCard} moderation={moderation} />
         <div className="feed-bottom">
           {!isModerationCard ? (
             <>
@@ -85,7 +90,7 @@ function FeedCard({
                 </div>
               )}
             </>
-          ) : <ModerationAction feed={feed} />}
+          ) : <ModerationAction feed={feed} team={team} callBackModeration={callBackModeration} />}
         </div>
       </div>
       {showUnlockContentModal && (

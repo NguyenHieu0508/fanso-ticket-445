@@ -12,16 +12,20 @@ import { useRouter } from 'next/router';
 import { IUser } from '@interfaces/user';
 import { useSelector } from 'react-redux';
 import style from './moderation-action.module.scss';
+import { ITeam } from '@interfaces/team';
 
 type P = {
   feed: IFeed;
   isGrid?: boolean;
+  team: ITeam;
+  callBackModeration: Function;
 };
 
-export default function ModerationAction({ feed, isGrid }: P) {
+export default function ModerationAction({ feed, isGrid, team, callBackModeration }: P) {
   const user: IUser = useSelector((state: any) => state.user.current);
   const [submitting, setSubmitting] = useState(false);
   const [moderation, setModeration] = useState(feed.moderation || null);
+  const [moderator, setModerator] = useState(feed.moderation?.moderator || null);
   const [notes, setNotes] = useState('');
   const router = useRouter();
 
@@ -29,7 +33,9 @@ export default function ModerationAction({ feed, isGrid }: P) {
     try {
       setSubmitting(true);
       const resp = await moderationService.updateTeamFeedStatus(feed._id, { status, notes });
-      setModeration(resp.data);
+      setModeration(resp.data.moderation);
+      callBackModeration(resp.data.moderation);
+      setModerator(resp.data.moderator);
       if (status === 'approved') {
         message.success('Approved successfully!');
       } else {
@@ -101,7 +107,7 @@ export default function ModerationAction({ feed, isGrid }: P) {
             </>
           )}
       </div>
-      {user._id !== moderation?.sourceId && (
+      {team?.owners?.includes(user._id) && (
         <>
           <Divider />
           <div
@@ -118,13 +124,13 @@ export default function ModerationAction({ feed, isGrid }: P) {
               />
             </div>
             <div className={style['moderation-actions']}>
-              {moderation.moderator && moderation.status !== 'pending' && (
+              {moderator && moderation.status !== 'pending' && (
                 <div className={style.status}>
                   {moderation.status === 'approved' ? 'Approved' : 'Rejected'}
                   {' '}
                   by
                   {' '}
-                  {moderation?.moderator?.name || moderation?.moderator.username}
+                  {moderator?.name || moderator.username}
                   {' '}
                   at
                   {' '}
@@ -132,26 +138,29 @@ export default function ModerationAction({ feed, isGrid }: P) {
                 </div>
               )}
               {moderation?.moderatorType === 'auto-moderator' && moderation.status !== 'pending' && <div>Manual override:</div>}
-              <div className={style.actions}>
-                <Button
-                  danger
-                  disabled={submitting || moderation?.status === 'rejected'}
-                  onClick={() => handleModeration('rejected')}
-                >
-                  Reject
-                </Button>
-                <Button
-                  className={style['approve-btn']}
-                  disabled={submitting || moderation?.status === 'approved'}
-                  onClick={() => handleModeration('approved')}
-                >
-                  Approve
-                </Button>
-                <Button onClick={() => handleMessage()}>
-                  Message
-                  {' '}
-                  {feed.performer?.name || feed.performer.username}
-                </Button>
+              <div className={style.bottom}>
+                <div className={style.actions}>
+                  <Button
+                    danger
+                    disabled={submitting || moderation?.status === 'rejected'}
+                    onClick={() => handleModeration('rejected')}
+                  >
+                    Reject
+                  </Button>
+                  <Button
+                    className={style['approve-btn']}
+                    disabled={submitting || moderation?.status === 'approved'}
+                    onClick={() => handleModeration('approved')}
+                  >
+                    Approve
+                  </Button>
+                </div>
+                {user._id !== feed.fromSourceId &&
+                  <Button onClick={() => handleMessage()}>
+                    Message
+                    {' '}
+                    {feed.performer?.name || feed.performer.username}
+                  </Button>}
               </div>
             </div>
           </div>
