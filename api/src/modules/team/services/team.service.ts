@@ -13,7 +13,9 @@ import { FileService } from 'src/modules/file/services';
 import { REF_TYPE } from 'src/modules/file/constants';
 import { EntityNotFoundException, ForbiddenException, QueueEventService } from 'src/kernel';
 import { merge } from 'lodash';
-import { isObjectId, normalizeUSPhoneNumber, toObjectId } from 'src/kernel/helpers/string.helper';
+import {
+  deepTrim, isObjectId, normalizeUSPhoneNumber, toObjectId
+} from 'src/kernel/helpers/string.helper';
 import { StripeService } from 'src/modules/payment/services';
 import { PerformerService } from 'src/modules/performer/services';
 import { SubscriptionService } from 'src/modules/subscription/services/subscription.service';
@@ -182,9 +184,10 @@ export class TeamService {
   }
 
   async createTeam(payload: CreateTeamPayload): Promise<TeamDto> {
+    const data = deepTrim(payload);
     const {
       creatorId, memberIds, virtualMemberIds, slug, owners
-    } = payload;
+    } = data;
     const manager = await this.performerService.findById(creatorId);
     if (!manager) throw new BadRequestException('Not found manager');
     const slugCheck = await this.TeamModel.countDocuments({
@@ -193,13 +196,13 @@ export class TeamService {
     if (slugCheck) {
       throw new HttpException('Slug has existed', 400);
     }
-    const team = new this.TeamModel(payload);
+    const team = new this.TeamModel(data);
     await team.save();
-    if (payload.educationType === 'Other') {
+    if (data.educationType === 'Other') {
       await this.otherSchoolModel.create({
         objectId: team._id,
         objectType: 'team',
-        displayName: payload.otherSchoolName,
+        displayName: data.otherSchoolName,
         status: STATUS.APPROVED
       });
       if (creatorId) {
@@ -208,7 +211,7 @@ export class TeamService {
           await this.otherSchoolModel.create({
             objectId: new ObjectId(creatorId),
             objectType: 'performer',
-            displayName: payload.otherSchoolName,
+            displayName: data.otherSchoolName,
             status: STATUS.APPROVED
           });
         }
@@ -257,9 +260,9 @@ export class TeamService {
         posterId = teamInvitation.posterId;
       }
     }
-    const data = {
+    const data = deepTrim({
       ...payload, owners: [creatorId.toString()], logoId, posterId
-    };
+    });
     const team = new this.TeamModel(data);
     if (educationType === 'High School') {
       team.yearlySubscriptionPrice = 10;
@@ -271,7 +274,7 @@ export class TeamService {
       await this.otherSchoolModel.create({
         objectId: team._id,
         objectType: 'team',
-        displayName: payload.otherSchoolName
+        displayName: data.otherSchoolName
       });
       if (creatorId) {
         const performerOtherSchool = await this.otherSchoolModel.findOne({ objectId: new ObjectId(creatorId) });
@@ -279,7 +282,7 @@ export class TeamService {
           await this.otherSchoolModel.create({
             objectId: new ObjectId(creatorId),
             objectType: 'performer',
-            displayName: payload.otherSchoolName
+            displayName: data.otherSchoolName
           });
         }
       }
