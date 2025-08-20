@@ -65,12 +65,25 @@ const US_STATE_AND_TERRITORIES = [
 
 module.exports = async () => {
   const performers = await DB.collection('performers').find({}).toArray();
+  const teams = await DB.collection('teams').find({}).toArray();
+
   // eslint-disable-next-line no-restricted-syntax
   for (const performer of performers) {
     if (performer.schoolState) {
       const stateCode = US_STATE_AND_TERRITORIES.find((u) => u.name.includes(performer.schoolState))?.code || '';
       await DB.collection('performers').updateOne(
         { _id: performer._id },
+        { $set: { schoolStateCode: stateCode } }
+      );
+    }
+  }
+
+  // eslint-disable-next-line no-restricted-syntax
+  for (const team of teams) {
+    if (team.schoolState) {
+      const stateCode = US_STATE_AND_TERRITORIES.find((u) => u.name.includes(team.schoolState))?.code || '';
+      await DB.collection('teams').updateOne(
+        { _id: team._id },
         { $set: { schoolStateCode: stateCode } }
       );
     }
