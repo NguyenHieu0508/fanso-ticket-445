@@ -18,7 +18,9 @@ import {
   getConfig
 } from 'src/kernel';
 import { EVENT, STATUS } from 'src/kernel/constants';
-import { isObjectId, randomString, toObjectId } from 'src/kernel/helpers/string.helper';
+import {
+  deepTrim, isObjectId, randomString, toObjectId
+} from 'src/kernel/helpers/string.helper';
 import { QueueEvent } from 'src/kernel/infras/queue/constants';
 import { AuthService } from 'src/modules/auth/services';
 import { PerformerBlockService } from 'src/modules/block/services';
@@ -444,23 +446,23 @@ export class PerformerService {
   public async create(
     payload: PerformerCreatePayload
   ): Promise<PerformerDto> {
-    const data = {
+    const data = deepTrim({
       ...payload,
       updatedAt: new Date(),
       createdAt: new Date()
-    } as any;
+    }) as any;
     const countPerformerUsername = await this.performerModel.countDocuments({
-      username: payload.username.trim().toLowerCase()
+      username: data.username.trim().toLowerCase()
     });
-    const countUserUsername = await this.userService.checkExistedEmailorUsername({ username: payload.username });
+    const countUserUsername = await this.userService.checkExistedEmailorUsername({ username: data.username });
     if (countPerformerUsername || countUserUsername) {
       throw new UsernameExistedException();
     }
 
     const countPerformerEmail = await this.performerModel.countDocuments({
-      email: payload.email.toLowerCase()
+      email: data.email.toLowerCase()
     });
-    const countUserEmail = await this.userService.checkExistedEmailorUsername({ email: payload.email });
+    const countUserEmail = await this.userService.checkExistedEmailorUsername({ email: data.email });
     if (countPerformerEmail || countUserEmail) {
       throw new EmailExistedException();
     }
@@ -488,11 +490,11 @@ export class PerformerService {
     data.yearlyPrice = SettingService.getValueByKey(SETTING_KEYS.YEARLY_SUBSCRIPTION_DEFAULT_PRICE) || 20;
     const performer = await this.performerModel.create(data);
 
-    if (payload.educationType === 'Other') {
+    if (data.educationType === 'Other') {
       await this.otherSchoolModel.create({
         objectId: performer._id,
         objectType: 'performer',
-        displayName: payload.otherSchoolName,
+        displayName: data.otherSchoolName,
         status: STATUS.APPROVED
       });
     }
@@ -519,33 +521,33 @@ export class PerformerService {
   public async register(
     payload: PerformerRegisterPayload
   ): Promise<PerformerDto> {
-    const data = omit({
+    const data = deepTrim(omit({
       ...payload,
       status: PERFORMER_STATUSES.ACTIVE,
       updatedAt: new Date(),
       createdAt: new Date()
-    }, ['balance', 'commissionPercentage']) as any;
-    if (payload.inviteCode) {
+    }, ['balance', 'commissionPercentage'])) as any;
+    if (data.inviteCode) {
       data.verifiedEmail = true;
-      const existsPerformer = await this.checkAndUpdateInviteCode(payload.inviteCode, data);
+      const existsPerformer = await this.checkAndUpdateInviteCode(data.inviteCode, data);
       if (existsPerformer) return existsPerformer;
       // skip verify when be invited
     }
 
     const countPerformerUsername = await this.performerModel.countDocuments({
-      username: payload.username.trim().toLowerCase()
+      username: data.username.trim().toLowerCase()
     });
-    const countUserUsername = await this.userService.checkExistedEmailorUsername({ username: payload.username });
+    const countUserUsername = await this.userService.checkExistedEmailorUsername({ username: data.username });
     if (countPerformerUsername || countUserUsername) {
       throw new UsernameExistedException();
     }
 
     const countPerformerEmail = await this.performerModel.countDocuments({
-      email: payload.email.toLowerCase()
+      email: data.email.toLowerCase()
     });
-    const countUserEmail = await this.userService.checkExistedEmailorUsername({ email: payload.email });
+    const countUserEmail = await this.userService.checkExistedEmailorUsername({ email: data.email });
     if (countPerformerEmail || countUserEmail) {
-      const existsPerformer = await this.performerModel.findOne({ email: payload.email.toLowerCase(), isVirtualPerformer: true });
+      const existsPerformer = await this.performerModel.findOne({ email: data.email.toLowerCase(), isVirtualPerformer: true });
       if (existsPerformer) {
         await this.updatePerformer(existsPerformer, data);
         await this.notifyAdmin(existsPerformer);
@@ -581,11 +583,11 @@ export class PerformerService {
 
     const performer = await this.performerModel.create(data);
 
-    if (payload.educationType === 'Other') {
+    if (data.educationType === 'Other') {
       await this.otherSchoolModel.create({
         objectId: performer._id,
         objectType: 'performer',
-        displayName: payload.otherSchoolName
+        displayName: data.otherSchoolName
       });
     }
 
@@ -610,7 +612,7 @@ export class PerformerService {
       throw new EntityNotFoundException();
     }
 
-    const data = { ...payload } as any;
+    const data = deepTrim({ ...payload }) as any;
     if (!data.name) {
       data.name = data.firstName && data.lastName ? [data.firstName, data.lastName].join(' ') : data.username;
     }
@@ -658,11 +660,11 @@ export class PerformerService {
     }
 
     await this.performerModel.updateOne({ _id: id }, data);
-    if (payload.educationType === 'Other') {
+    if (data.educationType === 'Other') {
       const otherSchool = await this.otherSchoolModel.findOne({ objectId: id });
       if (otherSchool) {
-        if (otherSchool.displayName !== payload.otherSchoolName) {
-          otherSchool.displayName = payload.otherSchoolName;
+        if (otherSchool.displayName !== data.otherSchoolName) {
+          otherSchool.displayName = data.otherSchoolName;
           otherSchool.updatedAt = new Date();
           await otherSchool.save();
         }
@@ -670,7 +672,7 @@ export class PerformerService {
         await this.otherSchoolModel.create({
           objectId: performer._id,
           objectType: 'performer',
-          displayName: payload.otherSchoolName,
+          displayName: data.otherSchoolName,
           status: STATUS.APPROVED
         });
       }
@@ -731,7 +733,7 @@ export class PerformerService {
       throw new EntityNotFoundException();
     }
 
-    const data = omit(payload, ['balance', 'commissionPercentage']) as any;
+    const data = deepTrim(omit(payload, ['balance', 'commissionPercentage'])) as any;
     if (!data.name) {
       data.name = data.firstName && data.lastName ? [data.firstName, data.lastName].join(' ') : data.username;
     }
@@ -787,7 +789,7 @@ export class PerformerService {
       await this.otherSchoolModel.create({
         objectId: performer._id,
         objectType: 'performer',
-        displayName: payload.otherSchoolName
+        displayName: data.otherSchoolName
       });
     }
     await this.performerModel.updateOne({ _id: id }, data);

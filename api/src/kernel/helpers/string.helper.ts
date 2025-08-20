@@ -375,3 +375,22 @@ export const normalizeUSPhoneNumber = (phone: string) => {
   // Other cases → return as is
   return phone;
 };
+
+// Remove spaces at the beginning or end of a field
+export const deepTrim = (value) => {
+  if (typeof value === "string") {
+    return value.trim();
+  }
+  if (value instanceof Date) {
+    return value;
+  }
+  if (Array.isArray(value)) {
+    return value.map(item => deepTrim(item));
+  }
+  if (value && typeof value === "object") {
+    return Object.fromEntries(
+      Object.entries(value).map(([key, val]) => [key, deepTrim(val)])
+    );
+  }
+  return value;
+};

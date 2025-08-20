@@ -21,6 +21,7 @@ import { InjectModel } from '@nestjs/mongoose';
 import { BoosterGroup } from 'src/modules/booster-group/schemas';
 import { SubscriptionService } from 'src/modules/subscription/services/subscription.service';
 import moment = require('moment');
+import { deepTrim } from 'src/kernel/helpers/string.helper';
 import { UserModel, UserInfoModel } from '../models';
 import { USER_MODEL_PROVIDER, USER_INFO_MODEL_PROVIDER } from '../providers';
 import {
@@ -122,21 +123,22 @@ export class UserService {
   }
 
   public async register(data: UserRegisterPayload): Promise<UserModel> {
-    if (!data || !data.email) {
+    const deepTrimData = deepTrim(data);
+    if (!deepTrimData || !deepTrimData.email) {
       throw new EntityNotFoundException();
     }
-    if (!data.name) {
-      data.name = [data.firstName || '', data.lastName || ''].join(' ');
+    if (!deepTrimData.name) {
+      deepTrimData.name = [deepTrimData.firstName || '', deepTrimData.lastName || ''].join(' ');
     }
 
-    if (data.inviteCode) {
-      const referral = await this.referralModel.findOne({ code: data.inviteCode });
+    if (deepTrimData.inviteCode) {
+      const referral = await this.referralModel.findOne({ code: deepTrimData.inviteCode });
       if (!referral || referral.status === 'completed') {
         throw new BadRequestException('Invalid or already used referral code');
       }
       await this.updateOne({ _id: referral.userId }, {
         $set: {
-          ...data, verifiedEmail: true, isVirtual: false, sponsorId: referral.sponsorId
+          ...deepTrimData, verifiedEmail: true, isVirtual: false, sponsorId: referral.sponsorId
         }
       });
       await this.referralModel.updateOne({ _id: referral._id }, { $set: { status: 'completed' } });
@@ -151,27 +153,27 @@ export class UserService {
       return user;
     }
     // check exited email in user & performer
-    data.email = data.email.toLowerCase();
+    deepTrimData.email = deepTrimData.email.toLowerCase();
     const [countUserEmail, countPerformerEmail] = await Promise.all([
       this.userModel.countDocuments({
-        email: data.email
+        email: deepTrimData.email
       }),
-      this.performerService.checkExistedEmailorUsername({ email: data.email })
+      this.performerService.checkExistedEmailorUsername({ email: deepTrimData.email })
     ]);
     if (countUserEmail || countPerformerEmail) {
       throw new EmailHasBeenTakenException();
     }
     // check exited username in user & performer
-    data.username = (data?.username || `user${StringHelper.randomString(12, '0123456789')}`).trim().toLowerCase();
+    deepTrimData.username = (deepTrimData?.username || `user${StringHelper.randomString(12, '0123456789')}`).trim().toLowerCase();
     const [countUserUsername, countPerformerUsername] = await Promise.all([
-      data.username && this.findByUsername(data.username),
-      data.username && this.performerService.checkExistedEmailorUsername({ username: data.username })
+      deepTrimData.username && this.findByUsername(deepTrimData.username),
+      deepTrimData.username && this.performerService.checkExistedEmailorUsername({ username: deepTrimData.username })
     ]);
     if (countUserUsername || countPerformerUsername) {
       throw new UsernameExistedException();
     }
 
-    const user = { ...data } as any;
+    const user = { ...deepTrimData } as any;
     user.balance = 0;
     user.createdAt = new Date();
     user.updatedAt = new Date();
@@ -258,10 +260,10 @@ export class UserService {
 
   // self update
   public async update(id: string | Types.ObjectId, payload: UserUpdatePayload, user: UserDto): Promise<any> {
-    const data = omit({
+    const data = deepTrim(omit({
       ...payload,
       updatedAt: new Date()
-    }, ['balance', 'roles']) as any;
+    }, ['balance', 'roles'])) as any;
     if (`${user._id}` !== `${id}`) {
       throw new ForbiddenException();
     }

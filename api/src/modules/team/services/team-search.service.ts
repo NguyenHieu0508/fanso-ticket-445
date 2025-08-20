@@ -5,7 +5,7 @@ import {
   Inject, Injectable, NotFoundException, forwardRef
 } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import { flattenDeep } from 'lodash';
+import { flattenDeep, uniq } from 'lodash';
 import { Model } from 'mongoose';
 import { PageableData } from 'src/kernel';
 import { isObjectId } from 'src/kernel/helpers/string.helper';
@@ -13,13 +13,15 @@ import { FeedService } from 'src/modules/feed/services';
 import { FileService } from 'src/modules/file/services';
 import { ModerationSearchRequest } from 'src/modules/moderation/payloads/moderation.payload';
 import { ModerationService } from 'src/modules/moderation/services';
-import { OtherSchoolModel } from 'src/modules/performer/models';
-import { OTHER_SCHOOL_PROVIDER } from 'src/modules/performer/providers';
+import { OtherSchoolModel, PerformerModel } from 'src/modules/performer/models';
+import { OTHER_SCHOOL_PROVIDER, PERFORMER_MODEL_PROVIDER } from 'src/modules/performer/providers';
 import { PerformerService } from 'src/modules/performer/services';
 import { TeamDto } from 'src/modules/team/dtos';
 import { TeamSearchRequest } from 'src/modules/team/payloads';
 import { Team } from 'src/modules/team/schemas';
 import { UserDto } from 'src/modules/user/dtos';
+import { ObjectId } from 'mongodb';
+import { PerformerDto } from 'src/modules/performer/dtos';
 
 @Injectable()
 export class TeamSearchService {
@@ -34,7 +36,9 @@ export class TeamSearchService {
     @Inject(forwardRef(() => FeedService))
     private readonly feedService: FeedService,
     @Inject(forwardRef(() => ModerationService))
-    private readonly moderationService: ModerationService
+    private readonly moderationService: ModerationService,
+    @Inject(PERFORMER_MODEL_PROVIDER)
+    private readonly performerModel: Model<PerformerModel>
 
   ) { }
 
@@ -180,5 +184,40 @@ export class TeamSearchService {
 
     const teamFeeds = await this.feedService.search(req, user, jwToken, defaultQuery);
     return teamFeeds;
+  }
+
+  public async getPendingInvitations(
+    teamId: string | ObjectId,
+    req: TeamSearchRequest
+  ): Promise<PageableData<PerformerDto>> {
+    const team = await this.TeamModel.findById(teamId);
+    if (!team) throw new NotFoundException();
+
+    const pendingInvitationIds = uniq([...team.pendingMemberIds, ...team.virtualMemberIds]);
+    const query = {
+      _id: { $in: pendingInvitationIds }
+    } as any;
+    if (req.q) query.title = { $regex: req.q };
+    if (req.status) query.status = req.status;
+    let sort = {} as any;
+    if (req.sort && req.sortBy) {
+      sort = {
+        [req.sortBy]: req.sort
+      };
+    }
+    const [data, total] = await Promise.all([
+      this.performerModel
+        .find(query)
+        .lean()
+        .sort(sort)
+        .limit(req.limit)
+        .skip(req.offset),
+      this.performerModel.countDocuments(query)
+    ]);
+    const performerPendingInvitations = data.map((d) => new PerformerDto(d).toResponse(true, true));
+    return {
+      data: performerPendingInvitations,
+      total
+    };
   }
 }

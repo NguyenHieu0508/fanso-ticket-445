@@ -16,7 +16,7 @@ import { RoleGuard } from 'src/modules/auth/guards';
 import { FileDto, FileUploadInterceptor, FileUploaded } from 'src/modules/file';
 import { S3ObjectCannelACL, Storage } from 'src/modules/storage/contants';
 import { TeamDto } from '../dtos';
-import { CreateTeamPayload, TeamSearchRequest } from '../payloads';
+import { AdminHandleJoinTeamPayload, CreateTeamPayload, TeamSearchRequest } from '../payloads';
 import { TeamService, TeamSearchService } from '../services';
 
 @Controller('admin/team')
@@ -25,7 +25,7 @@ export class AdminTeamController {
     private readonly teamService: TeamService,
     private readonly teamSearchService: TeamSearchService
 
-  ) {}
+  ) { }
 
   @Post()
   @HttpCode(HttpStatus.OK)
@@ -33,7 +33,7 @@ export class AdminTeamController {
   @UseGuards(RoleGuard)
   @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async createTeam(
-    @Body() payload : CreateTeamPayload
+    @Body() payload: CreateTeamPayload
   ) {
     const data = await this.teamService.createTeam(payload);
     return DataResponse.ok(data);
@@ -73,7 +73,7 @@ export class AdminTeamController {
   @Put('/:teamId')
   async updateTeam(
     @Param('teamId') teamId: string,
-    @Body()payload : CreateTeamPayload
+    @Body() payload: CreateTeamPayload
   ) {
     const data = await this.teamService.updateTeam(teamId, payload);
     return DataResponse.ok(data);
@@ -149,5 +149,31 @@ export class AdminTeamController {
       ...file,
       url: file.getUrl()
     });
+  }
+
+  @Get('/pending-invitations/:teamId')
+  @HttpCode(HttpStatus.OK)
+  @Roles('admin')
+  @UseGuards(RoleGuard)
+  async getPendingInvitations(
+    @Param('teamId') teamId: string,
+    @Query() req: TeamSearchRequest
+  ) {
+    const data = await this.teamSearchService.getPendingInvitations(teamId, req);
+    return DataResponse.ok(data);
+  }
+
+  @Put('/:teamId/performer/:performerId')
+  @HttpCode(HttpStatus.OK)
+  @Roles('admin')
+  @UseGuards(RoleGuard)
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
+  async adminHandleJoinTeam(
+    @Param('teamId') teamId: string,
+    @Param('performerId') performerId: string,
+    @Body() payload: AdminHandleJoinTeamPayload
+  ): Promise<DataResponse<any>> {
+    const data = await this.teamService.adminHandleJoinTeam(teamId, performerId, payload);
+    return DataResponse.ok(data);
   }
 }

@@ -45,7 +45,7 @@ export function getPerformerLinkProps(performer): ILink {
   };
 }
 
-export function getTeamLinkProps(team : ITeam): ILink {
+export function getTeamLinkProps(team: ITeam): ILink {
   const isHighSchool = team?.educationType === 'High School';
   const isCollege = team?.educationType === 'College';
   const teamId = team?.slug || team?._id;

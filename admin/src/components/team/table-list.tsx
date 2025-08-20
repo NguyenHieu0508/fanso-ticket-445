@@ -1,7 +1,7 @@
 import {
   Table, Avatar
 } from 'antd';
-import { EditOutlined, DeleteOutlined } from '@ant-design/icons';
+import { EditOutlined, DeleteOutlined, TeamOutlined } from '@ant-design/icons';
 import { formatDate } from '@lib/date';
 import Link from 'next/link';
 import { DropdownAction } from '@components/common/dropdown-action';
@@ -46,7 +46,7 @@ export function TableListTeam(props: IProps) {
           return (
             <>
               <Avatar src={athlete?.avatar || '/no-avatar.jpg'} />
-            &nbsp;
+              &nbsp;
               {athlete?.name || athlete?.username || 'N/A'}
             </>
           );
@@ -90,6 +90,23 @@ export function TableListTeam(props: IProps) {
                   <EditOutlined />
                   {' '}
                   Update
+                </Link>
+              )
+            },
+            {
+              key: 'pending-invitations',
+              name: 'Pending Invitations',
+              children: (
+                <Link
+                  href={{
+                    pathname: '/teams/pending-invitations/[id]',
+                    query: { id }
+                  }}
+                  as={`/teams/pending-invitations/${id}`}
+                >
+                  <TeamOutlined />
+                  {' '}
+                  Pending Invitations
                 </Link>
               )
             },
