@@ -3,7 +3,6 @@ import {
 } from '@nestjs/common';
 import { getConfig } from 'src/kernel';
 import { DBLoggerService } from 'src/modules/logger';
-// import got from 'got';
 import { FileService } from 'src/modules/file/services';
 import { ModerationService } from 'src/modules/moderation/services/moderation.service';
 import { FileDto } from 'src/modules/file';
@@ -83,6 +82,27 @@ export class SightengineService {
     }
   }
 
+  public async createAuthenticatedSightengineUploadURL() {
+    const { apiUser, apiSecret } = this.getSettings();
+    try {
+      const response = await axios.get('https://api.sightengine.com/1.0/upload/create-video.json', {
+        params: {
+          api_user: apiUser,
+          api_secret: apiSecret
+        }
+      });
+      return response.data;
+    } catch (error) {
+      this.logger?.error?.(error.response.data, { context: 'sightengine.service' });
+      if (error.response.data.error.type === 'usage_limit') {
+        return {
+          isUsageLimit: true
+        };
+      }
+      return error.response.data;
+    }
+  }
+
   public async sightengineCheckFile(file: FileDto, sport?: string) {
     const {
       enabled, apiUser, apiSecret,
@@ -92,19 +112,16 @@ export class SightengineService {
       workflowDefaultVideoFeed
     } = this.getSettings();
     if (!enabled) return null;
-    // sightengine trial version only allows uploading files under 50MB
-    if (file.size >= 50000000) {
-      return null;
-    }
+
     try {
       const data = new FormData();
-      data.append('media', fs.createReadStream(file.absolutePath));
       data.append('api_user', apiUser);
       data.append('api_secret', apiSecret);
 
       let url = '';
       switch (file.type) {
         case 'feed-photo':
+          data.append('media', fs.createReadStream(file.absolutePath));
           url = 'https://api.sightengine.com/1.0/check-workflow.json';
           // men/woman archery, rifle, wrestling photo feed
           if (/archery|rifle|wrestling/.test(sport)) {
@@ -115,6 +132,30 @@ export class SightengineService {
           }
           break;
         case 'feed-video':
+          /*
+            - If want to upload a video larger than 50MB, you must create an authenticated Sightengine upload url
+            - To use this api, you must upgrade your account, otherwise you can only use the basic api to upload videos under 50MB
+          */
+          // eslint-disable-next-line no-case-declarations
+          const authenticated = await this.createAuthenticatedSightengineUploadURL();
+          if (authenticated?.isUsageLimit) {
+            // Trial accounts can only upload videos under 50MB
+            data.append('media', fs.createReadStream(file.absolutePath));
+          } else {
+            const fileStream = fs.createReadStream(file.absolutePath);
+            const { size } = fs.statSync(file.absolutePath);
+            try {
+              await axios.put(authenticated.upload.url, fileStream, {
+                headers: {
+                  'Content-Length': size,
+                  'Content-Type': file.mimeType
+                }
+              });
+            } catch (error) {
+              this.logger?.error?.(error.response.data, { context: 'sightengine.service' });
+            }
+            data.append('media_id', authenticated.media.id);
+          }
           // will call webhook to receive data
           data.append('callback_url', new URL('moderation/sightengine/callhook', getConfig('app').baseUrl).href);
           url = 'https://api.sightengine.com/1.0/video/check-workflow.json';
@@ -175,62 +216,6 @@ export class SightengineService {
       return error.response.data;
     }
   }
-
-  // public async createAuthenticatedSightengineUploadURL() {
-  //   try {
-  //     const response = await axios.get('https://api.sightengine.com/1.0/upload/create-video.json', {
-  //       params: {
-  //         api_user: '926228339',
-  //         api_secret: 'WHzBUXaePZiDugnz5zBdXN9ZtPfPkiu7'
-  //       }
-  //     });
-  //     return response.data;
-  //   } catch (error) {
-  //     this.logger?.error?.(error, { context: 'sightengine.service' });
-  //     return error;
-  //   }
-  // }
-
-  // public async sightengineUploadVideoFile(absolutePath: string, contentType: string) {
-  //   try {
-  //     const authenticated = await this.createAuthenticatedSightengineUploadURL();
-  //     console.log(authenticated);
-  //     const data = new FormData();
-  //     const fileStream = fs.createReadStream(absolutePath);
-  //     console.log(fileStream);
-  //     const media = got.put(authenticated.upload.url, {
-  //       body: fileStream,
-  //       headers: {
-  //         'Content-Type': contentType
-  //       }
-  //     })
-  //       .then((response) => {
-  //         console.log('Upload success:', response.statusCode);
-  //       })
-  //       .catch((error) => {
-  //         console.error('Upload failed:', error.message);
-  //       });
-  //     console.log(media);
-  //     data.append('media', media);
-  //     data.append('models', 'nudity-2.1, violence');
-  //     data.append('api_user', '926228339');
-  //     data.append('api_secret', 'WHzBUXaePZiDugnz5zBdXN9ZtPfPkiu7');
-  //     data.append('callback_url', 'https://webhook.site/c7353c09-0b74-4a42-a3c0-6eb0671e40ac');
-
-  //     const response = await axios({
-  //       method: 'post',
-  //       url: 'https://api.sightengine.com/1.0/video/check.json',
-  //       data,
-  //       headers: data.getHeaders()
-  //     });
-  //     console.log(response.data);
-  //     return response.data;
-  //   } catch (error) {
-  //     console.log(error);
-  //     this.logger?.error?.(error, { context: 'sightengine.service' });
-  //     return error;
-  //   }
-  // }
 
   public async callHook(payload: any) {
     if (payload.data.status !== 'finished') return false;
