@@ -170,12 +170,12 @@ export class TeamSearchService {
     // Only owners can moderate content
     const ownerIds = team.owners.map((t) => t.toString());
     if (!ownerIds.includes(user._id.toString())) throw new ForbiddenException();
-    const memberIds = team.memberIds.map((t) => t);
+    const fromSourceIds = uniq([...team.memberIds, ...team.owners]).map((t) => t);
     const resp = await this.moderationService.search(req);
     const moderationObjectIds = resp.data.map((m) => m.objectId) || [];
 
     const defaultQuery = {
-      fromSourceId: { $in: memberIds }
+      fromSourceId: { $in: fromSourceIds }
     } as any;
 
     if (req.status === 'pending') {
@@ -183,7 +183,9 @@ export class TeamSearchService {
     }
 
     const teamFeeds = await this.feedService.search(req, user, jwToken, defaultQuery);
-    return teamFeeds;
+    return {
+      ...teamFeeds, team
+    };
   }
 
   public async getPendingInvitations(

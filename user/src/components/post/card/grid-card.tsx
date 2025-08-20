@@ -40,7 +40,7 @@ function FeedGridCard({
     : getThumbnail(feed, '/leaf.jpg'));
 
   if (isModerationCard) {
-    return <FeedModerationGridCard feed={feed} />;
+    return <FeedModerationGridCard feed={feed} team={team} />;
   }
 
   const renderFeedElement = () => {

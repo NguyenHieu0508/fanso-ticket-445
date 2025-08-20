@@ -4,7 +4,6 @@ import {
 } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { uniq } from 'lodash';
-import moment = require('moment');
 import { Model, Types } from 'mongoose';
 import { PageableData } from 'src/kernel';
 import { toObjectId } from 'src/kernel/helpers/string.helper';
@@ -218,7 +217,8 @@ export class ModerationService implements OnModuleInit {
     const team = await this.teamService.findOne({ owners: { $in: user._id } });
     if (!team) throw new ForbiddenException();
 
-    if (moderation.sourceId.toString() === user._id.toString()) throw new ForbiddenException();
+    const teamOwnerIds = team.owners.map((t) => t.toString());
+    if (!teamOwnerIds.includes(user._id.toString())) throw new ForbiddenException();
 
     await this.updateOne(
       { _id: moderation._id },
@@ -231,10 +231,12 @@ export class ModerationService implements OnModuleInit {
         }
       }
     );
+
+    const newModeration = await this.moderationModel.findOne({ objectId: toObjectId(feedId) });
+
     return {
       moderator: user,
-      status: payload.status,
-      updatedAt: moment()
+      moderation: newModeration
     };
   }
 

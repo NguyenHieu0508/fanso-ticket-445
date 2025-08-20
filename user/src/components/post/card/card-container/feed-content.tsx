@@ -18,6 +18,7 @@ import { useSelector } from 'react-redux';
 import { SocketContext } from 'src/socket';
 import { getPerformerLinkProps } from '@lib/common';
 import style from './feed-content.module.scss';
+import { IModeration } from '@interfaces/moderation';
 
 const JoinStreamButton = dynamic(() => import('@components/action-buttons/join-live-button'), { ssr: false, loading: skeletonLoadingBtn });
 const FeedPolls = dynamic(() => import('../card-container/post-polls-list'), { ssr: false, loading: skeletonLoading });
@@ -30,10 +31,11 @@ type P = {
   feed: IFeed,
   team?: ITeam;
   isModerationCard?: boolean;
+  moderation?: IModeration;
 };
 
 export default function FeedContent({
-  feed, team, isModerationCard
+  feed, team, isModerationCard, moderation
 }: P) {
   const { performer } = feed;
   const user = useSelector((state: any) => state.user.current);
@@ -134,11 +136,11 @@ export default function FeedContent({
           )}
         </div>
       </div>
-      {(feed?.moderation?.sourceId === user._id && ['pending', 'rejected'].includes(feed?.moderation?.status))
+      {(moderation?.sourceId === user._id && ['pending', 'rejected'].includes(moderation?.status))
         ? (
           <div className={style['hidden-card']}>
-            {feed?.moderation?.status === 'rejected'
-              ? `Your post was hidden by ${feed.moderation?.moderatorType === 'moderator' ? 'a moderator' : 'auto-moderator'}`
+            {moderation?.status === 'rejected'
+              ? `Your post was hidden by ${moderation?.moderatorType === 'moderator' ? 'a moderator' : 'auto-moderator'}`
               : 'Your post is awaiting moderation'}
           </div>
         )
@@ -164,5 +166,6 @@ export default function FeedContent({
 
 FeedContent.defaultProps = {
   team: null,
-  isModerationCard: false
+  isModerationCard: false,
+  moderation: null,
 };

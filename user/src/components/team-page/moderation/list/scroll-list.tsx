@@ -24,6 +24,7 @@ function ScrollListModerationTeamFeed({
   const [items, setItems] = useState<IFeed[]>([]);
   const [total, setTotal] = useState(0);
   const [scrollIntoView, setScrollIntoView] = useState(true);
+  const [team, setTeam] = useState(null);
   const offset = useRef<number>(0);
 
   const getItems = async (more = false) => {
@@ -39,6 +40,7 @@ function ScrollListModerationTeamFeed({
       );
       !more ? setItems(resp.data.data) : setItems([...items, ...resp.data.data]);
       setTotal(resp.data.total);
+      setTeam(resp.data.team);
     } catch (e) {
       showError(e);
     } finally {
@@ -89,6 +91,7 @@ function ScrollListModerationTeamFeed({
                 feed={item}
                 key={item._id}
                 isModerationCard
+                team={team}
               />
             );
           }
@@ -97,6 +100,7 @@ function ScrollListModerationTeamFeed({
               feed={item}
               key={item._id}
               isModerationCard
+              team={team}
             />
           );
         })}
