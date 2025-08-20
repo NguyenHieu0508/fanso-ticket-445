@@ -92,12 +92,13 @@ export const getServerSideProps = async (ctx: NextPageContext) => {
     if (
       !performer
       || performer.educationType !== 'High School'
-      || slugify(performer?.schoolState || '', { strict: true, lower: true }).replace(/-/g, '') !== slugify(`${query.state}` || '', { strict: true, lower: true }).replace(/-/g, '')
-      || slugify(performer?.schoolCity || '', { strict: true, lower: true }) !== slugify(`${query.city}` || '', { strict: true, lower: true })
+      || slugify(performer?.schoolStateCode || performer?.schoolState || '', { strict: true, lower: true }).replace(/-/g, '') !== slugify(`${query.state}` || '', { strict: true, lower: true }).replace(/-/g, '')
+      || slugify(performer?.schoolCity || '', { strict: true, lower: true }).replace(/-/g, '') !== slugify(`${query.city}` || '', { strict: true, lower: true }).replace(/-/g, '')
       || slugify(performer?.schoolName || '', { strict: true, lower: true }).replace(/-/g, '') !== slugify(`${query.school}` || '', { strict: true, lower: true }).replace(/-/g, '')
     ) {
       return { notFound: true };
     }
+
     const previousRoute = ctx?.req?.headers?.referer || null;
 
     return {
