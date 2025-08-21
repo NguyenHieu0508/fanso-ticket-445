@@ -111,7 +111,19 @@ export class TeamService {
         { owners: athleteId }
       ]
     });
-    return data;
+    const teams = data.map((item) => new TeamDto(item));
+    const teamIds = teams.map((team) => team._id);
+    const teamCoachRoles = await this.TeamRoleModel.find({
+      teamId: { $in: teamIds },
+      role: 'coach'
+    });
+    teams.forEach((team) => {
+      const coachOfTeam = teamCoachRoles.find((role) => role.teamId.toString() === team._id.toString());
+      if (coachOfTeam) {
+        team.coachId = coachOfTeam.userId;
+      }
+    });
+    return teams;
   }
 
   async findBySlug(slug: string, user: UserDto): Promise<TeamDto> {

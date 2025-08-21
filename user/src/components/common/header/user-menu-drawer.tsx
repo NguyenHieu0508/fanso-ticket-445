@@ -166,8 +166,6 @@ function UserMenuDrawer({
           {currentUser.teams.length > 0 && (
             currentUser.teams.map((t) => {
               const { pathname: teamPathname, query: teamQuery, as: teamAs } = getTeamLinkProps(t);
-              console.log('Data :', t);
-
               return (
                 <Collapse key={t._id} defaultActiveKey={teamSlug} style={{ marginBottom: '5px' }}>
                   <Collapse.Panel header={t.name} key={t.slug}>

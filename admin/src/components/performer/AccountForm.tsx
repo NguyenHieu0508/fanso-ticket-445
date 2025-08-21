@@ -539,14 +539,6 @@ export class AccountForm extends PureComponent<IProps> {
                   </Select>
                 </Form.Item>
               </Col>
-              <Col span={12}>
-                <Form.Item
-                  name="schoolDistrict"
-                  validateTrigger={['onChange', 'onBlur']}
-                >
-                  <Input placeholder="School District" autoCapitalize="words" />
-                </Form.Item>
-              </Col>
             </>
           )}
           {(selectedSchool === 'Other' || (selectedSchool === 'College' && isOtherCollege)) && (

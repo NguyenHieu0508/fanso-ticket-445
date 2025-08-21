@@ -371,12 +371,7 @@ export class PerformerService {
       this.findSchoolById(performer.education),
       this.stripeService.getAccountPublicInfo(performer._id),
       this.otherSchoolModel.findOne({ objectId: performer._id }),
-      this.teamService.find({
-        $or: [
-          { owners: performer._id },
-          { memberIds: performer._id }
-        ]
-      }),
+      this.teamService.findByAthleteId(performer._id),
       this.boosterGroupService.findBySourceId(performer._id),
       this.teamService.checkIsCoach(performer._id),
       this.teamService.checkInvitedByCoach(performer._id),

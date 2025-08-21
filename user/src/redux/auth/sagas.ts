@@ -1,3 +1,4 @@
+/* eslint-disable no-nested-ternary */
 import { createSagas } from '@lib/redux';
 import { message } from 'antd';
 import { flatten } from 'lodash';
@@ -32,8 +33,6 @@ const authSagas = [
         const refPostId = cookieService.getCookie('refPostId');
         const performerId = cookieService.getCookie('performerSupport');
         const teamId = cookieService.getCookie('teamId');
-        const skipStripe = cookieService.getCookie('skipStripe');
-
         const currentPath = Router.asPath; // Get the current path
 
         const resp = (yield authService.login(payload)).data;
@@ -54,12 +53,18 @@ const authSagas = [
               query: teamQuery
             }, `${teamAs}/${team?.slug || team._id}`);
           }
-          // eslint-disable-next-line no-nested-ternary
+
+          const teamsCoaching = userResp?.data?.teams?.filter((t: any) => t?.coachId?.toString() === userResp?.data?._id.toString());
+          const { pathname: teamCoachingPathName, query: teamCoachingQuery, as: teamCoachingAs } = getTeamLinkProps(teamsCoaching[0]);
+
           !userResp?.data?.verifiedDocument
             ? Router.push('/athlete/account?tab=verification')
             : (!userResp.data.email || !userResp.data.username)
               ? Router.push('/athlete/account')
-              : Router.push({
+              : (teamsCoaching.length === 1) ? Router.push({
+                pathname: `${teamCoachingPathName}/${teamsCoaching[0]?.slug || teamsCoaching[0]._id}`,
+                query: teamCoachingQuery
+              }, `${teamCoachingAs}/${teamsCoaching[0]?.slug || teamsCoaching[0]._id}`) : Router.push({
                 pathname,
                 query
               }, as);
