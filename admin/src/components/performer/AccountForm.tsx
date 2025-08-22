@@ -163,6 +163,9 @@ export class AccountForm extends PureComponent<IProps> {
       const {
         educationPage, limit, q, sort, sortBy, schools
       } = this.state;
+      const {
+        performer
+      } = this.props;
       const newPage = more ? educationPage + 1 : educationPage;
       this.setState({ loading: true });
       const { data: resp } = await performerService.getListSchools({
@@ -410,7 +413,7 @@ export class AccountForm extends PureComponent<IProps> {
               ...performer,
               dateOfBirth: dayjs(performer?.dateOfBirth || ''),
               sport: (performer.sport && performer.sport.slug),
-              education: (performer.education && performer.education.id),
+              education: (performer.educationInfo && performer.educationInfo.id),
               otherSchoolName: performer?.otherSchool?.displayName,
               schoolCountry: performer?.schoolCountry || 'US'
             }

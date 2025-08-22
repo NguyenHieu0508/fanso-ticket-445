@@ -80,6 +80,42 @@ export interface IPerformer {
   team: any;
   sport: any;
   education: any;
+
+  educationInfo: {
+    id: string;
+
+    displayName: string;
+
+    nickName: string;
+
+    mascot: string;
+
+    abbreviation: string;
+
+    city: string;
+
+    state: string;
+
+    country: string;
+
+    fullName: string;
+
+    division: string;
+
+    conference: string;
+
+    color1: string;
+
+    color2: string;
+
+    color3: string;
+
+    altName1: string;
+
+    altName2: string;
+
+    altName3: string;
+  };
   educationType: string;
   supportText: string;
   adminSupportText: string;
