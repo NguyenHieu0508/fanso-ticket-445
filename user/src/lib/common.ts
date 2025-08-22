@@ -20,7 +20,7 @@ export function getPerformerLinkProps(performer): ILink {
         school: performer?.schoolName,
         profileId
       },
-      as: performer?.schoolRoles?.includes('coach') ? `/hs/${performer?.schoolStateCode || performer?.schoolState?.replace(/\s+/g, '')}/${performer?.schoolCity}/${performer?.schoolName?.replace(/\s+/g, '')}/coach/${profileId}` : `/hs/${performer?.schoolStateCode || performer?.schoolState?.replace(/\s+/g, '')}/${performer?.schoolCity}/${performer?.schoolName?.replace(/\s+/g, '')}/athlete/${profileId}`
+      as: performer?.schoolRoles?.includes('coach') ? `/hs/${performer?.schoolStateCode || performer?.schoolState?.replace(/\s+/g, '')}/${performer?.schoolCity?.replace(/\s+/g, '')}/${performer?.schoolName?.replace(/\s+/g, '')}/coach/${profileId}` : `/hs/${performer?.schoolStateCode || performer?.schoolState?.replace(/\s+/g, '')}/${performer?.schoolCity?.replace(/\s+/g, '')}/${performer?.schoolName?.replace(/\s+/g, '')}/athlete/${profileId}`
     };
   }
 

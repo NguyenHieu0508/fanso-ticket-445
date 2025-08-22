@@ -31,7 +31,7 @@ export class ScheduleNotificationDMAgendaJob {
   }
 
   private async defineJobs() {
-    await this.addJobQueue();
+    // await this.addJobQueue();
     this.queueService.processWorker(SCHEDULE_MAIL_REFERRAL_AGENDA, this.scheduleMailNotification.bind(this));
     this.queueService.processWorker(SCHEDULE_SEND_MAIL_REFERRAL_AGENDA, this.scheduleSendMailNotification.bind(this));
   }

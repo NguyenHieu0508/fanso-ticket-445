@@ -779,13 +779,15 @@ export class PerformerService {
       const sport = await this.findSportBySlug(data.sport);
       data.searchField = `${sport?.sport || ''} ${school?.displayName || ''}`;
     }
-    const otherSchool = await this.otherSchoolModel.findOne({ objectId: performer._id });
-    if (!otherSchool) {
-      await this.otherSchoolModel.create({
-        objectId: performer._id,
-        objectType: 'performer',
-        displayName: data.otherSchoolName
-      });
+    if (data.educationType === 'Other') {
+      const otherSchool = await this.otherSchoolModel.findOne({ objectId: performer._id });
+      if (!otherSchool) {
+        await this.otherSchoolModel.create({
+          objectId: performer._id,
+          objectType: 'performer',
+          displayName: data.otherSchoolName
+        });
+      }
     }
     await this.performerModel.updateOne({ _id: id }, data);
     const newPerformer = await this.performerModel.findById(id);

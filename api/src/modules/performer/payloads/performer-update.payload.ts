@@ -352,6 +352,7 @@ export class SelfUpdatePayload {
 
   @ApiProperty()
   @IsString()
+  @IsOptional()
   @ValidateIf((o) => o.educationType === 'Other')
   @IsNotEmpty()
     otherSchoolName: string;
