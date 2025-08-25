@@ -3,6 +3,7 @@
 // global config for temmplates dir
 require('dotenv').config();
 process.env.TEMPLATE_DIR = `${__dirname}/../templates`;
+import * as bodyParser from 'body-parser';
 
 import { NestFactory } from '@nestjs/core';
 import { ValidationPipe } from '@nestjs/common';
@@ -39,6 +40,8 @@ async function bootstrap() {
     const document = SwaggerModule.createDocument(app, options);
     SwaggerModule.setup('apidocs', app, document);
   }
+  app.use(bodyParser.json({ limit: '5mb' }));
+  app.use(bodyParser.urlencoded({ limit: '5mb', extended: true }));
 
   await app.listen(process.env.HTTP_PORT);
 }
