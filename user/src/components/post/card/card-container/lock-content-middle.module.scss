@@ -43,6 +43,9 @@
     align-items: center;
     justify-content: center;
     flex-direction: column;
+    height: 100%;
+    overflow-y: scroll;
+    overflow-x: hidden;
 
     [class~="anticon"] {
       font-size: 32px;
@@ -71,6 +74,20 @@
         .anticon {
           font-size: 14px;
         }
+      }
+    }
+
+    .redirect-team-btn {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 5px;
+
+      button {
+        width: 400px;
+        white-space: normal;
+        word-wrap: break-word;
       }
     }
   }
