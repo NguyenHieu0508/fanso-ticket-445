@@ -6,7 +6,6 @@ import { useEffect, useState } from 'react';
 import { isMobile } from 'react-device-detect';
 import { useDispatch } from 'react-redux';
 
-const Loader = dynamic(() => import('@components/common/base/loader'));
 const PublicLayout = dynamic(() => import('./public-layout'));
 const BlankLayout = dynamic(() => import('./blank-layout'));
 const GEOLayout = dynamic(() => import('./geoBlocked-layout'));
@@ -39,14 +38,9 @@ const LayoutMap = {
 
 export default function BaseLayout({ children, layout, maintenance = false }: DefaultProps) {
   const [geoBlocked, setGeoBlocked] = useState(false);
-  const [routerChange, setRouterChange] = useState(false);
 
   const router = useRouter();
   const dispatch = useDispatch();
-
-  const onRouterChangComplete = () => {
-    setTimeout(() => setRouterChange(false), 500);
-  };
 
   const clientCheckBlockByIp = async () => {
     const checkBlock = await blockService.checkCountryBlock();
@@ -57,12 +51,6 @@ export default function BaseLayout({ children, layout, maintenance = false }: De
 
   useEffect(() => {
     dispatch(loadUIValue());
-    Router.events.on('routeChangeStart', () => setRouterChange(true));
-    Router.events.on('routeChangeComplete', onRouterChangComplete);
-    return () => {
-      Router.events.off('routeChangeStart', () => setRouterChange(true));
-      Router.events.off('routeChangeComplete', onRouterChangComplete);
-    };
   }, [router.pathname]);
 
   useEffect(() => {
@@ -80,7 +68,6 @@ export default function BaseLayout({ children, layout, maintenance = false }: De
     <Container>
       {children}
       <CompleteSchoolInformation />
-      <Loader active={routerChange} customText="" />
     </Container>
   );
 }

@@ -29,6 +29,7 @@ import { Montserrat } from 'next/font/google';
 import { pageWithUTM, trackWithUTM } from '@lib/utmAnalytics';
 import { useEffect } from 'react';
 import analytics from '@lib/analytics';
+import PageTransition from '@components/common/PageTransition';
 
 const myFont = Montserrat({ subsets: ['latin'] });
 
@@ -171,7 +172,9 @@ function Application({
           <Socket>
             <main className={myFont.className}>
               <BaseLayout layout={layout} maintenance={maintenanceMode}>
-                <Component {...props.pageProps} />
+                <PageTransition>
+                  <Component {...props.pageProps} />
+                </PageTransition>
               </BaseLayout>
             </main>
           </Socket>
