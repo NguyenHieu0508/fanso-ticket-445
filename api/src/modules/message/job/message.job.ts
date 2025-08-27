@@ -7,7 +7,6 @@ import {
 } from 'src/kernel';
 import { DBLoggerService } from 'src/modules/logger';
 import { PerformerService } from 'src/modules/performer/services';
-import { uniq } from 'lodash';
 import * as moment from 'moment';
 import { MailerService } from 'src/modules/mailer';
 import { UserService } from 'src/modules/user/services';
@@ -50,6 +49,28 @@ export class ScheduleNotificationDMAgendaJob {
     });
   }
 
+  private shouldSendEmail(notificationMessage: any) {
+    /*
+      https://trello.com/c/CJsiLxF2/440-back-off-on-daily-reminders-for-dms
+      - The first reminder will be sent 1 day after sending the message, the second reminder will be sent 3 days after the first, and the third reminder will be sent 4 days after the second
+      - Stop sending after sending 3 times
+    */
+    const now = moment();
+    if (notificationMessage.sendReminderCount === 0) {
+      // after 1 day from createdAt
+      return now.diff(moment(notificationMessage.createdAt), 'days') >= 1;
+    }
+    if (notificationMessage.sendReminderCount === 1) {
+      // 3 days since lastSentReminderAt
+      return notificationMessage.lastSentReminderAt ? now.diff(moment(notificationMessage.lastSentReminderAt), 'days') >= 3 : false;
+    }
+    if (notificationMessage.sendReminderCount === 2) {
+      // 4 days since lastSentReminderAt
+      return notificationMessage.lastSentReminderAt ? now.diff(moment(notificationMessage.lastSentReminderAt), 'days') >= 4 : false;
+    }
+    return false;
+  }
+
   private async scheduleMailNotification(job: Job, done: any) {
     try {
       if (!this.queueService.isInActiveQueueJob(job)) return;
@@ -58,48 +79,110 @@ export class ScheduleNotificationDMAgendaJob {
       } = job.opts;
       if (repeat.jobId !== SCHEDULE_MAIL_NOTIFICATION_DM_AGENDA || repeat?.pattern !== SCHEDULE_JOB_REPEAT_PATTERN) return;
 
-      const unreadNotifications = await this.notificationMessageService.find({ totalNotReadMessage: { $gt: 0 }, lastSeenMessage: { $lt: moment().subtract(1, 'days').toDate() } });
-      const recipientIds = uniq(
-        unreadNotifications.map((f) => f.recipientId.toString())
+      const unreadNotifications = await this.notificationMessageService.find(
+        {
+          totalNotReadMessage: { $gt: 0 },
+          // lastSeenMessage: { $lt: moment().subtract(1, 'days').toDate() },
+          sendReminderCount: { $lt: 3 }
+        }
       );
-      const recipientPerformerInfos = await this.performerService.find({ _id: { $in: recipientIds } });
-      const recipientUserInfos = await this.userService.find({ _id: { $in: recipientIds } });
 
-      // push user to queue sent mail
-      await Promise.all([
-        recipientPerformerInfos.map((recipient) => {
-          if (!recipient.email) return;
-          this.queueService.add(
-            SCHEDULE_SEND_MAIL_NOTIFICATION_AGENDA,
-            SCHEDULE_SEND_MAIL_NOTIFICATION_AGENDA,
-            {
-              data: {
-                email: recipient.email,
-                name: recipient.name
+      // const recipientIds = uniq(
+      //   unreadNotifications.map((f) => f.recipientId.toString())
+      // );
+      // const recipientPerformerInfos = await this.performerService.find({ _id: { $in: recipientIds } });
+      // const recipientUserInfos = await this.userService.find({ _id: { $in: recipientIds } });
+
+      // // push user to queue sent mail
+      // await Promise.all([
+      //   recipientPerformerInfos.map((recipient) => {
+      //     if (!recipient.email) return;
+      //     this.queueService.add(
+      //       SCHEDULE_SEND_MAIL_NOTIFICATION_AGENDA,
+      //       SCHEDULE_SEND_MAIL_NOTIFICATION_AGENDA,
+      //       {
+      //         data: {
+      //           email: recipient.email,
+      //           name: recipient.name
+      //         }
+      //       }
+      //     );
+      //     // eslint-disable-next-line consistent-return
+      //     return true;
+      //   }),
+      //   recipientUserInfos.map((recipient) => {
+      //     if (!recipient.email) return;
+      //     this.queueService.add(
+      //       SCHEDULE_SEND_MAIL_NOTIFICATION_AGENDA,
+      //       SCHEDULE_SEND_MAIL_NOTIFICATION_AGENDA,
+      //       {
+      //         data: {
+      //           email: recipient.email,
+      //           name: recipient.name
+      //         }
+      //       }
+      //     );
+      //     // eslint-disable-next-line consistent-return
+      //     return true;
+      //   })
+      // ]);
+
+      unreadNotifications.reduce(async (cb, unreadNotification) => {
+        await cb;
+        if (unreadNotification && this.shouldSendEmail(unreadNotification)) {
+          // remind performer
+          const performer = await this.performerService.findById(unreadNotification.recipientId);
+          if (performer) {
+            this.queueService.add(
+              SCHEDULE_SEND_MAIL_NOTIFICATION_AGENDA,
+              SCHEDULE_SEND_MAIL_NOTIFICATION_AGENDA,
+              {
+                data: {
+                  email: performer.email,
+                  name: performer.name
+                }
               }
-            }
-          );
-          // eslint-disable-next-line consistent-return
-          return true;
-        }),
-        recipientUserInfos.map((recipient) => {
-          if (!recipient.email) return;
-          this.queueService.add(
-            SCHEDULE_SEND_MAIL_NOTIFICATION_AGENDA,
-            SCHEDULE_SEND_MAIL_NOTIFICATION_AGENDA,
-            {
-              data: {
-                email: recipient.email,
-                name: recipient.name
+            );
+            await this.notificationMessageService.updateOne(
+              { _id: unreadNotification._id },
+              {
+                $inc: { sendReminderCount: 1 },
+                $set: {
+                  lastSentReminderAt: new Date(),
+                  updatedAt: new Date()
+                }
               }
-            }
-          );
-          // eslint-disable-next-line consistent-return
-          return true;
-        })
-      ]);
+            );
+          }
+          // remind user
+          const user = await this.userService.findById(unreadNotification.recipientId);
+          if (user) {
+            this.queueService.add(
+              SCHEDULE_SEND_MAIL_NOTIFICATION_AGENDA,
+              SCHEDULE_SEND_MAIL_NOTIFICATION_AGENDA,
+              {
+                data: {
+                  email: user.email,
+                  name: user.name
+                }
+              }
+            );
+            await this.notificationMessageService.updateOne(
+              { _id: unreadNotification._id },
+              {
+                $inc: { sendReminderCount: 1 },
+                $set: {
+                  lastSentReminderAt: new Date(),
+                  updatedAt: new Date()
+                }
+              }
+            );
+          }
+        }
+        return Promise.resolve();
+      }, Promise.resolve());
     } catch (e) {
-      this.logger.error(e.stack || e, { context: 'schedule-feed.job' });
+      this.logger.error(e.stack || e, { context: 'message.job' });
     } finally {
       typeof done === 'function' && done();
     }
@@ -109,7 +192,7 @@ export class ScheduleNotificationDMAgendaJob {
     try {
       const { email, name } = job.data;
       if (!email) {
-        this.logger.warn('Missing email in job data', { context: 'schedule-feed.job' });
+        this.logger.warn('Missing email in job data', { context: 'message.job' });
         done();
       }
       await this.mailService.send({
@@ -119,7 +202,7 @@ export class ScheduleNotificationDMAgendaJob {
         template: 'mail-notification-dm'
       });
     } catch (e) {
-      this.logger.error(e.stack || e, { context: 'schedule-feed.job' });
+      this.logger.error(e.stack || e, { context: 'message.job' });
     }
   }
 }
