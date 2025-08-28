@@ -12,7 +12,7 @@ import * as moment from 'moment';
 import { MailerService } from 'src/modules/mailer';
 import { UserService } from 'src/modules/user/services';
 import { SCHEDULE_MAIL_NOTIFICATION_DM_AGENDA, SCHEDULE_SEND_MAIL_NOTIFICATION_AGENDA } from '../constants';
-import { NotificationMessageService } from '../services';
+import { ConversationService, NotificationMessageService } from '../services';
 
 const SCHEDULE_JOB_REPEAT_PATTERN = '0 0 * * *';
 
@@ -24,7 +24,8 @@ export class ScheduleNotificationDMAgendaJob {
     private readonly performerService: PerformerService,
     private readonly userService: UserService,
     private readonly notificationMessageService: NotificationMessageService,
-    private readonly mailService: MailerService
+    private readonly mailService: MailerService,
+    private readonly conversationService: ConversationService
 
   ) {
     this.defineJobs();
@@ -57,47 +58,59 @@ export class ScheduleNotificationDMAgendaJob {
         repeat
       } = job.opts;
       if (repeat.jobId !== SCHEDULE_MAIL_NOTIFICATION_DM_AGENDA || repeat?.pattern !== SCHEDULE_JOB_REPEAT_PATTERN) return;
-
       const unreadNotifications = await this.notificationMessageService.find({ totalNotReadMessage: { $gt: 0 }, lastSeenMessage: { $lt: moment().subtract(1, 'days').toDate() } });
       const recipientIds = uniq(
         unreadNotifications.map((f) => f.recipientId.toString())
       );
-      const recipientPerformerInfos = await this.performerService.find({ _id: { $in: recipientIds } });
-      const recipientUserInfos = await this.userService.find({ _id: { $in: recipientIds } });
+      const conversationIds = uniq(
+        unreadNotifications.map((f) => f.conversationId.toString())
+      );
+      const messageConversations = await this.conversationService.find({ _id: { $in: conversationIds } });
+      const senderIds = messageConversations.map((d) => d.lastSenderId);
+      const [recipientPerformerInfos, recipientUserInfos, senderPerformerInfos, senderUserInfos] = await Promise.all([
+        this.performerService.find({ _id: { $in: recipientIds } }),
+        this.userService.find({ _id: { $in: recipientIds } }),
+        this.performerService.find({ _id: { $in: senderIds } }),
+        this.userService.find({ _id: { $in: senderIds } })
+      ]);
 
       // push user to queue sent mail
-      await Promise.all([
-        recipientPerformerInfos.map((recipient) => {
-          if (!recipient.email) return;
-          this.queueService.add(
-            SCHEDULE_SEND_MAIL_NOTIFICATION_AGENDA,
-            SCHEDULE_SEND_MAIL_NOTIFICATION_AGENDA,
-            {
-              data: {
-                email: recipient.email,
-                name: recipient.name
+      messageConversations.map((conversation) => {
+        try {
+          let senderInfo = null;
+          let recipientInfo = null;
+          let detailMessageLink = null;
+
+          if (conversation.recipients[0].source === 'user') {
+            senderInfo = senderUserInfos.find((f) => f._id.toString() === conversation.recipients[0].sourceId.toString());
+            recipientInfo = recipientPerformerInfos.find((f) => f._id.toString() === conversation.recipients[1].sourceId.toString());
+            detailMessageLink = senderInfo?._id ? `${process.env.USER_URL}/messages?toSource=user&toId=${senderInfo?._id?.toString()}` : `${process.env.USER_URL}/messages`;
+          } else {
+            senderInfo = senderPerformerInfos.find((f) => f._id.toString() === conversation.recipients[0].sourceId.toString());
+            recipientInfo = [...recipientUserInfos, ...recipientPerformerInfos].find((f) => f._id.toString() === conversation.recipients[1].sourceId.toString());
+            detailMessageLink = senderInfo?._id ? `${process.env.USER_URL}/messages?toSource=performer&toId=${senderInfo?._id?.toString()}` : `${process.env.USER_URL}/messages`;
+          }
+          if (recipientInfo?.email) {
+            this.queueService.add(
+              SCHEDULE_SEND_MAIL_NOTIFICATION_AGENDA,
+              SCHEDULE_SEND_MAIL_NOTIFICATION_AGENDA,
+              {
+                data: {
+                  email: recipientInfo.email,
+                  name: recipientInfo.name,
+                  senderName: senderInfo?.name,
+                  unreadMessages: conversation.lastMessage || '',
+                  detailMessageLink
+                }
               }
-            }
-          );
-          // eslint-disable-next-line consistent-return
+            );
+          }
           return true;
-        }),
-        recipientUserInfos.map((recipient) => {
-          if (!recipient.email) return;
-          this.queueService.add(
-            SCHEDULE_SEND_MAIL_NOTIFICATION_AGENDA,
-            SCHEDULE_SEND_MAIL_NOTIFICATION_AGENDA,
-            {
-              data: {
-                email: recipient.email,
-                name: recipient.name
-              }
-            }
-          );
-          // eslint-disable-next-line consistent-return
-          return true;
-        })
-      ]);
+        } catch (e) {
+          this.logger.error(e.stack || e, { context: 'schedule-feed.job' });
+          return false;
+        }
+      });
     } catch (e) {
       this.logger.error(e.stack || e, { context: 'schedule-feed.job' });
     } finally {
@@ -107,7 +120,9 @@ export class ScheduleNotificationDMAgendaJob {
 
   private async scheduleSendMailNotification(job: Job, done: any) {
     try {
-      const { email, name } = job.data;
+      const {
+        email, name, unreadMessages, detailMessageLink, senderName
+      } = job.data;
       if (!email) {
         this.logger.warn('Missing email in job data', { context: 'schedule-feed.job' });
         done();
@@ -115,8 +130,11 @@ export class ScheduleNotificationDMAgendaJob {
       await this.mailService.send({
         subject: 'Notification Read Message',
         to: email,
-        data: { performerName: name },
-        template: 'mail-notification-dm'
+        data: {
+          performerName: name, unreadMessages, detailMessageLink, senderName
+        },
+        template: 'mail-notification-dm',
+        tracking: { click: false, clickText: false, open: true }
       });
     } catch (e) {
       this.logger.error(e.stack || e, { context: 'schedule-feed.job' });
