@@ -32,6 +32,7 @@ import { getOrdinalIndicator } from '@lib/date';
 import { teamService } from '@services/team.service';
 import ScrollListFeed from '@components/post/list/scroll-list';
 import ScrollListPerformers from '@components/performer/list/scroll-list';
+import TeamSidebar from '@components/common/team-sidebar';
 import style from './team-container.module.scss';
 import PlayerOfTheWeek from './player-of-week';
 import TeamCompletionBox from './team-completion-box';
@@ -74,6 +75,7 @@ function TeamContainer({ team, previousRoute }: IProps) {
   const [showAddCardModal, setShowAddCardModal] = useState(false);
   const [cards, setCards] = useState<IPaymentCard[]>([]);
   const [balances, setBalances] = useState(null as any);
+  const [defaultTab, setDefaultTab] = useState('feed') as any;
   const [filters, setFilters] = useState({
     performerIds: team?.memberIds || [],
     teamId: team?._id
@@ -157,7 +159,6 @@ function TeamContainer({ team, previousRoute }: IProps) {
       key: 'about',
       label: 'About',
       children: <div className={style.about}>{team.description}</div>
-
     }
   ];
 
@@ -176,6 +177,13 @@ function TeamContainer({ team, previousRoute }: IProps) {
     }
     getTeamBalances();
   }, [currentUser]);
+
+  useEffect(() => {
+    const { tab } = router.query;
+    if (typeof tab === 'string') {
+      setDefaultTab(tab);
+    }
+  }, [router.query.tab]);
 
   return (
     <div className={style['team-container']}>
@@ -202,24 +210,28 @@ function TeamContainer({ team, previousRoute }: IProps) {
           </div>
         </div>
         <div className={style['main-team']}>
-          <div className={style['img-name-grp']}>
-            <div className={style['left-col']}>
-              <div className={style['left-col-photo']}>
-                <Image
-                  fallback="/no-avatar.jpg"
-                  loading="lazy"
-                  src={team?.logo?.url || '/no-avatar.jpg'}
-                  alt="creator-logo"
-                  sizes="(max-width: 768px) 20vw, (max-width: 2100px) 15vw"
-                />
-              </div>
-              <div className={style['m-user-name']}>
-                <div className={style.slug}>{`@${team.slug}`}</div>
-                <div className={style.name}>{team.name || 'N/A'}</div>
+          <div className={style['left-container']}>
+            <TeamSidebar team={team} />
+          </div>
+          <div className={style['right-container']}>
+            <div className={style['img-name-grp']}>
+              <div className={style['left-col']}>
+                <div className={style['left-col-photo']}>
+                  <Image
+                    fallback="/no-avatar.jpg"
+                    loading="lazy"
+                    src={team?.logo?.url || '/no-avatar.jpg'}
+                    alt="creator-logo"
+                    sizes="(max-width: 768px) 20vw, (max-width: 2100px) 15vw"
+                  />
+                </div>
+                <div className={style['m-user-name']}>
+                  <div className={style.slug}>{`@${team.slug}`}</div>
+                  <div className={style.name}>{team.name || 'N/A'}</div>
+                </div>
               </div>
             </div>
-          </div>
-          {balances && !fetching && (
+            {balances && !fetching && (
             <div className={style['stats-earning']}>
               <Statistic
                 title="Total"
@@ -240,11 +252,11 @@ function TeamContainer({ team, previousRoute }: IProps) {
                 precision={2}
               />
             </div>
-          )}
-          <div className={style.centerContent}>
-            <div className={style.footer}>
-              <ShareButtons team={team} />
-              {team?.instagram && (
+            )}
+            <div className={style.centerContent}>
+              <div className={style.footer}>
+                <ShareButtons team={team} />
+                {team?.instagram && (
                 <Descriptions.Item>
                   {/* eslint-disable-next-line jsx-a11y/control-has-associated-label */}
                   <a
@@ -265,8 +277,8 @@ function TeamContainer({ team, previousRoute }: IProps) {
                     />
                   </a>
                 </Descriptions.Item>
-              )}
-              {team?.tiktok && (
+                )}
+                {team?.tiktok && (
                 <Descriptions.Item>
                   {/* eslint-disable-next-line jsx-a11y/control-has-associated-label */}
                   <a
@@ -277,23 +289,25 @@ function TeamContainer({ team, previousRoute }: IProps) {
                     <TikTokOutlined />
                   </a>
                 </Descriptions.Item>
-              )}
-              {currentUser?._id?.toString() === team?.creatorId?.toString() && <TeamCompletionBox team={team} />}
-              {(!team.isTeamSubscribed && team.isStripeConnected) && (
+                )}
+                {currentUser?._id?.toString() === team?.creatorId?.toString() && <TeamCompletionBox team={team} />}
+                {(!team.isTeamSubscribed && team.isStripeConnected) && (
                 <div className={style.rightSection}>
                   <SupportBox team={team} />
                 </div>
-              )}
-            </div>
-            {!team?.hidePOTW && team?.playerOfTheWeek && (
+                )}
+              </div>
+              {!team?.hidePOTW && team?.playerOfTheWeek && (
               <div className={style.leftSection}>
                 <PlayerOfTheWeek team={team} />
               </div>
-            )}
+              )}
+            </div>
           </div>
+
         </div>
         <div className={style['model-content']}>
-          <Tabs defaultActiveKey="feed" items={items} indicator={{ size: 0 }} />
+          <Tabs defaultActiveKey={defaultTab} items={items} indicator={{ size: 0 }} />
         </div>
       </div>
       {showAddCardModal && (

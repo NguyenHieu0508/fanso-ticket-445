@@ -1,0 +1,102 @@
+import React from 'react';
+import { Menu } from 'antd';
+import Link from 'next/link';
+import { ITeam } from '@interfaces/team';
+import classNames from 'classnames';
+import { getTeamLinkProps } from '@lib/common';
+import { useRouter } from 'next/router';
+import styles from './team-sidebar.module.scss';
+
+interface IProps {
+  team: ITeam;
+}
+
+function TeamSidebar({ team }: IProps) {
+  const { pathname: teamPathname, query: teamQuery, as: teamAs } = getTeamLinkProps(team);
+  const router = useRouter();
+
+  const menuItems = [
+    {
+      key: '1',
+      label: 'Feed',
+      pathname: `${teamPathname}/[id]?tab=feed`,
+      as: `${teamAs}/${team.slug}?tab=feed`,
+      query: { ...teamQuery, tab: 'feed' }
+    },
+    {
+      key: '2',
+      label: 'Moderate',
+      pathname: `${teamPathname}/moderation/[teamId]`,
+      as: `${teamAs}/moderation/${team.slug}`,
+      query: { ...teamQuery }
+    },
+    {
+      key: '3',
+      label: 'Roster',
+      pathname: `${teamPathname}/[id]?tab=roster`,
+      as: `${teamAs}/${team.slug}?tab=roster`,
+      query: { ...teamQuery, tab: 'roster' }
+    },
+    {
+      key: '4',
+      label: 'Invitations',
+      pathname: `${teamPathname}/manager/[teamId]?tab=roster`,
+      as: `${teamAs}/manager/${team.slug}?tab=roster`,
+      query: { ...teamQuery, tab: 'roster' }
+    },
+    {
+      key: '5',
+      label: 'Banking',
+      pathname: `${teamPathname}/manager/[teamId]?tab=stripe`,
+      as: `${teamAs}/manager/${team.slug}?tab=stripe`,
+      query: { ...teamQuery, tab: 'stripe' }
+    },
+    // {
+    //   key: '6',
+    //   label: 'Payments',
+    //   pathname: '/payments/[teamId]',
+    //   as: '/team/payments/my-team-id',
+    //   query: {}
+    // },
+    {
+      key: '7',
+      label: 'Customize',
+      pathname: `${teamPathname}/manager/[teamId]?tab=update`,
+      as: `${teamAs}/manager/${team.slug}?tab=update`,
+      query: { ...teamQuery, tab: 'update' }
+    }
+  ];
+  const selectedKey = menuItems.find((item) => router.asPath === item.as)?.key || '';
+
+  return (
+    <div className={styles.sidebar}>
+      <Menu
+        mode="inline"
+        className={styles.menu}
+        selectedKeys={[selectedKey]}
+      >
+        {menuItems.map((item) => {
+          const isActive = router.asPath === item.as;
+          return (
+            <Menu.Item key={item.key}>
+              <Link
+                href={{ pathname: item.pathname, query: item.query }}
+                as={item.as}
+              >
+                <div
+                  className={classNames({
+                    [styles.active]: isActive
+                  })}
+                >
+                  {item.label}
+                </div>
+              </Link>
+            </Menu.Item>
+          );
+        })}
+      </Menu>
+    </div>
+  );
+}
+
+export default TeamSidebar;

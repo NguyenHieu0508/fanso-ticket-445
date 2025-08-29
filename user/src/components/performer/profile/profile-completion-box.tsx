@@ -93,7 +93,7 @@ function ProfileCompletionBox({ performer }: Props) {
           </>
         ) : (
           <>
-            <Link href="/athlete/banking">Connect</Link>
+            <Link href="/banking">Connect</Link>
             {' '}
             your payment information
           </>

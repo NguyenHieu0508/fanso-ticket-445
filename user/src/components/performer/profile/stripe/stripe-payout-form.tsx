@@ -26,7 +26,7 @@ export default function StripeAccountOnboarding({ publishableKey, performer, ses
   useEffect(() => {
     if (!performer.stripeConnected) {
       message.error('The athlete hasn\'t connected with Stripe yet. Please connect to the Stripe!');
-      Router.push('/athlete/banking');
+      Router.push('/banking');
     }
     const timeoutId = setTimeout(() => {
       if (!stripeConnectInstance) {
