@@ -104,6 +104,16 @@ export class TeamService {
     return this.TeamModel.updateMany(query, params, options);
   }
 
+  public async findByAthleteIds(ids: string[] | Types.ObjectId[]) {
+    const data = await this.TeamModel.find({
+      $or: [
+        { memberIds: ids },
+        { owners: ids }
+      ]
+    });
+    return data;
+  }
+
   public async findByAthleteId(athleteId: string | Types.ObjectId) {
     const data = await this.TeamModel.find({
       $or: [

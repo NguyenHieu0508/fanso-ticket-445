@@ -7,7 +7,11 @@ export class NotificationMessageModel extends Document {
 
   recipientId: Types.ObjectId;
 
-  lastSeenMessage : Date;
+  lastSeenMessage: Date;
+
+  sendReminderCount: number;
+
+  lastSentReminderAt: Date;
 
   createdAt: Date;
 

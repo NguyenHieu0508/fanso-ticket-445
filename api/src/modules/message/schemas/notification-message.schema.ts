@@ -14,6 +14,11 @@ export const NotificationMessageSchema = new Schema({
     index: true
   },
   lastSeenMessage: { type: Date, default: Date.now },
+  sendReminderCount: {
+    type: Number,
+    default: 0
+  },
+  lastSentReminderAt: { type: Date },
   createdAt: { type: Date, default: Date.now },
   updatedAt: { type: Date, default: Date.now }
 });

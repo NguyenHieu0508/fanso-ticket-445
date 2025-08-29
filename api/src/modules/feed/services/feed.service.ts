@@ -24,6 +24,7 @@ import { BlockService } from 'src/modules/block/services';
 import { TeamService } from 'src/modules/team/services';
 import { ModerationDto } from 'src/modules/moderation/dtos/moderation.dto';
 import { ModerationService } from 'src/modules/moderation/services';
+import { TeamDto } from 'src/modules/team/dtos';
 import { FeedDto, PollDto } from '../dtos';
 import { InvalidFeedTypeException, AlreadyVotedException, PollExpiredException } from '../exceptions';
 import {
@@ -112,7 +113,7 @@ export class FeedService {
       if (f.thumbnailId) fileIds.push(f.thumbnailId);
       if (f.teaserId) fileIds.push(f.teaserId);
     });
-    const [performers, files, actions, subscriptions, transactions, polls, follows, moderations] = await Promise.all([
+    const [performers, files, actions, subscriptions, transactions, polls, follows, moderations, teams] = await Promise.all([
       performerIds.length ? this.performerService.findByIds(performerIds) : [],
       fileIds.length ? this.fileService.findByIds(fileIds) : [],
       user && user._id ? this.reactionService.findByQuery({
@@ -135,7 +136,8 @@ export class FeedService {
         followerId: user._id,
         followingId: { $in: performerIds }
       }) : [],
-      this.moderationService.find({ objectId: feedIds })
+      this.moderationService.find({ objectId: feedIds }),
+      this.teamService.findByAthleteIds(performerIds as string[])
     ]);
 
     // teamIds of all source performers of feed
@@ -172,6 +174,13 @@ export class FeedService {
         if (subscription && subscription.usedFreeSubscription) {
           feed.performer.isFreeSubscription = false;
         }
+        const teamArray = teams.map((t) => {
+          const team = new TeamDto(t);
+          const subscriptionTeam = teamSubscriptions.find((s) => `${s._id}` === `${team._id}`);
+          team.isTeamSubscribed = subscriptionTeam && moment().isBefore(subscriptionTeam.expiredAt);
+          return team;
+        });
+        feed.performer.teams = teamArray;
       }
       const feedFileStringIds = (f.fileIds || []).map((fileId) => fileId.toString());
       const feedPollStringIds = (f.pollIds || []).map((pollId) => pollId.toString());

@@ -13,6 +13,10 @@ export class NotificationMessageService {
     private readonly socketUserService: SocketUserService
   ) { }
 
+  public async updateOne(query: any, params: any) {
+    return this.notificationMessageModel.updateOne(query, params);
+  }
+
   public async find(params: any): Promise<NotificationMessageModel[]> {
     return this.notificationMessageModel.find(params);
   }

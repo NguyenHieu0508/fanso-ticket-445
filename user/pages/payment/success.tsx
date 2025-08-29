@@ -21,7 +21,7 @@ function PaymentSuccess(props: IProps) {
   const [team, setTeam] = useState(null as ITeam);
   const [link, setLink] = useState({} as any);
 
-  const getPerformer = async (performerId : string) => {
+  const getPerformer = async (performerId: string) => {
     try {
       const result = (await performerService.findOne(performerId)).data;
       result && setPerformer(result);
@@ -31,7 +31,7 @@ function PaymentSuccess(props: IProps) {
       message.error(error.message || 'Something went wrong');
     }
   };
-  const getTeam = async (teamId : string) => {
+  const getTeam = async (teamId: string) => {
     try {
       const result = (await teamService.findOne(teamId)).data;
       result && setTeam(result);
@@ -65,37 +65,42 @@ function PaymentSuccess(props: IProps) {
                   pathname: team?._id ? `${link.as}/${team?.slug}` : `/${link.as}`
                 }
               )}
+              style={{ whiteSpace: 'normal' }}
             >
               <ModelIcon />
-              {' '}
-              BACK TO
-              {' '}
-              {!!performer && ((`${performer?.name.toLocaleUpperCase()}'S`) || (`${performer?.username.toLocaleUpperCase()}'S`) || 'ATHELETE')}
-              {!!team && (`${team?.name.toLocaleUpperCase()}'S` || 'TEAM')}
-              {' '}
-              PAGE
+              <p style={{ margin: 0 }}>
+                {' '}
+                BACK TO
+                {' '}
+                {!!performer && ((`${performer?.name.toLocaleUpperCase()}'S`) || (`${performer?.username.toLocaleUpperCase()}'S`) || 'ATHELETE')}
+                {!!team && (`${team?.name.toLocaleUpperCase()}'S` || 'TEAM')}
+                {' '}
+                PAGE
+              </p>
             </Button>,
-            <Button
-              className="success"
-              style={{ margin: '2px' }}
-              key="console"
-              onClick={() => {
-                user.isPerformer
-                  ? Router.push(
-                    {
-                      pathname: `${link.pathname}`,
-                      query: link.query
-                    }
-                  ) : Router.push('/booster/account');
-              }}
-            >
-              <UserOutlined />
-              MY PROFILE
-            </Button>,
-            <Button className="secondary" style={{ margin: '2px' }} key="console" onClick={() => Router.push('/booster/payment-history')}>
-              <HistoryOutlined />
-              PAYMENT HISTORY
-            </Button>
+            <div>
+              <Button
+                className="success"
+                style={{ margin: '2px' }}
+                key="console"
+                onClick={() => {
+                  user.isPerformer
+                    ? Router.push(
+                      {
+                        pathname: `${link.pathname}`,
+                        query: link.query
+                      }
+                    ) : Router.push('/booster/account');
+                }}
+              >
+                <UserOutlined />
+                MY PROFILE
+              </Button>,
+              <Button className="secondary" style={{ margin: '2px' }} key="console" onClick={() => Router.push('/booster/payment-history')}>
+                <HistoryOutlined />
+                PAYMENT HISTORY
+              </Button>
+            </div>
           ]}
         />
       </div>
@@ -110,5 +115,5 @@ const mapStates = (state: any) => ({
   user: state.user.current
 });
 
-const mapDispatch = { };
+const mapDispatch = {};
 export default connect(mapStates, mapDispatch)(PaymentSuccess);
