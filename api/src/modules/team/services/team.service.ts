@@ -144,7 +144,7 @@ export class TeamService {
       const team = await this.TeamModel.findOne(query).lean();
       if (!team) throw new NotFoundException('Team not found');
       const teamDto = new TeamDto(team);
-      const [poster, logo, supportBanner, subscription, playerOfTheWeek, stripeInfo, otherSchool, members, pendingMembers, virtualMembers] = await Promise.all([
+      const [poster, logo, supportBanner, subscription, playerOfTheWeek, stripeInfo, otherSchool, members, pendingMembers, virtualMembers, coach] = await Promise.all([
         this.fileService.findById(teamDto?.posterId),
         this.fileService.findById(teamDto?.logoId),
         this.fileService.findById(teamDto?.supportBannerId),
@@ -157,7 +157,8 @@ export class TeamService {
         this.otherSchoolModel.findOne({ objectId: teamDto._id }),
         this.performerService.findByIds(team.memberIds),
         this.performerService.findByIds(team.pendingMemberIds),
-        this.performerService.findByIds(team.virtualMemberIds)
+        this.performerService.findByIds(team.virtualMemberIds),
+        this.findCoachRoleByTeamId(team._id)
       ]);
 
       if (playerOfTheWeek) {
@@ -196,9 +197,14 @@ export class TeamService {
       if (otherSchool) {
         teamDto.otherSchool = otherSchool;
       }
+
+      // if (coach) {
+      //   teamDto.coachId = coach.userId;
+      // }
       teamDto.members = members;
       teamDto.pendingMembers = pendingMembers;
       teamDto.virtualMembers = virtualMembers;
+
       return teamDto;
     } catch (e) {
       throw new HttpException(e?.raw?.message || e?.response || e || 'Something went wrong, please recheck again!', 400);

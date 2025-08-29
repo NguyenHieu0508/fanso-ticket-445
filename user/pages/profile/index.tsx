@@ -9,8 +9,6 @@ import { NextPageContext } from 'next/types';
 import dynamic from 'next/dynamic';
 import { IError } from '@interfaces/setting';
 import getConfig from 'next/config';
-import { slugService } from '@services/slug.service';
-import slugify from 'slugify';
 import { userService } from '@services/user.service';
 
 const { publicRuntimeConfig } = getConfig();

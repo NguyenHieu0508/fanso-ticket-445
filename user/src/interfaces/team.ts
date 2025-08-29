@@ -119,6 +119,8 @@ export interface ITeam {
 
   stripeInfo : any;
 
+  coachId : string;
+
   createdAt: Date;
 
   updatedAt: Date;

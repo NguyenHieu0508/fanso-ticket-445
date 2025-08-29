@@ -94,13 +94,13 @@
     display: flex;
 
     .left-container {
-      width: 25%;
+      flex: 0 0 25%;
       min-height: 65vh;
       position: relative;
     }
 
     .right-container {
-      width: 75%;
+      flex: 1;
       padding-left: 10px;
     }
 
