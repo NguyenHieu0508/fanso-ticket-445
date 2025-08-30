@@ -98,7 +98,7 @@ function LockContentMiddle({
   }, [user]);
 
   // Teams connected to Stripe and user not subscribed to team
-  const teamsNotSubscribed = feed.performer?.teams?.filter((team) => team.isStripeConnected && !team?.isTeamSubscribed) || [];
+  const teamsNotSubscribed = feed.performer?.teams?.filter((t) => t.isStripeConnected && !t?.isTeamSubscribed) || [];
 
   return (
     <div className={style['lock-content']}>
@@ -115,13 +115,13 @@ function LockContentMiddle({
           <>
             {teamsNotSubscribed.length
               ? <div className={style['redirect-team-btn']}>
-                {teamsNotSubscribed.map((team: ITeam) => (
+                {teamsNotSubscribed.map((t: ITeam) => (
                   <Button
                     className="secondary"
                     type="primary"
-                    key={team._id}
-                    onClick={() => { setSelectedTeam(team); setIsShowTeamSupportBox(true); }}
-                  >Subscribe to {team.name}</Button>
+                    key={t._id}
+                    onClick={() => { setSelectedTeam(t); setIsShowTeamSupportBox(true); }}
+                  >Subscribe to {t.name}</Button>
                 ))}
               </div>
               : <Button

@@ -137,7 +137,7 @@ export class FeedService {
         followingId: { $in: performerIds }
       }) : [],
       this.moderationService.find({ objectId: feedIds }),
-      this.teamService.findByAthleteIds(performerIds as string[])
+      this.teamService.findByAthleteIds(uniq(feeds.map((f) => f.fromSourceId)))
     ]);
 
     // teamIds of all source performers of feed
@@ -174,12 +174,15 @@ export class FeedService {
         if (subscription && subscription.usedFreeSubscription) {
           feed.performer.isFreeSubscription = false;
         }
-        const teamArray = teams.map((t) => {
-          const team = new TeamDto(t);
-          const subscriptionTeam = teamSubscriptions.find((s) => `${s._id}` === `${team._id}`);
-          team.isTeamSubscribed = subscriptionTeam && moment().isBefore(subscriptionTeam.expiredAt);
-          return team;
-        });
+        // teams of performer
+        const teamArray = teams
+          .filter((t) => t?.memberIds?.includes(performer._id) || t?.owners?.includes(performer._id))
+          .map((t) => {
+            const team = new TeamDto(t);
+            const subscriptionTeam = teamSubscriptions.find((s) => `${s._id}` === `${team._id}`);
+            team.isTeamSubscribed = subscriptionTeam && moment().isBefore(subscriptionTeam.expiredAt);
+            return team;
+          });
         feed.performer.teams = teamArray;
       }
       const feedFileStringIds = (f.fileIds || []).map((fileId) => fileId.toString());
