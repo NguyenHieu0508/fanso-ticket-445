@@ -58,6 +58,7 @@ function Team({
         canonicalUrl={`${publicRuntimeConfig.SITE_URL}${router.asPath}`}
         item={team}
         imageUrl={team?.logo?.url}
+        noindex={team.educationType === 'High School'}
       />
       <TeamContainer
         team={team}
@@ -91,7 +92,7 @@ export const getServerSideProps = async (ctx: NextPageContext) => {
     if (
       !team
       || ((team.educationType !== 'College'
-      || slugify(team?.educationInfo?.id || team?.education || '', { lower: true, strict: true }).replace(/-/g, '') !== slugify(`${query.collegeId}` || '', { lower: true, strict: true }).replace(/-/g, '')
+        || slugify(team?.educationInfo?.id || team?.education || '', { lower: true, strict: true }).replace(/-/g, '') !== slugify(`${query.collegeId}` || '', { lower: true, strict: true }).replace(/-/g, '')
       ) && slugify(`${query.collegeId}` || '', { lower: true, strict: true }).replace(/-/g, '') !== 'ind')
     ) {
       return { notFound: true };
