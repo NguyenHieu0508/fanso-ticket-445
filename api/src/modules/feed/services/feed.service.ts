@@ -113,7 +113,7 @@ export class FeedService {
       if (f.thumbnailId) fileIds.push(f.thumbnailId);
       if (f.teaserId) fileIds.push(f.teaserId);
     });
-    const [performers, files, actions, subscriptions, transactions, polls, follows, moderations, teams] = await Promise.all([
+    const [performers, files, actions, subscriptions, transactions, polls, follows, moderations] = await Promise.all([
       performerIds.length ? this.performerService.findByIds(performerIds) : [],
       fileIds.length ? this.fileService.findByIds(fileIds) : [],
       user && user._id ? this.reactionService.findByQuery({
@@ -136,8 +136,7 @@ export class FeedService {
         followerId: user._id,
         followingId: { $in: performerIds }
       }) : [],
-      this.moderationService.find({ objectId: feedIds }),
-      this.teamService.findByAthleteIds(uniq(feeds.map((f) => f.fromSourceId)))
+      this.moderationService.find({ objectId: feedIds })
     ]);
 
     // teamIds of all source performers of feed
@@ -149,7 +148,8 @@ export class FeedService {
     const moderatorIds = moderations.map((m) => m.moderatorId);
     const moderators = await this.performerService.findByIds(moderatorIds);
 
-    return feeds.map((f) => {
+    const data = await feeds.reduce(async (cb, f) => {
+      const results = await cb;
       const feed = new FeedDto(f);
       const like = actions.find((l) => l.objectId.toString() === f._id.toString() && l.action === REACTION.LIKE);
       feed.isLiked = !!like;
@@ -175,14 +175,13 @@ export class FeedService {
           feed.performer.isFreeSubscription = false;
         }
         // teams of performer
-        const teamArray = teams
-          .filter((t) => t?.memberIds?.includes(performer._id) || t?.owners?.includes(performer._id))
-          .map((t) => {
-            const team = new TeamDto(t);
-            const subscriptionTeam = teamSubscriptions.find((s) => `${s._id}` === `${team._id}`);
-            team.isTeamSubscribed = subscriptionTeam && moment().isBefore(subscriptionTeam.expiredAt);
-            return team;
-          });
+        const teams = await this.teamService.find({ memberIds: { $in: feed.fromSourceId } });
+        const teamArray = teams.map((t) => {
+          const team = new TeamDto(t);
+          const subscriptionTeam = teamSubscriptions.find((s) => `${s._id}` === `${team._id}`);
+          team.isTeamSubscribed = subscriptionTeam && moment().isBefore(subscriptionTeam.expiredAt);
+          return team;
+        });
         feed.performer.teams = teamArray;
       }
       const feedFileStringIds = (f.fileIds || []).map((fileId) => fileId.toString());
@@ -223,8 +222,10 @@ export class FeedService {
           moderator
         };
       }
-      return feed;
-    });
+      results.push(feed);
+      return results;
+    }, [] as any);
+    return data;
   }
 
   public async findOne(id: string, user: UserDto, jwToken: string): Promise<FeedDto> {
