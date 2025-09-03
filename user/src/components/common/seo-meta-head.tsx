@@ -14,6 +14,7 @@ export interface ISeoMetaHeadProps {
   description?: string;
   metaTitle?: string;
   canonicalUrl?: string;
+  noindex?: boolean;
 }
 function SeoMetaHead({
   item = null,
@@ -22,7 +23,8 @@ function SeoMetaHead({
   keywords = '',
   description = '',
   metaTitle = '',
-  canonicalUrl = ''
+  canonicalUrl = '',
+  noindex = false
 }: ISeoMetaHeadProps) {
   const { siteName, logo, favicon }: IUIConfig = useSelector((state: any) => state.ui);
   const itemTitle = item?.title || item?.name || item?.username;
@@ -66,6 +68,7 @@ function SeoMetaHead({
       {item?.username && <meta property="twitter:image:alt" content={`Profile thumb ${item.username}`} />}
       {item?.username && <meta name="twitter:site" content={`@${item.username}`} />}
       {item?.username && <meta name="twitter:athlete" content={`@${item.username}`} />}
+      {noindex && <meta name="robots" content="noindex"></meta>}
     </Head>
   );
 }
@@ -77,7 +80,8 @@ SeoMetaHead.defaultProps = {
   keywords: '',
   description: '',
   metaTitle: '',
-  canonicalUrl: ''
+  canonicalUrl: '',
+  noindex: false
 };
 
 export default SeoMetaHead;

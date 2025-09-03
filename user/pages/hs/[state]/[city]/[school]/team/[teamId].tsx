@@ -58,6 +58,7 @@ function Team({
         canonicalUrl={`${publicRuntimeConfig.SITE_URL}${router.asPath}`}
         item={team}
         imageUrl={team?.logo?.url}
+        noindex={team.educationType === 'High School'}
       />
       <TeamContainer
         team={team}
