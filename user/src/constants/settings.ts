@@ -18,7 +18,8 @@ export const SETTING_KEYS = {
   MINIMUM_TIP_PRICE: 'minimumTipPrice',
   MAXIMUM_TIP_PRICE: 'maximumTipPrice',
   MINIMUM_PAYOUT_AMOUNT: 'minimumPayoutAmount',
-  CSVBOX_LICENSE_KEY: 'csvboxLicenseKey'
+  CSVBOX_LICENSE_KEY: 'csvboxLicenseKey',
+  NOINDEX_HIGH_SCHOOL_TYPE: 'noindexHighSchoolType'
 };
 
 export const MENU_SECTION = {
