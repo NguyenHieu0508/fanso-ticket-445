@@ -337,7 +337,7 @@ export class FeedService {
       }
     }
     const oldStatus = feed.status;
-    if (payload.text !== feed.text) await this.moderationService.checkText(feed._id, payload.text);
+    if (payload.text !== feed.text) await this.moderationService.checkText(feed._id, feed.fromSourceId, payload.text);
     await this.feedModel.updateOne({ _id: id }, data);
     const newFeed = await this.feedModel.findById(id);
     if (payload.fileIds && payload.fileIds.length) {
@@ -364,7 +364,7 @@ export class FeedService {
        - If the photo is rejected, the status will still be rejected.
       */
       if (payload.fileIds.length !== fileIds.length) {
-        await this.moderationService.checkStatusWhenFileChanges(feed._id, payload.fileIds);
+        await this.moderationService.checkStatusWhenFileChanges(feed._id, feed.fromSourceId, payload.fileIds);
       }
     }
     if ((feed.thumbnailId && `${feed.thumbnailId}` !== `${data.thumbnailId}`) || (feed.thumbnailId && !data.thumbnailId)) {

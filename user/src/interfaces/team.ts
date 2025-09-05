@@ -121,6 +121,8 @@ export interface ITeam {
 
   coachId : string;
 
+  manualModerationAllPosts : boolean;
+
   createdAt: Date;
 
   updatedAt: Date;

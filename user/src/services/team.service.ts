@@ -106,6 +106,10 @@ export class TeamService extends APIRequest {
     return this.post('/team-invitation', payload);
   }
 
+  toggleModerationBehaviorStatus(id: string) {
+    return this.post(`/team/${id}/toggle-moderation-status`);
+  }
+
   findTeamInvitation(code: string) {
     return this.get(`/team-invitation/${code}/view`);
   }

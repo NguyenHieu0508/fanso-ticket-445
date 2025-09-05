@@ -1004,4 +1004,16 @@ export class TeamService {
         break;
     }
   }
+
+  public async toggleModerationBehaviorStatus(slug: string) {
+    const query = !isObjectId(slug) ? {
+      slug: slug.trim()
+    } : { _id: slug };
+    const team = await this.TeamModel.findOne(query).lean();
+    if (!team) throw new NotFoundException('Team not found');
+    return this.TeamModel.updateOne(
+      { _id: team._id },
+      { $set: { manualModerationAllPosts: !team.manualModerationAllPosts } }
+    );
+  }
 }

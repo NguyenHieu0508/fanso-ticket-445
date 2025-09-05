@@ -108,6 +108,8 @@ export class TeamDto {
 
   isVirtualTeam : boolean;
 
+  manualModerationAllPosts: boolean;
+
   createdAt: Date;
 
   updatedAt: Date;
@@ -168,6 +170,7 @@ export class TeamDto {
           'virtualMembers',
           'members',
           'pendingMembers',
+          'manualModerationAllPosts',
           'createdAt',
           'updatedAt'
         ])
@@ -218,6 +221,7 @@ export class TeamDto {
       virtualMembers: this.virtualMembers,
       members: this.members,
       pendingMembers: this.pendingMembers,
+      manualModerationAllPosts: this.manualModerationAllPosts,
       createdAt: this.createdAt,
       updatedAt: this.updatedAt
     };

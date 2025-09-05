@@ -12,11 +12,13 @@ import style from './scroll-list.module.scss';
 interface IProps {
   query: any; // todo - defind interface
   isGrid?: boolean;
+  team : ITeam;
 }
 
 function ScrollListModerationTeamFeed({
   query,
-  isGrid
+  isGrid,
+  team
 }: IProps) {
   const router = useRouter();
   const { teamId } = router.query;
@@ -24,7 +26,6 @@ function ScrollListModerationTeamFeed({
   const [items, setItems] = useState<IFeed[]>([]);
   const [total, setTotal] = useState(0);
   const [scrollIntoView, setScrollIntoView] = useState(true);
-  const [team, setTeam] = useState(null);
   const offset = useRef<number>(0);
 
   const getItems = async (more = false) => {
@@ -40,7 +41,6 @@ function ScrollListModerationTeamFeed({
       );
       !more ? setItems(resp.data.data) : setItems([...items, ...resp.data.data]);
       setTotal(resp.data.total);
-      setTeam(resp.data.team);
     } catch (e) {
       showError(e);
     } finally {
@@ -73,39 +73,41 @@ function ScrollListModerationTeamFeed({
   }, [items]);
 
   return (
-    <InfiniteScroll
-      dataLength={items.length}
-      hasMore={total > items.length}
-      loader={null}
-      next={() => {
-        !fetching && getMore();
-      }}
-      endMessage={null}
-      scrollThreshold={0.7}
-    >
-      <div className={isGrid ? style['grid-view'] : style['fixed-scroll']}>
-        {items?.map((item: any) => {
-          if (isGrid) {
+    <>
+      {items.length > 0 && <h2 className={style['moderation-alert']}>You have new posts awaiting moderation</h2>}
+      <InfiniteScroll
+        dataLength={items.length}
+        hasMore={total > items.length}
+        loader={null}
+        next={() => {
+          !fetching && getMore();
+        }}
+        endMessage={null}
+        scrollThreshold={0.7}
+      >
+        <div className={isGrid ? style['grid-view'] : style['fixed-scroll']}>
+          {items?.map((item: any) => {
+            if (isGrid) {
+              return (
+                <FeedGridCard
+                  feed={item}
+                  key={item._id}
+                  isModerationCard
+                  team={team}
+                />
+              );
+            }
             return (
-              <FeedGridCard
+              <FeedCard
                 feed={item}
                 key={item._id}
                 isModerationCard
                 team={team}
               />
             );
-          }
-          return (
-            <FeedCard
-              feed={item}
-              key={item._id}
-              isModerationCard
-              team={team}
-            />
-          );
-        })}
-      </div>
-      {!items.length && !fetching && (
+          })}
+        </div>
+        {!items.length && !fetching && (
         <div className={style['fixed-scroll']}>
           <Alert
             className="text-center"
@@ -113,13 +115,16 @@ function ScrollListModerationTeamFeed({
             type="info"
           />
         </div>
-      )}
-      {fetching && (
+        )}
+        {fetching && (
         <div className="text-center">
           <Spin />
         </div>
-      )}
-    </InfiniteScroll>
+        )}
+      </InfiniteScroll>
+
+    </>
+
   );
 }
 
