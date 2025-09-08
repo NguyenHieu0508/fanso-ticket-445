@@ -74,10 +74,10 @@ function SubscriptionPage(props: IProps) {
   }, [JSON.stringify(filter), JSON.stringify(pagination), sort, sortBy]);
 
   const cancelSubscription = async (subscription: ISubscription) => {
-    if (!window.confirm('Are you sure you want to cancel this subscription!')) return;
+    if (!window.confirm(`Are you sure you want to end your support for ${subscription?.teamInfo ? subscription.teamInfo.name : (subscription.performerInfo.name || subscription.performerInfo.username)}?`)) return;
     try {
       await subscriptionService.cancelSubscription(subscription._id, subscription.paymentGateway);
-      message.success('Subscription cancelled successfully');
+      message.success('Subscription cancelled successfully, we’ll have it keep your access until the end of the current billing period');
       getData();
     } catch (e) {
       const error = await e;
@@ -154,6 +154,8 @@ function SubscriptionPage(props: IProps) {
     </>
   );
 }
+
+SubscriptionPage.authenticate = true;
 
 const mapState = (state: any) => ({
   user: { ...state.user.current }
