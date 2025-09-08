@@ -210,7 +210,7 @@ function TeamContainer({ team, previousRoute }: IProps) {
           </div>
         </div>
         <div className={style['main-team']}>
-          {team.owners.includes(currentUser._id) && (
+          {team.coachIds.includes(currentUser._id) && (
           <div className={style['left-container']}>
             <TeamSidebar team={team} />
           </div>

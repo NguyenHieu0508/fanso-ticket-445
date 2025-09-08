@@ -13,6 +13,8 @@ export interface ITeam {
 
   pendingMemberIds: string[];
 
+  coachIds: string[];
+
   member: IPerformer[];
 
   owners: string[];

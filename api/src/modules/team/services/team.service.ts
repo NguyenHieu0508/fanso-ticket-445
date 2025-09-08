@@ -118,9 +118,9 @@ export class TeamService {
       role: 'coach'
     });
     teams.forEach((team) => {
-      const coachOfTeam = teamCoachRoles.find((role) => role.teamId.toString() === team._id.toString());
-      if (coachOfTeam) {
-        team.coachId = coachOfTeam.userId;
+      const coachesOfTeam = teamCoachRoles.filter((role) => role.teamId.toString() === team._id.toString());
+      if (coachesOfTeam) {
+        team.coachIds = coachesOfTeam.map((coach) => coach.userId);
       }
     });
     return teams;
@@ -134,7 +134,7 @@ export class TeamService {
       const team = await this.TeamModel.findOne(query).lean();
       if (!team) throw new NotFoundException('Team not found');
       const teamDto = new TeamDto(team);
-      const [poster, logo, supportBanner, subscription, playerOfTheWeek, stripeInfo, otherSchool, members, pendingMembers, virtualMembers, coach] = await Promise.all([
+      const [poster, logo, supportBanner, subscription, playerOfTheWeek, stripeInfo, otherSchool, members, pendingMembers, virtualMembers, coaches] = await Promise.all([
         this.fileService.findById(teamDto?.posterId),
         this.fileService.findById(teamDto?.logoId),
         this.fileService.findById(teamDto?.supportBannerId),
@@ -188,9 +188,9 @@ export class TeamService {
         teamDto.otherSchool = otherSchool;
       }
 
-      // if (coach) {
-      //   teamDto.coachId = coach.userId;
-      // }
+      if (coaches) {
+        teamDto.coachIds = coaches.map((coach) => coach.userId);
+      }
       teamDto.members = members;
       teamDto.pendingMembers = pendingMembers;
       teamDto.virtualMembers = virtualMembers;

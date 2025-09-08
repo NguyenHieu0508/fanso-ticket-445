@@ -48,7 +48,7 @@ export class TeamDto {
 
   creatorId?: Types.ObjectId;
 
-  coachId?: Types.ObjectId;
+  coachIds?: Types.ObjectId[];
 
   hidePOTW: boolean;
 
@@ -141,7 +141,7 @@ export class TeamDto {
           'supportBannerId',
           'playerOfTheWeek',
           'creatorId',
-          'coachId',
+          'coachIds',
           'hidePOTW',
           'managerBankAccount',
           'instagram',
@@ -198,7 +198,7 @@ export class TeamDto {
       twitter: this.twitter,
       teamWeb: this.teamWeb,
       creatorId: this.creatorId,
-      coachId: this.coachId,
+      coachIds: this.coachIds,
       isTeamSubscribed: this.isTeamSubscribed,
       isTeamMember: this.isTeamMember,
       isStripeConnected: this.isStripeConnected,
