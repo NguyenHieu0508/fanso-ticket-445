@@ -104,16 +104,6 @@ export class TeamService {
     return this.TeamModel.updateMany(query, params, options);
   }
 
-  public async findByAthleteIds(ids: string[] | Types.ObjectId[]) {
-    const data = await this.TeamModel.find({
-      $or: [
-        { memberIds: ids },
-        { owners: ids }
-      ]
-    });
-    return data;
-  }
-
   public async findByAthleteId(athleteId: string | Types.ObjectId) {
     const data = await this.TeamModel.find({
       $or: [
@@ -128,9 +118,9 @@ export class TeamService {
       role: 'coach'
     });
     teams.forEach((team) => {
-      const coachOfTeam = teamCoachRoles.find((role) => role.teamId.toString() === team._id.toString());
-      if (coachOfTeam) {
-        team.coachId = coachOfTeam.userId;
+      const coachesOfTeam = teamCoachRoles.filter((role) => role.teamId.toString() === team._id.toString());
+      if (coachesOfTeam) {
+        team.coachIds = coachesOfTeam.map((coach) => coach.userId);
       }
     });
     return teams;
@@ -144,7 +134,7 @@ export class TeamService {
       const team = await this.TeamModel.findOne(query).lean();
       if (!team) throw new NotFoundException('Team not found');
       const teamDto = new TeamDto(team);
-      const [poster, logo, supportBanner, subscription, playerOfTheWeek, stripeInfo, otherSchool, members, pendingMembers, virtualMembers] = await Promise.all([
+      const [poster, logo, supportBanner, subscription, playerOfTheWeek, stripeInfo, otherSchool, members, pendingMembers, virtualMembers, coaches] = await Promise.all([
         this.fileService.findById(teamDto?.posterId),
         this.fileService.findById(teamDto?.logoId),
         this.fileService.findById(teamDto?.supportBannerId),
@@ -157,7 +147,8 @@ export class TeamService {
         this.otherSchoolModel.findOne({ objectId: teamDto._id }),
         this.performerService.findByIds(team.memberIds),
         this.performerService.findByIds(team.pendingMemberIds),
-        this.performerService.findByIds(team.virtualMemberIds)
+        this.performerService.findByIds(team.virtualMemberIds),
+        this.findCoachRoleByTeamId(team._id)
       ]);
 
       if (playerOfTheWeek) {
@@ -196,9 +187,14 @@ export class TeamService {
       if (otherSchool) {
         teamDto.otherSchool = otherSchool;
       }
+
+      if (coaches) {
+        teamDto.coachIds = coaches.map((coach) => coach.userId);
+      }
       teamDto.members = members;
       teamDto.pendingMembers = pendingMembers;
       teamDto.virtualMembers = virtualMembers;
+
       return teamDto;
     } catch (e) {
       throw new HttpException(e?.raw?.message || e?.response || e || 'Something went wrong, please recheck again!', 400);
@@ -1007,5 +1003,17 @@ export class TeamService {
       default:
         break;
     }
+  }
+
+  public async toggleModerationBehaviorStatus(slug: string) {
+    const query = !isObjectId(slug) ? {
+      slug: slug.trim()
+    } : { _id: slug };
+    const team = await this.TeamModel.findOne(query).lean();
+    if (!team) throw new NotFoundException('Team not found');
+    return this.TeamModel.updateOne(
+      { _id: team._id },
+      { $set: { manualModerationAllPosts: !team.manualModerationAllPosts } }
+    );
   }
 }

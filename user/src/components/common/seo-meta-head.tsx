@@ -1,3 +1,4 @@
+import { ISettings } from '@interfaces/setting';
 import { IUIConfig } from '@interfaces/ui-config';
 import { stripTags } from '@lib/string';
 import { truncate } from 'lodash';
@@ -14,6 +15,7 @@ export interface ISeoMetaHeadProps {
   description?: string;
   metaTitle?: string;
   canonicalUrl?: string;
+  noindexHighSchoolType?: boolean;
 }
 function SeoMetaHead({
   item = null,
@@ -22,9 +24,11 @@ function SeoMetaHead({
   keywords = '',
   description = '',
   metaTitle = '',
-  canonicalUrl = ''
+  canonicalUrl = '',
+  noindexHighSchoolType = false
 }: ISeoMetaHeadProps) {
   const { siteName, logo, favicon }: IUIConfig = useSelector((state: any) => state.ui);
+  const { noindexHighSchoolType: noindexHighSchoolTypeSetting }: ISettings = useSelector((state: any) => state.settings);
   const itemTitle = item?.title || item?.name || item?.username;
   const title = pageTitle || `${itemTitle} | ${siteName}`;
   const mTitle = metaTitle || title;
@@ -66,6 +70,7 @@ function SeoMetaHead({
       {item?.username && <meta property="twitter:image:alt" content={`Profile thumb ${item.username}`} />}
       {item?.username && <meta name="twitter:site" content={`@${item.username}`} />}
       {item?.username && <meta name="twitter:athlete" content={`@${item.username}`} />}
+      {noindexHighSchoolType && noindexHighSchoolTypeSetting && <meta name="robots" content="noindex"></meta>}
     </Head>
   );
 }
@@ -77,7 +82,8 @@ SeoMetaHead.defaultProps = {
   keywords: '',
   description: '',
   metaTitle: '',
-  canonicalUrl: ''
+  canonicalUrl: '',
+  noindexHighSchoolType: false
 };
 
 export default SeoMetaHead;

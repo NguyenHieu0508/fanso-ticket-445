@@ -10,4 +10,5 @@ export interface IMail {
   html?: string;
   data?: any;
   senderName? :string;
+  tracking? : any;
 }

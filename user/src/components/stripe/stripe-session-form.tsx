@@ -27,7 +27,7 @@ export default function StripeSessionForm({ publishableKey, user, sessionType } 
   useEffect(() => {
     if (!user.stripeConnected) {
       message.error('The athlete hasn\'t connected with Stripe yet. Please connect to the Stripe!');
-      Router.push('/athlete/banking');
+      Router.push('/banking');
     }
     const timeoutId = setTimeout(() => {
       if (!stripeConnectInstance) {

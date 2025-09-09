@@ -293,4 +293,16 @@ export class TeamController {
     const data = await this.teamSearchService.getModerationTeamFeeds(slug, query, performer, req.jwToken);
     return DataResponse.ok(data);
   }
+
+  @Post('/:slug/toggle-moderation-status')
+  @HttpCode(HttpStatus.OK)
+  @Roles('performer')
+  @UseGuards(RoleGuard)
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
+  async toggleModerationStatus(
+    @Param('slug') slug: string
+  ) {
+    await this.teamService.toggleModerationBehaviorStatus(slug);
+    return DataResponse.ok(true);
+  }
 }

@@ -163,7 +163,7 @@ export default function MemberList({ team }: Props) {
   const [emailToUser, setEmailToUser] = useState(false);
   const [textToUser, setTextToUser] = useState(false);
   const [emailToParent, setEmailToParent] = useState(true);
-  const [sendMailTimingMode, setSendMailTimingMode] = useState('later');
+  const [sendMailTimingMode, setSendMailTimingMode] = useState(team.educationType === 'High School' ? 'later' : 'immediately');
   const [laterMailOption, setLaterMailOption] = useState('system');
   const fixedText = `Dear Parent,
 

@@ -17,12 +17,11 @@ const { publicRuntimeConfig } = getConfig();
 
 type IProps = {
   team: ITeam;
-  previousRoute: string;
   error: IError;
 };
 
 function Team({
-  team, previousRoute, error
+  team, error
 }: IProps) {
   const router = useRouter();
   const [err, setErr] = useState(error);

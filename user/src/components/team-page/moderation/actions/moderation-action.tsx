@@ -11,8 +11,8 @@ import classNames from 'classnames';
 import { useRouter } from 'next/router';
 import { IUser } from '@interfaces/user';
 import { useSelector } from 'react-redux';
-import style from './moderation-action.module.scss';
 import { ITeam } from '@interfaces/team';
+import style from './moderation-action.module.scss';
 
 type P = {
   feed: IFeed;
@@ -21,7 +21,9 @@ type P = {
   callBackModeration: Function;
 };
 
-export default function ModerationAction({ feed, isGrid, team, callBackModeration }: P) {
+export default function ModerationAction({
+  feed, isGrid, team, callBackModeration
+}: P) {
   const user: IUser = useSelector((state: any) => state.user.current);
   const [submitting, setSubmitting] = useState(false);
   const [moderation, setModeration] = useState(feed.moderation || null);
@@ -155,12 +157,14 @@ export default function ModerationAction({ feed, isGrid, team, callBackModeratio
                     Approve
                   </Button>
                 </div>
-                {user._id !== feed.fromSourceId &&
+                {user._id !== feed.fromSourceId
+                  && (
                   <Button onClick={() => handleMessage()}>
                     Message
                     {' '}
                     {feed.performer?.name || feed.performer.username}
-                  </Button>}
+                  </Button>
+                  )}
               </div>
             </div>
           </div>

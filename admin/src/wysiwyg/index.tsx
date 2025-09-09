@@ -26,6 +26,8 @@ function WYSISWYG({ placeholder, onChange, content }: IProps) {
       setOptions={{
         mode: 'classic',
         height: '250',
+        linkNoPrefix: true,
+        linkProtocol: '',
         buttonList: [
           [
             'undo',

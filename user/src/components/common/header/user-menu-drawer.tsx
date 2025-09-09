@@ -296,12 +296,9 @@ function UserMenuDrawer({
               <Divider />
             </>
           )}
-          <Link
-            href={{ pathname, query }}
-            as={as}
-          >
+          <Link href="/profile">
             <div className={classNames(style['menu-item'], {
-              [style.active]: router.asPath === `/${currentUser.username || currentUser._id}`
+              [style.active]: router.asPath === '/profile'
             })}
             >
               <HomeIcon />
@@ -342,10 +339,10 @@ function UserMenuDrawer({
               Block Countries
             </div>
           </Link> */}
-          <Link href="/athlete/banking">
+          <Link href="/banking">
             <div
               className={classNames(style['menu-item'], {
-                [style.active]: router.asPath === '/athlete/banking'
+                [style.active]: router.asPath === '/banking'
               })}
             >
               <BankOutlined />

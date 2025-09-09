@@ -58,6 +58,7 @@ function Profile({
         canonicalUrl={`${publicRuntimeConfig.SITE_URL}${router.asPath}`}
         item={performer}
         imageUrl={performer?.avatar}
+        noindexHighSchoolType={performer.educationType === 'High School'}
       />
       <ProfileContainer
         performer={performer}

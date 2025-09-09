@@ -48,7 +48,7 @@ export class TeamDto {
 
   creatorId?: Types.ObjectId;
 
-  coachId?: Types.ObjectId;
+  coachIds?: Types.ObjectId[];
 
   hidePOTW: boolean;
 
@@ -108,6 +108,8 @@ export class TeamDto {
 
   isVirtualTeam : boolean;
 
+  manualModerationAllPosts: boolean;
+
   createdAt: Date;
 
   updatedAt: Date;
@@ -139,7 +141,7 @@ export class TeamDto {
           'supportBannerId',
           'playerOfTheWeek',
           'creatorId',
-          'coachId',
+          'coachIds',
           'hidePOTW',
           'managerBankAccount',
           'instagram',
@@ -168,6 +170,7 @@ export class TeamDto {
           'virtualMembers',
           'members',
           'pendingMembers',
+          'manualModerationAllPosts',
           'createdAt',
           'updatedAt'
         ])
@@ -195,7 +198,7 @@ export class TeamDto {
       twitter: this.twitter,
       teamWeb: this.teamWeb,
       creatorId: this.creatorId,
-      coachId: this.coachId,
+      coachIds: this.coachIds,
       isTeamSubscribed: this.isTeamSubscribed,
       isTeamMember: this.isTeamMember,
       isStripeConnected: this.isStripeConnected,
@@ -218,6 +221,7 @@ export class TeamDto {
       virtualMembers: this.virtualMembers,
       members: this.members,
       pendingMembers: this.pendingMembers,
+      manualModerationAllPosts: this.manualModerationAllPosts,
       createdAt: this.createdAt,
       updatedAt: this.updatedAt
     };

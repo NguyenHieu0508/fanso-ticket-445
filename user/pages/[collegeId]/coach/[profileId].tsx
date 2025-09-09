@@ -58,6 +58,7 @@ function Profile({
         canonicalUrl={`${publicRuntimeConfig.SITE_URL}${router.asPath}`}
         item={performer}
         imageUrl={performer?.avatar}
+        noindexHighSchoolType={performer.educationType === 'High School'}
       />
       <ProfileContainer
         performer={performer}
@@ -92,7 +93,7 @@ export const getServerSideProps = async (ctx: NextPageContext) => {
     if (
       !performer
       || ((performer.educationType !== 'College'
-      || slugify(performer?.educationInfo?.id || performer?.education || '', { lower: true, strict: true }).replace(/-/g, '') !== slugify(`${query.collegeId}` || '', { lower: true, strict: true }).replace(/-/g, '')
+        || slugify(performer?.educationInfo?.id || performer?.education || '', { lower: true, strict: true }).replace(/-/g, '') !== slugify(`${query.collegeId}` || '', { lower: true, strict: true }).replace(/-/g, '')
       ) && slugify(`${query.collegeId}` || '', { lower: true, strict: true }).replace(/-/g, '') !== 'ind')
     ) {
       return { notFound: true };

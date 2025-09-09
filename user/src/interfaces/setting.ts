@@ -24,4 +24,5 @@ export interface ISettings {
   minimumPayoutAmount: number;
   gaCode: string;
   csvboxLicenseKey: string;
+  noindexHighSchoolType: string;
 }

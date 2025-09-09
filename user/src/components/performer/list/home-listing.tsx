@@ -12,7 +12,6 @@ import { useSelector } from 'react-redux';
 import classNames from 'classnames';
 import { useClientFetch } from '@lib/request';
 import { buildUrl } from '@lib/string';
-import { useRouter } from 'next/router';
 import { performerService } from '@services/performer.service';
 import PerformerCard from '../card/card';
 import style from './home-listing.module.scss';

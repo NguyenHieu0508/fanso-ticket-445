@@ -88,9 +88,31 @@
   }
 
   .main-team {
-    margin-top: -40px;
     word-wrap: break-word;
     margin-bottom: 20px;
+    width: 100%;
+    display: flex;
+
+    .left-container {
+      flex: 0 0 25%;
+      min-height: 65vh;
+      position: relative;
+    }
+
+    .right-container {
+      flex: 1;
+      padding-left: 10px;
+    }
+
+    @media screen and (max-width: 550px) {
+      .left-container {
+        display: none;
+      }
+
+      .right-container {
+        width: 100%;
+      }
+    }
 
     :global .ant-alert-warning {
       margin-block: 20px;

@@ -52,6 +52,11 @@ function Footer({
               Sign up
             </Link>
           </li>
+          <li key="subscriptions" className={router.pathname === '/booster/my-subscription' ? 'active' : ''}>
+            <Link href="/booster/my-subscription">
+              Manage Subscriptions
+            </Link>
+          </li>
           {/* <li key="us" className={router.pathname === '/US' ? 'active' : ''}>
             <Link href={{ pathname: '/US' }}>
               District/School
@@ -80,6 +85,11 @@ function Footer({
             Athletes
           </Link>
         </li>
+        {!user.isPerformer && <li key="subscriptions" className={router.pathname === '/booster/my-subscription' ? 'active' : ''}>
+          <Link href="/booster/my-subscription">
+            Manage Subscriptions
+          </Link>
+        </li>}
         {/* <li key="us" className={router.pathname === '/US' ? 'active' : ''}>
           <Link href="/US">
             District/School

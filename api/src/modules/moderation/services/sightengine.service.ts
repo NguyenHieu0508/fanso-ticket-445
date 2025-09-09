@@ -10,6 +10,8 @@ import { FeedService } from 'src/modules/feed/services';
 import { toObjectId } from 'src/kernel/helpers/string.helper';
 import { SettingService } from 'src/modules/settings';
 import { SETTING_KEYS } from 'src/modules/settings/constants';
+import { PerformerService } from 'src/modules/performer/services';
+import { TeamService } from 'src/modules/team/services';
 
 const axios = require('axios');
 const FormData = require('form-data');
@@ -23,7 +25,10 @@ export class SightengineService {
     private readonly fileService: FileService,
     @Inject(forwardRef(() => ModerationService))
     private readonly moderationService: ModerationService,
-    private readonly feedService: FeedService
+    private readonly feedService: FeedService,
+    @Inject(forwardRef(() => TeamService))
+    private readonly teamService: TeamService,
+    private readonly performerService: PerformerService
   ) { }
 
   private getSettings() {
@@ -190,6 +195,12 @@ export class SightengineService {
         const feed = await this.feedService.findOneByQuery({ fileIds: file._id });
         if (feed) {
           const moderation = await this.moderationService.findOne({ objectId: feed._id });
+          const performer = await this.performerService.findById(moderation.sourceId);
+
+          const isModerateManually = !!(await this.teamService.findOne({
+            _id: { $in: [...performer.teamIds, ...performer.teamManageIds] },
+            manualModerationAllPosts: true
+          }));
           // const { nudity } = response.data;
           // const isNudityPhoto = nudity.sexual_display > 0.05;
           const isHaveRejected = moderation?.metadata?.files?.find((f) => f.summary.action === 'reject');
@@ -197,7 +208,7 @@ export class SightengineService {
           if (response.data.summary.action === 'reject' || !!isHaveRejected) {
             status = 'rejected';
           } else {
-            status = moderation.textStatus as string;
+            status = isModerateManually ? 'pending' : moderation.textStatus as string;
           }
           await this.moderationService.updateOne(
             { _id: moderation._id },
@@ -234,11 +245,16 @@ export class SightengineService {
     if (feed) {
       // const isNudityVideo = payload.data.frames.find((f) => f.nudity.sexual_display > 0.05);
       const moderation = await this.moderationService.findOne({ objectId: feed._id });
+      const performer = await this.performerService.findById(moderation.sourceId);
+      const isModerateManually = !!(await this.teamService.findOne({
+        _id: { $in: [...performer.teamIds, ...performer.teamManageIds] },
+        manualModerationAllPosts: true
+      }));
       let status = 'pending';
       if (payload.summary.action === 'reject') {
         status = 'rejected';
       } else {
-        status = moderation.textStatus as string;
+        status = isModerateManually ? 'pending' : moderation.textStatus as string;
       }
       await this.moderationService.updateOne(
         { _id: moderation._id },

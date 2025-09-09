@@ -334,7 +334,7 @@ function ProfileContainer({
                 <div>
                   Please
                   {' '}
-                  <Link href="/athlete/banking">input your payment information</Link>
+                  <Link href="/banking">input your payment information</Link>
                   {' '}
                   {/* eslint-disable-next-line react/no-unescaped-entities */}
                   with Stripe -- our secure payment provider. boosters can't subscribe to your page until you do. Let us know if you have any issues

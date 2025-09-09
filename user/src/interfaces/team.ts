@@ -13,6 +13,8 @@ export interface ITeam {
 
   pendingMemberIds: string[];
 
+  coachIds: string[];
+
   member: IPerformer[];
 
   owners: string[];
@@ -118,6 +120,10 @@ export interface ITeam {
   sport: any;
 
   stripeInfo : any;
+
+  coachId : string;
+
+  manualModerationAllPosts : boolean;
 
   createdAt: Date;
 

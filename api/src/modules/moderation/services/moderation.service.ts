@@ -51,15 +51,22 @@ export class ModerationService implements OnModuleInit {
     return resp;
   }
 
-  public async checkText(objectId: string | Types.ObjectId, text: string) {
-    const moderation = await this.moderationModel.findOne({ objectId });
-    if (!moderation) return;
+  public async checkText(objectId: string | Types.ObjectId, sourceId: string | Types.ObjectId, text: string) {
+    const [moderation, performer] = await Promise.all([
+      await this.moderationModel.findOne({ objectId }),
+      await this.performerService.findById(sourceId)
+    ]);
+    if (!moderation || !performer) return;
     const autoCheckText = await this.sightengineService.sightengineCheckText(text);
+    const isModerateManually = !!(await this.teamService.findOne({
+      _id: { $in: [...performer.teamIds, ...performer.teamManageIds] },
+      manualModerationAllPosts: true
+    }));
     let status = 'pending';
     if (autoCheckText) {
       if (autoCheckText?.profanity?.matches.find((p) => p.intensity === 'high')) {
         status = 'rejected';
-      } else if (!autoCheckText?.profanity?.matches?.length) {
+      } else if (!autoCheckText?.profanity?.matches?.length && !isModerateManually) {
         status = 'approved';
       }
     }
@@ -77,9 +84,16 @@ export class ModerationService implements OnModuleInit {
     );
   }
 
-  public async checkStatusWhenFileChanges(objectId: string | Types.ObjectId, payloadFileIds: string[] | Types.ObjectId[]) {
-    const moderation = await this.moderationModel.findOne({ objectId });
-    if (!moderation) return;
+  public async checkStatusWhenFileChanges(objectId: string | Types.ObjectId, sourceId: string | Types.ObjectId, payloadFileIds: string[] | Types.ObjectId[]) {
+    const [moderation, performer] = await Promise.all([
+      await this.moderationModel.findOne({ objectId }),
+      await this.performerService.findById(sourceId)
+    ]);
+    if (!moderation || !performer) return;
+    const isModerateManually = !!(await this.teamService.findOne({
+      _id: { $in: [...performer.teamIds, ...performer.teamManageIds] },
+      manualModerationAllPosts: true
+    }));
     const fileStringIds = moderation?.metadata?.files?.map((file) => file.fileId.toString()) || [];
     /*
      - If the performer deletes some files, it will find the status of the remaining files.
@@ -94,7 +108,7 @@ export class ModerationService implements OnModuleInit {
       status = 'pending';
     } else if (isHaveRejected) {
       status = 'rejected';
-    } else {
+    } else if (!isModerateManually) {
       status = 'approved';
     }
     await this.updateOne(
@@ -118,12 +132,19 @@ export class ModerationService implements OnModuleInit {
     metadata?: any;
   }, text?: string, isHaveFile = false as boolean) {
     let dataPayload = payload as any;
+    const performer = await this.performerService.findById(dataPayload.sourceId);
+    if (!performer) return;
+    const isModerateManually = !!(await this.teamService.findOne({
+      _id: { $in: [...performer.teamIds, ...performer.teamManageIds] },
+      manualModerationAllPosts: true
+    }));
+
     const autoCheckText = await this.sightengineService.sightengineCheckText(text);
     let _status = 'pending';
     if (autoCheckText) {
       if (autoCheckText?.profanity?.matches.find((p) => p.intensity === 'high')) {
         _status = 'rejected';
-      } else if (!autoCheckText?.profanity?.matches?.length) {
+      } else if (!autoCheckText?.profanity?.matches?.length && !isModerateManually) {
         _status = 'approved';
       }
     }
@@ -140,9 +161,8 @@ export class ModerationService implements OnModuleInit {
         text: autoCheckText || {}
       }
     };
-    const resp = await this.moderationModel.create(dataPayload);
+    await this.moderationModel.create(dataPayload);
     await this.syncCache();
-    return resp;
   }
 
   public async search(req: ModerationSearchRequest, isAdmin = false): Promise<PageableData<ModerationDto>> {
