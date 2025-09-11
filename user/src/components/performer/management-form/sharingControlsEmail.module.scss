@@ -1,0 +1,54 @@
+/* components/support/subscriptionForm.module.scss */
+.container {
+  padding: 20px;
+  max-width: 980px;
+  background: #fff;
+
+  .pageTitle {
+    margin-bottom: 20px;
+    color: var(--colorPrimary);
+    text-align: center;
+  }
+
+  .label {
+    display: inline-block;
+    margin-bottom: 6px;
+    font-size: 17px;
+    color: var(--colorSecondary);
+
+  }
+
+  .shareRow {
+    margin-bottom: 20px;
+  }
+
+  .sampleWrap {
+    margin-top: 6px;
+  }
+
+  .sampleBox {
+    position: relative;
+    border: 3px solid #000;
+    border-radius: 6px;
+    padding: 10px;
+    margin-top: 6px;
+    background: #fff;
+  }
+
+  .sampleText {
+    border: none !important;
+    box-shadow: none !important;
+    resize: none;
+  }
+
+  .copyCornerBtn {
+    position: absolute;
+    right: 10px;
+    bottom: 10px;
+  }
+
+  .helperNote {
+    margin-top: 16px;
+    font-size: 14px;
+  }
+}

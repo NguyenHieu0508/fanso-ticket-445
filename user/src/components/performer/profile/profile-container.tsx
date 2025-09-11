@@ -305,8 +305,6 @@ function ProfileContainer({
               />
             </div>
           )}
-          {currentUser?._id?.toString() === performer?._id?.toString() && <ProfileCompletionBox performer={currentUser} />}
-
           <AboutPerformer user={currentUser} defaultActiveKey={['1']} performer={performer} />
           {!currentUser?.isPerformer && !performer.stripeConnected && (
             <>
@@ -321,6 +319,7 @@ function ProfileContainer({
                 ))}
             </>
           )}
+          {currentUser?._id?.toString() === performer?._id?.toString() && <ProfileCompletionBox performer={currentUser} />}
           {performer.supportText && (
             <p
               className={style['support-text']}

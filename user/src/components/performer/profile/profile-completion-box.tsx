@@ -8,6 +8,7 @@ import StripeIdentityVerify from '@components/stripe/stripe-Identity-verify';
 import { ISettings } from '@interfaces/setting';
 import { useSelector } from 'react-redux';
 import styles from './profile-container.module.scss';
+import SharingControlsEmail from '../management-form/sharingControlsEmail';
 
 const { Text } = Typography;
 
@@ -39,7 +40,6 @@ function ProfileCompletionBox({ performer }: Props) {
     setLoading(false);
   }, [performer]);
   if (loading) return <div className="text-center"><Spin /></div>;
-  if (!visible || completeTeamSteps.length === profileCompletionSteps) return null;
 
   const stepsConfig = () => {
     const completeSteps = [
@@ -162,21 +162,31 @@ function ProfileCompletionBox({ performer }: Props) {
       );
     });
 
-  return (
-    <div className={styles['performer-completion-box']}>
-      {(completeTeamSteps.length > 0 && visible) && <Button className={styles.hideButton} onClick={() => setVisible(false)}>Hide</Button>}
-      <div className={styles.title}>Complete your profile </div>
-      <div className={styles.subtitle}>
-        (
-        {completeTeamSteps.length}
-        /
-        {profileCompletionSteps}
-        {' '}
-        Completed)
+  if (completeTeamSteps.length === profileCompletionSteps) {
+    return (
+      <SharingControlsEmail
+        performer={performer}
+      />
+    );
+  }
+
+  if (!visible && completeTeamSteps.length < profileCompletionSteps) {
+    return (
+      <div className={styles['performer-completion-box']}>
+        {(completeTeamSteps.length > 0 && visible) && <Button className={styles.hideButton} onClick={() => setVisible(false)}>Hide</Button>}
+        <div className={styles.title}>Complete your profile </div>
+        <div className={styles.subtitle}>
+          (
+          {completeTeamSteps.length}
+          /
+          {profileCompletionSteps}
+          {' '}
+          Completed)
+        </div>
+        {renderStepItems(completeTeamSteps)}
       </div>
-      {renderStepItems(completeTeamSteps)}
-    </div>
-  );
+    );
+  }
 }
 
 export default ProfileCompletionBox;

@@ -51,19 +51,19 @@ function TeamSidebar({ team }: IProps) {
       as: `${teamAs}/manager/${team.slug}?tab=stripe`,
       query: { ...teamQuery, tab: 'stripe' }
     },
-    // {
-    //   key: '6',
-    //   label: 'Payments',
-    //   pathname: '/payments/[teamId]',
-    //   as: '/team/payments/my-team-id',
-    //   query: {}
-    // },
     {
-      key: '7',
+      key: '6',
       label: 'Customize',
       pathname: `${teamPathname}/manager/[teamId]?tab=update`,
       as: `${teamAs}/manager/${team.slug}?tab=update`,
       query: { ...teamQuery, tab: 'update' }
+    },
+    {
+      key: '7',
+      label: 'About',
+      pathname: `${teamPathname}/[id]?tab=about`,
+      as: `${teamAs}/${team.slug}?tab=about`,
+      query: { ...teamQuery, tab: 'about' }
     }
   ];
   const selectedKey = menuItems.find((item) => router.asPath === item.as)?.key || '';

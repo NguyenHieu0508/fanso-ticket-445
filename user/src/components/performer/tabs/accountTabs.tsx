@@ -21,6 +21,7 @@ const PerformerSubscriptionForm = dynamic(() => import('@components/performer/ma
 const VerificationStripeForm = dynamic(() => import('@components/performer/management-form/verificationStripeForm'), { ssr: false, loading: skeletonLoading });
 const StripeSessionForm = dynamic(() => import('@components/stripe/stripe-session-form'));
 const SupportForm = dynamic(() => import('@components/performer/management-form/supportSettingForm'));
+const SharingControlsEmail = dynamic(() => import('@components/performer/management-form/sharingControlsEmail'));
 
 interface IProps {
   currentUser: IPerformer;
@@ -97,6 +98,13 @@ function AccountSettingsTabs({
         publishableKey={settings.stripePublishableKey}
         user={currentUser}
         sessionType="tax"
+      />
+    },
+    {
+      key: 'sharing-controls-email',
+      label: 'Sharing Controls Email',
+      children: <SharingControlsEmail
+        performer={currentUser}
       />
     }
   ];

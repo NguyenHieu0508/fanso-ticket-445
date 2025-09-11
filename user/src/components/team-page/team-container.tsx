@@ -75,7 +75,7 @@ function TeamContainer({ team, previousRoute }: IProps) {
   const [showAddCardModal, setShowAddCardModal] = useState(false);
   const [cards, setCards] = useState<IPaymentCard[]>([]);
   const [balances, setBalances] = useState(null as any);
-  const [defaultTab, setDefaultTab] = useState('feed') as any;
+  const [activeTab, setActiveTab] = useState('feed') as any;
   const [filters, setFilters] = useState({
     performerIds: team?.memberIds || [],
     teamId: team?._id
@@ -181,7 +181,7 @@ function TeamContainer({ team, previousRoute }: IProps) {
   useEffect(() => {
     const { tab } = router.query;
     if (typeof tab === 'string') {
-      setDefaultTab(tab);
+      setActiveTab(tab);
     }
   }, [router.query.tab]);
 
@@ -309,7 +309,12 @@ function TeamContainer({ team, previousRoute }: IProps) {
 
         </div>
         <div className={style['model-content']}>
-          <Tabs defaultActiveKey={defaultTab} items={items} indicator={{ size: 0 }} />
+          <Tabs
+            activeKey={activeTab}
+            items={items}
+            onChange={(key) => setActiveTab(key)}
+            indicator={{ size: 0 }}
+          />
         </div>
       </div>
       {showAddCardModal && (
