@@ -25,7 +25,7 @@ const SupportForm = dynamic(() => import('@components/performer/management-form/
 interface IProps {
   currentUser: IPerformer;
   bodyInfo: IBody;
-  query : any
+  query: any;
 }
 
 const mapStatesToProps = (state: any) => ({
@@ -102,7 +102,7 @@ function AccountSettingsTabs({
   ];
   return (
     <>
-      {(!currentUser.verifiedDocument && !currentUser.canPostContentWithoutVerify) && (
+      {((currentUser.educationType !== 'High School' && !currentUser.verifiedDocument) && !currentUser.canPostContentWithoutVerify) && (
         <div className="verify-info">
           Your ID documents are not verified yet. You can not post any content until they are verified.
           <p>

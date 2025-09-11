@@ -23,7 +23,7 @@ function CreatePost() {
   const [type, setType] = useState(queryType || '');
 
   useEffect(() => {
-    if (!user || (!user.verifiedDocument && !user.canPostContentWithoutVerify)) {
+    if (!user || ((user.educationType !== 'High School' && !user.verifiedDocument) && !user.canPostContentWithoutVerify)) {
       message.warning('Your ID documents are not verified yet. You can not post until they are verified.');
       router.back();
     }

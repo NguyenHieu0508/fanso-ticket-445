@@ -57,7 +57,7 @@ const authSagas = [
           const teamsCoaching = userResp?.data?.teams?.filter((t: any) => t?.coachId?.toString() === userResp?.data?._id.toString());
           const { pathname: teamCoachingPathName, query: teamCoachingQuery, as: teamCoachingAs } = getTeamLinkProps(teamsCoaching[0]);
 
-          !userResp?.data?.verifiedDocument
+          userResp?.data?.educationType !== 'High School' && !userResp?.data?.verifiedDocument
             ? Router.push('/athlete/account?tab=verification')
             : (!userResp.data.email || !userResp.data.username)
               ? Router.push('/athlete/account')
