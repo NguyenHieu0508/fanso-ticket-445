@@ -33,7 +33,7 @@ export const getServerSideProps = async (ctx) => {
     });
     const user = resp.data;
 
-    if (user.educationType !== 'High School' && !user.verifiedDocument) {
+    if ((user.educationType !== 'High School' && !user.verifiedDocument) && (!user?.teams?.length && !user.verifiedDocument)) {
       const path = `/athlete/account?msg=${encodeURI('Your account is not verified ID documents yet. You can not go live until they are verified.')}`;
       return {
         redirect: {

@@ -110,7 +110,7 @@ function AccountSettingsTabs({
   ];
   return (
     <>
-      {((currentUser.educationType !== 'High School' && !currentUser.verifiedDocument) && !currentUser.canPostContentWithoutVerify) && (
+      {((currentUser.educationType !== 'High School' && !currentUser.verifiedDocument) && !currentUser.canPostContentWithoutVerify && (!currentUser?.teams?.length && !currentUser.verifiedDocument)) && (
         <div className="verify-info">
           Your ID documents are not verified yet. You can not post any content until they are verified.
           <p>

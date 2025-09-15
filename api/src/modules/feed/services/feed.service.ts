@@ -252,8 +252,9 @@ export class FeedService {
     if (!performer) throw new EntityNotFoundException();
     const checkIsCoach = await this.teamService.checkIsCoach(fromSourceId);
     const checkInvitedByCoach = await this.teamService.checkInvitedByCoach(fromSourceId);
+    const teams = await this.teamService.find({ memberIds: { $in: [performer._id] } });
 
-    if ((performer.educationType !== 'High School' && !performer.verifiedDocument) && !checkIsCoach && !checkInvitedByCoach) {
+    if ((performer.educationType !== 'High School' && !performer.verifiedDocument) && !checkIsCoach && !checkInvitedByCoach && (!teams.length && !performer.verifiedDocument)) {
       throw new HttpException('This creator hasn\'t verified document with Stripe yet!', 404);
     }
     const data = { ...payload } as any;
