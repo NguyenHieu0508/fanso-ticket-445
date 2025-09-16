@@ -25,6 +25,10 @@ export class UtilsService extends APIRequest {
   bodyInfo() {
     return this.get('/user-additional');
   }
+
+  async getUSCitiesByState(state: string) {
+    return this.get(`/cities/US/${state}`);
+  }
 }
 
 export const utilsService = new UtilsService();

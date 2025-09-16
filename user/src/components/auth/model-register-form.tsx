@@ -274,7 +274,11 @@ function ModelRegisterForm({
   const handleSelectEducation = async (item) => {
     await formRef.setFieldsValue({ education: item.id });
     setIsOtherCollege(item.id === 'other');
-    if (item.id === 'other') setEducationType('Other');
+    if (item.id === 'other') {
+      setEducationType('Other');
+    } else {
+      setEducationType(selectedSchool);
+    }
     setSelectedItem(item);
   };
 
