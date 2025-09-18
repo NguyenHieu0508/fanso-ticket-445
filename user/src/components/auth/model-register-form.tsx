@@ -126,12 +126,14 @@ function ModelRegisterForm({
   const prevSelectedItem = useRef<any>(null); // Track the previous selected item
 
   useEffect(() => {
-    const selectedSchool = schools.data.find((s) => virtualPerformer?.education && s.id === virtualPerformer?.education);
+    if (educationType !== 'College') return;
+    const selectedSchool = schools.data.find((s) => virtualPerformer?.education && s.id === virtualPerformer.education);
     setSelectedItem(selectedSchool);
-    if (!selectedItem?.id || !listRef.current) return;
+    if (!selectedSchool?.id || !listRef.current) return;
+    formRef.setFieldValue('education', selectedSchool?.id);
     // Only scroll when the previous selectedItem was null
     if (!prevSelectedItem.current && selectedItem) {
-      const selectedElement = listRef.current.querySelector(`[data-id="${selectedSchool?.id}"]`);
+      const selectedElement = listRef.current.querySelector(`[data-id="${selectedSchool.id}"]`);
       if (selectedElement) {
         selectedElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
       }
