@@ -145,7 +145,7 @@ export function AccountForm({ performer, onFinish, submiting, categories, bodyIn
     if (!selectedItem?.id || !listRef.current) return;
     // Only scroll when the previous selectedItem was null
     if (!prevSelectedItem.current && selectedItem) {
-      const selectedElement = listRef.current.querySelector(`[data-id="${selectedSchool.id}"]`);
+      const selectedElement = listRef.current.querySelector(`[data-id="${selectedSchool?.id}"]`);
       if (selectedElement) {
         selectedElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
       }

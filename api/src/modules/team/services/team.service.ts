@@ -588,6 +588,9 @@ export class TeamService {
         schoolState: team?.schoolState || '',
         schoolCity: team?.schoolCity || '',
         schoolName: team?.schoolName || '',
+        sport: team?.sport || '',
+        education: team?.education || '',
+        schoolDistrict: team?.schoolDistrict || '',
         createdAt: new Date(),
         updatedAt: new Date()
       }));

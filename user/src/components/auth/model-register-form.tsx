@@ -126,22 +126,18 @@ function ModelRegisterForm({
   const prevSelectedItem = useRef<any>(null); // Track the previous selected item
 
   useEffect(() => {
+    const selectedSchool = schools.data.find((s) => virtualPerformer?.education && s.id === virtualPerformer?.education);
+    setSelectedItem(selectedSchool);
     if (!selectedItem?.id || !listRef.current) return;
     // Only scroll when the previous selectedItem was null
     if (!prevSelectedItem.current && selectedItem) {
-      const selectedElement = listRef.current.querySelector(`[data-id="${selectedItem.id}"]`);
+      const selectedElement = listRef.current.querySelector(`[data-id="${selectedSchool?.id}"]`);
       if (selectedElement) {
         selectedElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
       }
     }
     // Update the previous selected item
     prevSelectedItem.current = selectedItem;
-  }, [selectedItem]);
-
-  useEffect(() => {
-    if (schools.data.length && virtualPerformer?.education && !selectedItem) {
-      setSelectedItem(virtualPerformer?.education);
-    }
   }, [schools.data]);
 
   const handleCheckboxChange = (e, type: string) => {
