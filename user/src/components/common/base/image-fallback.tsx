@@ -1,3 +1,4 @@
+import { motion } from 'framer-motion';
 import { shimmer, toBase64 } from '@lib/file';
 import Image from 'next/image';
 import { useEffect, useState } from 'react';
@@ -8,15 +9,33 @@ interface IProps {
   alt: string;
   fallbackSrc?: string;
   onClick?: Function;
+  disableFadeIn?: boolean;
 }
 
+const imageVariants = {
+  hidden: {
+    opacity: 0,
+    scale: 1.02,
+  },
+  visible: {
+    opacity: 1,
+    scale: 1,
+    transition: {
+      duration: 0.3,
+      ease: [0.25, 0.46, 0.45, 0.94],
+    },
+  },
+};
+
 export function ImageWithFallback({
-  src, alt, fallbackSrc, options, onClick
+  src, alt, fallbackSrc, options, onClick, disableFadeIn = false
 }: IProps) {
   const [imgSrc, setImgSrc] = useState(src);
+  const [isLoaded, setIsLoaded] = useState(false);
 
   useEffect(() => {
     setImgSrc(src);
+    setIsLoaded(false);
   }, [src]);
 
   const opts = {
@@ -28,18 +47,46 @@ export function ImageWithFallback({
     ...options
   };
 
+  const handleLoad = () => {
+    setIsLoaded(true);
+  };
+
+  const handleError = () => {
+    setImgSrc(fallbackSrc);
+    setIsLoaded(false);
+  };
+
+  if (disableFadeIn) {
+    return (
+      <Image
+        onClick={() => onClick && onClick()}
+        alt={alt}
+        src={imgSrc}
+        placeholder="blur"
+        blurDataURL={`data:image/svg+xml;base64,${toBase64(shimmer(options?.width, options?.height))}`}
+        onError={handleError}
+        {...opts}
+      />
+    );
+  }
+
   return (
-    <Image
-      onClick={() => onClick && onClick()}
-      alt={alt}
-      src={imgSrc}
-      placeholder="blur"
-      blurDataURL={`data:image/svg+xml;base64,${toBase64(shimmer(options?.width, options?.height))}`}
-      onError={() => {
-        setImgSrc(fallbackSrc);
-      }}
-      {...opts}
-    />
+    <motion.div
+      variants={imageVariants}
+      initial="hidden"
+      animate={isLoaded ? "visible" : "hidden"}
+    >
+      <Image
+        onClick={() => onClick && onClick()}
+        alt={alt}
+        src={imgSrc}
+        placeholder="blur"
+        blurDataURL={`data:image/svg+xml;base64,${toBase64(shimmer(options?.width, options?.height))}`}
+        onLoad={handleLoad}
+        onError={handleError}
+        {...opts}
+      />
+    </motion.div>
   );
 }
 
