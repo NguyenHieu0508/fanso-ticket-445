@@ -367,12 +367,23 @@ function FormRegisterTeam({
       //   ...registerValues,
       //   educationType
       // };
-      const data = educationType === 'High School' ? {
+      // const data = educationType === 'High School' ? {
+      //   ...registerValues,
+      //   state: teamValues?.schoolState,
+      //   country: teamValues?.schoolCountry
+      // } : {
+      //   ...registerValues
+      // };
+      const data = {
         ...registerValues,
-        state: teamValues?.schoolState,
-        country: teamValues?.schoolCountry
-      } : {
-        ...registerValues
+        educationType: educationType,
+        schoolCountry: teamValues?.schoolCountry || '',
+        schoolState: teamValues?.schoolState || '',
+        schoolCity: teamValues?.schoolCity || '',
+        schoolName: teamValues?.name || '',
+        sport: teamValues?.sport || '',
+        education: teamValues?.education || '',
+        otherSchoolName: teamValues?.otherSchoolName || ''
       };
       if (phoneValue) {
         data.phone = phoneValue;

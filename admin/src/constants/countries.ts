@@ -14,6 +14,20 @@ export const REGIONS = [
 
 export const COUNTRIES = [
   {
+    name: 'United States of America',
+    code: 'US',
+    capital: 'Washington, D.C.',
+    region: 'NA',
+    currency: { code: 'USD', name: 'United States dollar', symbol: '$' },
+    language: {
+      code: 'en',
+      iso639_2: 'eng',
+      name: 'English',
+      nativeName: 'English'
+    },
+    flag: new URL('flags/us.svg', config.API_ENDPOINT).href
+  },
+  {
     name: 'Afghanistan',
     code: 'AF',
     capital: 'Kabul',
@@ -2211,20 +2225,6 @@ export const COUNTRIES = [
     currency: { code: 'GBP', name: 'British pound', symbol: '£' },
     language: { code: 'en', name: 'English' },
     flag: new URL('flags/gb.svg', config.API_ENDPOINT).href
-  },
-  {
-    name: 'United States of America',
-    code: 'US',
-    capital: 'Washington, D.C.',
-    region: 'NA',
-    currency: { code: 'USD', name: 'United States dollar', symbol: '$' },
-    language: {
-      code: 'en',
-      iso639_2: 'eng',
-      name: 'English',
-      nativeName: 'English'
-    },
-    flag: new URL('flags/us.svg', config.API_ENDPOINT).href
   },
   {
     name: 'Uruguay',

@@ -1,69 +1,88 @@
-.top-profile {
-  background-size: cover;
-  background-repeat: no-repeat;
-  height: 25vh;
+.account-form {
 
-  .avatar-upload {
-    position: absolute;
-    left: 5%;
-    bottom: -30px;
+  .top-profile {
+    background-size: cover;
+    background-repeat: no-repeat;
+    height: 25vh;
 
-    :global {
-      .ant-upload-select.ant-upload-select-picture-card {
-        background-image: url('/no-avatar.jpg');
-      }
-    }
-  }
+    .avatar-upload {
+      position: absolute;
+      left: 5%;
+      bottom: -30px;
 
-  .cover-upload {
-    float: right;
-    margin-top: 5px;
-
-    :global {
-      .ant-upload-select.ant-upload-select-picture-card {
-        border-radius: 0;
-        border: 0;
-        border-radius: 3px;
-        border: 0;
-        background: var(--colorSecondary);
-        width: auto;
-        height: auto;
-        padding: 5px 15px;
-
-        .ant-upload {
-          color: '#fff';
+      :global {
+        .ant-upload-select.ant-upload-select-picture-card {
+          background-image: url('/no-avatar.jpg');
         }
       }
     }
+
+    .cover-upload {
+      float: right;
+      margin-top: 5px;
+
+      :global {
+        .ant-upload-select.ant-upload-select-picture-card {
+          border-radius: 0;
+          border: 0;
+          border-radius: 3px;
+          border: 0;
+          background: var(--colorSecondary);
+          width: auto;
+          height: auto;
+          padding: 5px 15px;
+
+          .ant-upload {
+            color: '#fff';
+          }
+        }
+      }
+    }
+
+    @media screen and (max-width: 768px) {
+      height: 18vh;
+    }
   }
 
-  @media screen and (max-width: 768px) {
-    height: 18vh;
+  .item {
+    &:hover {
+      background-color: var(--colorLight);
+    }
+
+    &.active {
+      background-color: var(--colorLight);
+      color: var(--colorBlack) !important;
+    }
+
+    :global .ant-list-item-meta-title {
+      color: var(--colorBlack) !important;
+      font-size: 13px;
+    }
   }
-}
 
-.phone-input-wrapper {
+  .phone-input-wrapper {
 
-  :global .PhoneInputInput {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 4px 11px;
-    color: rgba(0, 0, 0, 0.88);
-    font-size: inherit;
-    line-height: 1.5714285714285714;
-    list-style: none;
-    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
-    width: 100%;
-    text-align: start;
-    background-color: transparent;
-    border: 0;
-    border-radius: 6px;
-    outline: 0;
-    transition: all 0.2s linear;
-    appearance: textfield;
-    background: #ffffff;
-    border-width: 1px;
-    border-style: solid;
-    border-color: #d9d9d9;
+    :global .PhoneInputInput {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 4px 11px;
+      color: rgba(0, 0, 0, 0.88);
+      font-size: inherit;
+      line-height: 1.5714285714285714;
+      list-style: none;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+      width: 100%;
+      text-align: start;
+      background-color: transparent;
+      border: 0;
+      border-radius: 6px;
+      outline: 0;
+      transition: all 0.2s linear;
+      appearance: textfield;
+      background: #ffffff;
+      border-width: 1px;
+      border-style: solid;
+      border-color: #d9d9d9;
+    }
   }
 }

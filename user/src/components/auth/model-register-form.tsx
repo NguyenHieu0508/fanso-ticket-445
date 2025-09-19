@@ -126,22 +126,20 @@ function ModelRegisterForm({
   const prevSelectedItem = useRef<any>(null); // Track the previous selected item
 
   useEffect(() => {
-    if (!selectedItem?.id || !listRef.current) return;
+    if (educationType !== 'College') return;
+    const selectedSchool = schools.data.find((s) => virtualPerformer?.education && s.id === virtualPerformer.education);
+    setSelectedItem(selectedSchool);
+    if (!selectedSchool?.id || !listRef.current) return;
+    formRef.setFieldValue('education', selectedSchool?.id);
     // Only scroll when the previous selectedItem was null
     if (!prevSelectedItem.current && selectedItem) {
-      const selectedElement = listRef.current.querySelector(`[data-id="${selectedItem.id}"]`);
+      const selectedElement = listRef.current.querySelector(`[data-id="${selectedSchool.id}"]`);
       if (selectedElement) {
         selectedElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
       }
     }
     // Update the previous selected item
     prevSelectedItem.current = selectedItem;
-  }, [selectedItem]);
-
-  useEffect(() => {
-    if (schools.data.length && virtualPerformer?.education && !selectedItem) {
-      setSelectedItem(virtualPerformer?.education);
-    }
   }, [schools.data]);
 
   const handleCheckboxChange = (e, type: string) => {
@@ -274,7 +272,11 @@ function ModelRegisterForm({
   const handleSelectEducation = async (item) => {
     await formRef.setFieldsValue({ education: item.id });
     setIsOtherCollege(item.id === 'other');
-    if (item.id === 'other') setEducationType('Other');
+    if (item.id === 'other') {
+      setEducationType('Other');
+    } else {
+      setEducationType(selectedSchool);
+    }
     setSelectedItem(item);
   };
 

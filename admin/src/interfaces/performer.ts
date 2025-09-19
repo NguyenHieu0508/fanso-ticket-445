@@ -80,6 +80,9 @@ export interface IPerformer {
   team: any;
   sport: any;
   education: any;
+  schoolCity: string;
+  schoolState: string;
+  schoolStateCode: string;
 
   educationInfo: {
     id: string;
