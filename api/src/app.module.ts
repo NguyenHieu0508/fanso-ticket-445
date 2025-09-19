@@ -43,6 +43,7 @@ import { ActionTrackingModule } from './modules/action-tracking/action-tracking.
 import { TeamInvitationModule } from './modules/team-invitation/team-invitation.module';
 import { SlugModule } from './modules/slug/slug.module';
 import { ModerationModule } from './modules/moderation/moderation.module';
+import { CustomerEngageModule } from './modules/customer-engage/customer-engage.module';
 
 @Module({
   imports: [
@@ -101,7 +102,8 @@ import { ModerationModule } from './modules/moderation/moderation.module';
     ActionTrackingModule,
     TeamInvitationModule,
     SlugModule,
-    ModerationModule
+    ModerationModule,
+    CustomerEngageModule
   ],
   controllers: [AppController],
   providers: [AppService]

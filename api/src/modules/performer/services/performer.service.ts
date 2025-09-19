@@ -30,6 +30,7 @@ import { FILE_EVENT, FileService } from 'src/modules/file/services';
 import { FollowService } from 'src/modules/follow/services/follow.service';
 import { MailerService } from 'src/modules/mailer';
 import {
+  ATHLETE_SIGNUP_CHANNEL,
   DELETE_PERFORMER_CHANNEL, PERFORMER_STATUSES,
   PERFORMER_UPDATE_STATUS_CHANNEL
 } from 'src/modules/performer/constants';
@@ -593,6 +594,17 @@ export class PerformerService {
       data: { performer },
       template: 'new-performer-notify-admin'
     });
+
+    await this.queueEventService.publish(
+      ATHLETE_SIGNUP_CHANNEL,
+      {
+        channel: ATHLETE_SIGNUP_CHANNEL,
+        eventName: EVENT.CREATED,
+        data: {
+          ...new PerformerDto(performer)
+        }
+      }
+    );
 
     // TODO - fire event?
     return new PerformerDto(performer);

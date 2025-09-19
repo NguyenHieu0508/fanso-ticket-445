@@ -92,7 +92,11 @@ export const SETTING_KEYS = {
   SIGHTENGINE_WORKFLOW_ARCHERY_RIFLE_WRESTLING_VIDEO_FEED: 'sightengineWorkflowArcheryRifleWrestlingVideoFeed',
   SIGHTENGINE_WORKFLOW_DEFAULT_PHOTO_FEED: 'sightengineWorkflowDefaultPhotoFeed',
   SIGHTENGINE_WORKFLOW_DEFAULT_VIDEO_FEED: 'sightengineWorkflowDefaultVideoFeed',
-  SIGHTENGINE_WORKFLOW_PHOTO_PROFILE: 'sightengineWorkflowPhotoProfile'
+  SIGHTENGINE_WORKFLOW_PHOTO_PROFILE: 'sightengineWorkflowPhotoProfile',
+  EMOTIVE_SMS_ENABLED: 'emotiveSmsEnabled',
+  EMOTIVE_SMS_AUTH_TOKEN: 'emotiveSmsAuthToken',
+  EMOTIVE_SMS_LIST_GROWTH_API_KEY: 'emotiveSmsListGrowthApiKey',
+  EMOTIVE_SMS_SUBSCRIBE_IDENTIFIER: 'emotiveSubscribeIdentifier'
 };
 
 export const MENU_SECTION = {
