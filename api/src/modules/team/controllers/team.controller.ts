@@ -305,4 +305,17 @@ export class TeamController {
     await this.teamService.toggleModerationBehaviorStatus(slug);
     return DataResponse.ok(true);
   }
+
+  @Put('/:teamId/member/:memberId')
+  @HttpCode(HttpStatus.OK)
+  @Roles('performer')
+  @UseGuards(RoleGuard)
+  async update(
+    @Param('teamId') teamId: string,
+    @Param('memberId') memberId: string,
+    @CurrentUser() user: UserDto
+  ) {
+    const resp = await this.teamService.deleteMember(teamId, memberId, user);
+    return DataResponse.ok(resp);
+  }
 }

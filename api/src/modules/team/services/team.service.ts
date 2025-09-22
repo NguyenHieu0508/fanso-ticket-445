@@ -1019,4 +1019,22 @@ export class TeamService {
       { $set: { manualModerationAllPosts: !team.manualModerationAllPosts } }
     );
   }
+
+  public async deleteMember(teamId: string | ObjectId, memberId: string | ObjectId, user: UserDto) {
+    const team = await this.TeamModel.findById(teamId);
+    if (!team) throw new NotFoundException('Team not found');
+    if (!team.memberIds.map((id) => id.toString()).includes(memberId.toString())) {
+      throw new BadRequestException('Member not in team');
+    }
+    if (!team.owners.map((id) => id.toString()).includes(user._id.toString())) {
+      throw new ForbiddenException();
+    }
+    return this.TeamModel.updateOne(
+      { _id: team._id },
+      {
+        $pull: { memberIds: toObjectId(memberId) },
+        updatedAt: new Date()
+      }
+    );
+  }
 }

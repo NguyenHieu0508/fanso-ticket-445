@@ -141,6 +141,10 @@ export class TeamService extends APIRequest {
       this.buildUrl(`/team/feed/moderation/${id}`, query)
     );
   }
+
+  deleteRoster(teamId: string, rosterId: string) {
+    return this.put(`/team/${teamId}/member/${rosterId}`);
+  }
 }
 
 export const teamService = new TeamService();
