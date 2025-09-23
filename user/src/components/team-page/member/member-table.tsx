@@ -453,8 +453,6 @@ export default function MemberList({ team }: Props) {
     setEmailToParent(false);
   }, [laterMailOption]);
 
-  console.log('rosterData', rosterData);
-
   return (
     <div className="main-container">
       <Content className={style['member-table-container']}>
