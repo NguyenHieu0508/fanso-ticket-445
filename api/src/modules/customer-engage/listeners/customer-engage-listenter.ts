@@ -7,6 +7,7 @@ import { QueueEvent } from 'src/kernel/infras/queue/constants';
 import { PerformerDto } from 'src/modules/performer/dtos';
 import { normalizeToE164 } from 'src/kernel/helpers/phone.helper';
 import { SETTING_KEYS } from 'src/modules/settings/constants';
+import { SettingService } from 'src/modules/settings';
 import { EmotiveService } from '../services/emotive.service';
 
 const ATHLETE_SIGNUP_CHANNEL = 'ATHLETE_SIGNUP_CHANNEL';
@@ -39,14 +40,15 @@ export class CustomerEngageListener {
         this.logger.warn('Skip Emotive upsert: missing both email and phoneE164', { userId: athlete?._id });
         return;
       }
-      // Build payload đúng format Emotive subscriber
+      const subscribeIdentifier = SettingService.getValueByKey(SETTING_KEYS.EMOTIVE_SMS_SUBSCRIBE_IDENTIFIER);
+      // Build payload match format Emotive subscriber
       const payload: any = {
         first_name: athlete.firstName,
         last_name: athlete.lastName,
         email: athlete.email,
         phone_number: normalizeToE164(athlete.phone),
         source_type: 'LIST_GROWTH',
-        subscribe_identifier: SETTING_KEYS.EMOTIVE_SMS_SUBSCRIBE_IDENTIFIER,
+        subscribe_identifier: subscribeIdentifier,
         context: {
           school_type: athlete.educationType || '',
           school_name: athlete.educationType === 'High School' ? athlete.schoolName : athlete.education,
@@ -60,7 +62,7 @@ export class CustomerEngageListener {
         //   { key: 'user_id', type: 'string', value: String(athlete._id) },
         //   { key: 'role', type: 'string', value: 'athlete' },
         //   { key: 'school_type', type: 'string', value: athlete.educationType || 'high_school' },
-        //   { key: 'school_name', type: 'string', value: athlete.schoolName || "" }
+        //   { key: 'school_name', type: 'string', value: athlete.schoolName || '' }
         // ]
       };
       const res = await this.emotiveService.upsertSubscriber(payload);

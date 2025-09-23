@@ -29,7 +29,6 @@ export class EmotiveService {
         data,
         { headers: { 'Content-Type': 'application/json', Authorization: `Token ${apiKey}` } }
       );
-
       return res.data;
     } catch (error) {
       this.logger.error('Emotive upsert subscriber failed', error?.response?.data ?? error?.message ?? error);
