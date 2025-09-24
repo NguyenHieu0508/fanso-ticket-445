@@ -103,7 +103,7 @@ function FormRegisterTeam({
 }: IProps) {
   const router = useRouter();
   const previousUrl = router.query?.previous as string;
-  const { skipStripe, tab } = router.query;
+  const { skipStripe, tab, verifiedBy } = router.query;
   let preFillSchool = 'College';
   if (tab === 'hs') {
     preFillSchool = 'High School';
@@ -383,7 +383,8 @@ function FormRegisterTeam({
         schoolName: teamValues?.name || '',
         sport: teamValues?.sport || '',
         education: teamValues?.education || '',
-        otherSchoolName: teamValues?.otherSchoolName || ''
+        otherSchoolName: teamValues?.otherSchoolName || '',
+        verifiedBy
       };
       if (phoneValue) {
         data.phone = phoneValue;

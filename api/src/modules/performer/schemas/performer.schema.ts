@@ -440,7 +440,10 @@ const performerSchema = new mongoose.Schema({
     {
       type: String
     }
-  ]
+  ],
+  verifiedBy: {
+    type: String
+  }
 });
 
 performerSchema.pre<any>('updateOne', async function preUpdateOne(next) {
