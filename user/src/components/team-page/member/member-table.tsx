@@ -12,7 +12,10 @@ import {
   Tag,
   Radio
 } from 'antd';
-import { DeleteOutlined } from '@ant-design/icons';
+import {
+  DeleteOutlined,
+  CopyOutlined
+} from '@ant-design/icons';
 import { teamService } from '@services/team.service';
 import { ITeam } from '@interfaces/team';
 import { performerService } from '@services/performer.service';
@@ -25,11 +28,8 @@ import { IUser } from '@interfaces/user';
 import { ISettings } from '@interfaces/setting';
 import PhoneInput from 'react-phone-number-input';
 import 'react-phone-number-input/style.css';
-import {
-  CopyOutlined
-} from '@ant-design/icons';
-import style from './member-table.module.scss';
 import { showError } from '@lib/utils';
+import style from './member-table.module.scss';
 
 const { Title } = Typography;
 const { Text } = Typography;
@@ -171,7 +171,7 @@ export default function MemberList({ team }: Props) {
   const [totalExistsStaff, setTotalExistsStaff] = useState(0);
   const [emailToUser, setEmailToUser] = useState(false);
   const [textToUser, setTextToUser] = useState(false);
-  const [emailToParent, setEmailToParent] = useState(true);
+  const [emailToParent, setEmailToParent] = useState(team.educationType === 'High School');
   const [sendMailTimingMode, setSendMailTimingMode] = useState(team.educationType === 'High School' ? 'later' : 'immediately');
   const [laterMailOption, setLaterMailOption] = useState('system');
   const [teamState, setTeamState] = useState(team || null);
@@ -321,12 +321,11 @@ export default function MemberList({ team }: Props) {
       await teamService.deleteRoster(team._id, rosterId);
       setRosterData((prevData) => prevData
         .filter((item) => item._id !== rosterId)
-        .map((item, idx) => ({ ...item, key: `${idx + 1}` }))
-      );
+        .map((item, idx) => ({ ...item, key: `${idx + 1}` })));
       setTotalExistsRoster((total) => total - 1);
       setTeamState((prev) => ({
         ...prev,
-        memberIds: prev.memberIds.filter((id) => id !== rosterId),
+        memberIds: prev.memberIds.filter((id) => id !== rosterId)
       }));
       message.success('Athlete deleted successfully!');
     } catch (error) {
@@ -347,7 +346,7 @@ export default function MemberList({ team }: Props) {
         validationErrors,
         teamState,
         memberType,
-        handleDeleteRoster: handleDeleteRoster
+        handleDeleteRoster
       };
     }
   }));
@@ -446,7 +445,7 @@ export default function MemberList({ team }: Props) {
   }, [sendMailTimingMode]);
 
   useEffect(() => {
-    if (laterMailOption === 'system') {
+    if (laterMailOption === 'system' && team.educationType === 'High School') {
       setEmailToParent(true);
       return;
     }
