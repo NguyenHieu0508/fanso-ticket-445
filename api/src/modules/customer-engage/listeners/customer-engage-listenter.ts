@@ -65,12 +65,7 @@ export class CustomerEngageListener {
         //   { key: 'school_name', type: 'string', value: athlete.schoolName || '' }
         // ]
       };
-      const res = await this.emotiveService.upsertSubscriber(payload);
-      this.logger.log(`Emotive upsert subscriber OK (status ${res?.status})`, {
-        userId: athlete._id,
-        email: athlete.email,
-        phoneE164: athlete.phone
-      });
+      await this.emotiveService.upsertSubscriber(payload);
     } catch (e) {
       this.logger.error('Emotive upsert subscriber failed', e?.response?.data ?? e?.message ?? e);
     }
