@@ -576,7 +576,15 @@ export class PerformerService {
     data.monthlyPrice = SettingService.getValueByKey(SETTING_KEYS.MONTHLY_SUBSCRIPTION_DEFAULT_PRICE) || 5;
     data.monthlySuperPrice = SettingService.getValueByKey(SETTING_KEYS.MONTHLY_SUPER_SUBSCRIPTION_DEFAULT_PRICE) || 20;
     data.yearlyPrice = SettingService.getValueByKey(SETTING_KEYS.YEARLY_SUBSCRIPTION_DEFAULT_PRICE) || 20;
-
+    // maybe update later
+    if (payload.verifiedBy && ['zac', 'scott', 'ryan', 'dan'].includes(payload.verifiedBy)) {
+      data.verifiedEmail = true;
+      data.verifiedDocument = true;
+      data.verifiedAccount = true;
+      data.verifiedBy = payload.verifiedBy;
+    } else {
+      delete data.verifiedBy;
+    }
     const performer = await this.performerModel.create(data);
 
     if (data.educationType === 'Other') {

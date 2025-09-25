@@ -238,4 +238,6 @@ export class PerformerModel extends Document {
   parent1Email: string;
 
   parent2Email: string;
+
+  verifiedBy: string;
 }
