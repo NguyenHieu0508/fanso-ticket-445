@@ -70,14 +70,19 @@ function PrimaryLayout({
       ]
     },
     {
-      id: 'email-template',
-      name: 'Email Templates',
+      id: 'emails',
+      name: 'Emails',
       icon: <MailOutlined />,
       children: [
         {
-          id: 'email-templates-listing',
+          id: 'email-template',
           name: 'All email templates',
-          route: '/email-templates'
+          route: '/emails/email-templates'
+        },
+        {
+          id: 'emails-sent',
+          name: 'All emails sent',
+          route: '/emails/email-sent'
         }
       ]
     },

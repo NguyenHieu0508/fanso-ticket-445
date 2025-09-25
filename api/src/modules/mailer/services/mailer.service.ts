@@ -1,17 +1,20 @@
 import { HttpException, Inject, Injectable } from '@nestjs/common';
 import { existsSync, readFileSync } from 'fs';
-import { Model } from 'mongoose';
+import { Model, Types } from 'mongoose';
 import { render } from 'mustache';
 import { createTransport } from 'nodemailer';
 import { join } from 'path';
 import {
-  EntityNotFoundException, QueueEventService, QueueService, StringHelper
+  EntityNotFoundException, QueueEventService, StringHelper
 } from 'src/kernel';
 import { QueueEvent } from 'src/kernel/infras/queue/constants';
 import { DBLoggerService } from 'src/modules/logger';
 import { SettingService } from 'src/modules/settings';
 import { SETTING_KEYS } from 'src/modules/settings/constants';
 import { upperFirst } from 'lodash';
+import { InjectModel } from '@nestjs/mongoose';
+import { EmailSent } from 'src/modules/mailer/schemas';
+import { EmailTemplateDto } from 'src/modules/mailer/dtos';
 import { IMail } from '../interfaces';
 import { EmailTemplateModel } from '../models/email-template.model';
 import { EmailTemplateUpdatePayload } from '../payloads/email-template-update.payload';
@@ -22,16 +25,13 @@ const MAILER_CHANNEL = 'MAILER_CHANNEL';
 
 @Injectable()
 export class MailerService {
-  private mailerQueue;
-
   constructor(
-    private readonly queueService: QueueService,
     private readonly queueEventService: QueueEventService,
     private readonly settingService: SettingService,
     @Inject(EMAIL_TEMPLATE_PROVIDER)
     private readonly EmailTemplate: Model<EmailTemplateModel>,
-    private readonly logger: DBLoggerService
-
+    private readonly logger: DBLoggerService,
+    @InjectModel(EmailSent.name) private emailSentModel: Model<EmailSent>
   ) {
     this.init();
   }
@@ -82,9 +82,10 @@ export class MailerService {
       let { html } = data;
       let layout = '[[BODY]]';
       let subject = '';
+      let template = null;
       if (!html && data.template) {
         // html = await this.getTemplate(data.template);
-        const template = await this.EmailTemplate.findOne({
+        template = await this.EmailTemplate.findOne({
           key: {
             $in: [
               data.template,
@@ -128,7 +129,14 @@ export class MailerService {
         subject: subject || data.subject,
         html
       };
-      await transport.sendMail(transportData);
+      const sendMail = await transport.sendMail(transportData);
+      if (sendMail?.accepted?.length) {
+        await this.emailSentModel.create({
+          senderEmail,
+          recipientEmail: Array.isArray(data.to) ? data.to.join(',') : data.to,
+          templateId: template?._id || null
+        });
+      }
     } catch (e) {
       // eslint-disable-next-line no-console
       this.logger.error(e.stack || e, { context: 'send-mail' });
@@ -178,5 +186,13 @@ export class MailerService {
     template.content = payload.content;
     template.layout = payload.layout;
     return template.save();
+  }
+
+  public async findByIds(ids: string[] | Types.ObjectId[]): Promise<EmailTemplateDto[]> {
+    const emailTemplates = await this.EmailTemplate
+      .find({ _id: { $in: ids } })
+      .lean()
+      .exec();
+    return emailTemplates.map((u) => new EmailTemplateDto(u));
   }
 }

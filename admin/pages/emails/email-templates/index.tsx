@@ -42,7 +42,7 @@ function EmailTemplates() {
           <>
             <Link
               href={{
-                pathname: '/email-templates/update',
+                pathname: '/emails/email-templates/update',
                 query: {
                   id: record._id
                 }
@@ -78,10 +78,10 @@ function EmailTemplates() {
               <Menu.Item key="edit">
                 <Link
                   href={{
-                    pathname: '/email-templates/update',
+                    pathname: '/emails/email-templates/update',
                     query: { id }
                   }}
-                  as={`/email-templates/update?id=${id}`}
+                  as={`/emails/email-templates/update?id=${id}`}
                 >
                   <EditOutlined />
                   {' '}
@@ -89,7 +89,7 @@ function EmailTemplates() {
                 </Link>
               </Menu.Item>
             </Menu>
-            )}
+          )}
         >
           <Button>
             Actions
