@@ -8,6 +8,7 @@ import { PerformerDto } from 'src/modules/performer/dtos';
 import { normalizeToE164 } from 'src/kernel/helpers/phone.helper';
 import { SETTING_KEYS } from 'src/modules/settings/constants';
 import { SettingService } from 'src/modules/settings';
+import { TeamService } from 'src/modules/team/services';
 import { EmotiveService } from '../services/emotive.service';
 
 const ATHLETE_SIGNUP_CHANNEL = 'ATHLETE_SIGNUP_CHANNEL';
@@ -20,7 +21,9 @@ export class CustomerEngageListener {
   constructor(
     private readonly queueEventService: QueueEventService,
     @Inject(forwardRef(() => EmotiveService))
-    private readonly emotiveService: EmotiveService
+    private readonly emotiveService: EmotiveService,
+    @Inject(forwardRef(() => TeamService))
+    private readonly teamService: TeamService
   ) {
     this.queueEventService.subscribe(
       ATHLETE_SIGNUP_CHANNEL,
@@ -36,8 +39,14 @@ export class CustomerEngageListener {
       }
 
       const athlete = event.data as PerformerDto;
+
       if (!athlete?.email && !athlete?.phone) {
         this.logger.warn('Skip Emotive upsert: missing both email and phoneE164', { userId: athlete?._id });
+        return;
+      }
+      const checkIsCoach = await this.teamService.checkIsCoach(athlete._id);
+      if (checkIsCoach) {
+        this.logger.warn('Skip Emotive upsert: is coach');
         return;
       }
       const subscribeIdentifier = SettingService.getValueByKey(SETTING_KEYS.EMOTIVE_SMS_SUBSCRIBE_IDENTIFIER);

@@ -54,7 +54,7 @@ const authSagas = [
             }, `${teamAs}/${team?.slug || team._id}`);
           }
 
-          const teamsCoaching = userResp?.data?.teams?.filter((t: any) => t?.coachId?.toString() === userResp?.data?._id.toString());
+          const teamsCoaching = userResp?.data?.teams?.filter((t: any) => t?.coachIds?.some((id: any) => id.toString() === userResp?.data?._id.toString()));
           const { pathname: teamCoachingPathName, query: teamCoachingQuery, as: teamCoachingAs } = getTeamLinkProps(teamsCoaching[0]);
 
           userResp?.data?.educationType !== 'High School' && !userResp?.data?.verifiedDocument && (!userResp?.data?.teams?.length && !userResp?.data?.verifiedDocument)

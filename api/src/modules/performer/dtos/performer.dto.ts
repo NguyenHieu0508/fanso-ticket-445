@@ -326,6 +326,8 @@ export class PerformerDto {
 
   isUploadedCover: boolean;
 
+  isCoach: boolean;
+
   constructor(data: Partial<any>) {
     Object.assign(
       this,
@@ -461,7 +463,8 @@ export class PerformerDto {
         'parent2Email',
         'canPostContentWithoutVerify',
         'isUploadedAvatar',
-        'isUploadedCover'
+        'isUploadedCover',
+        'isCoach'
       ])
     );
   }
@@ -593,6 +596,7 @@ export class PerformerDto {
       canPostContentWithoutVerify: this.canPostContentWithoutVerify,
       isUploadedAvatar: this.isUploadedAvatar,
       isUploadedCover: this.isUploadedCover,
+      isCoach: this.isCoach,
       createdAt: this.createdAt,
       updatedAt: this.updatedAt
     };

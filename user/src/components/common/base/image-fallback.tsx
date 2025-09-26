@@ -15,16 +15,16 @@ interface IProps {
 const imageVariants = {
   hidden: {
     opacity: 0,
-    scale: 1.02,
+    scale: 1.02
   },
   visible: {
     opacity: 1,
     scale: 1,
     transition: {
-      duration: 0.3,
-      ease: [0.25, 0.46, 0.45, 0.94],
-    },
-  },
+      duration: 0.3
+      // ease: [0.25, 0.46, 0.45, 0.94]
+    }
+  }
 };
 
 export function ImageWithFallback({
@@ -74,7 +74,7 @@ export function ImageWithFallback({
     <motion.div
       variants={imageVariants}
       initial="hidden"
-      animate={isLoaded ? "visible" : "hidden"}
+      animate={isLoaded ? 'visible' : 'hidden'}
     >
       <Image
         onClick={() => onClick && onClick()}

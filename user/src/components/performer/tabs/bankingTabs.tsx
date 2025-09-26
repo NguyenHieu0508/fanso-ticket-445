@@ -8,6 +8,15 @@ const StripeConnectForm = dynamic(() => import('@components/stripe/connect-form'
 function BankingSettingsTabs() {
   const currentUser = useSelector((state: any) => state.user.current);
 
+  if (currentUser?.isCoach) {
+    return (
+      <Result
+        status="warning"
+        title="The coach is unable to connect with Stripe"
+      />
+    );
+  }
+
   if (currentUser?.schoolName) {
     return (
       <Result

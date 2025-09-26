@@ -15,28 +15,28 @@ interface IProps {
 const imageVariants = {
   hidden: {
     opacity: 0,
-    scale: 1.05,
+    scale: 1.05
   },
   visible: {
     opacity: 1,
     scale: 1,
     transition: {
-      duration: 0.4,
-      ease: [0.25, 0.46, 0.45, 0.94],
-    },
-  },
+      duration: 0.4
+      // ease: [0.25, 0.46, 0.45, 0.94]
+    }
+  }
 };
 
 const loadingVariants = {
   hidden: {
-    opacity: 1,
+    opacity: 1
   },
   visible: {
     opacity: 0,
     transition: {
-      duration: 0.3,
-    },
-  },
+      duration: 0.3
+    }
+  }
 };
 
 export function ImageFadeIn({
@@ -45,7 +45,7 @@ export function ImageFadeIn({
   fallbackSrc = '/no-image.jpg',
   options = {},
   onClick = () => {},
-  loadingComponent,
+  loadingComponent
 }: IProps) {
   const [imgSrc, setImgSrc] = useState(src);
   const [isLoaded, setIsLoaded] = useState(false);
@@ -77,14 +77,14 @@ export function ImageFadeIn({
     height: 100,
     quality: 80,
     sizes: '(max-width: 767px) 90vw, (min-width: 768px) 50vw',
-    ...options,
+    ...options
   };
 
   const defaultLoadingComponent = (
     <motion.div
       variants={loadingVariants}
       initial="hidden"
-      animate={isLoaded ? "visible" : "hidden"}
+      animate={isLoaded ? 'visible' : 'hidden'}
       style={{
         position: 'absolute',
         top: 0,
@@ -95,7 +95,7 @@ export function ImageFadeIn({
         alignItems: 'center',
         justifyContent: 'center',
         background: '#f5f5f5',
-        borderRadius: options?.style?.borderRadius || 0,
+        borderRadius: options?.style?.borderRadius || 0
       }}
     >
       <div
@@ -105,15 +105,17 @@ export function ImageFadeIn({
           border: '2px solid #e0e0e0',
           borderTop: '2px solid #666',
           borderRadius: '50%',
-          animation: 'spin 1s linear infinite',
+          animation: 'spin 1s linear infinite'
         }}
       />
-      <style jsx>{`
+      <style jsx>
+        {`
         @keyframes spin {
           0% { transform: rotate(0deg); }
           100% { transform: rotate(360deg); }
         }
-      `}</style>
+      `}
+      </style>
     </motion.div>
   );
 
@@ -122,7 +124,7 @@ export function ImageFadeIn({
       <motion.div
         variants={imageVariants}
         initial="hidden"
-        animate={isLoaded ? "visible" : "hidden"}
+        animate={isLoaded ? 'visible' : 'hidden'}
       >
         <Image
           onClick={onClick}
@@ -135,7 +137,7 @@ export function ImageFadeIn({
           {...opts}
         />
       </motion.div>
-      
+
       {!isLoaded && (loadingComponent || defaultLoadingComponent)}
     </div>
   );
