@@ -69,7 +69,7 @@ function EmailTemplateUpdate({ id }: IProps) {
           <Breadcrumb.Item href="/">
             <HomeOutlined />
           </Breadcrumb.Item>
-          <Breadcrumb.Item href="/email-templates">
+          <Breadcrumb.Item href="/emails/email-templates">
             <span>Email templates</span>
           </Breadcrumb.Item>
           <Breadcrumb.Item>{template?.name}</Breadcrumb.Item>
