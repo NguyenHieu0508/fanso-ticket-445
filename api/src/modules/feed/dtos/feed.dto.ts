@@ -63,6 +63,8 @@ export class FeedDto {
 
   thumbnail: any;
 
+  pinnedOn: Array<{ teamId: Types.ObjectId; pinnedAt: Date; }>;
+
   isPinned: boolean;
 
   pinnedAt: Date;
@@ -120,6 +122,7 @@ export class FeedDto {
         'teaser',
         'thumbnailId',
         'thumbnail',
+        'pinnedOn',
         'isPinned',
         'pinnedAt',
         'status',

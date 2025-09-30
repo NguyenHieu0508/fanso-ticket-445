@@ -318,4 +318,17 @@ export class TeamController {
     const resp = await this.teamService.deleteMember(teamId, memberId, user);
     return DataResponse.ok(resp);
   }
+
+  @Put('/:teamId/pin-feed/:feedId')
+  @UseGuards(RoleGuard)
+  @Roles('performer')
+  @HttpCode(HttpStatus.OK)
+  async pinFeed(
+    @Param('teamId') teamId: string,
+    @Param('feedId') feedId: string,
+    @CurrentUser() user: UserDto
+  ): Promise<DataResponse<any>> {
+    const data = await this.teamService.handlePinFeed(teamId, feedId, user);
+    return DataResponse.ok(data);
+  }
 }

@@ -145,6 +145,10 @@ export class TeamService extends APIRequest {
   deleteRoster(teamId: string, rosterId: string) {
     return this.put(`/team/${teamId}/member/${rosterId}`);
   }
+
+  handlePinFeed(teamId: string, feedId: string) {
+    return this.put(`/team/${teamId}/pin-feed/${feedId}`);
+  }
 }
 
 export const teamService = new TeamService();

@@ -19,9 +19,9 @@ interface IProps {
   isGrid?: boolean;
   getTotal?: Function;
   isBookmark?: boolean;
-  scrollableTarget? :string
+  scrollableTarget?: string;
   parentContentType?: string;
-  team? :ITeam;
+  team?: ITeam;
 }
 
 function ScrollListFeed({
@@ -33,7 +33,7 @@ function ScrollListFeed({
   parentContentType,
   team
 }: IProps) {
-  const currentUser = useSelector((state:any) => state.user.current) as IUser;
+  const currentUser = useSelector((state: any) => state.user.current) as IUser;
   const dispatch = useDispatch();
   const [fetching, setFetching] = useState(true);
   const [items, setItems] = useState<IFeed[]>([]);
@@ -124,6 +124,7 @@ function ScrollListFeed({
                 parentContentType={parentContentType}
                 onSubscribe={handleSubscribe}
                 team={team}
+                getItems={getItems}
               />
             );
           }

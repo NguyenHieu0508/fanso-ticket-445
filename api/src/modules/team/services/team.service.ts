@@ -31,6 +31,7 @@ import { STATUS } from 'src/kernel/constants';
 import { PerformerDto } from 'src/modules/performer/dtos';
 import { ActionTrackingService } from 'src/modules/action-tracking/services';
 import { TeamInvitationService } from 'src/modules/team-invitation/services';
+import { FeedService } from 'src/modules/feed/services';
 import {
   AdminHandleJoinTeamPayload,
   CreateTeamPayload, MemberTeamPayload, ResponseJoinTeamPayload, UpdateTeamPayload
@@ -65,7 +66,9 @@ export class TeamService {
     @Inject(OTHER_SCHOOL_PROVIDER)
     private readonly otherSchoolModel: Model<OtherSchoolModel>,
     private readonly actionTrackingService: ActionTrackingService,
-    private readonly teamInvitationService: TeamInvitationService
+    private readonly teamInvitationService: TeamInvitationService,
+    @Inject(forwardRef(() => FeedService))
+    private readonly feedService: FeedService
   ) { }
 
   public async find(query) {
@@ -1036,5 +1039,36 @@ export class TeamService {
         updatedAt: new Date()
       }
     );
+  }
+
+  public async handlePinFeed(teamId: string, feedId: string, user: UserDto) {
+    const team = await this.TeamModel.findById(teamId);
+    if (!team) throw new EntityNotFoundException();
+    const feed = await this.feedService.findById(feedId);
+    if (!feed) throw new EntityNotFoundException();
+    if (!team.owners.map((id) => id.toString()).includes(user._id.toString())) {
+      throw new ForbiddenException();
+    }
+
+    let isPin = false;
+    if (feed.pinnedOn.map((item) => item.teamId.toString()).includes(team._id.toString())) {
+      // Unpin
+      await this.feedService.updateFeedById(
+        feedId,
+        { $pull: { pinnedOn: { teamId: team._id } } }
+      );
+      isPin = false;
+    } else {
+      // Pin
+      await this.feedService.updateFeedById(
+        feedId,
+        { $addToSet: { pinnedOn: { teamId: team._id, pinnedAt: new Date() } } }
+      );
+      isPin = true;
+    }
+
+    return {
+      isPin
+    };
   }
 }
