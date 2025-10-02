@@ -37,11 +37,8 @@ export class CustomerEngageListener {
       if (![EVENT.CREATED].includes(event.eventName)) {
         return;
       }
-
       const athlete = event.data as PerformerDto;
-
-      if (!athlete?.email && !athlete?.phone) {
-        this.logger.warn('Skip Emotive upsert: missing both email and phoneE164', { userId: athlete?._id });
+      if ((!athlete?.email && !athlete?.phone) || athlete?.inviteCode) {
         return;
       }
       const checkIsCoach = await this.teamService.checkIsCoach(athlete._id);

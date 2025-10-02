@@ -620,21 +620,6 @@ export class TeamService {
       insertedExistPerformers = await this.performerService.find({ email: { $in: existingPerformerEmails } }) || [];
     }
 
-    if (sendMailTimingMode !== 'later') {
-      await this.queueEventService.publish(
-        INVITE_JOIN_TEAM_CHANNEL,
-        {
-          channel: INVITE_JOIN_TEAM_CHANNEL,
-          eventName: TEAM_EVENT.INVITE_JOIN_TEAM,
-          data: {
-            performerIds: existPerformerIds,
-            managerId,
-            teamId
-          }
-        }
-      );
-    }
-
     if (emailToParent) {
       await this.queueEventService.publish(
         INVITE_JOIN_TEAM_TO_PARENT_CHANNEL,
@@ -650,6 +635,23 @@ export class TeamService {
       );
     }
 
+    // send invite to current user
+    if (sendMailTimingMode !== 'later') {
+      await this.queueEventService.publish(
+        INVITE_JOIN_TEAM_CHANNEL,
+        {
+          channel: INVITE_JOIN_TEAM_CHANNEL,
+          eventName: TEAM_EVENT.INVITE_JOIN_TEAM,
+          data: {
+            performerIds: existPerformerIds,
+            managerId,
+            teamId
+          }
+        }
+      );
+    }
+
+    // send referral to not registered user
     if (emailToUser || textToUser) {
       await this.queueEventService.publish(
         TEAM_REFERRAL_CHANNEL,

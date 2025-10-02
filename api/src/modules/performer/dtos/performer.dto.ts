@@ -314,6 +314,8 @@ export class PerformerDto {
 
   hasInvitedUsers: boolean;
 
+  inviteCode: string;
+
   isVirtualMemberOfTeam: boolean;
 
   parent1Email: string;
@@ -464,7 +466,8 @@ export class PerformerDto {
         'canPostContentWithoutVerify',
         'isUploadedAvatar',
         'isUploadedCover',
-        'isCoach'
+        'isCoach',
+        'inviteCode'
       ])
     );
   }
