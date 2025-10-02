@@ -1,16 +1,19 @@
 import {
   CommentOutlined, FileImageOutlined, HeartOutlined, LockOutlined,
+  PushpinOutlined,
   VideoCameraOutlined
 } from '@ant-design/icons';
 import {
-  getThumbnail, shortenLargeNumber, videoDuration
+  getThumbnail, shortenLargeNumber, showError, videoDuration
 } from '@lib/index';
-import { Button, Tooltip } from 'antd';
+import { Button, message, Tooltip } from 'antd';
 import { IFeed, ITeam, IUser } from 'src/interfaces';
 import { useSelector } from 'react-redux';
 import dynamic from 'next/dynamic';
 import Router from 'next/router';
 import style from './grid-card.module.scss';
+import { teamService } from '@services/team.service';
+import { useState } from 'react';
 
 const ScheduledStreamingContent = dynamic(() => import('./card-container/scheduled-streaming'));
 const FeedModerationGridCard = dynamic(() => import('@components/team-page/moderation/card/feed-moderation-grid-card'));
@@ -21,12 +24,14 @@ interface IProps {
   onSubscribe?: Function;
   team?: ITeam;
   isModerationCard?: boolean;
+  getItems?: Function;
 }
 
 function FeedGridCard({
-  feed, parentContentType, onSubscribe, team, isModerationCard
+  feed, parentContentType, onSubscribe, team, isModerationCard, getItems
 }: IProps) {
   const user: IUser = useSelector((state: any) => state.user.current);
+  const [isPin, setIsPin] = useState(feed?.pinnedOn?.map(pinned => pinned.teamId).includes(team?._id) ? true : false);
   const canView = (!feed.isSale && feed.isSubscribed)
     || feed.isBought
     || ['text', 'scheduled-streaming'].includes(feed.type)
@@ -43,21 +48,41 @@ function FeedGridCard({
     return <FeedModerationGridCard feed={feed} team={team} />;
   }
 
+  const handlePinFeed = async () => {
+    try {
+      const resp = await teamService.handlePinFeed(team._id, feed._id);
+      setIsPin(resp.data.isPin);
+      message.success(`${resp.data.isPin ? 'Pinned' : 'Unpinned'} feed successfully!`);
+      getItems && getItems();
+    } catch (e) {
+      showError(e);
+    }
+  };
+
   const renderFeedElement = () => {
     if (feed.type === 'text') {
       return (
-        <div className={style['feed-text']}>
+        <div
+          className={style['feed-text']}
+          aria-hidden
+          onClick={() => Router.push({ pathname: parentContentType === 'team' ? `/post/[id]?via=${team.name}` : '/post/[id]', query: { id: feed.slug || feed._id } }, parentContentType === 'team' ? `/post/${feed.slug || feed._id}?via=${team.slug || team._id}` : `/post/${feed.slug || feed._id}`)}>
           {feed.text}
         </div>
       );
     }
     if (feed.type === 'scheduled-streaming') {
       return (
-        <ScheduledStreamingContent feed={feed} />
+        <div
+          aria-hidden
+          onClick={() => Router.push({ pathname: parentContentType === 'team' ? `/post/[id]?via=${team.name}` : '/post/[id]', query: { id: feed.slug || feed._id } }, parentContentType === 'team' ? `/post/${feed.slug || feed._id}?via=${team.slug || team._id}` : `/post/${feed.slug || feed._id}`)}>
+          <ScheduledStreamingContent feed={feed} />
+        </div>
       );
     }
     return (
-      <>
+      <div
+        aria-hidden
+        onClick={() => Router.push({ pathname: parentContentType === 'team' ? `/post/[id]?via=${team.name}` : '/post/[id]', query: { id: feed.slug || feed._id } }, parentContentType === 'team' ? `/post/${feed.slug || feed._id}?via=${team.slug || team._id}` : `/post/${feed.slug || feed._id}`)}>
         {/* <ImageWithFallback
           options={{
             with: 750,
@@ -92,18 +117,21 @@ function FeedGridCard({
               </>
             )}
         </div>
-      </>
+      </div>
     );
   };
 
   return (
     <div
-      aria-hidden
-      onClick={() => Router.push({ pathname: parentContentType === 'team' ? `/post/[id]?via=${team.name}` : '/post/[id]', query: { id: feed.slug || feed._id } }, parentContentType === 'team' ? `/post/${feed.slug || feed._id}?via=${team.slug || team._id}` : `/post/${feed.slug || feed._id}`)}
       className={style['feed-grid-card']}
       id={`post-${feed._id}`}
       key={feed._id}
     >
+      {team?.owners?.includes(user?._id)
+        ? <Tooltip title={isPin ? 'Unpin from top of feed' : 'Pin to top of feed'}>
+          <Button className={style['pin-button']} onClick={handlePinFeed} type={isPin ? 'primary' : 'default'}><PushpinOutlined /></Button>
+        </Tooltip>
+        : isPin && <Button className={style['pin-button']} type='primary' style={{ pointerEvents: 'none', background: '#005aa0' }}><PushpinOutlined /></Button>}
       {(feed?.moderation?.sourceId === user._id && ['pending', 'rejected'].includes(feed?.moderation?.status))
         ? (
           <div className={style['hidden-card']}>

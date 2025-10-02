@@ -7,6 +7,13 @@
   cursor: pointer;
   text-align: center;
 
+  .pin-button {
+    z-index: 2;
+    position: absolute;
+    right: 5px;
+    top: 5px;
+  }
+
   .hidden-card {
     width: 100%;
     height: 100%;

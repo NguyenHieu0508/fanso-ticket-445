@@ -6,7 +6,7 @@ import {
   EntityNotFoundException,
   QueueEventService, ForbiddenException
 } from 'src/kernel';
-import { flattenDeep, uniq } from 'lodash';
+import { flattenDeep, uniq, uniqBy } from 'lodash';
 import { PerformerService } from 'src/modules/performer/services';
 import { FileService } from 'src/modules/file/services';
 import { ReactionService } from 'src/modules/reaction/services/reaction.service';
@@ -89,6 +89,10 @@ export class FeedService {
 
   public async findOneByQuery(query) {
     return this.feedModel.findOne(query);
+  }
+
+  public async updateFeedById(id: string | Types.ObjectId, data: any) {
+    return this.feedModel.findByIdAndUpdate(id, data);
   }
 
   public async handleCommentStat(feedId: string | Types.ObjectId, num = 1) {
@@ -512,6 +516,7 @@ export class FeedService {
       query.fromSourceId = { $nin: performerIds.concat(hideAccountIds) };
     }
 
+    let pinnedFeeds = [];
     if (req.isHome === 'true') {
       const [subscriptions, follows] = await Promise.all([
         user ? this.subscriptionService.findSubscriptionList({
@@ -527,9 +532,23 @@ export class FeedService {
       if ((user && user.isPerformer)) {
         query.fromSourceId = { $nin: hideAccountIds };
       }
+      // Get pinned feeds from the team of performers user subscribe or follow
+      pinnedFeeds = await this.feedModel
+        .find({
+          pinnedOn: { $exists: true, $not: { $size: 0 } },
+          fromSourceId: { $in: performerIds, $nin: hideAccountIds }
+        })
+        .sort({ 'pinnedOn.pinnedAt': -1 })
+        .lean();
     }
 
     if (req.performerIds || req.teamId) {
+      if (req.teamId) {
+        pinnedFeeds = await this.feedModel
+          .find({ 'pinnedOn.teamId': toObjectId(req.teamId) })
+          .sort({ 'pinnedOn.pinnedAt': -1 })
+          .lean();
+      }
       query.fromSourceId = { $in: req?.performerIds, $nin: hideAccountIds };
     }
 
@@ -567,9 +586,13 @@ export class FeedService {
         .skip(req.offset),
       this.feedModel.countDocuments(query)
     ]);
+    const combinedData = uniqBy(
+      pinnedFeeds.length ? [...pinnedFeeds, ...data] : data,
+      (f) => f._id.toString()
+    );
     // populate video, photo, etc...
     return {
-      data: await this.populateFeedData(data, user, jwToken),
+      data: await this.populateFeedData(combinedData, user, jwToken),
       total
     };
   }

@@ -33,6 +33,7 @@ export interface IFeed {
   thumbnail: any;
   teaserId: string;
   teaser: any;
+  pinnedOn: Array<{ teamId: string; pinnedAt: Date; }>;
   isPinned: boolean;
   pinnedAt: Date;
   pollDescription: string;

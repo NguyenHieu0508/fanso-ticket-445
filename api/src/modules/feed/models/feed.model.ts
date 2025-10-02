@@ -33,6 +33,8 @@ export class FeedModel extends Document {
 
   thumbnailId: Types.ObjectId;
 
+  pinnedOn: Array<{ teamId: Types.ObjectId; pinnedAt: Date; }> = [];
+
   isPinned: boolean;
 
   status: string;
