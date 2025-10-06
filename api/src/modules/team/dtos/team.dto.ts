@@ -104,9 +104,11 @@ export class TeamDto {
 
   members: PerformerDto[];
 
+  pendingMemberIds: Types.ObjectId[];
+
   pendingMembers: PerformerDto[];
 
-  isVirtualTeam : boolean;
+  isVirtualTeam: boolean;
 
   manualModerationAllPosts: boolean;
 
@@ -169,6 +171,7 @@ export class TeamDto {
           'otherSchool',
           'virtualMembers',
           'members',
+          'pendingMemberIds',
           'pendingMembers',
           'manualModerationAllPosts',
           'createdAt',
@@ -220,6 +223,7 @@ export class TeamDto {
       otherSchool: this.otherSchool,
       virtualMembers: this.virtualMembers,
       members: this.members,
+      pendingMemberIds: this.pendingMemberIds,
       pendingMembers: this.pendingMembers,
       manualModerationAllPosts: this.manualModerationAllPosts,
       createdAt: this.createdAt,

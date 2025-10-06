@@ -1303,6 +1303,7 @@ export class PerformerService {
     if (!performer) throw new Error('Performer not found');
     if (!team) throw new Error('Team not found');
 
+    await this.referralModel.deleteMany({ userId: performerId, teamId });
     // Generate unique referral code
     const referralCode = await this.generateReferralCode(6);
     if (!referralCode) throw new Error('Failed to generate referral code');
@@ -1353,6 +1354,9 @@ export class PerformerService {
     if (!performer) throw new Error('Performer not found');
     if (!team) throw new Error('Team not found');
 
+    await this.referralModel.deleteMany({
+      userId: performerId, teamId, type: 'invite-exists-user'
+    });
     // Generate unique referral code
     const referralCode = await this.generateReferralCode(6);
     if (!referralCode) throw new Error('Failed to generate referral code');

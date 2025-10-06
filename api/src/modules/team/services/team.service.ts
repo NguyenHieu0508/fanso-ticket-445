@@ -1073,4 +1073,48 @@ export class TeamService {
       isPin
     };
   }
+
+  public async reSendInvite(teamId: string | ObjectId, memberId: string | ObjectId, user: UserDto) {
+    const team = await this.TeamModel.findById(teamId);
+    if (!team) throw new NotFoundException('Team not found');
+    if (!team.owners.includes(user._id)) {
+      throw new ForbiddenException();
+    }
+    const performer = await this.performerService.findById(memberId);
+    // resend to virtual member
+    if (team.virtualMemberIds.includes(performer._id)) {
+      await this.queueEventService.publish(
+        TEAM_REFERRAL_CHANNEL,
+        {
+          channel: TEAM_REFERRAL_CHANNEL,
+          eventName: TEAM_EVENT.TEAM_REFERRAL,
+          data: {
+            options: {
+              emailToUser: true,
+              textToUser: true
+            },
+            performerIds: [performer._id],
+            managerId: user._id,
+            teamId
+          }
+        }
+      );
+    }
+    // resend to pending member
+    if (team.pendingMemberIds.includes(performer._id)) {
+      await this.queueEventService.publish(
+        INVITE_JOIN_TEAM_CHANNEL,
+        {
+          channel: INVITE_JOIN_TEAM_CHANNEL,
+          eventName: TEAM_EVENT.INVITE_JOIN_TEAM,
+          data: {
+            performerIds: [performer._id],
+            managerId: user._id,
+            teamId
+          }
+        }
+      );
+    }
+    return true;
+  }
 }

@@ -22,11 +22,11 @@ export function DropdownAction(props: IProps) {
     dropdownProps,
     nameButtonMain
   } = props;
-  const menu = menuOptions.map((item) => (
+  const menu = menuOptions.map((item) => item ? (
     <Menu.Item key={item.key} onClick={() => item.onClick && item.onClick()}>
       {item.children || item.name}
     </Menu.Item>
-  ));
+  ) : null);
   return (
     <Dropdown overlay={<Menu>{menu}</Menu>} {...dropdownProps}>
       <Button style={{ ...buttonStyle }}>
