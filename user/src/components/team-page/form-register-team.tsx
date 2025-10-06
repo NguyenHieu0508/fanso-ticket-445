@@ -376,7 +376,7 @@ function FormRegisterTeam({
       // };
       const data = {
         ...registerValues,
-        educationType: educationType,
+        educationType,
         schoolCountry: teamValues?.schoolCountry || '',
         schoolState: teamValues?.schoolState || '',
         schoolCity: teamValues?.schoolCity || '',
@@ -406,8 +406,8 @@ function FormRegisterTeam({
       }
       const user = (await performerService.findOne(username)).data as IUser;
       if (user) {
-        await createTeam(user);
-        await handleLogin({ password: data.password, username: data.email, remember: true });
+        const team = await createTeam(user);
+        team && handleLogin({ password: data.password, username: data.email, remember: true });
       }
     } catch (e) {
       showError(e);
@@ -436,10 +436,11 @@ function FormRegisterTeam({
   };
 
   const createTeam = async (user: IUser) => {
+    let team = null;
     try {
       setRegisterSubmitting(true);
       const teamValues = await teamFormRef.validateFields();
-      const team = await submit({
+      team = await submit({
         ...teamValues,
         creatorId: user?._id,
         creatorRole,
@@ -449,7 +450,6 @@ function FormRegisterTeam({
       }) as ITeam;
       if (team) {
         const { pathname, query, as } = getTeamLinkProps(team);
-
         currentUser._id ? router.push(`${as}/${team?.slug || team?._id}`) : cookieService.setCookie('teamId', team._id, 1);
         message.success('Team created successfully');
       }
@@ -458,7 +458,7 @@ function FormRegisterTeam({
     } finally {
       setRegisterSubmitting(false);
     }
-    return true;
+    return team;
   };
 
   const setFormVal = (field: string, val: any) => {
