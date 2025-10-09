@@ -53,18 +53,16 @@ const authSagas = [
               query: teamQuery
             }, `${teamAs}/${team?.slug || team._id}`);
           }
-
-          const teamsCoaching = userResp?.data?.teams?.filter((t: any) => t?.coachIds?.some((id: any) => id.toString() === userResp?.data?._id.toString()));
-          const { pathname: teamCoachingPathName, query: teamCoachingQuery, as: teamCoachingAs } = getTeamLinkProps(teamsCoaching[0]);
-
+          const teamsStaff = userResp?.data?.teams?.filter((t: any) => t?.owners?.some((id: any) => id.toString() === userResp?.data?._id.toString()));
+          const { pathname: teamCoachingPathName, query: teamCoachingQuery, as: teamCoachingAs } = getTeamLinkProps(teamsStaff[0]);
           userResp?.data?.educationType !== 'High School' && !userResp?.data?.verifiedDocument && (!userResp?.data?.teams?.length && !userResp?.data?.verifiedDocument)
             ? Router.push('/athlete/account?tab=verification')
             : (!userResp.data.email || !userResp.data.username)
               ? Router.push('/athlete/account')
-              : (teamsCoaching.length === 1) ? Router.push({
-                pathname: `${teamCoachingPathName}/${teamsCoaching[0]?.slug || teamsCoaching[0]._id}`,
+              : (teamsStaff.length) ? Router.push({
+                pathname: `${teamCoachingPathName}/${teamsStaff[0]?.slug || teamsStaff[0]._id}`,
                 query: teamCoachingQuery
-              }, `${teamCoachingAs}/${teamsCoaching[0]?.slug || teamsCoaching[0]._id}`) : Router.push({
+              }, `${teamCoachingAs}/${teamsStaff[0]?.slug || teamsStaff[0]._id}`) : Router.push({
                 pathname,
                 query
               }, as);

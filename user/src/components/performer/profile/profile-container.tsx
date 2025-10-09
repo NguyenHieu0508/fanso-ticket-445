@@ -327,7 +327,7 @@ function ProfileContainer({
               dangerouslySetInnerHTML={{ __html: (currentUser._id === performer._id || performer.supportText) ? replaceURLs(performer.supportText) : '' }}
             />
           )}
-          {(currentUser?._id?.toString() === performer?._id.toString() && !currentUser.isCoach && !performer.stripeConnected) && (
+          {(currentUser?._id?.toString() === performer?._id.toString() && !currentUser.isTeamStaff && !performer.stripeConnected) && (
             <Alert
               message={(
                 <div>
@@ -352,7 +352,7 @@ function ProfileContainer({
               <SupportBox performer={performer} />
             </div>
           )}
-          {currentUser?._id?.toString() === performer?._id.toString() && !currentUser.isCoach && performer.stripeCurrentlyDue?.length > 0 && (
+          {currentUser?._id?.toString() === performer?._id.toString() && !currentUser.isTeamStaff && performer.stripeCurrentlyDue?.length > 0 && (
             <Alert
               type="warning"
               message={(

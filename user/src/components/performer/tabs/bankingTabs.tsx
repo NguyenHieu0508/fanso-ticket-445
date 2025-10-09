@@ -8,7 +8,7 @@ const StripeConnectForm = dynamic(() => import('@components/stripe/connect-form'
 function BankingSettingsTabs() {
   const currentUser = useSelector((state: any) => state.user.current);
 
-  if (currentUser?.isCoach) {
+  if (currentUser?.isTeamStaff) {
     return (
       <Result
         status="warning"

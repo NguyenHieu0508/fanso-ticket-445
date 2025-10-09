@@ -360,6 +360,7 @@ export class PerformerService {
       teams,
       boosterGroup,
       isCoach,
+      isTeamStaff,
       invitedByCoach,
       avatarFile,
       coverFile
@@ -375,6 +376,7 @@ export class PerformerService {
       this.teamService.findByAthleteId(performer._id),
       this.boosterGroupService.findBySourceId(performer._id),
       this.teamService.checkIsCoach(performer._id),
+      this.teamService.checkIsTeamStaff(performer._id),
       this.teamService.checkInvitedByCoach(performer._id),
       this.fileService.findById(performer.avatarId),
       this.fileService.findById(performer.coverId)
@@ -421,6 +423,7 @@ export class PerformerService {
     dto.teams = teams;
     dto.hasInvitedUsers = !!boosterGroup?.boosterIds?.length;
     dto.isCoach = isCoach;
+    dto.isTeamStaff = isTeamStaff;
     dto.canPostContentWithoutVerify = isCoach || invitedByCoach;
     dto.isUploadedAvatar = avatarFile?.createdBy?.toString() === dto._id.toString();
     dto.isUploadedCover = coverFile?.createdBy?.toString() === dto._id.toString();

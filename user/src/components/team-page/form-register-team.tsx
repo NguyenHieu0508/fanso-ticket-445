@@ -19,6 +19,8 @@ import {
   useEffect, useState
 } from 'react';
 import { performerService } from '@services/performer.service';
+import { teamService } from '@services/team.service';
+
 import { debounce } from 'lodash';
 import classNames from 'classnames';
 import InfiniteScroll from 'react-infinite-scroll-component';
@@ -37,6 +39,7 @@ import { moveManyToEnd } from '@lib/string';
 import { getTeamLinkProps } from '@lib/common';
 import { actionTrackingService } from '@services/action-tracking.service';
 import style from './form-team.module.scss';
+import { tr } from 'date-fns/locale';
 
 const { Option } = Select;
 
@@ -349,31 +352,14 @@ function FormRegisterTeam({
       } catch (err) {
         return false;
       }
-      // eslint-disable-next-line no-nested-ternary
-      // const data = educationType === 'High School' ? {
-      //   ...registerValues,
-      //   state: teamValues?.schoolState,
-      //   country: teamValues?.schoolCountry,
-      //   schoolName: teamValues?.schoolName,
-      //   schoolState: teamValues?.schoolState,
-      //   schoolCountry: teamValues?.schoolCountry,
-      //   schoolDistrict: teamValues?.schoolDistrict,
-      //   educationType
-      // } : educationType === 'College' ? {
-      //   ...registerValues,
-      //   education: teamValues?.education,
-      //   educationType
-      // } : {
-      //   ...registerValues,
-      //   educationType
-      // };
-      // const data = educationType === 'High School' ? {
-      //   ...registerValues,
-      //   state: teamValues?.schoolState,
-      //   country: teamValues?.schoolCountry
-      // } : {
-      //   ...registerValues
-      // };
+      try {
+        const team = await teamService.findOne(teamValues.slug);
+        console.log('team', team);
+        if (team?.data) {
+          return message.error('Slug has existed.');
+        }
+        } catch (e) {
+        }
       const data = {
         ...registerValues,
         educationType,
@@ -389,7 +375,6 @@ function FormRegisterTeam({
       if (phoneValue) {
         data.phone = phoneValue;
       }
-      const { username } = data;
       setRegisterSubmitting(true);
       const performerRegister = await authService.registerPerformer(data, () => { });
       if (performerRegister?.data) {
@@ -404,9 +389,8 @@ function FormRegisterTeam({
           targetId: referralResp?.data?.sponsorId
         });
       }
-      const user = (await performerService.findOne(username)).data as IUser;
-      if (user) {
-        const team = await createTeam(user);
+      if (performerRegister?.data) {
+        const team = await createTeam(performerRegister?.data);
         team && handleLogin({ password: data.password, username: data.email, remember: true });
       }
     } catch (e) {

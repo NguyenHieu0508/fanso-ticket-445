@@ -330,6 +330,8 @@ export class PerformerDto {
 
   isCoach: boolean;
 
+  isTeamStaff : boolean;
+
   constructor(data: Partial<any>) {
     Object.assign(
       this,
@@ -467,6 +469,7 @@ export class PerformerDto {
         'isUploadedAvatar',
         'isUploadedCover',
         'isCoach',
+        'isTeamStaff',
         'inviteCode'
       ])
     );
@@ -600,6 +603,7 @@ export class PerformerDto {
       isUploadedAvatar: this.isUploadedAvatar,
       isUploadedCover: this.isUploadedCover,
       isCoach: this.isCoach,
+      isTeamStaff: this.isTeamStaff,
       createdAt: this.createdAt,
       updatedAt: this.updatedAt
     };

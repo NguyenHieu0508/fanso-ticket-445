@@ -824,6 +824,13 @@ export class TeamService {
     return !!exists;
   }
 
+  public async checkIsTeamStaff(sourceId: string | Types.ObjectId): Promise<boolean> {
+    const exists = await this.TeamRoleModel.exists({
+      userId: sourceId
+    });
+    return !!exists;
+  }
+
   // public async findCoaches(sourceIds: string[] | Types.ObjectId[]): Promise<any> {
   //   const coaches = await this.TeamRoleModel.find({
   //     userId: { $in: sourceIds },
