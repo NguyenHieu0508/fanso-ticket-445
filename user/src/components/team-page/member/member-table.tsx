@@ -10,11 +10,14 @@ import {
   Space,
   Typography,
   Tag,
-  Radio
+  Radio,
+  Tooltip
 } from 'antd';
 import {
   DeleteOutlined,
-  CopyOutlined
+  CopyOutlined,
+  RedoOutlined,
+  FileImageOutlined
 } from '@ant-design/icons';
 import { teamService } from '@services/team.service';
 import { ITeam } from '@interfaces/team';
@@ -30,6 +33,7 @@ import PhoneInput from 'react-phone-number-input';
 import 'react-phone-number-input/style.css';
 import { showError } from '@lib/utils';
 import style from './member-table.module.scss';
+import { DropdownAction } from '@components/common/dropdown-action';
 
 const { Title } = Typography;
 const { Text } = Typography;
@@ -59,7 +63,7 @@ const classOptions = [
 const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 function EditableCell({
-  editable, children, dataIndex, record, handleSave, validationErrors, teamState, memberType, handleDeleteRoster, ...restProps
+  editable, children, dataIndex, record, handleSave, validationErrors, teamState, memberType, handleDeleteRoster, handleResendInvite, ...restProps
 }) {
   const inputRef = useRef(null);
   const hasError = (validationErrors[record.key]?.[dataIndex] && validationErrors[record.key]?.memberType === memberType) || false;
@@ -105,7 +109,7 @@ function EditableCell({
                   className={style['phone-input']}
                 />
               );
-            case 'delete':
+            case 'actions':
               return <div />;
             default:
               return (
@@ -119,7 +123,6 @@ function EditableCell({
         })()
       ) : (
         (() => {
-          const pendingMemberIds = teamState?.pendingMembers?.map((p) => p._id);
           switch (dataIndex) {
             case 'email':
               if (record?.isVirtualPerformer) {
@@ -127,7 +130,7 @@ function EditableCell({
               }
               return record[dataIndex];
             case 'status':
-              if (record?.isVirtualPerformer || (!record?.isVirtualPerformer && pendingMemberIds.includes(record._id))) {
+              if (record?.isVirtualPerformer || (!record?.isVirtualPerformer && teamState?.pendingMembers?.includes(record._id))) {
                 return <Tag color="orange">Waiting</Tag>;
               } if (teamState?.memberIds?.includes(record._id)) {
                 return <Tag color="green">Accepted</Tag>;
@@ -135,11 +138,42 @@ function EditableCell({
               return <Tag color="orange">Waiting</Tag>;
             case 'phone':
               return <>{formatUSPhoneDotStyle(record[dataIndex])}</>;
-            case 'delete':
-              if (teamState?.memberIds?.includes(record._id)) {
-                return <Button type="link" onClick={() => handleDeleteRoster(record._id)}><DeleteOutlined /></Button>;
-              }
-              return <div />;
+            case 'actions':
+              return (
+                <DropdownAction
+                  menuOptions={[
+                    record?.isVirtualPerformer && {
+                      key: 'upload-image',
+                      name: 'Upload image',
+                      children: (
+                        <Tooltip title="Upload avatar and cover">
+                          <Link
+                            href={`/athlete/account/update/${record?.username || record._id}`}
+                            style={{ display: 'block', textAlign: 'center', color: '#005aa0' }}><FileImageOutlined /></Link>
+                        </Tooltip>
+                      )
+                    },
+                    (teamState?.pendingMemberIds?.includes(record._id) || teamState?.virtualMemberIds?.includes(record._id)) && {
+                      key: 'resend',
+                      name: 'Resend',
+                      children: (
+                        <Tooltip title="Resend invitation">
+                          <Button type="link" onClick={() => handleResendInvite(record._id)} style={{ width: '100%' }}><RedoOutlined /></Button>
+                        </Tooltip>
+                      )
+                    },
+                    teamState?.memberIds?.includes(record._id) && {
+                      key: 'delete',
+                      name: 'Delete',
+                      children: (
+                        <Tooltip title="Delete athlete from team">
+                          <Button type="link" onClick={() => handleDeleteRoster(record._id)} style={{ width: '100%' }}><DeleteOutlined /></Button>
+                        </Tooltip>
+                      )
+                    }
+                  ]}
+                />
+              );
             default:
               return record[dataIndex];
           }
@@ -306,7 +340,7 @@ export default function MemberList({ team }: Props) {
     { title: 'Jersey', dataIndex: 'jersey', className: 'jersey-col' },
     { title: 'Position', dataIndex: 'position', className: 'position-col' },
     { title: 'Status', dataIndex: 'status' },
-    { title: 'Delete', dataIndex: 'delete', className: 'delete-col' }
+    { title: 'Actions', dataIndex: 'actions', className: 'actions-col' }
   ];
 
   const rosterHighSchoolColumns = [
@@ -333,6 +367,16 @@ export default function MemberList({ team }: Props) {
     }
   };
 
+  const handleResendInvite = async (rosterId) => {
+    if (!window.confirm('When you resend the invitation, the old invitation will expire, do you want to resend?')) return;
+    try {
+      await teamService.resendInviteRoster(team._id, rosterId);
+      message.success('Resend invitation to athlete successfully!');
+    } catch (error) {
+      showError(error);
+    }
+  };
+
   const renderColumns = (memberType, columns, setData) => columns.map((col) => ({
     ...col,
     onCell: (record) => {
@@ -346,7 +390,8 @@ export default function MemberList({ team }: Props) {
         validationErrors,
         teamState,
         memberType,
-        handleDeleteRoster
+        handleDeleteRoster,
+        handleResendInvite
       };
     }
   }));
@@ -388,7 +433,14 @@ export default function MemberList({ team }: Props) {
       // join existing Roster with new Roster and create empty row
       const existingRosters = rosterData.filter((r) => r._id);
       setRosterData([...existingRosters.concat(newRosters), createEmptyRow(existingRosters.length + newRosters.length)]);
-      setTotalExistsRoster(existingRosters.length + newRosters.length);
+      // add new ids to team state
+      const newPendingMemberIds = newRosters.filter((roster) => !roster.isVirtualPerformer).map((roster) => roster._id);
+      const newVirtualMemberIds = newRosters.filter((roster) => roster.isVirtualPerformer).map((roster) => roster._id);
+      setTeamState((prev) => ({
+        ...prev,
+        pendingMemberIds: [...prev.pendingMemberIds, ...newPendingMemberIds],
+        virtualMemberIds: [...prev.virtualMemberIds, ...newVirtualMemberIds]
+      }));
       message.success('The invitation has been sent to the athletes');
     } catch (error) {
       const err = await error;

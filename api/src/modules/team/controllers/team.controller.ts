@@ -331,4 +331,17 @@ export class TeamController {
     const data = await this.teamService.handlePinFeed(teamId, feedId, user);
     return DataResponse.ok(data);
   }
+
+  @Post('/:teamId/resend-invitation/:memberId')
+  @HttpCode(HttpStatus.OK)
+  @Roles('performer')
+  @UseGuards(RoleGuard)
+  async reSendInvite(
+    @Param('teamId') teamId: string,
+    @Param('memberId') memberId: string,
+    @CurrentUser() user: UserDto
+  ) {
+    const resp = await this.teamService.reSendInvite(teamId, memberId, user);
+    return DataResponse.ok(resp);
+  }
 }

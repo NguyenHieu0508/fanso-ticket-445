@@ -149,6 +149,10 @@ export class TeamService extends APIRequest {
   handlePinFeed(teamId: string, feedId: string) {
     return this.put(`/team/${teamId}/pin-feed/${feedId}`);
   }
+
+  resendInviteRoster(teamId: string, rosterId: string) {
+    return this.post(`/team/${teamId}/resend-invitation/${rosterId}`);
+  }
 }
 
 export const teamService = new TeamService();
