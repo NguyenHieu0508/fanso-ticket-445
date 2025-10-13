@@ -42,13 +42,13 @@ export class UpdatePayoutRequestListener {
 
   private async handlePerformer(request, oldStatus) {
     const {
-      status, sourceId, requestTokens
+      status, sourceId, requestTokens, paymentAccountType
     } = request;
     const sourceInfo = await this.performerService.findById(sourceId);
     if (!sourceInfo) {
       return;
     }
-    if (status === STATUSES.DONE && oldStatus === STATUSES.PENDING) {
+    if (status === STATUSES.DONE && oldStatus === STATUSES.PENDING && paymentAccountType !== 'stripe') {
       await this.performerService.updatePerformerBalance(sourceId, -requestTokens);
     }
 
