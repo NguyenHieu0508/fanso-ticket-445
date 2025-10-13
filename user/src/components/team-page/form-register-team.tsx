@@ -358,8 +358,8 @@ function FormRegisterTeam({
         if (team?.data) {
           return message.error('Slug has existed.');
         }
-        } catch (e) {
-        }
+      } catch (e) {
+      }
       const data = {
         ...registerValues,
         educationType,
@@ -897,7 +897,7 @@ function FormRegisterTeam({
                             <Input placeholder="Username" autoCapitalize="none" />
                           </Form.Item>
                         </Col>
-                        <Col span={24}>
+                        <Col span={12}>
                           <Form.Item
                             name="email"
                             validateTrigger={['onChange', 'onBlur']}
@@ -915,6 +915,55 @@ function FormRegisterTeam({
                             <Input className={style['register-input']} placeholder="Email address" autoCapitalize="words" />
                           </Form.Item>
                         </Col>
+                        <Col span={12}>
+                          <div className={style['team-phone-input-wrapper']}>
+                            <Form.Item
+                              name="phone"
+                              validateTrigger={['onChange', 'onBlur']}
+                              rules={[
+                                {
+                                  // eslint-disable-next-line prefer-regex-literals
+                                  pattern: new RegExp(/^\s*(?:\+?(\d{1,3}))?[-. (]*(\d{3})[-. )]*(\d{3})[-. ]*(\d{4})(?: *x(\d+))?\s*$/u),
+                                  message: 'Please enter valid phone number format'
+                                }]}
+                            >
+                              <PhoneInput
+                                defaultCountry="US"
+                                placeholder="Phone Number"
+                                onChange={setPhoneValue}
+                                value={phoneValue}
+                              />
+                            </Form.Item>
+                          </div>
+                        </Col>
+                        {creatorRole === 'athlete' && (
+                          <>
+                            <Col span={12}>
+                              <Form.Item
+                                name="position"
+                                validateTrigger={['onChange', 'onBlur']}
+                              >
+                                <Input placeholder="Position (optional)" autoCapitalize="words" />
+                              </Form.Item>
+                            </Col>
+                            <Col span={12}>
+                              <Form.Item
+                                name="jersey"
+                                validateTrigger={['onChange', 'onBlur']}
+                                rules={[
+                                  { min: 1 },
+                                  { max: 4 },
+                                  {
+                                    pattern: /^[0-9\b\\+ ]+$/,
+                                    message: 'The jersey is not in the correct format'
+                                  }
+                                ]}
+                              >
+                                <Input placeholder="Jersey # (optional)" autoCapitalize="words" />
+                              </Form.Item>
+                            </Col>
+                          </>
+                        )}
                         <Col span={12}>
                           <Form.Item
                             name="password"
@@ -989,55 +1038,6 @@ function FormRegisterTeam({
                             </Select>
                           </Form.Item>
                         </Col> */}
-                        <Col span={12}>
-                          <div className={style['team-phone-input-wrapper']}>
-                            <Form.Item
-                              name="phone"
-                              validateTrigger={['onChange', 'onBlur']}
-                              rules={[
-                                {
-                                  // eslint-disable-next-line prefer-regex-literals
-                                  pattern: new RegExp(/^\s*(?:\+?(\d{1,3}))?[-. (]*(\d{3})[-. )]*(\d{3})[-. ]*(\d{4})(?: *x(\d+))?\s*$/u),
-                                  message: 'Please enter valid phone number format'
-                                }]}
-                            >
-                              <PhoneInput
-                                defaultCountry="US"
-                                placeholder="Phone Number"
-                                onChange={setPhoneValue}
-                                value={phoneValue}
-                              />
-                            </Form.Item>
-                          </div>
-                        </Col>
-                        {creatorRole === 'athlete' && (
-                          <>
-                            <Col span={12}>
-                              <Form.Item
-                                name="position"
-                                validateTrigger={['onChange', 'onBlur']}
-                              >
-                                <Input placeholder="Position (optional)" autoCapitalize="words" />
-                              </Form.Item>
-                            </Col>
-                            <Col span={12}>
-                              <Form.Item
-                                name="jersey"
-                                validateTrigger={['onChange', 'onBlur']}
-                                rules={[
-                                  { min: 1 },
-                                  { max: 4 },
-                                  {
-                                    pattern: /^[0-9\b\\+ ]+$/,
-                                    message: 'The jersey is not in the correct format'
-                                  }
-                                ]}
-                              >
-                                <Input placeholder="Jersey # (optional)" autoCapitalize="words" />
-                              </Form.Item>
-                            </Col>
-                          </>
-                        )}
                         {creatorRole === 'athlete' && (
                           <>
                             <Divider>Socials (all optional)</Divider>
