@@ -1,4 +1,5 @@
 import { message } from 'antd';
+import { useRouter } from 'next/router';
 import { isMobile, isTablet, isIOS } from 'react-device-detect';
 
 /* eslint-disable no-useless-escape */
@@ -182,4 +183,18 @@ export const formatUSPhoneDotStyle = (phone: string) => {
     return phone;
   }
   return `${cleaned.slice(0, 3)}.${cleaned.slice(3, 6)}.${cleaned.slice(6)}`;
+};
+
+export const getPreviousUrl = (router: ReturnType<typeof useRouter>) => {
+  // priority 1: sessionStorage (set in _app.tsx on routeChangeStart)
+  if (typeof window !== 'undefined') {
+    const previousUrl = sessionStorage.getItem('previousUrl');
+    if (previousUrl && previousUrl !== router.asPath) return previousUrl;
+
+    // priority 2: document.referrer (external navigations)
+    if (document.referrer) return document.referrer;
+  }
+
+  // fallback: current path (e.g. /auth/register)
+  return router.asPath || '/auth/register';
 };

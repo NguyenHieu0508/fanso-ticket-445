@@ -10,7 +10,7 @@ import { connect, ConnectedProps } from 'react-redux';
 import { NextPageContext } from 'next/types';
 import SeoMetaHead from '@components/common/seo-meta-head';
 import Image from 'next/image';
-import Router, { useRouter } from 'next/router';
+import Router from 'next/router';
 import style from './register.module.scss';
 
 const mapStatesToProps = (state: any) => ({
@@ -34,8 +34,6 @@ function Register({
   modelBenefit,
   userBenefit
 }: IProps) {
-  const router = useRouter();
-  const { previous } = router.query;
   const handleLoggedInRedirect = async () => {
     const token = authService.getToken();
     if (!token) return;
@@ -114,7 +112,7 @@ function Register({
                 <>
                   {/* eslint-disable-next-line react/no-danger */}
                   <div dangerouslySetInnerHTML={{ __html: modelBenefit }} />
-                  <Link href={previous ? { pathname: '/auth/athlete-register', query: { previous } } : '/auth/athlete-register'}>
+                  <Link href="/auth/athlete-register">
                     <Button type="primary" className="primary">Athlete Sign Up</Button>
                   </Link>
                 </>
@@ -123,7 +121,7 @@ function Register({
                 <>
                   {/* eslint-disable-next-line react/no-danger */}
                   <div dangerouslySetInnerHTML={{ __html: userBenefit }} />
-                  <Link href={previous ? { pathname: '/auth/booster-register', query: { previous } } : '/auth/booster-register'}>
+                  <Link href="/auth/booster-register">
                     <Button type="primary" className="primary">booster Sign Up</Button>
                   </Link>
                 </>
@@ -139,7 +137,7 @@ function Register({
                       <li>Engage parents, friends, alumni and others</li>
                     </ul>
                   </div>
-                  <Link href={previous ? { pathname: '/team/create', query: { previous } } : '/team/create'}>
+                  <Link href="/team/create">
                     <Button type="primary" className="primary">Team Sign Up</Button>
                   </Link>
                 </>

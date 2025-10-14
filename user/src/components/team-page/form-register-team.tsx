@@ -35,7 +35,7 @@ import { authService } from '@services/auth.service';
 import { cookieService } from '@services/cookies.service';
 import 'react-phone-number-input/style.css';
 import { useRouter } from 'next/router';
-import { moveManyToEnd } from '@lib/string';
+import { getPreviousUrl, moveManyToEnd } from '@lib/string';
 import { getTeamLinkProps } from '@lib/common';
 import { actionTrackingService } from '@services/action-tracking.service';
 import style from './form-team.module.scss';
@@ -105,7 +105,7 @@ function FormRegisterTeam({
   submit, submitting, handleLogin, loginAuth, pendingTeam, teamInvitation, accountAction, accountType
 }: IProps) {
   const router = useRouter();
-  const previousUrl = router.query?.previous as string;
+  const previousUrl = getPreviousUrl(router);
   const { skipStripe, tab, verifiedBy } = router.query;
   let preFillSchool = 'College';
   if (tab === 'hs') {

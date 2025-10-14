@@ -31,7 +31,7 @@ import { debounce } from 'lodash';
 import PhoneInput from 'react-phone-number-input';
 import { actionTrackingService } from '@services/action-tracking.service';
 import { useRouter } from 'next/router';
-import { moveManyToEnd } from '@lib/string';
+import { getPreviousUrl, moveManyToEnd } from '@lib/string';
 import style from './model-register-form.module.scss';
 import 'react-phone-number-input/style.css';
 
@@ -96,7 +96,7 @@ function ModelRegisterForm({
   inviteCode
 }: P) {
   const router = useRouter();
-  const previousUrl = router.query?.previous as string;
+  const previousUrl = getPreviousUrl(router);
   const [loading, setLoading] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [educationType, setEducationType] = useState(virtualPerformer?.educationType || 'College');
@@ -941,7 +941,7 @@ function ModelRegisterForm({
           <p>
             Are you a booster?
             &nbsp;
-            <Link href={{ pathname: '/auth/booster-register', query: { previous: previousUrl || router.asPath } }}>
+            <Link href="/auth/booster-register">
               Sign up here.
             </Link>
           </p>
