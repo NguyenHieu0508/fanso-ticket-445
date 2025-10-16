@@ -1,6 +1,7 @@
 import { Types } from 'mongoose';
 import { pick } from 'lodash';
 import { FileDto } from 'src/modules/file';
+import { BoosterGroupDto } from 'src/modules/booster-group/dtos';
 
 export class UserDto {
   _id: Types.ObjectId;
@@ -60,6 +61,8 @@ export class UserDto {
 
   sport?: string;
 
+  boosterGroups?: BoosterGroupDto[];
+
   createdAt: Date;
 
   updatedAt: Date;
@@ -95,6 +98,7 @@ export class UserDto {
         'subscriptionStatus',
         'isVisitedProfile',
         'sport',
+        'boosterGroups',
         'createdAt',
         'updatedAt'
       ])
@@ -118,6 +122,7 @@ export class UserDto {
       country: this.country,
       subscriptionStatus: this.subscriptionStatus,
       isVisitedProfile: this.isVisitedProfile,
+      boosterGroups: this.boosterGroups,
       createdAt: this.createdAt,
       updatedAt: this.updatedAt
     } as any;

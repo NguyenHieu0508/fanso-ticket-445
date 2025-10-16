@@ -25,6 +25,7 @@ import { TeamService } from 'src/modules/team/services';
 import { ModerationDto } from 'src/modules/moderation/dtos/moderation.dto';
 import { ModerationService } from 'src/modules/moderation/services';
 import { TeamDto } from 'src/modules/team/dtos';
+import { BoosterGroupService } from 'src/modules/booster-group/services';
 import { FeedDto, PollDto } from '../dtos';
 import { InvalidFeedTypeException, AlreadyVotedException, PollExpiredException } from '../exceptions';
 import {
@@ -69,7 +70,8 @@ export class FeedService {
     private readonly queueEventService: QueueEventService,
     private readonly blockService: BlockService,
     @Inject(forwardRef(() => ModerationService))
-    private readonly moderationService: ModerationService
+    private readonly moderationService: ModerationService,
+    private readonly boosterGroupService: BoosterGroupService
   ) {
   }
 
@@ -518,25 +520,43 @@ export class FeedService {
 
     let pinnedFeeds = [];
     if (req.isHome === 'true') {
-      const [subscriptions, follows] = await Promise.all([
+      const [subscriptions, follows, boosterGroups, teams] = await Promise.all([
         user ? this.subscriptionService.findSubscriptionList({
           userId: user._id,
           expiredAt: { $gt: new Date() }
         }) : [],
-        user ? this.followService.find({ followerId: user._id }) : []
+        user ? this.followService.find({ followerId: user._id }) : [],
+        user ? this.boosterGroupService.find({ boosterIds: user._id }) : [],
+        user ? this.teamService.find({ $or: [{ memberIds: user._id }, { owners: user._id }] }) : []
       ]);
       const subPerIds = subscriptions.filter((s) => s.performerId).map((s) => `${s.performerId}`);
       const folPerIds = follows.map((s) => `${s.followingId}`);
-      const performerIds = uniq(subPerIds.concat(folPerIds));
+      const boosterGroupPerIds = boosterGroups.map((s) => `${s.sourceId}`);
+      const teamPerIds = flattenDeep(teams.map((t) => t.memberIds || [])).map((id) => `${id}`);
+      // const performerIds = uniq(subPerIds.concat(folPerIds));
+      let performerIds = [];
+      if (teamPerIds.length) {
+        // Show only team members feeds
+        performerIds = uniq(teamPerIds);
+      } else if (boosterGroupPerIds.length) {
+        // Only show feeds of athletes added to booster group
+        performerIds = boosterGroupPerIds;
+      } else {
+        // Default - Show subscribed and followed feeds
+        performerIds = uniq([...subPerIds, ...folPerIds]);
+      }
       query.fromSourceId = { $in: performerIds, $nin: hideAccountIds };
-      if ((user && user.isPerformer)) {
+      if (user && user.isPerformer && !teams.length) {
+        // Performers not in the team will see other performers feeds
         query.fromSourceId = { $nin: hideAccountIds };
       }
       // Get pinned feeds from the team of performers user subscribe or follow
       pinnedFeeds = await this.feedModel
         .find({
           pinnedOn: { $exists: true, $not: { $size: 0 } },
-          fromSourceId: { $in: performerIds, $nin: hideAccountIds }
+          fromSourceId: performerIds.length
+            ? { $in: performerIds, $nin: hideAccountIds }
+            : { $nin: hideAccountIds }
         })
         .sort({ 'pinnedOn.pinnedAt': -1 })
         .lean();
@@ -586,10 +606,10 @@ export class FeedService {
         .skip(req.offset),
       this.feedModel.countDocuments(query)
     ]);
-    const combinedData = uniqBy(
-      pinnedFeeds.length ? [...pinnedFeeds, ...data] : data,
-      (f) => f._id.toString()
-    );
+    const isFirstPage = !req.offset || Number(req.offset) === 0;
+    const combinedData = isFirstPage && pinnedFeeds.length
+      ? uniqBy([...pinnedFeeds, ...data], (f) => `${f._id}`)
+      : data;
     // populate video, photo, etc...
     return {
       data: await this.populateFeedData(combinedData, user, jwToken),

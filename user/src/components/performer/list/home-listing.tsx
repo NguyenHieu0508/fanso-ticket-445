@@ -1,22 +1,17 @@
 import {
-  SyncOutlined, TagOutlined, LeftOutlined, RightOutlined
+  SyncOutlined, LeftOutlined, RightOutlined
 } from '@ant-design/icons';
 import {
   Button, Carousel, Tooltip
 } from 'antd';
 import { chunk } from 'lodash';
-import dynamic from 'next/dynamic';
 import { useRef, useState } from 'react';
 import { useSelector } from 'react-redux';
-
-import classNames from 'classnames';
 import { useClientFetch } from '@lib/request';
 import { buildUrl } from '@lib/string';
 import { performerService } from '@services/performer.service';
 import PerformerCard from '../card/card';
 import style from './home-listing.module.scss';
-
-const HomeFooter = dynamic(() => (import('@components/common/footer')), { ssr: false });
 
 export function HomePerformers() {
   const [isFreeSubscription, setIsFree] = useState('') as any;
@@ -85,12 +80,6 @@ export function HomePerformers() {
         </Carousel>
       </div>
       {!isLoading && !data?.data?.length && <p className="text-center">No profile was found</p>}
-      <div className={classNames(style['home-footer'], {
-        [style.active]: true
-      })}
-      >
-        <HomeFooter />
-      </div>
     </div>
   );
 }

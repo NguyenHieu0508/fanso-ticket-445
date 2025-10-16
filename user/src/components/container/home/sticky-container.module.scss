@@ -1,0 +1,28 @@
+.sticky-container {
+  position: -webkit-sticky;
+  position: sticky;
+  top: 55px;
+
+  .home-footer {
+    opacity: 0;
+    transition: opacity 0.3s linear;
+
+    .main-footer {
+      ul li {
+        font-size: 11px;
+      }
+
+      .footer-content {
+        font-size: 11px;
+      }
+    }
+
+    &.active {
+      opacity: 1;
+    }
+
+    @media screen and (max-width: 550px) {
+      display: none;
+    }
+  }
+}
