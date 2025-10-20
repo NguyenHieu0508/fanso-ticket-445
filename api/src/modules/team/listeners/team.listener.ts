@@ -88,7 +88,7 @@ export class TeamListener {
     }
 
     await Promise.all([
-      performerIds.map((id) => this.sendDMInviteJoinTeam(id, inviter, new TeamDto(team))),
+      // performerIds.map((id) => this.sendDMInviteJoinTeam(id, inviter, new TeamDto(team))),
       performerIds.map((id) => this.performerService.sendAcceptJoinTeamEmailToPerformer(id, teamId, managerId))
     ]);
   }
