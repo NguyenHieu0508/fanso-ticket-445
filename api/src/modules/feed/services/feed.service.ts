@@ -182,10 +182,19 @@ export class FeedService {
         }
         // teams of performer
         const teams = await this.teamService.find({ memberIds: { $in: feed.fromSourceId } });
+        const teamLogoIds = teams.map((t) => t.logoId);
+        const logos = await this.fileService.findByIds(teamLogoIds);
         const teamArray = teams.map((t) => {
           const team = new TeamDto(t);
           const subscriptionTeam = teamSubscriptions.find((s) => `${s._id}` === `${team._id}`);
           team.isTeamSubscribed = subscriptionTeam && moment().isBefore(subscriptionTeam.expiredAt);
+          const logo = logos.find((l) => l._id.toString() === t.logoId?.toString());
+          if (logo) {
+            team.logo = {
+              url: logo.getUrl(),
+              mimeType: logo.mimeType
+            };
+          }
           return team;
         });
         feed.performer.teams = teamArray;
