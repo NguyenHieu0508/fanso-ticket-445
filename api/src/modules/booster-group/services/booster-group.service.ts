@@ -41,6 +41,11 @@ export class BoosterGroupService {
     private readonly messageService: MessageService
   ) { }
 
+  public async find(query) {
+    const data = await this.boosterGroupModel.find(query);
+    return data;
+  }
+
   public async deleteOne(query: any) {
     await this.boosterGroupModel.deleteOne(query);
   }

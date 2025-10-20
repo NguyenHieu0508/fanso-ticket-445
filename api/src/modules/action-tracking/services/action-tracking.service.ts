@@ -64,7 +64,13 @@ export class ActionTrackingService {
     }
 
     await this.actionTrackingModel.create({
-      ...payload, actionObjectId: actionObject._id, description, inviterId: inviter?._id, targetId
+      ...payload,
+      actionObjectId: actionObject._id,
+      description,
+      inviterId: inviter?._id,
+      targetId,
+      createdAt: new Date(),
+      updatedAt: new Date()
     });
     return true;
   }

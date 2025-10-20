@@ -25,6 +25,7 @@ import dynamic from 'next/dynamic';
 import { cookieService } from '@services/cookies.service';
 import { actionTrackingService } from '@services/action-tracking.service';
 import { getPerformerLinkProps, getTeamLinkProps } from '@lib/common';
+import { getPreviousUrl } from '@lib/string';
 
 const StripeCardForm = dynamic(() => import('@components/payment/stripe-card-form'), { ssr: false });
 
@@ -49,7 +50,7 @@ function ConfirmSubscriptionTeam() {
   const { socket } = useContext(SocketContext);
   const router = useRouter();
   const dispatch = useDispatch();
-  const previousUrl = router.query?.previous as string;
+  const previousUrl = getPreviousUrl(router);
   const { pathname, query, as } = getTeamLinkProps(team);
 
   const handleAddCard = async (payload: any) => {

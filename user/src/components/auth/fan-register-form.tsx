@@ -18,6 +18,7 @@ import { actionTrackingService } from '@services/action-tracking.service';
 import { useRouter } from 'next/router';
 import { performerService } from '@services/performer.service';
 import style from './fan-register-form.module.scss';
+import { getPreviousUrl } from '@lib/string';
 
 const SocialLoginGroup = dynamic(() => import('@components/auth/social-login-group'));
 type P = {
@@ -35,7 +36,7 @@ function FanRegisterForm({
   loginPlaceholderImage, performerSupport, teamSupport, handleLogin, isModal = false, onClose = () => { }, virtualUser, inviteCode
 }: P) {
   const router = useRouter();
-  const previousUrl = router.query?.previous as string;
+  const previousUrl = getPreviousUrl(router);
   const [requesting, setRequesting] = useState(false);
   const onRegister = async (values) => {
     try {
@@ -253,7 +254,7 @@ function FanRegisterForm({
               <p>
                 Are you a athlete?
                 &nbsp;
-                <Link href={{ pathname: '/auth/athlete-register', query: { previous: previousUrl || router.asPath } }}>
+                <Link href="/auth/athlete-register">
                   Sign up here.
                 </Link>
               </p>

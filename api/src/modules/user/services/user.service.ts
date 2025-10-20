@@ -88,7 +88,10 @@ export class UserService {
   public async getMe(id: string, jwToken: string): Promise<any> {
     const user = await this.userModel.findById(id);
     if (user) {
-      return new UserDto(user).toResponse(true);
+      const boosterGroups = await this.boosterGroupModel.find({ boosterIds: user._id });
+      const dto = new UserDto(user).toResponse(true);
+      dto.boosterGroups = boosterGroups;
+      return dto;
     }
     const performer = await this.performerService.getDetails(id, jwToken);
     if (!performer && !user) {
