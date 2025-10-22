@@ -134,7 +134,9 @@ export class MailerService {
         await this.emailSentModel.create({
           senderEmail,
           recipientEmail: Array.isArray(data.to) ? data.to.join(',') : data.to,
-          templateId: template?._id || null
+          templateId: template?._id || null,
+          createdAt: new Date(),
+          updatedAt: new Date()
         });
       }
     } catch (e) {
