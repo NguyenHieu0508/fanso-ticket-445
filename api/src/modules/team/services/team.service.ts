@@ -554,7 +554,7 @@ export class TeamService {
       throw new HttpException('Can\'t add boosters as team members, please only add athletes.', 400);
     }
     // performer exist , if not in team => add to team
-    // performmer not exist => create and add to team
+    // performer not exist => create and add to team
     const existingPerformers = await this.performerService.find({ email: { $in: emails } });
     // eslint-disable-next-line no-restricted-syntax
     await Promise.all(
@@ -567,15 +567,17 @@ export class TeamService {
         const rosterData = rostersPayload.find(
           (r) => r.email.toLowerCase() === performer.email.toLowerCase()
         );
-        performer.parent1Email = rosterData.parent1Email ? rosterData.parent1Email : performer.parent1Email;
-        performer.parent2Email = rosterData.parent2Email ? rosterData.parent2Email : performer.parent2Email;
-        performer.jersey = rosterData.jersey ? rosterData.jersey : performer.jersey;
-        performer.position = rosterData.position ? rosterData.position : performer.position;
-        performer.class = rosterData.class ? rosterData.class : performer.class;
-        performer.phone = rosterData.phone ? rosterData.phone : performer.phone;
-        await performer.save();
-        existingPerformerEmails.push(performer.email.toLowerCase());
-        existPerformerIds.push(performer._id);
+        if (!performer.isVirtualPerformer) {
+          performer.parent1Email = rosterData.parent1Email ? rosterData.parent1Email : performer.parent1Email;
+          performer.parent2Email = rosterData.parent2Email ? rosterData.parent2Email : performer.parent2Email;
+          performer.jersey = rosterData.jersey ? rosterData.jersey : performer.jersey;
+          performer.position = rosterData.position ? rosterData.position : performer.position;
+          performer.class = rosterData.class ? rosterData.class : performer.class;
+          performer.phone = rosterData.phone ? rosterData.phone : performer.phone;
+          await performer.save();
+          existingPerformerEmails.push(performer.email.toLowerCase());
+          existPerformerIds.push(performer._id);
+        }
       })
     );
     const team = await this.findById(teamId);
@@ -599,9 +601,18 @@ export class TeamService {
       }));
 
     let insertedNewPerformers = [];
+    let virtualPerformers = [];
     if (newPerformers.length > 0) {
-      insertedNewPerformers = await this.performerService.insertMany(newPerformers) || [];
-      virtualMemberIds.push(...insertedNewPerformers.map((p) => p._id));
+      // check exist virtual performers
+      const existVirtualPerformers = await this.performerService.find({
+        email: { $in: newPerformers.map((p) => p.email) },
+        isVirtualPerformer: true
+      });
+      // filter new performers to insert
+      const filteredNewPerformers = newPerformers.filter((np) => !existVirtualPerformers.find((evp) => evp.email === np.email));
+      insertedNewPerformers = await this.performerService.insertMany(filteredNewPerformers) || [];
+      virtualMemberIds.push(...existVirtualPerformers.map((p) => p._id), ...insertedNewPerformers.map((p) => p._id));
+      virtualPerformers = [...existVirtualPerformers, ...insertedNewPerformers];
       if (team.educationType === 'Other') {
         const teamOtherSchool = await this.otherSchoolModel.findOne({ objectType: 'team', objectId: team._id });
         if (teamOtherSchool) {
@@ -618,9 +629,9 @@ export class TeamService {
       }
     }
 
-    let insertedExistPerformers = [];
+    let pendingPerformers = [];
     if (existingPerformerEmails.length > 0) {
-      insertedExistPerformers = await this.performerService.find({ email: { $in: existingPerformerEmails } }) || [];
+      pendingPerformers = await this.performerService.find({ email: { $in: existingPerformerEmails } }) || [];
     }
 
     if (emailToParent) {
@@ -679,7 +690,7 @@ export class TeamService {
       { _id: teamId },
       { $addToSet: { virtualMemberIds: { $each: virtualMemberIds }, pendingMemberIds: { $each: existPerformerIds } } }
     );
-    return [...insertedNewPerformers, ...insertedExistPerformers];
+    return [...virtualPerformers, ...pendingPerformers];
   }
 
   public async addStaffs(
@@ -725,7 +736,8 @@ export class TeamService {
       _id: teamId,
       $or: [
         { memberIds: performerId },
-        { virtualMemberIds: performerId }
+        { virtualMemberIds: performerId },
+        { pendingMemberIds: performerId }
       ]
     });
     return countExistPerformer > 0;
