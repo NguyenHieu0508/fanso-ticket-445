@@ -368,7 +368,6 @@ export default function MemberList({ team }: Props) {
   };
 
   const handleResendInvite = async (rosterId) => {
-    if (!window.confirm('When you resend the invitation, the old invitation will expire, do you want to resend?')) return;
     try {
       await teamService.resendInviteRoster(team._id, rosterId);
       message.success('Resend invitation to athlete successfully!');

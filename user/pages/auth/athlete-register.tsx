@@ -1,14 +1,12 @@
 import dynamic from 'next/dynamic';
 import SeoMetaHead from '@components/common/seo-meta-head';
-import { IPerformerCategory } from '@interfaces/performer-category';
 import { authService } from '@services/auth.service';
 import { userService } from '@services/user.service';
-import Router, { useRouter } from 'next/router';
+import Router from 'next/router';
 import { useEffect } from 'react';
 import { performerService } from '@services/performer.service';
 import { NextPageContext } from 'next';
 import { IPerformer } from '@interfaces/performer';
-import { message } from 'antd';
 
 const ModelRegisterForm = dynamic(() => import('@components/auth/model-register-form'));
 
@@ -18,7 +16,6 @@ type P = {
 };
 
 function ModelRegister({ virtualPerformer, inviteCode }: P) {
-  const router = useRouter();
   const handleLoggedInRedirect = async () => {
     const token = authService.getToken();
     if (!token) return;
@@ -34,9 +31,6 @@ function ModelRegister({ virtualPerformer, inviteCode }: P) {
 
   useEffect(() => {
     handleLoggedInRedirect();
-    if (router.query.invite && !virtualPerformer) {
-      message.error('The invitation has expired!');
-    }
   }, []);
   return (
     <>
