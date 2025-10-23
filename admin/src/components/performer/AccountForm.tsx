@@ -977,6 +977,11 @@ export function AccountForm({ performer, onFinish, submiting, categories, bodyIn
             <Switch />
           </Form.Item>
         </Col>
+        <Col md={12} xs={6}>
+          <Form.Item name="isBlurLockedFeeds" label="Blur locked posts?" valuePropName="checked">
+            <Switch defaultChecked={false} />
+          </Form.Item>
+        </Col>
         <Col xs={24} md={24}>
           <Form.Item
             name="status"

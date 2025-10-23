@@ -330,7 +330,9 @@ export class PerformerDto {
 
   isCoach: boolean;
 
-  isTeamStaff : boolean;
+  isTeamStaff: boolean;
+
+  isBlurLockedFeeds: boolean;
 
   constructor(data: Partial<any>) {
     Object.assign(
@@ -470,7 +472,8 @@ export class PerformerDto {
         'isUploadedCover',
         'isCoach',
         'isTeamStaff',
-        'inviteCode'
+        'inviteCode',
+        'isBlurLockedFeeds'
       ])
     );
   }
@@ -552,7 +555,8 @@ export class PerformerDto {
       receiveSuperSupport: this.receiveSuperSupport,
       isVirtualPerformer: this.isVirtualPerformer,
       otherSchool: this.otherSchool,
-      schoolRoles: this.schoolRoles
+      schoolRoles: this.schoolRoles,
+      isBlurLockedFeeds: this.isBlurLockedFeeds
     };
     const privateInfo = {
       firstName: this.firstName,
@@ -781,7 +785,8 @@ export class PerformerDto {
       isVirtualMemberOfTeam: this.isVirtualMemberOfTeam,
       isUploadedAvatar: this.isUploadedAvatar,
       isUploadedCover: this.isUploadedCover,
-      schoolRoles: this.schoolRoles
+      schoolRoles: this.schoolRoles,
+      isBlurLockedFeeds: this.isBlurLockedFeeds
     } as any;
   }
 }

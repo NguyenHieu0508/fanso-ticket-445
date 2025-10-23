@@ -30,7 +30,7 @@ import classNames from 'classnames';
 import { ISettings } from '@interfaces/setting';
 import dynamic from 'next/dynamic';
 import useSettings from 'src/hooks/use-settings';
-import { getPerformerLinkProps, getTeamLinkProps } from '@lib/common';
+import { getTeamLinkProps } from '@lib/common';
 import style from './user-menu-drawer.module.scss';
 
 const DarkmodeSwitch = dynamic(() => import('@components/common/base/darkmode-switch'), { ssr: false });
@@ -64,9 +64,8 @@ function UserMenuDrawer({
   if (!currentUser?._id) return null;
   const { data: streamSettings } = useSettings(['agoraEnable', 'agoraAppId']);
   const router = useRouter();
-  const { id: teamSlug } = router.query;
+  const { teamId } = router.query;
   const { getSocket } = useContext(SocketContext);
-  const { pathname, query, as } = getPerformerLinkProps(currentUser);
 
   const beforeLogout = () => {
     const token = authService.getToken();
@@ -78,6 +77,8 @@ function UserMenuDrawer({
     }
     logoutHandler();
   };
+
+  const isACoach = currentUser?.teams?.find((t) => t.owners.includes(currentUser._id));
 
   return (
     <Drawer
@@ -167,7 +168,8 @@ function UserMenuDrawer({
             currentUser.teams.map((t) => {
               const { pathname: teamPathname, query: teamQuery, as: teamAs } = getTeamLinkProps(t);
               return (
-                <Collapse key={t._id} defaultActiveKey={teamSlug} style={{ marginBottom: '5px' }}>
+                // If it is a coach then all Collapse.Panel will be opened
+                <Collapse key={t._id} defaultActiveKey={isACoach ? [t.slug] : teamId} style={{ marginBottom: '5px' }}>
                   <Collapse.Panel header={t.name} key={t.slug}>
                     <Link
                       href={{
@@ -188,85 +190,84 @@ function UserMenuDrawer({
                       </div>
                     </Link>
                     {t.owners.includes(currentUser._id) && (
-                    <>
-                      <Link
-                        href={{
-                          pathname: `${teamPathname}/manager/[teamId]?tab=update`,
-                          query: { ...teamQuery, tab: 'update' }
-                        }}
-                        as={`${teamAs}/manager/${t.slug}?tab=update`}
-                      >
-                        <div className={classNames(style['menu-item'], {
-                          [style.active]: router.asPath === `${teamAs}/manager/${t.slug}?tab=update`
-                        })}
+                      <>
+                        <Link
+                          href={{
+                            pathname: `${teamPathname}/manager/[teamId]?tab=update`,
+                            query: { ...teamQuery, tab: 'update' }
+                          }}
+                          as={`${teamAs}/manager/${t.slug}?tab=update`}
                         >
-                          <TeamOutlined />
-                          {' '}
-                          Edit
-                          {' '}
-                          {t.name}
-                        </div>
-                      </Link>
-                      <Link
-                        href={{
-                          pathname: `${teamPathname}/manager/[teamId]?tab=stripe`,
-                          query: { ...teamQuery, tab: 'stripe' }
+                          <div className={classNames(style['menu-item'], {
+                            [style.active]: router.asPath === `${teamAs}/manager/${t.slug}?tab=update`
+                          })}
+                          >
+                            <TeamOutlined />
+                            {' '}
+                            Edit
+                            {' '}
+                            {t.name}
+                          </div>
+                        </Link>
+                        <Link
+                          href={{
+                            pathname: `${teamPathname}/manager/[teamId]?tab=stripe`,
+                            query: { ...teamQuery, tab: 'stripe' }
 
-                        }}
-                        as={`${teamAs}/manager/${t.slug}?tab=stripe`}
-                      >
-                        <div className={classNames(style['menu-item'], {
-                          [style.active]: router.asPath === `${teamAs}/manager/${t.slug}?tab=stripe`
-                        })}
+                          }}
+                          as={`${teamAs}/manager/${t.slug}?tab=stripe`}
                         >
-                          <BankOutlined />
-                          {' '}
-                          {t.name}
-                          {' '}
-                          Banking
-                        </div>
-                      </Link>
-                      <Link
-                        href={{
-                          pathname: `${teamPathname}/manager/[teamId]?tab=roster`,
-                          query: { ...teamQuery, tab: 'roster' }
+                          <div className={classNames(style['menu-item'], {
+                            [style.active]: router.asPath === `${teamAs}/manager/${t.slug}?tab=stripe`
+                          })}
+                          >
+                            <BankOutlined />
+                            {' '}
+                            {t.name}
+                            {' '}
+                            Banking
+                          </div>
+                        </Link>
+                        <Link
+                          href={{
+                            pathname: `${teamPathname}/manager/[teamId]?tab=roster`,
+                            query: { ...teamQuery, tab: 'roster' }
 
-                        }}
-                        as={`${teamAs}/manager/${t.slug}?tab=roster`}
-                      >
-                        <div className={classNames(style['menu-item'], {
-                          [style.active]: router.asPath === `${teamAs}/manager/${t.slug}?tab=roster`
-                        })}
+                          }}
+                          as={`${teamAs}/manager/${t.slug}?tab=roster`}
                         >
-                          <UsergroupAddOutlined />
-                          {' '}
-                          {t.name}
-                          {' '}
-                          Rosters
-                        </div>
-                      </Link>
-                    </>
+                          <div className={classNames(style['menu-item'], {
+                            [style.active]: router.asPath === `${teamAs}/manager/${t.slug}?tab=roster`
+                          })}
+                          >
+                            <UsergroupAddOutlined />
+                            {' '}
+                            {t.name}
+                            {' '}
+                            Rosters
+                          </div>
+                        </Link>
+                      </>
                     )}
                     {t.owners.includes(currentUser._id) && (
-                    <Link
-                      href={{
-                        pathname: `${teamPathname}/moderation/[teamId]`,
-                        query: teamQuery
-                      }}
-                      as={`${teamAs}/moderation/${t.slug}`}
-                    >
-                      <div className={classNames(style['menu-item'], {
-                        [style.active]: router.asPath === `${teamAs}/moderation/${t.slug}`
-                      })}
+                      <Link
+                        href={{
+                          pathname: `${teamPathname}/moderation/[teamId]`,
+                          query: teamQuery
+                        }}
+                        as={`${teamAs}/moderation/${t.slug}`}
                       >
-                        <SafetyOutlined />
-                        Content Moderation
-                      </div>
-                    </Link>
+                        <div className={classNames(style['menu-item'], {
+                          [style.active]: router.asPath === `${teamAs}/moderation/${t.slug}`
+                        })}
+                        >
+                          <SafetyOutlined />
+                          Content Moderation
+                        </div>
+                      </Link>
                     )}
                   </Collapse.Panel>
                 </Collapse>
-
               );
             })
           )}

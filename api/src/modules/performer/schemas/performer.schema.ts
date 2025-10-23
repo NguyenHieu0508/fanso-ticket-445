@@ -443,6 +443,10 @@ const performerSchema = new mongoose.Schema({
   ],
   verifiedBy: {
     type: String
+  },
+  isBlurLockedFeeds: {
+    type: Boolean,
+    default: false
   }
 });
 

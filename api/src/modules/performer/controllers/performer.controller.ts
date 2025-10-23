@@ -204,7 +204,7 @@ export class PerformerController {
     @FileUploaded() file: FileDto,
     @CurrentUser() performer: UserDto
   ): Promise<any> {
-    // TODO - define url for perfomer id if have?
+    // TODO - define url for performer id if have?
     await this.performerService.updateAvatar(performer._id, file);
     return DataResponse.ok({
       ...file,

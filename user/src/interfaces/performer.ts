@@ -212,6 +212,8 @@ export interface IPerformer {
   isUploadedAvatar: boolean;
 
   isUploadedCover: boolean;
+
+  isBlurLockedFeeds: boolean;
 }
 
 export interface IBanking {

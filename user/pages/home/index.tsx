@@ -58,10 +58,10 @@ function HomePage({
           <div className={style['home-heading']}>
             <div className={style['left-side']}>
               <h3>
-                HOME
+                FEED
               </h3>
             </div>
-            <div className={style['search-bar-feed']}>
+            {/* <div className={style['search-bar-feed']}>
               <Input
                 className={openSearch ? style.active : ''}
                 prefix={<SearchOutlined />}
@@ -77,7 +77,7 @@ function HomePage({
               <a aria-hidden className={style['open-search']} onClick={() => setOpenSearch(!openSearch)}>
                 {!openSearch ? <SearchOutlined /> : <CloseOutlined />}
               </a>
-            </div>
+            </div> */}
           </div>
           <div className={style['home-container']}>
             <div className={style['left-container']}>
