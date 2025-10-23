@@ -88,6 +88,7 @@ export function MiddleMenu({ currentUser }: IProps & PropsFromRedux) {
                   </Link>
                 </li>
               )}
+              {totalNotReadMessage > 0 && (
               <li key="messenger" className={classNames(style.icon, { [style.active]: router.pathname === '/messages' })}>
                 <Link href="/messages">
                   <MessageIcon />
@@ -98,6 +99,7 @@ export function MiddleMenu({ currentUser }: IProps & PropsFromRedux) {
                   />
                 </Link>
               </li>
+              )}
             </>
           )}
           {!currentUser._id ? (

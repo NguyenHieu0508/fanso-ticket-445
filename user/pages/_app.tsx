@@ -112,7 +112,8 @@ async function updateSettingsStore(store: Store, settings) {
         SETTING_KEYS.MINIMUM_TIP_PRICE,
         SETTING_KEYS.MAXIMUM_TIP_PRICE,
         SETTING_KEYS.CSVBOX_LICENSE_KEY,
-        SETTING_KEYS.NOINDEX_HIGH_SCHOOL_TYPE
+        SETTING_KEYS.NOINDEX_HIGH_SCHOOL_TYPE,
+        SETTING_KEYS.TWILIO_SMS_ENABLED
       ])
     )
   );

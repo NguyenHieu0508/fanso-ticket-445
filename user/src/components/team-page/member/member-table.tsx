@@ -32,8 +32,8 @@ import { ISettings } from '@interfaces/setting';
 import PhoneInput from 'react-phone-number-input';
 import 'react-phone-number-input/style.css';
 import { showError } from '@lib/utils';
-import style from './member-table.module.scss';
 import { DropdownAction } from '@components/common/dropdown-action';
+import style from './member-table.module.scss';
 
 const { Title } = Typography;
 const { Text } = Typography;
@@ -149,7 +149,10 @@ function EditableCell({
                         <Tooltip title="Upload avatar and cover">
                           <Link
                             href={`/athlete/account/update/${record?.username || record._id}`}
-                            style={{ display: 'block', textAlign: 'center', color: '#005aa0' }}><FileImageOutlined /></Link>
+                            style={{ display: 'block', textAlign: 'center', color: '#005aa0' }}
+                          >
+                            <FileImageOutlined />
+                          </Link>
                         </Tooltip>
                       )
                     },
@@ -206,9 +209,11 @@ export default function MemberList({ team }: Props) {
   const [emailToUser, setEmailToUser] = useState(false);
   const [textToUser, setTextToUser] = useState(false);
   const [emailToParent, setEmailToParent] = useState(team.educationType === 'High School');
-  const [sendMailTimingMode, setSendMailTimingMode] = useState(team.educationType === 'High School' ? 'later' : 'immediately');
+  const [sendMailTimingMode, setSendMailTimingMode] = useState('immediately');
   const [laterMailOption, setLaterMailOption] = useState('system');
   const [teamState, setTeamState] = useState(team || null);
+  const { twilioSmsEnabled } = useSelector((state: any) => state.settings);
+
   const fixedText = `Dear Parent,
 
   ${team.name} is joining Booster.  Booster is both a community for athletes and fans to connect and a fundraising platform.  Student-athletes can can create profiles where they can privately post behind-the-scenes views and other content from our team.  Fans, including parents, friends and family can subscribe to support our team.  We’ve found this to be a great way to support the team.
@@ -488,8 +493,8 @@ export default function MemberList({ team }: Props) {
 
   useEffect(() => {
     if (sendMailTimingMode === 'immediately') {
-      setTextToUser(true);
       setEmailToUser(true);
+      twilioSmsEnabled && setTextToUser(true);
       return;
     }
     setTextToUser(false);
@@ -557,7 +562,7 @@ export default function MemberList({ team }: Props) {
               onChange={(e) => setSendMailTimingMode(e.target.value)}
             >
               <div>
-                <Radio value="immediately">Email/text Athletes Now</Radio>
+                <Radio value="immediately">{twilioSmsEnabled ? 'Email/Text Athletes Now' : 'Email Athletes Now'}</Radio>
               </div>
               <div>
                 <Radio value="later">Wait! I want to send email to the parents first.</Radio>
