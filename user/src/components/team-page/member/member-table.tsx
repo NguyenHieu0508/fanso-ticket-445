@@ -611,15 +611,17 @@ export default function MemberList({ team }: Props) {
                     </div>
                     {/* Suggested message */}
                     <div>
-                      <Title level={3}>
-                        Suggested message text
-                      </Title>
-                      <Input.TextArea
-                        value={fixedText}
-                        readOnly
-                        autoSize={{ minRows: 6 }}
-                        style={{ maxWidth: 760 }}
-                      />
+                      <div>
+                        <Title level={3}>
+                          Suggested message text
+                        </Title>
+                        <Input.TextArea
+                          value={fixedText}
+                          readOnly
+                          autoSize={{ minRows: 6 }}
+                        // style={{ maxWidth: 760 }}
+                        />
+                      </div>
                       <Button
                         icon={<CopyOutlined />}
                         onClick={copyToClipboard}
