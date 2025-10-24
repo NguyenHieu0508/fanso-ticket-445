@@ -6,7 +6,7 @@ import {
   Injectable,
   forwardRef
 } from '@nestjs/common';
-import { merge, omit } from 'lodash';
+import { merge, omit, startCase } from 'lodash';
 import * as moment from 'moment';
 import { Model, Types } from 'mongoose';
 import {
@@ -1337,6 +1337,8 @@ export class PerformerService {
         data: {
           performerName: performer?.name || performer?.username,
           teamName: team?.name || team?.slug,
+          schoolName: team?.schoolName || performer?.schoolName,
+          sport: startCase(team?.sport) || startCase(performer?.sport),
           referralCode: referral.code,
           type: 'invite-new-user',
           inviteLink

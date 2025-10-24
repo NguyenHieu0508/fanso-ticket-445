@@ -1,6 +1,8 @@
 /* eslint-disable react/prop-types */
 /* eslint-disable no-nested-ternary */
-import { useEffect, useRef, useState } from 'react';
+import {
+  useEffect, useMemo, useRef, useState
+} from 'react';
 import {
   Table, Input, Select, Button,
   message,
@@ -193,7 +195,7 @@ export default function MemberList({ team }: Props) {
   const currentUser: IUser = useSelector((state: any) => state.user.current);
   const { csvboxLicenseKey }: ISettings = useSelector((state: any) => state.settings);
   const [rosterData, setRosterData] = useState([{
-    key: '1', _id: '', name: '', email: '', phone: '', class: '', jersey: '', position: '', isNew: false
+    key: '1', _id: '', name: '', email: '', phone: '', class: '', jersey: '', position: '', isNew: false, parent1Email: null, parent2Email: null
   }]);
   const [staffData, setStaffData] = useState([{
     key: '1', _id: '', role: '', name: '', email: '', phone: ''
@@ -213,6 +215,10 @@ export default function MemberList({ team }: Props) {
   const [laterMailOption, setLaterMailOption] = useState('system');
   const [teamState, setTeamState] = useState(team || null);
   const { twilioSmsEnabled } = useSelector((state: any) => state.settings);
+  const numberMissingParentEmails = useMemo(() => {
+    const rows = rosterData.slice(0, Math.max(0, rosterData.length - 1));
+    return rows.filter((r) => !(r?.parent1Email || r?.parent2Email)).length;
+  }, [rosterData]);
 
   const fixedText = `Dear Parent,
 
@@ -269,7 +275,18 @@ export default function MemberList({ team }: Props) {
     }
   };
   const createEmptyRow = (index) => ({
-    key: `${index + 1}`, _id: '', role: '', name: '', email: '', phone: '', class: '', jersey: '', position: '', isNew: false
+    key: `${index + 1}`,
+    _id: '',
+    role: '',
+    name: '',
+    email: '',
+    phone: '',
+    class: '',
+    jersey: '',
+    position: '',
+    isNew: false,
+    parent1Email: null,
+    parent2Email: null
   });
   const handleSaveData = (setData, memberType) => (key, dataIndex, value) => {
     setData((prevData) => {
@@ -574,7 +591,18 @@ export default function MemberList({ team }: Props) {
                         onChange={(e) => setLaterMailOption(e.target.value)}
                       >
                         <div>
-                          <Radio value="system">Send emails from booster</Radio>
+                          <Radio value="system">
+                            Email parents from booster
+                            {numberMissingParentEmails > 0 && (
+                            <span style={{ color: 'red', fontWeight: 'bold', marginLeft: 8 }}>
+                              WARNING: There are
+                              {' '}
+                              {numberMissingParentEmails}
+                              {' '}
+                              athletes without a parent’s email. Please enter them above.
+                            </span>
+                            )}
+                          </Radio>
                         </div>
                         <div>
                           <Radio value="self">I&apos;ll let them know myself</Radio>

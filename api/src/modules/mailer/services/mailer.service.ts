@@ -83,6 +83,8 @@ export class MailerService {
       let layout = '[[BODY]]';
       let subject = '';
       let template = null;
+      const settings = SettingService._settingCache;
+
       if (!html && data.template) {
         // html = await this.getTemplate(data.template);
         template = await this.EmailTemplate.findOne({
@@ -98,11 +100,13 @@ export class MailerService {
           layout = await this.getTemplate(data.layout, true);
         } else {
           html = template.content;
-          subject = template.subject;
+          subject = render(template.subject, {
+            ...data.data,
+            settings
+          });
           layout = template.layout ? await this.getTemplate(template.layout, true) : '[[BODY]]';
         }
       }
-      const settings = SettingService._settingCache;
       const body = html ? render(html, {
         ...data.data,
         settings
