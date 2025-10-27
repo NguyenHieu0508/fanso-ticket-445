@@ -1324,10 +1324,12 @@ export class PerformerService {
     const inviteLink = `${process.env.DOMAIN}/auth/athlete-register?invite=${referral.code}`;
     // send only to performers with US phone numbers
     if (options.textToUser && performer?.country === 'US' && performer?.phone) {
-      const body = `Hi ${performer?.name || performer?.username},
+      try {
+        const body = `Hi ${performer?.name || performer?.username},
       You have an invitation from ${team?.name || team?.slug}. To create your athlete account and join your team, please click the link below:
       ${inviteLink}`;
-      await this.twilioService.sendTwilioSms(body, performer.phone);
+        await this.twilioService.sendTwilioSms(body, performer.phone);
+      } catch (err) { /* empty */ }
     }
     if (options.emailToUser) {
       await this.mailService.send({
@@ -1337,7 +1339,7 @@ export class PerformerService {
         data: {
           performerName: performer?.name || performer?.username,
           teamName: team?.name || team?.slug,
-          schoolName: team?.schoolName || performer?.schoolName,
+          schoolName: team?.schoolName || team?.education || performer?.schoolName || performer?.education,
           sport: startCase(team?.sport) || startCase(performer?.sport),
           referralCode: referral.code,
           type: 'invite-new-user',
@@ -1385,8 +1387,7 @@ export class PerformerService {
       ${team?.name || team?.slug}`;
       try {
         await this.twilioService.sendTwilioSms(body, performer.phone);
-        // eslint-disable-next-line no-console
-      } catch (err) { console.log(err); }
+      } catch (err) { /* empty */ }
     }
     await this.mailService.send({
       subject: 'Invitation to Join the Team',
