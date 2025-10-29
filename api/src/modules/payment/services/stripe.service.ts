@@ -819,7 +819,6 @@ export class StripeService {
   public async retrieveConnectAccount(user: PerformerDto, req: ConnectAccountPayload) {
     try {
       const query = {
-        sourceId: user._id
       } as any;
 
       if (req.teamId && req.teamId !== 'undefined') {

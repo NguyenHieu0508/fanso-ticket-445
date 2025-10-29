@@ -293,7 +293,7 @@ function TeamContainer({ team, previousRoute }: IProps) {
                 </Descriptions.Item>
                 )}
                 {currentUser?._id?.toString() === team?.creatorId?.toString() && <TeamCompletionBox team={team} />}
-                {(!team.isTeamSubscribed && team.isStripeConnected) && (
+                {(!team.isTeamSubscribed && team.isStripeConnected && !currentUser?.isPerformer) && (
                 <div className={style.rightSection}>
                   <SupportBox team={team} />
                 </div>

@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import {
-  Card, Button, message, Radio, RadioChangeEvent
+  Card, Button, message, Radio
 } from 'antd';
 import { setSubscription } from '@redux/subscription/actions';
 import Router from 'next/router';
@@ -67,6 +67,7 @@ function SupportBox({ performer, feedId }: Props) {
       <div className={styles.teamTitle}>
         <h2>
           Support
+          {' '}
           {performer?.name || performer?.username || 'Athlete'}
         </h2>
       </div>
@@ -113,13 +114,6 @@ function SupportBox({ performer, feedId }: Props) {
                       {`$${performer?.yearlyPrice}`}
                     </span>
                     <span>/year</span>
-                    {/* {!!discountPercentage && (
-                    <span
-                      className={styles.yearlyDiscount}
-                    >
-                      {` (save %${discountPercentage})`}
-                    </span>
-                    )} */}
                   </p>
                 </Radio>
               </div>
@@ -139,13 +133,11 @@ function SupportBox({ performer, feedId }: Props) {
           Support now
         </Button>
       </div>
-      {/* {team.supportBoxText ? (
-        <span className={styles.supportText}>{team.supportBoxText}</span>
-      ) : (
-        <span className={styles.supportText}>{team.supportBoxText}</span>
-      )} */}
     </Card>
   );
 }
+SupportBox.defaultProps = {
+  feedId: null
+};
 
 export default SupportBox;
