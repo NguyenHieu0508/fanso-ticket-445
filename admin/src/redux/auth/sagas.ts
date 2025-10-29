@@ -22,7 +22,7 @@ const authSagas = [
         // store token, update store and redirect to dashboard page
         yield authService.setToken(resp.token);
         const userResp = (yield userService.me()).data;
-        if (userResp.isPerformer || (userResp.roles && !userResp.roles.includes('admin'))) {
+        if (userResp.isPerformer || (userResp.roles && !userResp.roles.some((r: string) => r === 'admin' || r === 'sub-admin'))) {
           message.error('You don\'t have permission to login to this page!');
           return yield logout();
         }

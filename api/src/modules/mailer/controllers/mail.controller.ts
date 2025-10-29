@@ -21,11 +21,11 @@ import { EmailTemplateUpdatePayload } from '../payloads/email-template-update.pa
 @Injectable()
 @Controller('mailer')
 export class MailerController {
-  constructor(private readonly mailService: MailerService) {}
+  constructor(private readonly mailService: MailerService) { }
 
   @Post('/verify')
   @HttpCode(HttpStatus.OK)
-  @Roles('admin')
+  @Roles('admin', 'sub-admin')
   @UseGuards(RoleGuard)
   @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async verify(): Promise<DataResponse<any>> {
@@ -35,7 +35,7 @@ export class MailerController {
 
   @Put('/templates/:id')
   @HttpCode(HttpStatus.OK)
-  @Roles('admin')
+  @Roles('admin', 'sub-admin')
   @UseGuards(RoleGuard)
   @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async update(
@@ -48,7 +48,7 @@ export class MailerController {
 
   @Get('/templates')
   @HttpCode(HttpStatus.OK)
-  @Roles('admin')
+  @Roles('admin', 'sub-admin')
   @UseGuards(RoleGuard)
   @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async getAll(): Promise<DataResponse<any>> {
@@ -58,7 +58,7 @@ export class MailerController {
 
   @Get('/templates/:id')
   @HttpCode(HttpStatus.OK)
-  @Roles('admin')
+  @Roles('admin', 'sub-admin')
   @UseGuards(RoleGuard)
   @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async findOne(

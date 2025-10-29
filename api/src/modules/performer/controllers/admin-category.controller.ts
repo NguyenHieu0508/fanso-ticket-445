@@ -32,10 +32,10 @@ export class AdminCategoryController {
   constructor(
     private readonly categoryService: CategoryService,
     private readonly categorySearchService: CategorySearchService
-  ) {}
+  ) { }
 
   @Post()
-  @Roles('admin')
+  @Roles('admin', 'sub-admin')
   @UseGuards(RoleGuard)
   @HttpCode(HttpStatus.OK)
   @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
@@ -48,7 +48,7 @@ export class AdminCategoryController {
   }
 
   @Put('/:id')
-  @Roles('admin')
+  @Roles('admin', 'sub-admin')
   @UseGuards(RoleGuard)
   @HttpCode(HttpStatus.OK)
   @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
@@ -66,7 +66,7 @@ export class AdminCategoryController {
   }
 
   @Delete('/:id')
-  @Roles('admin')
+  @Roles('admin', 'sub-admin')
   @UseGuards(RoleGuard)
   @HttpCode(HttpStatus.OK)
   @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
@@ -87,7 +87,7 @@ export class AdminCategoryController {
 
   @Get('/:id/view')
   @HttpCode(HttpStatus.OK)
-  @Roles('admin')
+  @Roles('admin', 'sub-admin')
   @UseGuards(RoleGuard)
   @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async details(

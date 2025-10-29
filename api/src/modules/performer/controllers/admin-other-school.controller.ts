@@ -27,7 +27,7 @@ export class AdminOtherSchoolController {
   ) { }
 
   @Get('/')
-  @Roles('admin')
+  @Roles('admin', 'sub-admin')
   @UseGuards(RoleGuard)
   @HttpCode(HttpStatus.OK)
   @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))

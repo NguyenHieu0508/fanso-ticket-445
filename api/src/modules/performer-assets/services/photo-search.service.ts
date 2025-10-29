@@ -204,7 +204,7 @@ export class PhotoSearchService {
       }
       const subscription = subscriptions.find((s) => `${s.performerId}` === `${v.performerId}`);
       const bought = transactions.find((transaction) => `${transaction.targetId}` === `${v.galleryId}`);
-      const canView = (v.gallery && !v.gallery.isSale && !!subscription) || (v.gallery && v.gallery.isSale && !!bought) || (user && `${user._id}` === `${v.performerId}`) || (user && user.roles && user.roles.includes('admin'));
+      const canView = (v.gallery && !v.gallery.isSale && !!subscription) || (v.gallery && v.gallery.isSale && !!bought) || (user && `${user._id}` === `${v.performerId}`) || (user && user.roles && user.roles.some((r: string) => r === 'admin' || r === 'sub-admin'));
       const file = files.find((f) => f._id.toString() === v.fileId.toString());
       if (file) {
         let fileUrl = file.getUrl(canView);

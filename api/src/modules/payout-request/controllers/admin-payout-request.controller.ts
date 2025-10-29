@@ -24,11 +24,11 @@ import { PayoutRequestDto } from '../dtos/payout-request.dto';
 @Injectable()
 @Controller('admin/payout-requests')
 export class AdminPayoutRequestController {
-  constructor(private readonly payoutRequestService: PayoutRequestService) {}
+  constructor(private readonly payoutRequestService: PayoutRequestService) { }
 
   @Get('/search')
   @HttpCode(HttpStatus.OK)
-  @Roles('admin')
+  @Roles('admin', 'sub-admin')
   @UseGuards(RoleGuard)
   @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async adminSearch(
@@ -41,7 +41,7 @@ export class AdminPayoutRequestController {
 
   @Post('/payout/:id/stripe')
   @HttpCode(HttpStatus.OK)
-  @Roles('admin')
+  @Roles('admin', 'sub-admin')
   @UseGuards(RoleGuard)
   @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async payout(
@@ -54,7 +54,7 @@ export class AdminPayoutRequestController {
 
   @Post('/status/:id')
   @HttpCode(HttpStatus.OK)
-  @Roles('admin')
+  @Roles('admin', 'sub-admin')
   @UseGuards(RoleGuard)
   @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async updateStatus(
@@ -67,7 +67,7 @@ export class AdminPayoutRequestController {
 
   @Get('/:id')
   @HttpCode(HttpStatus.OK)
-  @Roles('admin')
+  @Roles('admin', 'sub-admin')
   @UseGuards(RoleGuard)
   @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async adminDetails(@Param('id') id: string): Promise<DataResponse<any>> {
@@ -77,7 +77,7 @@ export class AdminPayoutRequestController {
 
   @Delete('/:id')
   @HttpCode(HttpStatus.OK)
-  @Roles('admin')
+  @Roles('admin', 'sub-admin')
   @UseGuards(RoleGuard)
   @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async delete(@Param('id') id: string): Promise<DataResponse<any>> {
@@ -87,11 +87,11 @@ export class AdminPayoutRequestController {
 
   @Post('/calculate')
   @HttpCode(HttpStatus.OK)
-  @Roles('admin')
+  @Roles('admin', 'sub-admin')
   @UseGuards(RoleGuard)
   @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async calculate(
-    @Body() payload: { performerId: string },
+    @Body() payload: { performerId: string; },
     @CurrentUser() user: UserDto
   ): Promise<DataResponse<any>> {
     const data = await this.payoutRequestService.calculate(user, payload);

@@ -7,7 +7,8 @@ import {
   VideoCameraOutlined, CameraOutlined, StopOutlined, FileImageOutlined,
   SkinOutlined, DollarOutlined, HeartOutlined, MenuOutlined,
   FireOutlined, MailOutlined, NotificationOutlined, AreaChartOutlined, TeamOutlined, FileUnknownOutlined,
-  TrophyOutlined, BarChartOutlined, SafetyOutlined
+  TrophyOutlined, BarChartOutlined, SafetyOutlined,
+  ApartmentOutlined
 } from '@ant-design/icons';
 import Header from '@components/common/layout/header';
 import { Router } from 'next/router';
@@ -57,6 +58,23 @@ function PrimaryLayout({
   } = ui;
 
   const sliderMenus = [
+    {
+      id: 'sub-admin',
+      name: 'Sub Admin',
+      icon: <ApartmentOutlined />,
+      children: [
+        {
+          id: 'sub-admins',
+          name: 'List sub admins',
+          route: '/sub-admins'
+        },
+        {
+          id: 'create-sub-admin',
+          name: 'Create new',
+          route: '/sub-admins/create'
+        }
+      ]
+    },
     {
       id: 'blockCountry',
       name: 'Block Countries',

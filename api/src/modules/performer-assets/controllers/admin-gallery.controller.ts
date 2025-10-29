@@ -25,16 +25,16 @@ import { GalleryUpdatePayload } from '../payloads/gallery-update.payload';
 @Injectable()
 @Controller('admin/performer-assets/galleries')
 export class AdminPerformerGalleryController {
-  constructor(private readonly galleryService: GalleryService) {}
+  constructor(private readonly galleryService: GalleryService) { }
 
   @Post('/')
   @HttpCode(HttpStatus.OK)
-  @Roles('admin')
+  @Roles('admin', 'sub-admin')
   @UseGuards(RoleGuard)
   @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async createGallery(
     @Body() payload: GalleryCreatePayload,
-   @CurrentUser() creator: UserDto
+    @CurrentUser() creator: UserDto
   ): Promise<any> {
     const resp = await this.galleryService.create(payload, creator);
     return DataResponse.ok(resp);
@@ -42,7 +42,7 @@ export class AdminPerformerGalleryController {
 
   @Put('/:id')
   @HttpCode(HttpStatus.OK)
-  @Roles('admin')
+  @Roles('admin', 'sub-admin')
   @UseGuards(RoleGuard)
   @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async updateGallery(
@@ -56,7 +56,7 @@ export class AdminPerformerGalleryController {
 
   @Get('/search')
   @HttpCode(HttpStatus.OK)
-  @Roles('admin')
+  @Roles('admin', 'sub-admin')
   @UseGuards(RoleGuard)
   @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async searchGallery(@Query() req: GallerySearchRequest): Promise<any> {
@@ -66,7 +66,7 @@ export class AdminPerformerGalleryController {
 
   @Get('/:id/view')
   @HttpCode(HttpStatus.OK)
-  @Roles('admin')
+  @Roles('admin', 'sub-admin')
   @UseGuards(RoleGuard)
   @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async view(
@@ -79,7 +79,7 @@ export class AdminPerformerGalleryController {
 
   @Delete('/:id')
   @HttpCode(HttpStatus.OK)
-  @Roles('admin')
+  @Roles('admin', 'sub-admin')
   @UseGuards(RoleGuard)
   @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async delete(@Param('id') id: string) {

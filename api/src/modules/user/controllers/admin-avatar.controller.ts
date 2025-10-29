@@ -23,11 +23,11 @@ import { UserService } from '../services';
 export class AdminAvatarController {
   static avatarDir: string;
 
-  constructor(private readonly userService: UserService) {}
+  constructor(private readonly userService: UserService) { }
 
   @Post('/:id/avatar/upload')
   @HttpCode(HttpStatus.OK)
-  @Roles('admin')
+  @Roles('admin', 'sub-admin')
   @UseGuards(RoleGuard)
   @UseInterceptors(
     FileUploadInterceptor('avatar', 'avatar', {

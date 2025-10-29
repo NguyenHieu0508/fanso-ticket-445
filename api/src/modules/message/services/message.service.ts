@@ -191,7 +191,7 @@ export class MessageService {
     }
     if (
       user.roles
-      && !user.roles.includes('admin')
+      && !user.roles.some((r: string) => r === 'admin' || r === 'sub-admin')
       && message.senderId.toString() !== user._id.toString()
     ) {
       throw new ForbiddenException();

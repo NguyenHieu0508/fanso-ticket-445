@@ -33,11 +33,11 @@ export class AdminPerformerVideosController {
   constructor(
     private readonly videoService: VideoService,
     private readonly videoSearchService: VideoSearchService
-  ) {}
+  ) { }
 
   @Post('/upload')
   @HttpCode(HttpStatus.OK)
-  @Roles('admin')
+  @Roles('admin', 'sub-admin')
   @UseGuards(RoleGuard)
   @UseInterceptors(
     // TODO - check and support multiple files!!!
@@ -92,7 +92,7 @@ export class AdminPerformerVideosController {
 
   @Get('/:id/view')
   @HttpCode(HttpStatus.OK)
-  @Roles('admin')
+  @Roles('admin', 'sub-admin')
   @UseGuards(RoleGuard)
   @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async details(
@@ -105,7 +105,7 @@ export class AdminPerformerVideosController {
 
   @Get('/search')
   @HttpCode(HttpStatus.OK)
-  @Roles('admin')
+  @Roles('admin', 'sub-admin')
   @UseGuards(RoleGuard)
   @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async search(@Query() req: VideoSearchRequest) {
@@ -115,7 +115,7 @@ export class AdminPerformerVideosController {
 
   @Put('/edit/:id')
   @HttpCode(HttpStatus.OK)
-  @Roles('admin')
+  @Roles('admin', 'sub-admin')
   @UseGuards(RoleGuard)
   @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   @UseInterceptors(
@@ -167,7 +167,7 @@ export class AdminPerformerVideosController {
 
   @Delete('/:id')
   @HttpCode(HttpStatus.OK)
-  @Roles('admin')
+  @Roles('admin', 'sub-admin')
   @UseGuards(RoleGuard)
   @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async remove(
@@ -180,13 +180,13 @@ export class AdminPerformerVideosController {
 
   @Delete('/remove-file/:id')
   @HttpCode(HttpStatus.OK)
-  @Roles('admin')
+  @Roles('admin', 'sub-admin')
   @UseGuards(RoleGuard)
   @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async removeFile(
     @Param('id') id: string,
     @CurrentUser() user: UserDto,
-    @Body() payload: { type: string }
+    @Body() payload: { type: string; }
   ) {
     const details = await this.videoService.deleteFile(id, payload.type, user);
     return DataResponse.ok(details);

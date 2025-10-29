@@ -27,12 +27,12 @@ import { StreamDto } from '../dtos';
 @Injectable()
 @Controller('streaming')
 export class StreamController {
-  constructor(private readonly streamService: StreamService) {}
+  constructor(private readonly streamService: StreamService) { }
 
   @Get('/admin/search')
   @HttpCode(HttpStatus.OK)
   @UseGuards(RoleGuard)
-  @Roles('admin')
+  @Roles('admin', 'sub-admin')
   @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async getList(
     @Query() req: SearchStreamPayload
@@ -56,7 +56,7 @@ export class StreamController {
   @Post('/admin/end-session/:id')
   @HttpCode(HttpStatus.OK)
   @UseGuards(RoleGuard)
-  @Roles('admin')
+  @Roles('admin', 'sub-admin')
   @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async endSession(
     @Param('id') id: string

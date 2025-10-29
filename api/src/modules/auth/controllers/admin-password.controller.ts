@@ -16,10 +16,10 @@ import { PasswordUserChangePayload } from '../payloads';
 export class AdminPasswordController {
   constructor(
     private readonly authService: AuthService
-  ) {}
+  ) { }
 
   @Put('users/password')
-  @Roles('admin')
+  @Roles('admin', 'sub-admin')
   @UseGuards(RoleGuard)
   @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   public async updateUserPassword(

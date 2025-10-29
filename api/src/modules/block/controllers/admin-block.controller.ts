@@ -21,10 +21,10 @@ import { BlockCountryCreatePayload } from '../payloads/site-block-country.payloa
 @Injectable()
 @Controller('admin/block')
 export class AdminBlockController {
-  constructor(private readonly blockService: BlockService) {}
+  constructor(private readonly blockService: BlockService) { }
 
   @Get('/countries')
-  @Roles('admin')
+  @Roles('admin', 'sub-admin')
   @UseGuards(RoleGuard)
   @HttpCode(HttpStatus.OK)
   @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
@@ -34,7 +34,7 @@ export class AdminBlockController {
   }
 
   @Post('/countries')
-  @Roles('admin')
+  @Roles('admin', 'sub-admin')
   @UseGuards(RoleGuard)
   @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async createUser(
@@ -46,7 +46,7 @@ export class AdminBlockController {
   }
 
   @Delete('/countries/:code')
-  @Roles('admin')
+  @Roles('admin', 'sub-admin')
   @UseGuards(RoleGuard)
   @HttpCode(HttpStatus.OK)
   @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))

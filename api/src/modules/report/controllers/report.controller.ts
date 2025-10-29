@@ -31,7 +31,7 @@ export class ReportController {
     @Inject(forwardRef(() => AuthService))
     private readonly authService: AuthService,
     private readonly reportService: ReportService
-  ) {}
+  ) { }
 
   @Post()
   @HttpCode(HttpStatus.OK)
@@ -48,7 +48,7 @@ export class ReportController {
   @Delete(':id')
   @HttpCode(HttpStatus.OK)
   @UseGuards(RoleGuard)
-  @Roles('admin')
+  @Roles('admin', 'sub-admin')
   @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async remove(
     @Param('id') id: string
@@ -60,7 +60,7 @@ export class ReportController {
   @Get('')
   @HttpCode(HttpStatus.OK)
   @UseGuards(RoleGuard)
-  @Roles('admin')
+  @Roles('admin', 'sub-admin')
   @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async bookmarkFeeds(
     @Query() query: ReportSearchRequestPayload
