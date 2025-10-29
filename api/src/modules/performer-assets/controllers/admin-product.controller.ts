@@ -32,11 +32,11 @@ export class AdminPerformerProductsController {
   constructor(
     private readonly productService: ProductService,
     private readonly productSearchService: ProductSearchService
-  ) {}
+  ) { }
 
   @Post('/')
   @HttpCode(HttpStatus.OK)
-  @Roles('admin')
+  @Roles('admin', 'sub-admin')
   @UseGuards(RoleGuard)
   @UseInterceptors(
     // TODO - check and support multiple files!!!
@@ -82,7 +82,7 @@ export class AdminPerformerProductsController {
 
   @Put('/:id')
   @HttpCode(HttpStatus.OK)
-  @Roles('admin')
+  @Roles('admin', 'sub-admin')
   @UseGuards(RoleGuard)
   @UseInterceptors(
     // TODO - check and support multiple files!!!
@@ -130,7 +130,7 @@ export class AdminPerformerProductsController {
 
   @Delete('/:id')
   @HttpCode(HttpStatus.OK)
-  @Roles('admin')
+  @Roles('admin', 'sub-admin')
   @UseGuards(RoleGuard)
   @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async delete(
@@ -143,7 +143,7 @@ export class AdminPerformerProductsController {
 
   @Get('/:id/view')
   @HttpCode(HttpStatus.OK)
-  @Roles('admin')
+  @Roles('admin', 'sub-admin')
   @UseGuards(RoleGuard)
   @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async details(
@@ -157,7 +157,7 @@ export class AdminPerformerProductsController {
 
   @Get('/search')
   @HttpCode(HttpStatus.OK)
-  @Roles('admin')
+  @Roles('admin', 'sub-admin')
   @UseGuards(RoleGuard)
   @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async search(@Query() req: ProductSearchRequest): Promise<any> {

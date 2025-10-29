@@ -17,7 +17,7 @@ import {
   Delete
 } from '@nestjs/common';
 import { RoleGuard } from 'src/modules/auth/guards';
-import { Roles } from 'src/modules/auth/decorators';
+import { CurrentUser, Roles } from 'src/modules/auth/decorators';
 import { PageableData } from 'src/kernel/common';
 import { DataResponse } from 'src/kernel';
 import { AuthService } from 'src/modules/auth/services';
@@ -42,10 +42,10 @@ export class AdminUserController {
     @Inject(forwardRef(() => FollowService))
     private readonly followService: FollowService
 
-  ) {}
+  ) { }
 
   @Get('/search')
-  @Roles('admin')
+  @Roles('admin', 'sub-admin')
   @UseGuards(RoleGuard)
   @HttpCode(HttpStatus.OK)
   @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
@@ -56,14 +56,15 @@ export class AdminUserController {
   }
 
   @Post('/')
-  @Roles('admin')
+  @Roles('admin', 'sub-admin')
   @UseGuards(RoleGuard)
   @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async createUser(
-    @Body() payload: UserCreatePayload
+    @Body() payload: UserCreatePayload,
+    @CurrentUser() currentUser: UserDto
   ): Promise<DataResponse<UserDto>> {
-    const user = await this.userService.create(payload);
-    user && await this.followService.autoFollow('user', new UserDto(user));
+    const user = await this.userService.create(payload, currentUser);
+    user && !user.roles.includes('sub-admin') && await this.followService.autoFollow('user', new UserDto(user));
 
     if (payload.password) {
       // generate auth if have pw, otherwise will create random and send to user email?
@@ -80,20 +81,21 @@ export class AdminUserController {
   }
 
   @Put('/:id')
-  @Roles('admin')
+  @Roles('admin', 'sub-admin')
   @UseGuards(RoleGuard)
   @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async updateUser(
     @Body() payload: AdminUpdatePayload,
-    @Param('id') userId: string
+    @Param('id') userId: string,
+    @CurrentUser() currentUser: UserDto
   ): Promise<DataResponse<any>> {
-    const data = await this.userService.adminUpdate(userId, payload);
+    const data = await this.userService.adminUpdate(userId, payload, currentUser);
     return DataResponse.ok(new UserDto(data).toResponse(true));
   }
 
   @Get('/:id/view')
   @HttpCode(HttpStatus.OK)
-  @Roles('admin')
+  @Roles('admin', 'sub-admin')
   @UseGuards(RoleGuard)
   @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async getDetails(
@@ -106,13 +108,14 @@ export class AdminUserController {
 
   @Delete('/:id/delete')
   @HttpCode(HttpStatus.OK)
-  @Roles('admin')
+  @Roles('admin', 'sub-admin')
   @UseGuards(RoleGuard)
   @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async delete(
-    @Param('id') id: string
+    @Param('id') id: string,
+    @CurrentUser() currentUser: UserDto
   ): Promise<DataResponse<any>> {
-    const data = await this.userService.delete(id);
+    const data = await this.userService.delete(id, currentUser);
     return DataResponse.ok(data);
   }
 }

@@ -27,12 +27,12 @@ export class OrderController {
   constructor(
     private readonly orderService: OrderService,
     private readonly authService: AuthService
-  ) {}
+  ) { }
 
   @Get('/search')
   @HttpCode(HttpStatus.OK)
   @UseGuards(RoleGuard)
-  @Roles('admin', 'performer')
+  @Roles('admin', 'performer', 'sub-admin')
   @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async orders(
     @Query() req: OrderSearchPayload,

@@ -70,7 +70,7 @@ export class OrderService {
     const query = {
       performerId: user._id
     } as any;
-    if (user.roles && user.roles.includes('admin')) delete query.performerId;
+    if (user.roles && user.roles.some((r: string) => r === 'admin' || r === 'sub-admin')) delete query.performerId;
     if (req.performerId) query.performerId = req.performerId;
     if (req.deliveryStatus) query.deliveryStatus = req.deliveryStatus;
     if (req.phoneNumber) query.phoneNumber = { $regex: req.phoneNumber };

@@ -28,7 +28,7 @@ export class SearchFilter extends PureComponent<IProps> {
             onPressEnter={() => onSubmit(this.state)}
           />
         </Col>
-        <Col md={5} xs={12}>
+        {/* <Col md={5} xs={12}>
           <Select
             defaultValue=""
             style={{ width: '100%' }}
@@ -38,7 +38,7 @@ export class SearchFilter extends PureComponent<IProps> {
             <Select.Option value="admin">Admin</Select.Option>
             <Select.Option value="user">booster</Select.Option>
           </Select>
-        </Col>
+        </Col> */}
         <Col md={5} xs={12}>
           <Select
             defaultValue={defaultStatus || ''}

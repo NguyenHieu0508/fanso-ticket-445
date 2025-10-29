@@ -22,7 +22,7 @@ export class AdminModerationController {
 
   @Get('/')
   @UseGuards(RoleGuard)
-  @Roles('admin')
+  @Roles('admin', 'sub-admin')
   @HttpCode(HttpStatus.OK)
   @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async getMyFeeds(

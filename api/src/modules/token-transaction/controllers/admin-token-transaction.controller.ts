@@ -21,11 +21,11 @@ import { TokenTransactionDto } from '../dtos';
 export class AdminPaymentTokenController {
   constructor(
     private readonly tokenTransactionSearchService: TokenTransactionSearchService
-  ) {}
+  ) { }
 
   @Get('/search')
   @HttpCode(HttpStatus.OK)
-  @Roles('admin')
+  @Roles('admin', 'sub-admin')
   @UseGuards(RoleGuard)
   @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async adminTranasctions(

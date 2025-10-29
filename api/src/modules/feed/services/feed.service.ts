@@ -204,7 +204,7 @@ export class FeedService {
       feed.polls = polls.filter((p) => feedPollStringIds.includes(p._id.toString()));
       const feedFiles = files.filter((file) => feedFileStringIds.includes(file._id.toString()));
       if ((user && user._id && `${user._id}` === `${f.fromSourceId}`)
-        || (user && user.roles && user.roles.includes('admin'))) {
+        || (user && user.roles && user.roles.some((r: string) => r === 'admin' || r === 'sub-admin'))) {
         feed.isSubscribed = true;
         feed.isBought = true;
       }
@@ -251,7 +251,7 @@ export class FeedService {
 
     const moderatedContent = await this.moderationService.findOne({ objectId: feed._id });
     const isModerated = (['rejected', 'pending'].includes(moderatedContent?.status as string)
-      && user._id.toString() !== feed.fromSourceId.toString() && !user.roles.includes('admin'));
+      && user._id.toString() !== feed.fromSourceId.toString() && !user.roles.some((r: string) => r === 'admin' || r === 'sub-admin'));
 
     if (!feed || isModerated) {
       throw new EntityNotFoundException();
@@ -262,7 +262,7 @@ export class FeedService {
 
   public async create(payload: FeedCreatePayload, user: UserDto): Promise<any> {
     await this._validatePayload(payload);
-    const fromSourceId = user.roles && user.roles.includes('admin') && payload.fromSourceId ? payload.fromSourceId : user._id;
+    const fromSourceId = user.roles && user.roles.some((r: string) => r === 'admin' || r === 'sub-admin') && payload.fromSourceId ? payload.fromSourceId : user._id;
     const performer = await this.performerService.findById(fromSourceId);
     if (!performer) throw new EntityNotFoundException();
     const checkIsCoach = await this.teamService.checkIsCoach(fromSourceId);
@@ -339,7 +339,7 @@ export class FeedService {
 
   public async updateFeed(id: string, user: UserDto, payload: FeedCreatePayload): Promise<any> {
     const feed = await this.feedModel.findById(id);
-    if (!feed || ((!user.roles || !user.roles.includes('admin')) && feed.fromSourceId.toString() !== user._id.toString())) throw new EntityNotFoundException();
+    if (!feed || ((!user.roles || !user.roles.some((r: string) => r === 'admin' || r === 'sub-admin')) && feed.fromSourceId.toString() !== user._id.toString())) throw new EntityNotFoundException();
     const data = { ...payload } as any;
     data.updatedAt = new Date();
     if (!feed.slug) {
@@ -423,7 +423,7 @@ export class FeedService {
     if (!feed) {
       throw new EntityNotFoundException();
     }
-    if (user.roles && !user.roles.includes('admin') && `${user._id}` !== `${feed.fromSourceId}`) {
+    if (user.roles && !user.roles.some((r: string) => r === 'admin' || r === 'sub-admin') && `${user._id}` !== `${feed.fromSourceId}`) {
       throw new HttpException('You don\'t have permission to remove this post', 403);
     }
     await this.feedModel.deleteOne({ _id: feed._id });
@@ -450,12 +450,12 @@ export class FeedService {
     } as any;
 
     if (!defaultQuery?.fromSourceId) {
-      if (!user.roles || !user.roles.includes('admin')) {
+      if (!user.roles || !user.roles.some((r: string) => r === 'admin' || r === 'sub-admin')) {
         query.fromSourceId = user._id;
       }
     }
 
-    if (user.roles && user.roles.includes('admin') && req.performerId) {
+    if (user.roles && user.roles.some((r: string) => r === 'admin' || r === 'sub-admin') && req.performerId) {
       query.fromSourceId = toObjectId(req.performerId);
     }
 
@@ -675,7 +675,7 @@ export class FeedService {
   public async createPoll(payload: PollCreatePayload, user: UserDto) {
     const poll = new this.PollVoteModel({
       ...payload,
-      createdBy: user.roles && user.roles.includes('admin') && payload.performerId ? payload.performerId : user._id,
+      createdBy: user.roles && user.roles.some((r: string) => r === 'admin' || r === 'sub-admin') && payload.performerId ? payload.performerId : user._id,
       createdAt: new Date(),
       updatedAt: new Date()
     });

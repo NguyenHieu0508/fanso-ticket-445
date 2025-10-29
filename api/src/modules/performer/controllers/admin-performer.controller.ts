@@ -56,7 +56,7 @@ export class AdminPerformerController {
 
   @Get('/search')
   @UseGuards(RoleGuard)
-  @Roles('admin')
+  @Roles('admin', 'sub-admin')
   @HttpCode(HttpStatus.OK)
   @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async search(
@@ -68,7 +68,7 @@ export class AdminPerformerController {
 
   @Post()
   @UseGuards(RoleGuard)
-  @Roles('admin')
+  @Roles('admin', 'sub-admin')
   @HttpCode(HttpStatus.OK)
   @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async create(
@@ -98,7 +98,7 @@ export class AdminPerformerController {
 
   @Post('/non-user')
   @UseGuards(RoleGuard)
-  @Roles('admin')
+  @Roles('admin', 'sub-admin')
   @HttpCode(HttpStatus.OK)
   @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async createNonUser(
@@ -109,7 +109,7 @@ export class AdminPerformerController {
   }
 
   @Put('/:id')
-  @Roles('admin')
+  @Roles('admin', 'sub-admin')
   @UseGuards(RoleGuard)
   @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async updateUser(
@@ -123,7 +123,7 @@ export class AdminPerformerController {
   }
 
   @Put('/non-user/:id')
-  @Roles('admin')
+  @Roles('admin', 'sub-admin')
   @UseGuards(RoleGuard)
   @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async updateNonUser(
@@ -138,7 +138,7 @@ export class AdminPerformerController {
 
   @Get('/:id/view')
   @HttpCode(HttpStatus.OK)
-  @Roles('admin')
+  @Roles('admin', 'sub-admin')
   @UseGuards(RoleGuard)
   @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async getDetails(
@@ -153,7 +153,7 @@ export class AdminPerformerController {
 
   @Delete('/:id/delete')
   @HttpCode(HttpStatus.OK)
-  @Roles('admin')
+  @Roles('admin', 'sub-admin')
   @UseGuards(RoleGuard)
   @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async delete(
@@ -165,7 +165,7 @@ export class AdminPerformerController {
 
   @Post('/documents/upload/:performerId/:type')
   @HttpCode(HttpStatus.OK)
-  @Roles('admin')
+  @Roles('admin', 'sub-admin')
   @UseGuards(RoleGuard)
   @UseInterceptors(
     FileUploadInterceptor('performer-document', 'file', {
@@ -190,7 +190,7 @@ export class AdminPerformerController {
 
   @Post('/:performerId/avatar/upload')
   @HttpCode(HttpStatus.OK)
-  @Roles('admin')
+  @Roles('admin', 'sub-admin')
   @UseGuards(RoleGuard)
   @UseInterceptors(
     FileUploadInterceptor('avatar', 'avatar', {
@@ -214,7 +214,7 @@ export class AdminPerformerController {
 
   @Post('/:performerId/cover/upload')
   @HttpCode(HttpStatus.OK)
-  @Roles('admin')
+  @Roles('admin', 'sub-admin')
   @UseGuards(RoleGuard)
   @UseInterceptors(
     FileUploadInterceptor('cover', 'cover', {
@@ -239,7 +239,7 @@ export class AdminPerformerController {
   @Post('/:id/welcome-video/upload')
   @HttpCode(HttpStatus.OK)
   @UseGuards(RoleGuard)
-  @Roles('admin')
+  @Roles('admin', 'sub-admin')
   @UseInterceptors(
     FileUploadInterceptor('performer-welcome-video', 'welcome-video', {
       destination: getConfig('file').videoDir,
@@ -262,7 +262,7 @@ export class AdminPerformerController {
 
   @Put('/:id/payment-gateway-settings')
   @HttpCode(HttpStatus.OK)
-  @Roles('admin')
+  @Roles('admin', 'sub-admin')
   @UseGuards(RoleGuard)
   @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async updatePaymentGatewaySetting(
@@ -273,7 +273,7 @@ export class AdminPerformerController {
   }
 
   @Put('/:id/commission-settings')
-  @Roles('admin')
+  @Roles('admin', 'sub-admin')
   @UseGuards(RoleGuard)
   @HttpCode(HttpStatus.OK)
   @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
@@ -290,7 +290,7 @@ export class AdminPerformerController {
 
   @Put('/:id/banking-settings')
   @HttpCode(HttpStatus.OK)
-  @Roles('admin')
+  @Roles('admin', 'sub-admin')
   @UseGuards(RoleGuard)
   @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async updateBankingSetting(
@@ -308,7 +308,7 @@ export class AdminPerformerController {
 
   @Get('/school')
   @UseGuards(RoleGuard)
-  @Roles('admin')
+  @Roles('admin', 'sub-admin')
   @HttpCode(HttpStatus.OK)
   @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async searchSchool(
@@ -320,7 +320,7 @@ export class AdminPerformerController {
 
   @Post('/school')
   @UseGuards(RoleGuard)
-  @Roles('admin')
+  @Roles('admin', 'sub-admin')
   @HttpCode(HttpStatus.OK)
   @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async createSchool(

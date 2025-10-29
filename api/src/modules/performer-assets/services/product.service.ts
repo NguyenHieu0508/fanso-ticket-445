@@ -216,7 +216,7 @@ export class ProductService {
     dto.image = image ? image.getUrl() : null;
     if (digitalFile) {
       const bought = await this.tokenTransactionService.checkBought(new ProductDto(product), PurchaseItemType.PRODUCT, user);
-      const canView = !!bought || (user && `${user._id}` === `${product.performerId}`) || (user && user.roles && user.roles.includes('admin'));
+      const canView = !!bought || (user && `${user._id}` === `${product.performerId}`) || (user && user.roles && user.roles.some((r: string) => r === 'admin' || r === 'sub-admin'));
       let fileUrl = digitalFile.getUrl(canView);
       if (digitalFile.server !== Storage.S3) {
         fileUrl = `${fileUrl}?productId=${product._id}&token=${jwToken}`;
@@ -289,7 +289,7 @@ export class ProductService {
     const file = await this.fileService.findById(product.digitalFileId);
     if (!file) throw new EntityNotFoundException();
     const bought = await this.tokenTransactionService.checkBought(new ProductDto(product), PurchaseItemType.PRODUCT, user);
-    const canView = !!bought || (`${user._id}` === `${product.performerId}`) || (user && user.roles && user.roles.includes('admin'));
+    const canView = !!bought || (`${user._id}` === `${product.performerId}`) || (user && user.roles && user.roles.some((r: string) => r === 'admin' || r === 'sub-admin'));
     let fileUrl = file.getUrl(canView);
     if (file.server !== Storage.S3) {
       fileUrl = `${fileUrl}?productId=${product._id}&token=${jwToken}`;

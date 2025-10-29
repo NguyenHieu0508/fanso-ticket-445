@@ -202,9 +202,9 @@ export class GalleryService {
         }
       }
       const isSubscribed = subscriptions.find((s) => `${s.performerId}` === `${g.performerId}`);
-      g.isSubscribed = !user ? false : !!((isSubscribed || (`${user._id}` === `${g.performerId}`) || (user.roles && user.roles.includes('admin'))));
+      g.isSubscribed = !user ? false : !!((isSubscribed || (`${user._id}` === `${g.performerId}`) || (user.roles && user.roles.some((r: string) => r === 'admin' || r === 'sub-admin'))));
       const bought = transactions.find((transaction) => `${transaction.targetId}` === `${g._id}`);
-      g.isBought = !user ? false : !!((bought || (`${user._id}` === `${g.performerId}`) || (user.roles && user.roles.includes('admin'))));
+      g.isBought = !user ? false : !!((bought || (`${user._id}` === `${g.performerId}`) || (user.roles && user.roles.some((r: string) => r === 'admin' || r === 'sub-admin'))));
     });
     return galleries;
   }
@@ -243,7 +243,7 @@ export class GalleryService {
     dto.isSubscribed = !!(subscription && moment().isBefore(subscription.expiredAt));
     const isBought = user && await this.tokenTransactionService.checkBought(gallery, PurchaseItemType.GALLERY, user);
     dto.isBought = !!isBought;
-    if ((user && user.roles && user.roles.includes('admin')) || (`${user?._id}` === `${gallery?.performerId}`)) {
+    if ((user && user.roles && user.roles.some((r: string) => r === 'admin' || r === 'sub-admin')) || (`${user?._id}` === `${gallery?.performerId}`)) {
       dto.isBought = true;
       dto.isSubscribed = true;
     }

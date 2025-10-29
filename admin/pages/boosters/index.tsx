@@ -31,7 +31,8 @@ function Users({ status, verifiedEmail }: IProps) {
   const [pagination, setPagination] = usePagination({ pageSize: limit, current: 1 });
   const { query, setFieldsValue } = useSearch(limit, {
     status: router?.query?.status || '',
-    verifiedEmail: router?.query?.verifiedEmail || ''
+    verifiedEmail: router?.query?.verifiedEmail || '',
+    role: 'user'
   });
   const [searching, setSearching] = useState(false);
   const [list, setList] = useState([]);

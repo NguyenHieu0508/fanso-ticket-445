@@ -29,7 +29,7 @@ export class AdminTeamController {
 
   @Post()
   @HttpCode(HttpStatus.OK)
-  @Roles('admin')
+  @Roles('admin', 'sub-admin')
   @UseGuards(RoleGuard)
   @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async createTeam(
@@ -41,7 +41,7 @@ export class AdminTeamController {
 
   @Delete(':teamId')
   @HttpCode(HttpStatus.OK)
-  @Roles('admin')
+  @Roles('admin', 'sub-admin')
   @UseGuards(RoleGuard)
   async removeTeam(@Param('teamId') teamId: string) {
     const data = await this.teamService.removeTeam(teamId);
@@ -50,7 +50,7 @@ export class AdminTeamController {
 
   @Get('/:teamId/view')
   @HttpCode(HttpStatus.OK)
-  @Roles('admin')
+  @Roles('admin', 'sub-admin')
   @UseGuards(RoleGuard)
   async getTeam(@Param('teamId') teamId: string) {
     const data = await this.teamSearchService.getTeamById(teamId);
@@ -59,7 +59,7 @@ export class AdminTeamController {
 
   @Get('/search')
   @HttpCode(HttpStatus.OK)
-  @Roles('admin')
+  @Roles('admin', 'sub-admin')
   @UseGuards(RoleGuard)
   async searchTeams(@Query() req: TeamSearchRequest): Promise<DataResponse<PageableData<TeamDto>>> {
     const data = await this.teamSearchService.search(req);
@@ -67,7 +67,7 @@ export class AdminTeamController {
   }
 
   @HttpCode(HttpStatus.OK)
-  @Roles('admin')
+  @Roles('admin', 'sub-admin')
   @UseGuards(RoleGuard)
   @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   @Put('/:teamId')
@@ -81,7 +81,7 @@ export class AdminTeamController {
 
   @Post('/:teamId/poster/upload')
   @HttpCode(HttpStatus.OK)
-  @Roles('admin')
+  @Roles('admin', 'sub-admin')
   @UseGuards(RoleGuard)
   @UseInterceptors(
     FileUploadInterceptor('flie', 'team-poster', {
@@ -105,7 +105,7 @@ export class AdminTeamController {
 
   @Post('/:teamId/logo/upload')
   @HttpCode(HttpStatus.OK)
-  @Roles('admin')
+  @Roles('admin', 'sub-admin')
   @UseGuards(RoleGuard)
   @UseInterceptors(
     FileUploadInterceptor('file', 'team-logo', {
@@ -129,7 +129,7 @@ export class AdminTeamController {
 
   @Post('/:teamId/support-banner/upload')
   @HttpCode(HttpStatus.OK)
-  @Roles('admin')
+  @Roles('admin', 'sub-admin')
   @UseGuards(RoleGuard)
   @UseInterceptors(
     FileUploadInterceptor('file', 'team-banner-support', {
@@ -153,7 +153,7 @@ export class AdminTeamController {
 
   @Get('/pending-invitations/:teamId')
   @HttpCode(HttpStatus.OK)
-  @Roles('admin')
+  @Roles('admin', 'sub-admin')
   @UseGuards(RoleGuard)
   async getPendingInvitations(
     @Param('teamId') teamId: string,
@@ -165,7 +165,7 @@ export class AdminTeamController {
 
   @Put('/:teamId/performer/:performerId')
   @HttpCode(HttpStatus.OK)
-  @Roles('admin')
+  @Roles('admin', 'sub-admin')
   @UseGuards(RoleGuard)
   @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async adminHandleJoinTeam(

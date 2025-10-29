@@ -339,9 +339,9 @@ export class VideoSearchService {
         }
       }
       const isSubscribed = subscriptions.find((s) => `${s.performerId}` === `${v.performerId}`);
-      v.isSubscribed = !user ? false : !!((isSubscribed || (`${user._id}` === `${v.performerId}`) || (user.roles && user.roles.includes('admin'))));
+      v.isSubscribed = !user ? false : !!((isSubscribed || (`${user._id}` === `${v.performerId}`) || (user.roles && user.roles.some((r: string) => r === 'admin' || r === 'sub-admin'))));
       const bought = transactions.find((transaction) => `${transaction.targetId}` === `${v._id}`);
-      v.isBought = !user ? false : !!((bought || (`${user._id}` === `${v.performerId}`) || (user.roles && user.roles.includes('admin'))));
+      v.isBought = !user ? false : !!((bought || (`${user._id}` === `${v.performerId}`) || (user.roles && user.roles.some((r: string) => r === 'admin' || r === 'sub-admin'))));
       return v;
     });
     return videos;

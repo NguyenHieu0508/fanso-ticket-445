@@ -206,7 +206,11 @@ export class UserService {
   }
 
   // admin create
-  public async create(data: UserCreatePayload): Promise<UserModel> {
+  public async create(data: UserCreatePayload, currentUser?: UserDto): Promise<UserModel> {
+    // Sub-admin cannot create admin or sub-admin
+    if (currentUser.roles.includes('sub-admin') && data.roles.some((r: string) => r === 'admin' || r === 'sub-admin')) {
+      throw new ForbiddenException('You do not have permission to create admin or sub-admin');
+    }
     if (!data || !data.email) {
       throw new EntityNotFoundException();
     }
@@ -321,10 +325,13 @@ export class UserService {
     return user;
   }
 
-  public async adminUpdate(id: string | Types.ObjectId, payload: AdminUpdatePayload): Promise<any> {
+  public async adminUpdate(id: string | Types.ObjectId, payload: AdminUpdatePayload, currentUser: UserDto): Promise<any> {
     const user = await this.userModel.findById(id);
     if (!user) {
       throw new EntityNotFoundException();
+    }
+    if (currentUser.roles.includes('sub-admin') && user.roles.some((r: string) => r === 'admin' || r === 'sub-admin')) {
+      throw new ForbiddenException('You do not have permission to update admin or sub-admin');
     }
 
     const data = { ...payload };
@@ -421,10 +428,13 @@ export class UserService {
     await this.userModel.updateOne({ _id: userId }, { $inc: { balance: num } });
   }
 
-  public async delete(id: string) {
+  public async delete(id: string, currentUser: UserDto) {
     if (!StringHelper.isObjectId(id)) throw new ForbiddenException();
     const user = await this.userModel.findById(id);
     if (!user) throw new EntityNotFoundException();
+    if (currentUser.roles.includes('sub-admin') && user.roles.some((r: string) => r === 'admin' || r === 'sub-admin')) {
+      throw new ForbiddenException('You do not have permission to delete admin or sub-admin');
+    }
     await this.userModel.deleteOne({ _id: id });
     await this.queueEventService.publish(DELETE_USER_CHANNEL, {
       channel: DELETE_USER_CHANNEL,

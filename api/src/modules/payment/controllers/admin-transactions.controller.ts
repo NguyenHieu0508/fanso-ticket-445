@@ -19,11 +19,11 @@ import { IPaymentResponse } from '../dtos';
 @Injectable()
 @Controller('payment/transactions')
 export class AdminPaymentTransactionController {
-  constructor(private readonly paymentService: PaymentSearchService) {}
+  constructor(private readonly paymentService: PaymentSearchService) { }
 
   @Get('/admin/search')
   @HttpCode(HttpStatus.OK)
-  @Roles('admin')
+  @Roles('admin', 'sub-admin')
   @UseGuards(RoleGuard)
   @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async adminTranasctions(

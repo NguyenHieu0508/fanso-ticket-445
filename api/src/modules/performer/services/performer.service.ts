@@ -289,7 +289,7 @@ export class PerformerService {
     if (virtualTeamMember) {
       dto.isVirtualMemberOfTeam = !!virtualTeamMember;
     }
-    if (user && user.roles && user.roles.includes('admin')) {
+    if (user && user.roles && user.roles.some((r: string) => r === 'admin' || r === 'sub-admin')) {
       dto.isSubscribed = true;
     }
     if (model.welcomeVideoId) {
