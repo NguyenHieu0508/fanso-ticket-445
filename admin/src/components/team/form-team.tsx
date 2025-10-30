@@ -191,7 +191,7 @@ export function FormTeam({
           <Form.Item
             label="Athletes Member"
             name="memberIds"
-            rules={[{ required: true, message: 'Please select at least one member!' }]}
+          // rules={[{ required: true, message: 'Please select at least one member!' }]}
           >
             {firstLoadRoster && (
               <Select
