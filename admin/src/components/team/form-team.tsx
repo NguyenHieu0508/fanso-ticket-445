@@ -139,8 +139,10 @@ export function FormTeam({
       name="form-upload-team"
       validateMessages={validateMessages}
       initialValues={
-        team || ({
-        })
+        team || {
+          monthlySubscriptionPrice: 100,
+          yearlySubscriptionPrice: 100
+        }
       }
     >
       <Row>
