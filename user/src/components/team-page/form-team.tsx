@@ -60,7 +60,7 @@ export function FormTeam({
         sport: (team.sport && team.sport.slug),
         education: (team.educationInfo && team.educationInfo.id)
       } : {
-        monthlySubscriptionPrice: 100,
+        monthlySubscriptionPrice: 10,
         yearlySubscriptionPrice: 100
       }}
     >

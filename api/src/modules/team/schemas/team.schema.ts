@@ -94,7 +94,7 @@ export class Team extends Document {
   @Prop()
   supportBannerPath: string;
 
-  @Prop({ type: Number, default: 100 })
+  @Prop({ type: Number, default: 10 })
   monthlySubscriptionPrice: number;
 
   @Prop({ type: Number, default: 100 })

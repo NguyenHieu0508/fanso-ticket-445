@@ -140,7 +140,7 @@ export function FormTeam({
       validateMessages={validateMessages}
       initialValues={
         team || {
-          monthlySubscriptionPrice: 100,
+          monthlySubscriptionPrice: 10,
           yearlySubscriptionPrice: 100
         }
       }
