@@ -89,7 +89,7 @@ export class TeamService {
     return data;
   }
 
-  async findPerformersRole(teamId: string | Types.ObjectId, performerIds: string | Types.ObjectId[]) {
+  async findPerformersRole(teamId: string | Types.ObjectId, performerIds: string[] | Types.ObjectId[]) {
     const performerRoles = await this.TeamRoleModel.find(
       {
         teamId,

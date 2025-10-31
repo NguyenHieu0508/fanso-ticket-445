@@ -96,6 +96,8 @@ export class TeamDto {
 
   sport: any;
 
+  stripeAccountId: string;
+
   stripeInfo: any;
 
   otherSchool: any;
@@ -167,6 +169,7 @@ export class TeamDto {
           'educationType',
           'education',
           'sport',
+          'stripeAccountId',
           'stripeInfo',
           'otherSchool',
           'virtualMembers',
@@ -219,6 +222,7 @@ export class TeamDto {
       educationType: this.educationType,
       education: this.education,
       sport: this.sport,
+      stripeAccountId: this.stripeAccountId,
       stripeInfo: this.stripeInfo,
       otherSchool: this.otherSchool,
       virtualMembers: this.virtualMembers,
