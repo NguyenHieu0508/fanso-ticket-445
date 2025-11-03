@@ -348,7 +348,7 @@ function ProfileContainer({
               closable
             />
           )}
-          {currentUser?._id?.toString() !== performer?._id.toString() && performer.stripeConnected && !performer.isSubscribed && !currentUser.isPerformer && (
+          {currentUser?._id?.toString() !== performer?._id.toString() && performer.educationType !== 'High School' && performer.stripeConnected && !performer.isSubscribed && !currentUser.isPerformer && (
             <div className={style.supportContainer}>
               <SupportBox performer={performer} />
             </div>
@@ -370,7 +370,7 @@ function ProfileContainer({
               )}
             />
           )}
-          {!performer?.hasTeamRestrictedStripeAccount && (
+          {currentUser?._id?.toString() === performer?._id.toString() && currentUser?.hasTeamRestrictedStripeAccount && (
             <Alert
               type="warning"
               message={(

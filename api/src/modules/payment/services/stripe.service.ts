@@ -498,6 +498,11 @@ export class StripeService {
     return this.stripeConnectAccountModel.findOne({ accountId });
   }
 
+  public async getAccountsPublicInfo(stripeAccountIds?: string[] | Types.ObjectId[]) {
+    const accounts = await this.stripeConnectAccountModel.find({ accountId: { $in: stripeAccountIds } });
+    return accounts.map((account) => new StripeDto(account).toResponse(false));
+  }
+
   public async reConnectAccount(user: PerformerDto, payload: ConnectAccountPayload): Promise<any> {
     const { type, teamId } = payload;
     const stripeConnectAccount = await this.getConnectAccount(user._id, type, teamId);

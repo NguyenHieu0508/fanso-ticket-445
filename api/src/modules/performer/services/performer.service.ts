@@ -270,10 +270,16 @@ export class PerformerService {
       this.fileService.findById(dto.avatarId),
       this.fileService.findById(dto.coverId)
     ]);
+
+    const teamStripeAccountIds = teams.map((s) => s.stripeAccountId);
+    const teamStripeAccounts = await this.stripeService.getAccountsPublicInfo(teamStripeAccountIds);
+
     const teamArray = teams.map((t) => {
       const team = new TeamDto(t);
+      const teamStripeAccount = teamStripeAccounts.find((s) => `${s.teamId}` === `${team._id}`);
       const subscriptionTeam = subscriptionTeams.find((s) => `${s._id}` === `${team._id}`);
       team.isTeamSubscribed = subscriptionTeam && moment().isBefore(subscriptionTeam.expiredAt);
+      team.stripeInfo = teamStripeAccount;
       return team;
     });
     dto.teams = teamArray;
