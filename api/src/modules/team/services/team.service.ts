@@ -240,7 +240,7 @@ export class TeamService {
     }
     await Promise.all([
       this.performerService.updateMany(
-        { _id: { $in: Array.from(new Set(memberIds.concat(virtualMemberIds, owners))) } },
+        { _id: { $in: Array.from(new Set((memberIds ?? []).concat(virtualMemberIds, owners))) } },
         { $addToSet: { teamIds: team._id } }
       ),
       this.performerService.updateOne(
@@ -349,7 +349,7 @@ export class TeamService {
 
     await Promise.all([
       this.performerService.updateMany(
-        { _id: { $in: Array.from(new Set(team.memberIds.concat(team.virtualMemberIds))) } },
+        { _id: { $in: Array.from(new Set(team.memberIds?.concat(team.virtualMemberIds))) } },
         { $pull: { teamIds: team._id } }
       ),
       this.performerService.updateMany(
@@ -375,7 +375,7 @@ export class TeamService {
     if (slug !== team.slug && slugCheck) {
       throw new HttpException('Slug has existed', 400);
     }
-    const oldMemberIds = Array.from(new Set(team.memberIds.concat(team.virtualMemberIds)));
+    const oldMemberIds = Array.from(new Set(team.memberIds?.concat(team.virtualMemberIds)));
     const oldManagerIds = team.owners;
 
     merge(team, updateTeamPayload);
@@ -391,11 +391,11 @@ export class TeamService {
     }
     team.updatedAt = new Date();
     await team.save();
-    const newMemberIds = Array.from(new Set(team.memberIds.concat(team.virtualMemberIds))).map((id) => id.toString());
+    const newMemberIds = Array.from(new Set((team.memberIds ?? []).concat(team.virtualMemberIds))).map((id) => id.toString());
     const newManagerIds = team.owners.map((id) => id.toString());
 
     await this.performerService.updateMany(
-      { _id: { $in: Array.from(new Set(team.memberIds.concat(team.virtualMemberIds))) } },
+      { _id: { $in: Array.from(new Set((team.memberIds ?? []).concat(team.virtualMemberIds))) } },
       { $addToSet: { teamIds: team._id } }
     );
     await this.performerService.updateMany(

@@ -214,6 +214,8 @@ export interface IPerformer {
   isUploadedCover: boolean;
 
   isBlurLockedFeeds: boolean;
+
+  hasTeamRestrictedStripeAccount: boolean;
 }
 
 export interface IBanking {

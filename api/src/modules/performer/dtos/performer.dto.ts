@@ -334,7 +334,7 @@ export class PerformerDto {
 
   isBlurLockedFeeds: boolean;
 
-  hasRestrictedStripeAccount: boolean;
+  hasTeamRestrictedStripeAccount: boolean;
 
   constructor(data: Partial<any>) {
     Object.assign(
@@ -476,7 +476,7 @@ export class PerformerDto {
         'isTeamStaff',
         'inviteCode',
         'isBlurLockedFeeds',
-        'hasRestrictedStripeAccount'
+        'hasTeamRestrictedStripeAccount'
       ])
     );
   }
@@ -611,7 +611,7 @@ export class PerformerDto {
       isUploadedCover: this.isUploadedCover,
       isCoach: this.isCoach,
       isTeamStaff: this.isTeamStaff,
-      hasRestrictedStripeAccount: this.hasRestrictedStripeAccount,
+      hasTeamRestrictedStripeAccount: this.hasTeamRestrictedStripeAccount,
       createdAt: this.createdAt,
       updatedAt: this.updatedAt
     };

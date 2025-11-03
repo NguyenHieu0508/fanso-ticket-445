@@ -382,11 +382,11 @@ export class PerformerService {
       this.fileService.findById(performer.coverId)
     ]);
 
-    const stripeAccountIds = teams
+    const teamStripeAccountIds = teams
       .filter((t) => t.owners.includes(id) && t.stripeAccountId)
       .map((t) => t.stripeAccountId);
 
-    const hasRestrictedStripeAccount = !!(await this.stripeService.hasRestrictedStripeAccount(stripeAccountIds));
+    const hasTeamRestrictedStripeAccount = !!(await this.stripeService.hasRestrictedStripeAccount(teamStripeAccountIds));
 
     // TODO - update kernel for file dto
     const dto = new PerformerDto(performer);
@@ -433,7 +433,7 @@ export class PerformerService {
     dto.canPostContentWithoutVerify = isCoach || invitedByCoach;
     dto.isUploadedAvatar = avatarFile?.createdBy?.toString() === dto._id.toString();
     dto.isUploadedCover = coverFile?.createdBy?.toString() === dto._id.toString();
-    dto.hasRestrictedStripeAccount = hasRestrictedStripeAccount;
+    dto.hasTeamRestrictedStripeAccount = hasTeamRestrictedStripeAccount;
     return dto;
   }
 

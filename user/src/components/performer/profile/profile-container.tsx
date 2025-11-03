@@ -284,6 +284,7 @@ function ProfileContainer({
             </div>
             <UserActionsGroup performer={performer} />
           </div>
+
           {performer.adminSupportText && (
             <div className={style['admin-support-text']}>
               <Image
@@ -367,6 +368,16 @@ function ProfileContainer({
                   </a>
                 </div>
               )}
+            />
+          )}
+          {!performer?.hasTeamRestrictedStripeAccount && (
+            <Alert
+              type="warning"
+              message={(
+                <div className="text-center">
+                  Your team’s Stripe account is currently restricted. Please visit your Team Profile to review the issue and reconnect your Stripe account
+                </div>
+            )}
             />
           )}
         </div>
