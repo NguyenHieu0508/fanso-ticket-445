@@ -3,7 +3,7 @@ import {
   Card, Button, message, Radio
 } from 'antd';
 import { setSubscription } from '@redux/subscription/actions';
-import Router, { useRouter } from 'next/router';
+import Router from 'next/router';
 import { IUser } from '@interfaces/user';
 import { useDispatch, useSelector } from 'react-redux';
 import { ITeam } from '@interfaces/team';

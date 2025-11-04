@@ -234,15 +234,15 @@ function TeamContainer({ team, previousRoute }: IProps) {
                 </div>
               </div>
             </div>
-            {team?.stripeInfo.status === 'restricted' && (
-            <Alert
-              type="warning"
-              message={(
-                <div className="text-center">
-                  Your team’s Stripe account is currently restricted. Please visit your Team Profile to review the issue and reconnect your Stripe account
-                </div>
+            {team?.stripeInfo.status === 'restricted' && team?.owners.includes(currentUser._id) && (
+              <Alert
+                type="warning"
+                message={(
+                  <div className="text-center">
+                    Your team’s Stripe account is currently restricted. Please visit your Team Profile to review the issue and reconnect your Stripe account
+                  </div>
             )}
-            />
+              />
             )}
             {balances && !fetching && (
             <div className={style['stats-earning']}>

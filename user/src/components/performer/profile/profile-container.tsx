@@ -37,6 +37,7 @@ import moment from 'moment';
 import { getOrdinalIndicator } from '@lib/date';
 import analytics from '@lib/analytics';
 import { boosterGroupService } from '@services/booster-group.service';
+import ConfirmSubscriptionTeam from '@components/team-page/confirm-subscription-team';
 import style from './profile-container.module.scss';
 import LiveButton from '../buttons/live-button';
 
@@ -370,7 +371,7 @@ function ProfileContainer({
               )}
             />
           )}
-          {currentUser?._id?.toString() === performer?._id.toString() && currentUser?.hasTeamRestrictedStripeAccount && (
+          {currentUser?._id.toString() === performer?._id.toString() && currentUser?.hasTeamRestrictedStripeAccount && (
             <Alert
               type="warning"
               message={(
@@ -525,6 +526,7 @@ function ProfileContainer({
         )}
       {!!performer && <ModalWelcomeVideo performer={performer} />}
       {fetching && <div className="text-center"><Spin /></div>}
+      <ConfirmSubscriptionTeam />
     </div>
   );
 }
