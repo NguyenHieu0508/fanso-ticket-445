@@ -1,7 +1,9 @@
 import { Module, forwardRef } from '@nestjs/common';
 import { MongoDBModule } from 'src/kernel';
 import { MongooseModule } from '@nestjs/mongoose';
-import { EmailSent, EmailSentSchema } from 'src/modules/mailer/schemas';
+import {
+  EmailSent, EmailSentSchema, SendgridLog, SendgridLogSchema
+} from 'src/modules/mailer/schemas';
 import { AdminMailerController, MailerController } from 'src/modules/mailer/controllers';
 import { AuthModule } from '../auth/auth.module';
 import { SettingModule } from '../settings/setting.module';
@@ -14,6 +16,10 @@ import { emailTemplateProviders } from './providers';
       {
         name: EmailSent.name,
         schema: EmailSentSchema
+      },
+      {
+        name: SendgridLog.name,
+        schema: SendgridLogSchema
       }
     ]),
     MongoDBModule,

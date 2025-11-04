@@ -1,6 +1,7 @@
 import { Types } from 'mongoose';
 import { pick } from 'lodash';
 import { EmailTemplateDto } from 'src/modules/mailer/dtos/email-template.dto';
+import { SendgridLogDto } from 'src/modules/mailer/dtos/sendgrid-log.dto';
 
 export class EmailSentDto {
   _id: Types.ObjectId;
@@ -12,6 +13,10 @@ export class EmailSentDto {
   templateId: Types.ObjectId;
 
   template: EmailTemplateDto;
+
+  smtpId: String;
+
+  sendgridLog: SendgridLogDto;
 
   createdAt: Date;
 
@@ -26,6 +31,8 @@ export class EmailSentDto {
         'recipientEmail',
         'templateId',
         'template',
+        'smtpId',
+        'sendgridLog',
         'createdAt',
         'updatedAt'
       ])
