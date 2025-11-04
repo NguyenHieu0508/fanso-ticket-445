@@ -371,7 +371,7 @@ function ProfileContainer({
               )}
             />
           )}
-          {currentUser?._id.toString() === performer?._id.toString() && currentUser?.hasTeamRestrictedStripeAccount && (
+          {currentUser?._id?.toString() === performer?._id.toString() && currentUser?.hasTeamRestrictedStripeAccount && (
             <Alert
               type="warning"
               message={(
