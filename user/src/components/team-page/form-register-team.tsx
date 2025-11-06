@@ -376,7 +376,7 @@ function FormRegisterTeam({
       // };
       const data = {
         ...registerValues,
-        educationType: educationType,
+        educationType,
         schoolCountry: teamValues?.schoolCountry || '',
         schoolState: teamValues?.schoolState || '',
         schoolCity: teamValues?.schoolCity || '',

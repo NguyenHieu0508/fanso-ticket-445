@@ -2,6 +2,15 @@
   min-height: 80vh;
   max-width: 600px;
   margin: 0 auto;
+  border: 1px solid var(--colorLightGrey, #e8e8e8);
+  border-radius: 12px;
+  padding: 32px;
+  background: var(--colorWhite, #ffffff);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+
+  @media screen and (max-width: 550px) {
+    margin-top: -70px;
+  }
 
   :global .ant-select-selection-placeholder {
     color: darkgray !important;
@@ -24,17 +33,28 @@
   }
 
   .logo {
-    text-align: center;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-bottom: 16px;
+    width: 100%;
 
-    img {
-      height: 80px;
-      width: auto;
+    :global img {
+      height: 64px !important;
+      width: auto !important;
       object-fit: contain;
+      max-width: 160px !important;
+    }
+
+    :global a {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
     }
   }
 
   .register-input {
-    border-radius: 5px;
+    border-radius: 8px;
     padding: 0 20px;
 
     :global .ant-form-item-feedback-icon {
@@ -44,11 +64,20 @@
 
   .title {
     text-align: center;
-    font-size: 24px;
-    font-weight: bolder;
-    margin: 5px 0;
-    font-weight: 600;
+    font-size: 32px;
+    font-weight: 700;
+    margin: 0 0 8px 0;
     color: var(--colorPrimary);
+    letter-spacing: -0.5px;
+    line-height: 1.2;
+  }
+
+  .subtitle {
+    text-align: center;
+    font-size: 16px;
+    color: var(--colorGrey, #666666);
+    margin: 0 0 32px 0;
+    line-height: 1.4;
   }
 
   .form-button {
@@ -58,30 +87,49 @@
     color: #fff;
     height: 48px;
     font-size: 16px;
-    margin-bottom: 20px;
+    margin: 24px 0 20px 0;
     border-radius: 25px;
     font-weight: 600;
+    border: none;
+
+    &:hover {
+      background-color: var(--colorPrimaryDark, var(--colorPrimary));
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    }
+  }
+
+  :global .ant-divider {
+    margin: 24px 0;
+    border-color: var(--colorLightGrey, #e8e8e8);
+
+    .ant-divider-inner-text {
+      font-weight: 600;
+      color: var(--colorPrimary);
+      font-size: 18px;
+      padding: 0 16px;
+    }
   }
 
   :global .ant-form-item {
     input {
-      border-radius: 25px;
+      border-radius: 8px;
       padding: 0 20px;
       min-height: 40px;
       color: var(--colorBlack);
       background-color: transparent;
 
       &::placeholder {
-        color: var(--colorBlack);
+        color: var(--colorGrey, #666666);
       }
     }
 
     .ant-input-password {
-      border-radius: 25px;
+      border-radius: 8px;
       padding: 0 20px;
 
       input {
-        border-radius: 25px;
+        border-radius: 8px;
         padding: 0;
         border: none;
         box-shadow: none;
@@ -91,7 +139,7 @@
     .ant-picker {
       width: 100%;
       height: 40px;
-      border-radius: 25px;
+      border-radius: 8px;
       color: var(--colorBlack) !important;
       background-color: transparent !important;
 
@@ -102,17 +150,17 @@
     }
 
     .ant-select {
-      border-radius: 25px;
+      border-radius: 8px;
     }
 
 
     .ant-select-selector {
-      border-radius: 55px;
+      border-radius: 8px;
       color: var(--colorBlack) !important;
       background-color: transparent !important;
 
       .ant-select-selection-placeholder {
-        color: var(--colorBlack);
+        color: var(--colorGrey, #666666);
       }
     }
 
@@ -156,6 +204,32 @@
     }
   }
 
+  .footer-links {
+    margin-top: 24px;
+    padding-top: 24px;
+    border-top: 1px solid var(--colorLightGrey, #e8e8e8);
+
+    p {
+      color: var(--colorGrey, #666666);
+      font-size: 14px;
+      line-height: 1.5;
+      margin-bottom: 12px;
+
+      &:last-child {
+        margin-bottom: 0;
+      }
+    }
+
+    a {
+      color: var(--colorPrimary);
+      text-decoration: none;
+      font-weight: 500;
+
+      &:hover {
+        text-decoration: underline;
+      }
+    }
+  }
 
 }
 

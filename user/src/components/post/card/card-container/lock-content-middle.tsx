@@ -18,8 +18,8 @@ import { cookieService } from '@services/cookies.service';
 import { ITeam } from '@interfaces/team';
 import { setSubscription } from '@redux/subscription/actions';
 import { getPerformerLinkProps, getTeamLinkProps } from '@lib/common';
-import style from './lock-content-middle.module.scss';
 import { isMobile } from 'react-device-detect';
+import style from './lock-content-middle.module.scss';
 
 const ConfirmSubscriptionTeam = dynamic(() => import('@components/team-page/confirm-subscription-team'), { ssr: false });
 const LoginForm = dynamic(() => import('@components/auth/login-form'), { ssr: false });
@@ -114,27 +114,34 @@ function LockContentMiddle({
         {!feed.isSale && !feed.isSubscribed && !feed.isTeamSubscribed && !feed.isTeamMemberOwner && (
           <>
             {teamsNotSubscribed.length
-              ? <div className={style['redirect-team-btn']}>
-                {teamsNotSubscribed.map((t: ITeam) => (
-                  <Button
-                    className="secondary"
-                    type="primary"
-                    key={t._id}
-                    onClick={() => { setSelectedTeam(t); setIsShowTeamSupportBox(true); }}
-                  >Subscribe to {t.name}</Button>
-                ))}
-              </div>
-              : <Button
-                onMouseEnter={() => setHover(true)}
-                onMouseLeave={() => setHover(false)}
-                disabled={user.isPerformer && !team?._id}
-                className="secondary"
-                type="primary"
+              ? (
+                <div className={style['redirect-team-btn']}>
+                  {teamsNotSubscribed.map((t: ITeam) => (
+                    <Button
+                      className="secondary"
+                      type="primary"
+                      key={t._id}
+                      onClick={() => { setSelectedTeam(t); setIsShowTeamSupportBox(true); }}
+                    >
+                      Subscribe to
+                      {t.name}
+                    </Button>
+                  ))}
+                </div>
+              )
+              : (
+                <Button
+                  onMouseEnter={() => setHover(true)}
+                  onMouseLeave={() => setHover(false)}
+                  disabled={user.isPerformer && !team?._id}
+                  className="secondary"
+                  type="primary"
                 // eslint-disable-next-line no-nested-ternary
-                onClick={() => { team?._id ? handleSubscribe('team_monthly') : handleSubscribe('performer'); }}
-              >
-                {team?._id ? `Subscribe to ${team.name}` : `Subscribe to ${feed.performer.name}`}
-              </Button>}
+                  onClick={() => { team?._id ? handleSubscribe('team_monthly') : handleSubscribe('performer'); }}
+                >
+                  {team?._id ? `Subscribe to ${team.name}` : `Subscribe to ${feed.performer.name}`}
+                </Button>
+              )}
           </>
         )}
         {feed.isSale && feed.price > 0 && !feed.isBought && (

@@ -35,6 +35,7 @@ CustomDocument.getInitialProps = async (ctx: DocumentContext) => {
       <StyleProvider cache={cache} hashPriority="high">
         <ConfigProvider theme={{
           token: {
+            fontFamily: 'Montserrat, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif',
             colorPrimary: '#005aa0',
             colorInfo: '#005aa0',
             colorLink: '#005aa0',
