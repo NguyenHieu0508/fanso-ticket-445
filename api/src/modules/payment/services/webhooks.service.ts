@@ -31,8 +31,8 @@ import { isObjectId } from 'src/kernel/helpers/string.helper';
 import { PERFORMER_UPDATE_STATUS_CHANNEL, VERIFY_DOCUMENT_STATUS_CHANNEL } from 'src/modules/performer/constants';
 import { PerformerDto } from 'src/modules/performer/dtos';
 import { TeamService } from 'src/modules/team/services';
-import { PaymentTransactionModel } from '../models';
-import { PAYMENT_TRANSACTION_MODEL_PROVIDER, STRIPE_WEBHOOK_LOG_MODEL_PROVIDER } from '../providers';
+import { PaymentTransactionModel, StripeConnectAccountModel } from '../models';
+import { PAYMENT_TRANSACTION_MODEL_PROVIDER, STRIPE_CONNECT_ACCOUNT_MODEL_PROVIDER, STRIPE_WEBHOOK_LOG_MODEL_PROVIDER } from '../providers';
 import {
   PAYMENT_STATUS,
   PAYMENT_TARGET_TYPE,
@@ -67,7 +67,10 @@ export class WebhooksPaymentService {
     @Inject(forwardRef(() => TeamService))
     private readonly teamService: TeamService,
     @Inject(STRIPE_WEBHOOK_LOG_MODEL_PROVIDER)
-    private readonly WebhookLogModel: Model<StripeWebhookLogModel>
+    private readonly WebhookLogModel: Model<StripeWebhookLogModel>,
+    @Inject(STRIPE_CONNECT_ACCOUNT_MODEL_PROVIDER)
+    private readonly stripeConnectAccountModel: Model<StripeConnectAccountModel>
+
   ) { }
 
   public async ccbillSinglePaymentSuccessWebhook(payload: Record<string, any>) {
@@ -500,22 +503,62 @@ export class WebhooksPaymentService {
   public async stripeAccountWebhook(
     payload: Record<string, any>
   ): Promise<any> {
+    // console.log(payload);
     const { type, data, account } = payload;
     const response = data?.object;
     const {
-      payouts_enabled, details_submitted, metadata, charges_enabled
+      payouts_enabled, details_submitted, metadata, charges_enabled, business_type
     } = response;
-    const connectAccount = await this.stripeService.getConnectAccountByAccountId(account);
+    const {
+      sourceId, teamId, source, accountType
+    } = metadata;
+    let stripeConnectAccount = await this.stripeService.getConnectAccountByAccountId(account);
+
+    if (!stripeConnectAccount && payouts_enabled && charges_enabled) {
+      // team or athlete existing stripe connect account or not
+
+      // eslint-disable-next-line new-cap
+      stripeConnectAccount = accountType === 'team_account' ? new this.stripeConnectAccountModel({
+        // owner of the account is team manager => source is performer
+        source,
+        sourceId,
+        type: accountType,
+        teamId,
+        business_type
+        // eslint-disable-next-line new-cap
+      }) : new this.stripeConnectAccountModel({
+        source,
+        sourceId,
+        type: accountType,
+        business_type
+      });
+      if (accountType === 'team_account') {
+        this.teamService.updateOne(
+          { _id: teamId },
+          { stripeAccountId: stripeConnectAccount.accountId, isStripeConnected: true }
+        );
+      } else {
+        await this.performerService.updateOne({ _id: sourceId }, { stripeAccountId: stripeConnectAccount.accountId });
+      }
+      const existEntityStripeConnectAccount = await this.stripeService.getConnectAccount(sourceId, accountType, teamId);
+      if (existEntityStripeConnectAccount) {
+        await this.stripeConnectAccountModel.deleteMany({ accountId: existEntityStripeConnectAccount.accountId });
+      }
+      stripeConnectAccount.accountId = account;
+      stripeConnectAccount.sourceId = sourceId;
+      stripeConnectAccount.business_type = business_type;
+      await stripeConnectAccount.save();
+    }
 
     switch (type) {
       case 'account.updated':
       {
-        if (response.requirements && connectAccount) {
+        if (response.requirements && stripeConnectAccount) {
           const { disabled_reason, requirement_description } = response.requirements;
           const currentRequirements = response.requirements.currently_due;
           const pastRequirements = response.requirements.past_due;
           // const eventuallyRequirements = response.requirements.eventually_due;
-          const performer = await this.performerService.findById(connectAccount.sourceId);
+          const performer = await this.performerService.findById(stripeConnectAccount.sourceId);
           if (disabled_reason?.includes('rejected')) {
             await this.stripeService.updateOne({
               accountId: account
@@ -534,15 +577,15 @@ export class WebhooksPaymentService {
             break;
           }
           if (!pastRequirements?.includes('individual.id_number') && !currentRequirements?.includes('individual.id_number')) {
-            metadata?.type === 'team' ? this.updateVerifiedStatus(connectAccount?.teamId, 'team', true) : this.updateVerifiedStatus(performer._id, 'individual', true);
+            metadata?.type === 'team' ? this.updateVerifiedStatus(stripeConnectAccount?.teamId, 'team', true) : this.updateVerifiedStatus(performer._id, 'individual', true);
           } else {
-            metadata?.type === 'team' ? this.updateVerifiedStatus(connectAccount?.teamId, 'team', false) : this.updateVerifiedStatus(performer._id, 'individual', false);
+            metadata?.type === 'team' ? this.updateVerifiedStatus(stripeConnectAccount?.teamId, 'team', false) : this.updateVerifiedStatus(performer._id, 'individual', false);
           }
-          if (connectAccount.business_type === 'company') {
+          if (stripeConnectAccount.business_type === 'company') {
             if (![pastRequirements, currentRequirements].some((req) => req?.includes('representative.id_number') || req?.includes('owners.id_number'))) {
-              metadata?.type === 'team' ? this.updateVerifiedStatus(connectAccount?.teamId, 'team', true) : this.updateVerifiedStatus(performer._id, 'individual', true);
+              metadata?.type === 'team' ? this.updateVerifiedStatus(stripeConnectAccount?.teamId, 'team', true) : this.updateVerifiedStatus(performer._id, 'individual', true);
             } else {
-              metadata?.type === 'team' ? this.updateVerifiedStatus(connectAccount?.teamId, 'team', false) : this.updateVerifiedStatus(performer._id, 'individual', false);
+              metadata?.type === 'team' ? this.updateVerifiedStatus(stripeConnectAccount?.teamId, 'team', false) : this.updateVerifiedStatus(performer._id, 'individual', false);
             }
           }
           await this.performerService.updateOne(

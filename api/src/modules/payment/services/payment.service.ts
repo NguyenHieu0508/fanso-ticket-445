@@ -308,7 +308,7 @@ export class PaymentService {
     if (!team) throw new EntityNotFoundException('Team not found!');
     const teamDto = new TeamDto(team);
 
-    const stripeAccount = await this.stripeService.getConnectAccount(null, 'team', team._id);
+    const stripeAccount = await this.stripeService.getConnectAccount(null, 'team_account', team._id);
 
     if (!stripeAccount) {
       throw new EntityNotFoundException('Stripe account not found!');

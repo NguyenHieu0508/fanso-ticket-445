@@ -43,7 +43,7 @@ export default function StripeConnectForm({ type = 'individual', team } : IProps
     try {
       setSubmiting(true);
       const resp = reconnect ? (await stripeService.reconnectStripeAccount('individual', { type, teamId: team?._id || null })).data : (await stripeService.connectStripeAccount('individual', { type, teamId: team?._id || null })).data;
-      if (resp.url) {
+      if (resp?.url) {
         window.location.href = resp.url;
       }
     } catch (e) {
@@ -57,7 +57,7 @@ export default function StripeConnectForm({ type = 'individual', team } : IProps
     try {
       setSubmiting(true);
       const resp = reconnect ? (await stripeService.reconnectStripeAccount('company', { type, teamId: team._id })).data : (await stripeService.connectStripeAccount('company', { type, teamId: team._id })).data;
-      if (resp.url) {
+      if (resp?.url) {
         window.location.href = resp.url;
       }
     } catch (e) {

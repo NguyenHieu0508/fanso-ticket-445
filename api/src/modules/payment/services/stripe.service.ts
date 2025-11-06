@@ -484,7 +484,7 @@ export class StripeService {
   }
 
   public async getConnectAccount(sourceId?: Types.ObjectId, type?: string, teamId?: string | Types.ObjectId) {
-    if (type === 'team') return this.stripeConnectAccountModel.findOne({ type: 'team_account', teamId });
+    if (type === 'team_account') return this.stripeConnectAccountModel.findOne({ type: 'team_account', teamId });
     return this.stripeConnectAccountModel.findOne({ sourceId, type: 'performer_account' });
   }
 
@@ -556,48 +556,52 @@ export class StripeService {
             }
           }
         },
+        // owner of the team's account is coach or manager => source still is "performer"
         metadata: {
-          sourceId: type === 'team' ? teamId : user._id.toString(),
-          type
+          sourceId: user._id.toString(),
+          source: 'performer',
+          accountType: type === 'team' ? 'team_account' : 'performer_account',
+          teamId
         }
       });
+      // console.log('account :', account);
 
-      let stripeConnectAccount = type === 'team' ? await this.stripeConnectAccountModel.findOne({
-        type: 'team_account',
-        teamId
-      }) : await this.stripeConnectAccountModel.findOne({
-        sourceId: user._id,
-        type: 'performer_account'
-      });
-      if (!stripeConnectAccount) {
-        // eslint-disable-next-line new-cap
-        stripeConnectAccount = type === 'team' ? new this.stripeConnectAccountModel({
-          // owner of the account is team manager => source is performer
-          source: 'performer',
-          sourceId: user._id,
-          type: 'team_account',
-          teamId,
-          business_type: 'individual'
-          // eslint-disable-next-line new-cap
-        }) : new this.stripeConnectAccountModel({
-          source: 'performer',
-          sourceId: user._id,
-          type: 'performer_account',
-          business_type: 'individual'
-        });
-      }
-      stripeConnectAccount.accountId = account.id;
-      stripeConnectAccount.sourceId = user._id;
-      stripeConnectAccount.status = 'pending';
-      stripeConnectAccount.business_type = 'individual';
-      await stripeConnectAccount.save();
-      if (type === 'team') {
-        this.teamService.updateOne(
-          { _id: teamId },
-          { stripeAccountId: stripeConnectAccount.accountId, isStripeConnected: true }
-        );
-      } else await this.performerService.updateOne({ _id: user._id }, { stripeAccountId: stripeConnectAccount.accountId });
-      // create an account link
+      // let stripeConnectAccount = type === 'team' ? await this.stripeConnectAccountModel.findOne({
+      //   type: 'team_account',
+      //   teamId
+      // }) : await this.stripeConnectAccountModel.findOne({
+      //   sourceId: user._id,
+      //   type: 'performer_account'
+      // });
+      // if (!stripeConnectAccount) {
+      //   // eslint-disable-next-line new-cap
+      //   stripeConnectAccount = type === 'team' ? new this.stripeConnectAccountModel({
+      //     // owner of the account is team manager => source is performer
+      //     source: 'performer',
+      //     sourceId: user._id,
+      //     type: 'team_account',
+      //     teamId,
+      //     business_type: 'individual'
+      //     // eslint-disable-next-line new-cap
+      //   }) : new this.stripeConnectAccountModel({
+      //     source: 'performer',
+      //     sourceId: user._id,
+      //     type: 'performer_account',
+      //     business_type: 'individual'
+      //   });
+      // }
+      // stripeConnectAccount.accountId = account.id;
+      // stripeConnectAccount.sourceId = user._id;
+      // stripeConnectAccount.status = 'pending';
+      // stripeConnectAccount.business_type = 'individual';
+      // await stripeConnectAccount.save();
+      // if (type === 'team') {
+      //   this.teamService.updateOne(
+      //     { _id: teamId },
+      //     { stripeAccountId: stripeConnectAccount.accountId, isStripeConnected: true }
+      //   );
+      // } else await this.performerService.updateOne({ _id: user._id }, { stripeAccountId: stripeConnectAccount.accountId });
+      // // create an account link
       const accountLinks = await stripe.accountLinks.create({
         account: account.id,
         refresh_url: type === 'team' ? `${process.env.USER_URL}/team/manager/${teamId}` : `${process.env.USER_URL}/athlete/banking`,
@@ -654,45 +658,48 @@ export class StripeService {
           }
         },
         metadata: {
-          sourceId: type === 'team' ? teamId : user._id.toString(),
-          type
+          sourceId: user._id.toString(),
+          source: 'performer',
+          accountType: type === 'team' ? 'team_account' : 'performer_account',
+          teamId
         }
       });
-      let stripeConnectAccount = type === 'team' ? await this.stripeConnectAccountModel.findOne({
-        type: 'team_account',
-        teamId
-      }) : await this.stripeConnectAccountModel.findOne({
-        sourceId: user._id,
-        type: 'performer_account'
-      });
-      if (!stripeConnectAccount) {
-        // eslint-disable-next-line new-cap
-        stripeConnectAccount = type === 'team' ? new this.stripeConnectAccountModel({
-          // owner of the account is team manager => source is performer
-          source: 'performer',
-          sourceId: user._id,
-          type: 'team_account',
-          business_type: 'company',
-          teamId
-          // eslint-disable-next-line new-cap
-        }) : new this.stripeConnectAccountModel({
-          source: 'performer',
-          sourceId: user._id,
-          business_type: 'company',
-          type: 'performer_account'
-        });
-      }
-      stripeConnectAccount.accountId = account.id;
-      stripeConnectAccount.sourceId = user._id;
-      stripeConnectAccount.status = 'pending';
-      stripeConnectAccount.business_type = 'company';
-      await stripeConnectAccount.save();
-      if (type === 'team') {
-        this.teamService.updateOne(
-          { _id: teamId },
-          { stripeAccountId: stripeConnectAccount.accountId, isStripeConnected: true }
-        );
-      } else await this.performerService.updateOne({ _id: user._id }, { stripeAccountId: stripeConnectAccount.accountId });
+
+      // const stripeConnectAccount = type === 'team' ? await this.stripeConnectAccountModel.findOne({
+      //   type: 'team_account',
+      //   teamId
+      // }) : await this.stripeConnectAccountModel.findOne({
+      //   sourceId: user._id,
+      //   type: 'performer_account'
+      // });
+      // if (!stripeConnectAccount) {
+      //   // eslint-disable-next-line new-cap
+      //   stripeConnectAccount = type === 'team' ? new this.stripeConnectAccountModel({
+      //     // owner of the account is team manager => source is performer
+      //     source: 'performer',
+      //     sourceId: user._id,
+      //     type: 'team_account',
+      //     business_type: 'company',
+      //     teamId
+      //     // eslint-disable-next-line new-cap
+      //   }) : new this.stripeConnectAccountModel({
+      //     source: 'performer',
+      //     sourceId: user._id,
+      //     business_type: 'company',
+      //     type: 'performer_account'
+      //   });
+      // }
+      // stripeConnectAccount.accountId = account.id;
+      // stripeConnectAccount.sourceId = user._id;
+      // stripeConnectAccount.status = 'pending';
+      // stripeConnectAccount.business_type = 'company';
+      // await stripeConnectAccount.save();
+      // if (type === 'team') {
+      //   this.teamService.updateOne(
+      //     { _id: teamId },
+      //     { stripeAccountId: stripeConnectAccount.accountId, isStripeConnected: true }
+      //   );
+      // } else await this.performerService.updateOne({ _id: user._id }, { stripeAccountId: stripeConnectAccount.accountId });
       // create an account link
       const accountLinks = await stripe.accountLinks.create({
         account: account.id,
