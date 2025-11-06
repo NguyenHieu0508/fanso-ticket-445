@@ -70,6 +70,24 @@
         }
       }
 
+      a {
+        line-height: normal;
+
+        .nav-item {
+          display: flex;
+          align-items: center;
+          gap: 4px;
+
+          span {
+            width: max-content;
+          }
+        }
+
+        @media (max-width: 550px) {
+          line-height: var(--navHeight);
+        }
+      }
+
       &.menu-profile {
         img {
           height: 32px;

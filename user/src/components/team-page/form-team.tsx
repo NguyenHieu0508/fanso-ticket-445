@@ -25,7 +25,7 @@ const WYSIWYG = dynamic(() => import('src/wysiwyg'), {
 interface IProps {
   team?: ITeam;
   submit?: Function;
-  submitting : boolean;
+  submitting: boolean;
 }
 
 const layout = {
@@ -60,8 +60,8 @@ export function FormTeam({
         sport: (team.sport && team.sport.slug),
         education: (team.educationInfo && team.educationInfo.id)
       } : {
-        monthlySubscriptionPrice: 5,
-        yearlySubscriptionPrice: 20
+        monthlySubscriptionPrice: 10,
+        yearlySubscriptionPrice: 100
       }}
     >
       <Row>
@@ -205,6 +205,6 @@ export function FormTeam({
 }
 
 FormTeam.defaultProps = {
-  submit: () => {},
+  submit: () => { },
   team: null
 };

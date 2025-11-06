@@ -3,7 +3,7 @@ import {
   Card, Button, message, Radio
 } from 'antd';
 import { setSubscription } from '@redux/subscription/actions';
-import Router, { useRouter } from 'next/router';
+import Router from 'next/router';
 import { IUser } from '@interfaces/user';
 import { useDispatch, useSelector } from 'react-redux';
 import { ITeam } from '@interfaces/team';
@@ -20,7 +20,6 @@ interface IProps {
 function SupportBox({ team, isShowTeamName }: IProps) {
   const currentUser = useSelector((state: any) => state.user.current) as IUser;
   const dispatch = useDispatch();
-  const router = useRouter();
   const { pathname, query } = getTeamLinkProps(team);
 
   const handleSubscribe = async (subscriptionType) => {
@@ -122,13 +121,6 @@ function SupportBox({ team, isShowTeamName }: IProps) {
                         {`$${team?.yearlySubscriptionPrice}`}
                       </span>
                       <span>/year</span>
-                      {/* {!!discountPercentage && (
-                    <span
-                      className={styles.yearlyDiscount}
-                    >
-                      {` (save %${discountPercentage})`}
-                    </span>
-                    )} */}
                     </p>
                   </Radio>
                 </div>
@@ -148,11 +140,6 @@ function SupportBox({ team, isShowTeamName }: IProps) {
             Support now
           </Button>
         </div>
-        {/* {team.supportBoxText ? (
-        <span className={styles.supportText}>{team.supportBoxText}</span>
-      ) : (
-        <span className={styles.supportText}>{team.supportBoxText}</span>
-      )} */}
       </Card>
     </div>
   );

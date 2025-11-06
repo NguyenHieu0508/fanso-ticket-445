@@ -19,6 +19,8 @@ import {
   useEffect, useState
 } from 'react';
 import { performerService } from '@services/performer.service';
+import { teamService } from '@services/team.service';
+
 import { debounce } from 'lodash';
 import classNames from 'classnames';
 import InfiniteScroll from 'react-infinite-scroll-component';
@@ -33,10 +35,11 @@ import { authService } from '@services/auth.service';
 import { cookieService } from '@services/cookies.service';
 import 'react-phone-number-input/style.css';
 import { useRouter } from 'next/router';
-import { moveManyToEnd } from '@lib/string';
+import { getPreviousUrl, moveManyToEnd } from '@lib/string';
 import { getTeamLinkProps } from '@lib/common';
 import { actionTrackingService } from '@services/action-tracking.service';
 import style from './form-team.module.scss';
+import { tr } from 'date-fns/locale';
 
 const { Option } = Select;
 
@@ -102,7 +105,7 @@ function FormRegisterTeam({
   submit, submitting, handleLogin, loginAuth, pendingTeam, teamInvitation, accountAction, accountType
 }: IProps) {
   const router = useRouter();
-  const previousUrl = router.query?.previous as string;
+  const previousUrl = getPreviousUrl(router);
   const { skipStripe, tab, verifiedBy } = router.query;
   let preFillSchool = 'College';
   if (tab === 'hs') {
@@ -349,31 +352,14 @@ function FormRegisterTeam({
       } catch (err) {
         return false;
       }
-      // eslint-disable-next-line no-nested-ternary
-      // const data = educationType === 'High School' ? {
-      //   ...registerValues,
-      //   state: teamValues?.schoolState,
-      //   country: teamValues?.schoolCountry,
-      //   schoolName: teamValues?.schoolName,
-      //   schoolState: teamValues?.schoolState,
-      //   schoolCountry: teamValues?.schoolCountry,
-      //   schoolDistrict: teamValues?.schoolDistrict,
-      //   educationType
-      // } : educationType === 'College' ? {
-      //   ...registerValues,
-      //   education: teamValues?.education,
-      //   educationType
-      // } : {
-      //   ...registerValues,
-      //   educationType
-      // };
-      // const data = educationType === 'High School' ? {
-      //   ...registerValues,
-      //   state: teamValues?.schoolState,
-      //   country: teamValues?.schoolCountry
-      // } : {
-      //   ...registerValues
-      // };
+      try {
+        const team = await teamService.findOne(teamValues.slug);
+        console.log('team', team);
+        if (team?.data) {
+          return message.error('Slug has existed.');
+        }
+      } catch (e) {
+      }
       const data = {
         ...registerValues,
         educationType,
@@ -389,7 +375,6 @@ function FormRegisterTeam({
       if (phoneValue) {
         data.phone = phoneValue;
       }
-      const { username } = data;
       setRegisterSubmitting(true);
       const performerRegister = await authService.registerPerformer(data, () => { });
       if (performerRegister?.data) {
@@ -404,10 +389,9 @@ function FormRegisterTeam({
           targetId: referralResp?.data?.sponsorId
         });
       }
-      const user = (await performerService.findOne(username)).data as IUser;
-      if (user) {
-        await createTeam(user);
-        await handleLogin({ password: data.password, username: data.email, remember: true });
+      if (performerRegister?.data) {
+        const team = await createTeam(performerRegister?.data);
+        team && handleLogin({ password: data.password, username: data.email, remember: true });
       }
     } catch (e) {
       showError(e);
@@ -436,10 +420,11 @@ function FormRegisterTeam({
   };
 
   const createTeam = async (user: IUser) => {
+    let team = null;
     try {
       setRegisterSubmitting(true);
       const teamValues = await teamFormRef.validateFields();
-      const team = await submit({
+      team = await submit({
         ...teamValues,
         creatorId: user?._id,
         creatorRole,
@@ -449,7 +434,6 @@ function FormRegisterTeam({
       }) as ITeam;
       if (team) {
         const { pathname, query, as } = getTeamLinkProps(team);
-
         currentUser._id ? router.push(`${as}/${team?.slug || team?._id}`) : cookieService.setCookie('teamId', team._id, 1);
         message.success('Team created successfully');
       }
@@ -458,7 +442,7 @@ function FormRegisterTeam({
     } finally {
       setRegisterSubmitting(false);
     }
-    return true;
+    return team;
   };
 
   const setFormVal = (field: string, val: any) => {
@@ -913,7 +897,7 @@ function FormRegisterTeam({
                             <Input placeholder="Username" autoCapitalize="none" />
                           </Form.Item>
                         </Col>
-                        <Col span={24}>
+                        <Col span={12}>
                           <Form.Item
                             name="email"
                             validateTrigger={['onChange', 'onBlur']}
@@ -931,6 +915,55 @@ function FormRegisterTeam({
                             <Input className={style['register-input']} placeholder="Email address" autoCapitalize="words" />
                           </Form.Item>
                         </Col>
+                        <Col span={12}>
+                          <div className={style['team-phone-input-wrapper']}>
+                            <Form.Item
+                              name="phone"
+                              validateTrigger={['onChange', 'onBlur']}
+                              rules={[
+                                {
+                                  // eslint-disable-next-line prefer-regex-literals
+                                  pattern: new RegExp(/^\s*(?:\+?(\d{1,3}))?[-. (]*(\d{3})[-. )]*(\d{3})[-. ]*(\d{4})(?: *x(\d+))?\s*$/u),
+                                  message: 'Please enter valid phone number format'
+                                }]}
+                            >
+                              <PhoneInput
+                                defaultCountry="US"
+                                placeholder="Phone Number"
+                                onChange={setPhoneValue}
+                                value={phoneValue}
+                              />
+                            </Form.Item>
+                          </div>
+                        </Col>
+                        {creatorRole === 'athlete' && (
+                          <>
+                            <Col span={12}>
+                              <Form.Item
+                                name="position"
+                                validateTrigger={['onChange', 'onBlur']}
+                              >
+                                <Input placeholder="Position (optional)" autoCapitalize="words" />
+                              </Form.Item>
+                            </Col>
+                            <Col span={12}>
+                              <Form.Item
+                                name="jersey"
+                                validateTrigger={['onChange', 'onBlur']}
+                                rules={[
+                                  { min: 1 },
+                                  { max: 4 },
+                                  {
+                                    pattern: /^[0-9\b\\+ ]+$/,
+                                    message: 'The jersey is not in the correct format'
+                                  }
+                                ]}
+                              >
+                                <Input placeholder="Jersey # (optional)" autoCapitalize="words" />
+                              </Form.Item>
+                            </Col>
+                          </>
+                        )}
                         <Col span={12}>
                           <Form.Item
                             name="password"
@@ -1005,55 +1038,6 @@ function FormRegisterTeam({
                             </Select>
                           </Form.Item>
                         </Col> */}
-                        <Col span={12}>
-                          <div className={style['team-phone-input-wrapper']}>
-                            <Form.Item
-                              name="phone"
-                              validateTrigger={['onChange', 'onBlur']}
-                              rules={[
-                                {
-                                  // eslint-disable-next-line prefer-regex-literals
-                                  pattern: new RegExp(/^\s*(?:\+?(\d{1,3}))?[-. (]*(\d{3})[-. )]*(\d{3})[-. ]*(\d{4})(?: *x(\d+))?\s*$/u),
-                                  message: 'Please enter valid phone number format'
-                                }]}
-                            >
-                              <PhoneInput
-                                defaultCountry="US"
-                                placeholder="Phone Number"
-                                onChange={setPhoneValue}
-                                value={phoneValue}
-                              />
-                            </Form.Item>
-                          </div>
-                        </Col>
-                        {creatorRole === 'athlete' && (
-                          <>
-                            <Col span={12}>
-                              <Form.Item
-                                name="position"
-                                validateTrigger={['onChange', 'onBlur']}
-                              >
-                                <Input placeholder="Position (optional)" autoCapitalize="words" />
-                              </Form.Item>
-                            </Col>
-                            <Col span={12}>
-                              <Form.Item
-                                name="jersey"
-                                validateTrigger={['onChange', 'onBlur']}
-                                rules={[
-                                  { min: 1 },
-                                  { max: 4 },
-                                  {
-                                    pattern: /^[0-9\b\\+ ]+$/,
-                                    message: 'The jersey is not in the correct format'
-                                  }
-                                ]}
-                              >
-                                <Input placeholder="Jersey # (optional)" autoCapitalize="words" />
-                              </Form.Item>
-                            </Col>
-                          </>
-                        )}
                         {creatorRole === 'athlete' && (
                           <>
                             <Divider>Socials (all optional)</Divider>

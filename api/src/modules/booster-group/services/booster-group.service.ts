@@ -41,6 +41,11 @@ export class BoosterGroupService {
     private readonly messageService: MessageService
   ) { }
 
+  public async find(query) {
+    const data = await this.boosterGroupModel.find(query);
+    return data;
+  }
+
   public async deleteOne(query: any) {
     await this.boosterGroupModel.deleteOne(query);
   }
@@ -210,10 +215,12 @@ export class BoosterGroupService {
     const inviteLink = new URL(`booster-group/join-email/success?invite=${referral.code}`, getConfig('app').baseUrl).href;
     const twilioEnabled = SettingService.getValueByKey(SETTING_KEYS.TWILIO_SMS_ENABLED);
     if (twilioEnabled && user?.phone) {
-      const body = `${performer?.name || performer.username} has invited you to their ${profileLink}.
+      try {
+        const body = `${performer?.name || performer.username} has invited you to their ${profileLink}.
       From there, you can support their team.
       Click here ${inviteLink}.`;
-      await this.twilioService.sendTwilioSms(body, user.phone);
+        await this.twilioService.sendTwilioSms(body, user.phone);
+      } catch (err) { /* empty */ }
     }
     await this.mailerService.send({
       subject: `Support ${performer?.name || performer.username} on Booster`,
@@ -252,10 +259,12 @@ export class BoosterGroupService {
     const inviteLink = `${process.env.DOMAIN}/auth/booster-register?invite=${referral.code}`;
     const twilioEnabled = SettingService.getValueByKey(SETTING_KEYS.TWILIO_SMS_ENABLED);
     if (twilioEnabled && user?.phone) {
-      const body = `${performer?.name || performer.username} has invited you to their ${profileLink}.
+      try {
+        const body = `${performer?.name || performer.username} has invited you to their ${profileLink}.
       From there, you can support their team.
       Click here ${inviteLink}.`;
-      await this.twilioService.sendTwilioSms(body, user.phone);
+        await this.twilioService.sendTwilioSms(body, user.phone);
+      } catch (err) { /* empty */ }
     }
     await this.mailerService.send({
       subject: `Support ${performer?.name || performer.username} on Booster`,

@@ -87,11 +87,17 @@ export class AuthService extends APIRequest {
 
   register(data: IFanRegister) {
     const password = publicRuntimeConfig.HASH_PW_CLIENT === 'true' ? md5(data.password) : data.password;
+    if (typeof window !== 'undefined') {
+      sessionStorage.removeItem('previousUrl');
+    }
     return this.post('/auth/users/register', { ...data, password });
   }
 
   registerPerformer(data: any, onProgress?: Function) {
     const password = publicRuntimeConfig.HASH_PW_CLIENT === 'true' ? md5(data.password) : data.password;
+    if (typeof window !== 'undefined') {
+      sessionStorage.removeItem('previousUrl');
+    }
     return this.post('/auth/performers/register', { ...data, password });
   }
 

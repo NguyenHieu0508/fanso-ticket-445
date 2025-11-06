@@ -37,6 +37,7 @@ import moment from 'moment';
 import { getOrdinalIndicator } from '@lib/date';
 import analytics from '@lib/analytics';
 import { boosterGroupService } from '@services/booster-group.service';
+import ConfirmSubscriptionTeam from '@components/team-page/confirm-subscription-team';
 import style from './profile-container.module.scss';
 import LiveButton from '../buttons/live-button';
 
@@ -284,6 +285,7 @@ function ProfileContainer({
             </div>
             <UserActionsGroup performer={performer} />
           </div>
+
           {performer.adminSupportText && (
             <div className={style['admin-support-text']}>
               <Image
@@ -327,7 +329,7 @@ function ProfileContainer({
               dangerouslySetInnerHTML={{ __html: (currentUser._id === performer._id || performer.supportText) ? replaceURLs(performer.supportText) : '' }}
             />
           )}
-          {(currentUser?._id?.toString() === performer?._id.toString() && !performer.stripeConnected) && (
+          {(currentUser?._id?.toString() === performer?._id.toString() && !currentUser.isTeamStaff && !performer.stripeConnected) && (
             <Alert
               message={(
                 <div>
@@ -347,12 +349,12 @@ function ProfileContainer({
               closable
             />
           )}
-          {currentUser?._id?.toString() !== performer?._id.toString() && performer.stripeConnected && !performer.isSubscribed && (
+          {currentUser?._id?.toString() !== performer?._id.toString() && performer.educationType !== 'High School' && performer.stripeConnected && !performer.isSubscribed && !currentUser.isPerformer && (
             <div className={style.supportContainer}>
               <SupportBox performer={performer} />
             </div>
           )}
-          {currentUser?._id?.toString() === performer?._id.toString() && performer.stripeCurrentlyDue?.length > 0 && (
+          {currentUser?._id?.toString() === performer?._id.toString() && !currentUser.isTeamStaff && performer.stripeCurrentlyDue?.length > 0 && (
             <Alert
               type="warning"
               message={(
@@ -367,6 +369,16 @@ function ProfileContainer({
                   </a>
                 </div>
               )}
+            />
+          )}
+          {currentUser?._id?.toString() === performer?._id.toString() && currentUser?.hasTeamRestrictedStripeAccount && (
+            <Alert
+              type="warning"
+              message={(
+                <div className="text-center">
+                  Your team’s Stripe account is currently restricted. Please visit your Team Profile to review the issue and reconnect your Stripe account
+                </div>
+            )}
             />
           )}
         </div>
@@ -514,6 +526,7 @@ function ProfileContainer({
         )}
       {!!performer && <ModalWelcomeVideo performer={performer} />}
       {fetching && <div className="text-center"><Spin /></div>}
+      <ConfirmSubscriptionTeam />
     </div>
   );
 }

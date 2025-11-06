@@ -102,7 +102,7 @@ function FeedGridCard({
           className={style['feed-bg']}
           style={{
             backgroundImage: `url(${thumbUrl})`,
-            filter: !canView ? 'blur(20px)' : 'blur(0px)'
+            filter: !canView && feed.performer.isBlurLockedFeeds ? 'blur(20px)' : 'blur(0px)'
           }}
         />
         <div className={style['card-middle']}>

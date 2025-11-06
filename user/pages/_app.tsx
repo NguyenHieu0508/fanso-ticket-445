@@ -30,6 +30,7 @@ import { pageWithUTM, trackWithUTM } from '@lib/utmAnalytics';
 import { useEffect } from 'react';
 import analytics from '@lib/analytics';
 import PageTransition from '@components/common/PageTransition';
+import { useRouter } from 'next/router';
 
 const myFont = Montserrat({ subsets: ['latin'] });
 
@@ -111,7 +112,8 @@ async function updateSettingsStore(store: Store, settings) {
         SETTING_KEYS.MINIMUM_TIP_PRICE,
         SETTING_KEYS.MAXIMUM_TIP_PRICE,
         SETTING_KEYS.CSVBOX_LICENSE_KEY,
-        SETTING_KEYS.NOINDEX_HIGH_SCHOOL_TYPE
+        SETTING_KEYS.NOINDEX_HIGH_SCHOOL_TYPE,
+        SETTING_KEYS.TWILIO_SMS_ENABLED
       ])
     )
   );
@@ -132,6 +134,7 @@ function Application({
   const state = store.getState();
   const ga = state?.settings?.gaCode || '';
   const maintenanceMode = !!props?.maintenanceMode;
+  const router = useRouter();
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const utmKeys = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content'];
@@ -145,6 +148,24 @@ function Application({
     const getAnalytics = analytics({ ga });
     pageWithUTM(getAnalytics);
     getAnalytics.page();
+  }, []);
+
+  useEffect(() => {
+    // run when route starts (before navigation)
+    const onRouteChangeStart = (url: string) => {
+      // store current location as "previous" for this tab only
+      if (typeof window !== 'undefined') {
+        const previousUrl = sessionStorage.getItem('previousUrl');
+        if (window.location.pathname === '/auth/register' && previousUrl) {
+          return;
+        }
+        sessionStorage.setItem('previousUrl', window.location.pathname + window.location.search);
+      }
+    };
+    router.events.on('routeChangeStart', onRouteChangeStart);
+    return () => {
+      router.events.off('routeChangeStart', onRouteChangeStart);
+    };
   }, []);
 
   return (

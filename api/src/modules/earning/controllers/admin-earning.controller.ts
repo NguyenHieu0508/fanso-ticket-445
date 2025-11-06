@@ -25,10 +25,10 @@ import { EarningDto, IEarningStatResponse } from '../dtos/earning.dto';
 @Injectable()
 @Controller('admin/earning')
 export class AdminEarningController {
-  constructor(private readonly earningService: EarningService) {}
+  constructor(private readonly earningService: EarningService) { }
 
   @Get('/search')
-  @Roles('admin')
+  @Roles('admin', 'sub-admin')
   @UseGuards(RoleGuard)
   @HttpCode(HttpStatus.OK)
   @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
@@ -40,7 +40,7 @@ export class AdminEarningController {
   }
 
   @Get('/stats')
-  @Roles('admin')
+  @Roles('admin', 'sub-admin')
   @UseGuards(RoleGuard)
   @HttpCode(HttpStatus.OK)
   @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
@@ -52,7 +52,7 @@ export class AdminEarningController {
   }
 
   @Post('/update-status')
-  @Roles('admin')
+  @Roles('admin', 'sub-admin')
   @UseGuards(RoleGuard)
   @HttpCode(HttpStatus.OK)
   @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
@@ -64,7 +64,7 @@ export class AdminEarningController {
   }
 
   @Get('/:id')
-  @Roles('admin')
+  @Roles('admin', 'sub-admin')
   @UseGuards(RoleGuard)
   @HttpCode(HttpStatus.OK)
   @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))

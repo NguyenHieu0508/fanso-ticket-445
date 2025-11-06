@@ -96,6 +96,8 @@ export class TeamDto {
 
   sport: any;
 
+  stripeAccountId: string;
+
   stripeInfo: any;
 
   otherSchool: any;
@@ -104,9 +106,11 @@ export class TeamDto {
 
   members: PerformerDto[];
 
+  pendingMemberIds: Types.ObjectId[];
+
   pendingMembers: PerformerDto[];
 
-  isVirtualTeam : boolean;
+  isVirtualTeam: boolean;
 
   manualModerationAllPosts: boolean;
 
@@ -165,10 +169,12 @@ export class TeamDto {
           'educationType',
           'education',
           'sport',
+          'stripeAccountId',
           'stripeInfo',
           'otherSchool',
           'virtualMembers',
           'members',
+          'pendingMemberIds',
           'pendingMembers',
           'manualModerationAllPosts',
           'createdAt',
@@ -216,10 +222,12 @@ export class TeamDto {
       educationType: this.educationType,
       education: this.education,
       sport: this.sport,
+      stripeAccountId: this.stripeAccountId,
       stripeInfo: this.stripeInfo,
       otherSchool: this.otherSchool,
       virtualMembers: this.virtualMembers,
       members: this.members,
+      pendingMemberIds: this.pendingMemberIds,
       pendingMembers: this.pendingMembers,
       manualModerationAllPosts: this.manualModerationAllPosts,
       createdAt: this.createdAt,

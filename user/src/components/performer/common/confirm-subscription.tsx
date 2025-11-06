@@ -25,6 +25,7 @@ import style from 'antd/es/affix/style';
 import dynamic from 'next/dynamic';
 import analytics from '@lib/analytics';
 import { actionTrackingService } from '@services/action-tracking.service';
+import { getPreviousUrl } from '@lib/string';
 
 const StripeCardForm = dynamic(() => import('@components/payment/stripe-card-form'), { ssr: false });
 
@@ -50,7 +51,7 @@ function SelectSubscription() {
   const { socket } = useContext(SocketContext);
   const router = useRouter();
   const dispatch = useDispatch();
-  const previousUrl = router.query?.previous as string;
+  const previousUrl = getPreviousUrl(router);
 
   const handleAddCard = async (payload: any) => {
     if (cards.length >= 10) {

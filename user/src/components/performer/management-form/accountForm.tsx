@@ -8,7 +8,7 @@ import {
   Button, Checkbox, Col,
   Divider,
   Form, Input, message, Modal,
-  Popover, Progress, Radio, RadioChangeEvent, Row, Select, Space, Upload
+  Popover, Progress, Radio, RadioChangeEvent, Row, Select, Space, Switch, Upload
 } from 'antd';
 import getConfig from 'next/config';
 import { useEffect, useRef, useState } from 'react';
@@ -613,7 +613,7 @@ export function PerformerAccountForm({
         <Col span={24}>
           <Form.Item
             name="supportText"
-            label="Support Conntent"
+            label="Support Content"
             rules={[
               {
                 required: true,
@@ -652,6 +652,11 @@ export function PerformerAccountForm({
           </Form.Item>
           <Form.Item name="activateWelcomeVideo" valuePropName="checked">
             <Checkbox className="black-color">Activate intro video</Checkbox>
+          </Form.Item>
+        </Col>
+        <Col md={12} xs={24}>
+          <Form.Item name="isBlurLockedFeeds" label="Blur locked posts?" valuePropName="checked">
+            <Switch defaultChecked={false} />
           </Form.Item>
         </Col>
         <Col span={12}>

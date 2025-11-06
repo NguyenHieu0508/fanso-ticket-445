@@ -139,8 +139,10 @@ export function FormTeam({
       name="form-upload-team"
       validateMessages={validateMessages}
       initialValues={
-        team || ({
-        })
+        team || {
+          monthlySubscriptionPrice: 10,
+          yearlySubscriptionPrice: 100
+        }
       }
     >
       <Row>
@@ -189,7 +191,7 @@ export function FormTeam({
           <Form.Item
             label="Athletes Member"
             name="memberIds"
-            rules={[{ required: true, message: 'Please select at least one member!' }]}
+          // rules={[{ required: true, message: 'Please select at least one member!' }]}
           >
             {firstLoadRoster && (
               <Select

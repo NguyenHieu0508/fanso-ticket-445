@@ -200,6 +200,8 @@ export interface IPerformer {
 
   isCoach: boolean;
 
+  isTeamStaff: boolean;
+
   editedProfile: boolean;
 
   hasInvitedUsers: boolean;
@@ -210,6 +212,10 @@ export interface IPerformer {
   isUploadedAvatar: boolean;
 
   isUploadedCover: boolean;
+
+  isBlurLockedFeeds: boolean;
+
+  hasTeamRestrictedStripeAccount: boolean;
 }
 
 export interface IBanking {

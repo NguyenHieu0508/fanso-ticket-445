@@ -314,6 +314,8 @@ export class PerformerDto {
 
   hasInvitedUsers: boolean;
 
+  inviteCode: string;
+
   isVirtualMemberOfTeam: boolean;
 
   parent1Email: string;
@@ -327,6 +329,12 @@ export class PerformerDto {
   isUploadedCover: boolean;
 
   isCoach: boolean;
+
+  isTeamStaff: boolean;
+
+  isBlurLockedFeeds: boolean;
+
+  hasTeamRestrictedStripeAccount: boolean;
 
   constructor(data: Partial<any>) {
     Object.assign(
@@ -464,7 +472,11 @@ export class PerformerDto {
         'canPostContentWithoutVerify',
         'isUploadedAvatar',
         'isUploadedCover',
-        'isCoach'
+        'isCoach',
+        'isTeamStaff',
+        'inviteCode',
+        'isBlurLockedFeeds',
+        'hasTeamRestrictedStripeAccount'
       ])
     );
   }
@@ -546,7 +558,8 @@ export class PerformerDto {
       receiveSuperSupport: this.receiveSuperSupport,
       isVirtualPerformer: this.isVirtualPerformer,
       otherSchool: this.otherSchool,
-      schoolRoles: this.schoolRoles
+      schoolRoles: this.schoolRoles,
+      isBlurLockedFeeds: this.isBlurLockedFeeds
     };
     const privateInfo = {
       firstName: this.firstName,
@@ -597,6 +610,8 @@ export class PerformerDto {
       isUploadedAvatar: this.isUploadedAvatar,
       isUploadedCover: this.isUploadedCover,
       isCoach: this.isCoach,
+      isTeamStaff: this.isTeamStaff,
+      hasTeamRestrictedStripeAccount: this.hasTeamRestrictedStripeAccount,
       createdAt: this.createdAt,
       updatedAt: this.updatedAt
     };
@@ -774,7 +789,8 @@ export class PerformerDto {
       isVirtualMemberOfTeam: this.isVirtualMemberOfTeam,
       isUploadedAvatar: this.isUploadedAvatar,
       isUploadedCover: this.isUploadedCover,
-      schoolRoles: this.schoolRoles
+      schoolRoles: this.schoolRoles,
+      isBlurLockedFeeds: this.isBlurLockedFeeds
     } as any;
   }
 }

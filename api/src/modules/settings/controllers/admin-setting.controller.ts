@@ -22,11 +22,11 @@ import { SettingUpdatePayload } from '../payloads';
 @Injectable()
 @Controller('admin/settings')
 export class AdminSettingController {
-  constructor(private readonly settingService: SettingService) {}
+  constructor(private readonly settingService: SettingService) { }
 
   @Get('')
   @HttpCode(HttpStatus.OK)
-  @Roles('admin')
+  @Roles('admin', 'sub-admin')
   @UseGuards(RoleGuard)
   @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async getAdminSettings(
@@ -38,7 +38,7 @@ export class AdminSettingController {
 
   @Put('/:key')
   @HttpCode(HttpStatus.OK)
-  @Roles('admin')
+  @Roles('admin', 'sub-admin')
   @UseGuards(RoleGuard)
   @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async update(

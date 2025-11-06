@@ -6,7 +6,7 @@ import {
   Injectable,
   forwardRef
 } from '@nestjs/common';
-import { merge, omit } from 'lodash';
+import { merge, omit, startCase } from 'lodash';
 import * as moment from 'moment';
 import { Model, Types } from 'mongoose';
 import {
@@ -270,10 +270,16 @@ export class PerformerService {
       this.fileService.findById(dto.avatarId),
       this.fileService.findById(dto.coverId)
     ]);
+
+    const teamStripeAccountIds = teams.map((s) => s.stripeAccountId);
+    const teamStripeAccounts = await this.stripeService.getAccountsPublicInfo(teamStripeAccountIds);
+
     const teamArray = teams.map((t) => {
       const team = new TeamDto(t);
+      const teamStripeAccount = teamStripeAccounts.find((s) => `${s.teamId}` === `${team._id}`);
       const subscriptionTeam = subscriptionTeams.find((s) => `${s._id}` === `${team._id}`);
       team.isTeamSubscribed = subscriptionTeam && moment().isBefore(subscriptionTeam.expiredAt);
+      team.stripeInfo = teamStripeAccount;
       return team;
     });
     dto.teams = teamArray;
@@ -289,7 +295,7 @@ export class PerformerService {
     if (virtualTeamMember) {
       dto.isVirtualMemberOfTeam = !!virtualTeamMember;
     }
-    if (user && user.roles && user.roles.includes('admin')) {
+    if (user && user.roles && user.roles.some((r: string) => r === 'admin' || r === 'sub-admin')) {
       dto.isSubscribed = true;
     }
     if (model.welcomeVideoId) {
@@ -360,6 +366,7 @@ export class PerformerService {
       teams,
       boosterGroup,
       isCoach,
+      isTeamStaff,
       invitedByCoach,
       avatarFile,
       coverFile
@@ -375,10 +382,17 @@ export class PerformerService {
       this.teamService.findByAthleteId(performer._id),
       this.boosterGroupService.findBySourceId(performer._id),
       this.teamService.checkIsCoach(performer._id),
+      this.teamService.checkIsTeamStaff(performer._id),
       this.teamService.checkInvitedByCoach(performer._id),
       this.fileService.findById(performer.avatarId),
       this.fileService.findById(performer.coverId)
     ]);
+
+    const teamStripeAccountIds = teams
+      .filter((t) => t.owners.includes(id) && t.stripeAccountId)
+      .map((t) => t.stripeAccountId);
+
+    const hasTeamRestrictedStripeAccount = !!(await this.stripeService.hasRestrictedStripeAccount(teamStripeAccountIds));
 
     // TODO - update kernel for file dto
     const dto = new PerformerDto(performer);
@@ -421,9 +435,11 @@ export class PerformerService {
     dto.teams = teams;
     dto.hasInvitedUsers = !!boosterGroup?.boosterIds?.length;
     dto.isCoach = isCoach;
+    dto.isTeamStaff = isTeamStaff;
     dto.canPostContentWithoutVerify = isCoach || invitedByCoach;
     dto.isUploadedAvatar = avatarFile?.createdBy?.toString() === dto._id.toString();
     dto.isUploadedCover = coverFile?.createdBy?.toString() === dto._id.toString();
+    dto.hasTeamRestrictedStripeAccount = hasTeamRestrictedStripeAccount;
     return dto;
   }
 
@@ -1321,10 +1337,12 @@ export class PerformerService {
     const inviteLink = `${process.env.DOMAIN}/auth/athlete-register?invite=${referral.code}`;
     // send only to performers with US phone numbers
     if (options.textToUser && performer?.country === 'US' && performer?.phone) {
-      const body = `Hi ${performer?.name || performer?.username},
+      try {
+        const body = `Hi ${performer?.name || performer?.username},
       You have an invitation from ${team?.name || team?.slug}. To create your athlete account and join your team, please click the link below:
       ${inviteLink}`;
-      await this.twilioService.sendTwilioSms(body, performer.phone);
+        await this.twilioService.sendTwilioSms(body, performer.phone);
+      } catch (err) { /* empty */ }
     }
     if (options.emailToUser) {
       await this.mailService.send({
@@ -1334,6 +1352,8 @@ export class PerformerService {
         data: {
           performerName: performer?.name || performer?.username,
           teamName: team?.name || team?.slug,
+          schoolName: team?.schoolName || team?.education || performer?.schoolName || performer?.education,
+          sport: startCase(team?.sport) || startCase(performer?.sport),
           referralCode: referral.code,
           type: 'invite-new-user',
           inviteLink
@@ -1380,8 +1400,7 @@ export class PerformerService {
       ${team?.name || team?.slug}`;
       try {
         await this.twilioService.sendTwilioSms(body, performer.phone);
-        // eslint-disable-next-line no-console
-      } catch (err) { console.log(err); }
+      } catch (err) { /* empty */ }
     }
     await this.mailService.send({
       subject: 'Invitation to Join the Team',

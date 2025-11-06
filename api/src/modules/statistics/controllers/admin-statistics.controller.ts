@@ -16,11 +16,11 @@ import { StatisticService } from '../services/statistic.service';
 @Injectable()
 @Controller('admin/statistics')
 export class AdminStatisticController {
-  constructor(private readonly statisticService: StatisticService) {}
+  constructor(private readonly statisticService: StatisticService) { }
 
   @Get('/')
   @HttpCode(HttpStatus.OK)
-  @Roles('admin')
+  @Roles('admin', 'sub-admin')
   @UseGuards(RoleGuard)
   @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async list() {

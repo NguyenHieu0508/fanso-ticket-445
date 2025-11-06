@@ -497,7 +497,7 @@ export class PaymentService {
     if (!subscription) {
       throw new EntityNotFoundException();
     }
-    if (!user.roles.includes('admin') && `${subscription.userId}` !== `${user._id}`) {
+    if (!user.roles.some((r: string) => r === 'admin' || r === 'sub-admin') && `${subscription.userId}` !== `${user._id}`) {
       throw new ForbiddenException();
     }
     if (!subscription.subscriptionId) {
@@ -593,7 +593,7 @@ export class PaymentService {
     if (!subscription) {
       throw new EntityNotFoundException();
     }
-    if (!user.roles.includes('admin') && `${subscription.userId}` !== `${user._id}`) {
+    if (!user.roles.some((r: string) => r === 'admin' || r === 'sub-admin') && `${subscription.userId}` !== `${user._id}`) {
       throw new ForbiddenException();
     }
     if (!subscription.subscriptionId) {
@@ -623,7 +623,7 @@ export class PaymentService {
     if (!subscription) {
       throw new EntityNotFoundException();
     }
-    if (!user.roles.includes('admin') && `${subscription.userId}` !== `${user._id}`) {
+    if (!user.roles.some((r: string) => r === 'admin' || r === 'sub-admin') && `${subscription.userId}` !== `${user._id}`) {
       throw new ForbiddenException();
     }
     subscription.status = SUBSCRIPTION_STATUS.DEACTIVATED;
@@ -799,7 +799,7 @@ export class PaymentService {
     return 'success';
   }
 
-  public async findCheckoutProduct(productId : string, productType: string) {
+  public async findCheckoutProduct(productId: string, productType: string) {
     let productInfo = null;
     // Unlock POST
     if (productType === CHECKOUT_TYPE.FEED) {
@@ -827,7 +827,7 @@ export class PaymentService {
     return productInfo;
   }
 
-  public async createPaymentTokenFeed(feed: FeedDto, user: UserDto, status? : string) {
+  public async createPaymentTokenFeed(feed: FeedDto, user: UserDto, status?: string) {
     const paymentGateway = SettingService.getValueByKey(SETTING_KEYS.PAYMENT_GATEWAY) || 'stripe';
     const paymentTransaction = new this.TransactionModel();
     paymentTransaction.paymentGateway = paymentGateway;
@@ -854,7 +854,7 @@ export class PaymentService {
     return paymentTransaction.save();
   }
 
-  public async createPaymentGift(user: UserDto, performerId :string | Types.ObjectId, payload: SendTipsPayload, status? :string) {
+  public async createPaymentGift(user: UserDto, performerId: string | Types.ObjectId, payload: SendTipsPayload, status?: string) {
     const {
       price, conversationId, streamType
     } = payload;
@@ -900,7 +900,7 @@ export class PaymentService {
     return paymentTransaction;
   }
 
-  public async createPaymentTokenVideo(video: VideoDto, user: UserDto, status ? :string) {
+  public async createPaymentTokenVideo(video: VideoDto, user: UserDto, status?: string) {
     const paymentGateway = SettingService.getValueByKey(SETTING_KEYS.PAYMENT_GATEWAY) || 'stripe';
     const paymentTransaction = new this.TransactionModel();
     paymentTransaction.paymentGateway = paymentGateway;
@@ -931,7 +931,7 @@ export class PaymentService {
     products: any[],
     totalPrice: number,
     user: UserDto,
-    status? : string
+    status?: string
   ) {
     const paymentGateway = SettingService.getValueByKey(SETTING_KEYS.PAYMENT_GATEWAY) || 'stripe';
     const paymentTransaction = new this.TransactionModel();
@@ -964,7 +964,7 @@ export class PaymentService {
     return !!transaction;
   }
 
-  public async createTeamPaymentTip(user: UserDto, teamId :string | Types.ObjectId, payload: SendTipsPayload, status? :string) {
+  public async createTeamPaymentTip(user: UserDto, teamId: string | Types.ObjectId, payload: SendTipsPayload, status?: string) {
     const {
       price
     } = payload;

@@ -498,6 +498,11 @@ export class StripeService {
     return this.stripeConnectAccountModel.findOne({ accountId });
   }
 
+  public async getAccountsPublicInfo(stripeAccountIds?: string[] | Types.ObjectId[]) {
+    const accounts = await this.stripeConnectAccountModel.find({ accountId: { $in: stripeAccountIds } });
+    return accounts.map((account) => new StripeDto(account).toResponse(false));
+  }
+
   public async reConnectAccount(user: PerformerDto, payload: ConnectAccountPayload): Promise<any> {
     const { type, teamId } = payload;
     const stripeConnectAccount = await this.getConnectAccount(user._id, type, teamId);
@@ -819,7 +824,6 @@ export class StripeService {
   public async retrieveConnectAccount(user: PerformerDto, req: ConnectAccountPayload) {
     try {
       const query = {
-        sourceId: user._id
       } as any;
 
       if (req.teamId && req.teamId !== 'undefined') {
@@ -1547,7 +1551,6 @@ export class StripeService {
 
     // Retrieve balance transaction with retries
     const balanceTransactionId = await this.getBalanceTransaction(charge.id);
-
     // Retrieve the balance transaction to get the exact Stripe fee
     if (balanceTransactionId) {
       const balanceTransaction = await stripe.balanceTransactions.retrieve(
@@ -1562,7 +1565,6 @@ export class StripeService {
     if (!charge.transfer) {
       charge = await this.getChargePaymentIntent(paymentIntent.id);
     }
-
     // Transfer half of the fee amount from the connected account back to the platform
     await stripe.transfers.createReversal(
       charge.transfer.toString(), // the transfer ID associated with the original charge
@@ -1570,53 +1572,16 @@ export class StripeService {
     );
     this.paymentService.updateOne({ _id: transactionId }, { totalPrice: amount / 100 });
     this.earningService.updateOne({ transactionId }, { $inc: { netPrice: -(halfStripeFee / 100) } });
-
     return `Stripe fee split successfully: Platform and Connected Account each cover ${halfStripeFee / 100}`;
   }
 
-  // public async trackTransaction(connectedAccountId : string, transactionType : string) {
-  //   try {
-  //     const stripe = this.getCredentials();
-  //     let listCharges = [];
-  //     let hasMore = true;
-  //     let lastChargeId: string | undefined;
-  //     while (hasMore) {
-  //       // eslint-disable-next-line no-await-in-loop
-  //       const paymentIntents = await stripe.paymentIntents.list(
-  //         {
-  //           limit: 100,
-  //           starting_after: lastChargeId
-  //         }
-  //       );
-  //       // Filter PaymentIntents by `transfer_data.destination` and transaction_type
-  //       const filteredPaymentIntents = paymentIntents.data.filter(
-  //         (pi) => pi.transfer_data?.destination === connectedAccountId && pi.metadata?.transaction_type === transactionType
-  //       );
-  //       listCharges = listCharges.concat(filteredPaymentIntents);
-  //       hasMore = paymentIntents.has_more;
-  //       lastChargeId = paymentIntents.data[paymentIntents.data.length - 1]?.id;
-  //     }
-
-  //     return null;
-  //   } catch (e) {
-  //     throw new HttpException(e?.raw?.message || e?.response || 'Get balance Stripe Connect Account error, please try again later', 400);
-  //   }
-  // }
-
-  // public async updateBalanceResource(paymentIntents, sourceId: string | ObjectId) {
-  //   try {
-  //     const { metadata, transfer_data: transferData } = paymentIntents;
-  //     if (metadata?.transaction_type) {
-  //       switch (metadata.transaction_type) {
-  //         case 'team':
-  //           await this.teamService.updateOne({ _id: sourceId }, { $inc: { totalBalance: Math.round(transferData.amount) / 100 } });
-  //           break;
-  //         default:
-  //           break;
-  //       }
-  //     }
-  //   } catch (e) {
-  //     throw new HttpException(e?.raw?.message || e?.response || 'Get balance Stripe Connect Account error, please try again later', 400);
-  //   }
-  // }
+  async hasRestrictedStripeAccount(stripeAccountIds: string[] | Types.ObjectId[]) {
+    const hasRestrictedStripeAccount = await this.stripeConnectAccountModel.exists(
+      {
+        status: 'restricted',
+        accountId: { $in: stripeAccountIds }
+      }
+    );
+    return hasRestrictedStripeAccount;
+  }
 }

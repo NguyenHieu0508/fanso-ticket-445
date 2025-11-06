@@ -366,6 +366,11 @@ export class PerformerCreatePayload extends PerformerRegisterPayload {
   @IsBoolean()
   @IsOptional()
   isVirtualPerformer: boolean;
+
+  @ApiProperty()
+  @IsBoolean()
+  @IsOptional()
+  isBlurLockedFeeds: boolean;
 }
 
 export class NonUserCreatePayload {

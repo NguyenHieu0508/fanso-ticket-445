@@ -1,6 +1,5 @@
 import dynamic from 'next/dynamic';
 import SeoMetaHead from '@components/common/seo-meta-head';
-import { IPerformerCategory } from '@interfaces/performer-category';
 import { authService } from '@services/auth.service';
 import { userService } from '@services/user.service';
 import Router from 'next/router';
@@ -48,7 +47,7 @@ export const getServerSideProps = async (ctx: NextPageContext) => {
   try {
     const { query } = ctx;
     const inviteCode = query.invite as string;
-    const performer = await performerService.getPerformerInfoByReferralCode(inviteCode);
+    const performer = await performerService.getPerformerInfoByReferralCode(inviteCode) || null;
     return {
       props: {
         virtualPerformer: performer?.data || {},

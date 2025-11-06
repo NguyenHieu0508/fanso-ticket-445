@@ -29,7 +29,7 @@ import { debounce } from 'lodash';
 import PhoneInput from 'react-phone-number-input';
 import { actionTrackingService } from '@services/action-tracking.service';
 import { useRouter } from 'next/router';
-import { moveManyToEnd } from '@lib/string';
+import { getPreviousUrl, moveManyToEnd } from '@lib/string';
 import dynamic from 'next/dynamic';
 import style from './model-register-form.module.scss';
 import 'react-phone-number-input/style.css';
@@ -82,7 +82,7 @@ function ModelRegisterForm({
   inviteCode
 }: P) {
   const router = useRouter();
-  const previousUrl = router.query?.previous as string;
+  const previousUrl = getPreviousUrl(router);
   const [loading, setLoading] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [educationType, setEducationType] = useState(virtualPerformer?.educationType || 'College');
@@ -595,7 +595,7 @@ function ModelRegisterForm({
                     <Input placeholder="Username" autoCapitalize="none" />
                   </Form.Item>
                 </Col>
-                <Col span={24}>
+                <Col span={12}>
                   <Form.Item
                     name="email"
                     validateTrigger={['onChange', 'onBlur']}
@@ -611,46 +611,6 @@ function ModelRegisterForm({
                     ]}
                   >
                     <Input className={style['register-input']} placeholder="Email address" autoCapitalize="none" />
-                  </Form.Item>
-                </Col>
-                <Col span={12}>
-                  <Form.Item
-                    name="password"
-                    validateTrigger={['onChange', 'onBlur']}
-                    rules={[
-                      {
-
-                        pattern: /^(?=.{8,})(?=.*[a-z])(?=.*[0-9])(?=.*[A-Z])(?=.*[^\w\d]).*$/g,
-                        message:
-                          'Password must have minimum 8 characters, at least 1 number, 1 uppercase letter, 1 lowercase letter & 1 special character'
-                      },
-                      { required: true, message: 'Please input your password!' }
-                    ]}
-                  >
-                    <Input.Password placeholder="Password" autoCapitalize="none" />
-                  </Form.Item>
-                </Col>
-                <Col span={12}>
-                  <Form.Item
-                    name="confirm"
-                    dependencies={['password']}
-                    validateTrigger={['onChange', 'onBlur']}
-                    rules={[
-                      {
-                        required: true,
-                        message: 'Please enter confirm password!'
-                      },
-                      ({ getFieldValue }) => ({
-                        validator(rule, value) {
-                          if (!value || getFieldValue('password') === value) {
-                            return Promise.resolve();
-                          }
-                          return Promise.reject(new Error('Passwords do not match together!'));
-                        }
-                      })
-                    ]}
-                  >
-                    <Input.Password placeholder="Confirm password" autoCapitalize="none" />
                   </Form.Item>
                 </Col>
                 <Col span={12}>
@@ -743,6 +703,46 @@ function ModelRegisterForm({
                     validateTrigger={['onChange', 'onBlur']}
                   >
                     <Input placeholder="Previous High School" autoCapitalize="words" />
+                  </Form.Item>
+                </Col>
+                <Col span={12}>
+                  <Form.Item
+                    name="password"
+                    validateTrigger={['onChange', 'onBlur']}
+                    rules={[
+                      {
+
+                        pattern: /^(?=.{8,})(?=.*[a-z])(?=.*[0-9])(?=.*[A-Z])(?=.*[^\w\d]).*$/g,
+                        message:
+                          'Password must have minimum 8 characters, at least 1 number, 1 uppercase letter, 1 lowercase letter & 1 special character'
+                      },
+                      { required: true, message: 'Please input your password!' }
+                    ]}
+                  >
+                    <Input.Password placeholder="Password" autoCapitalize="none" />
+                  </Form.Item>
+                </Col>
+                <Col span={12}>
+                  <Form.Item
+                    name="confirm"
+                    dependencies={['password']}
+                    validateTrigger={['onChange', 'onBlur']}
+                    rules={[
+                      {
+                        required: true,
+                        message: 'Please enter confirm password!'
+                      },
+                      ({ getFieldValue }) => ({
+                        validator(rule, value) {
+                          if (!value || getFieldValue('password') === value) {
+                            return Promise.resolve();
+                          }
+                          return Promise.reject(new Error('Passwords do not match together!'));
+                        }
+                      })
+                    ]}
+                  >
+                    <Input.Password placeholder="Confirm password" autoCapitalize="none" />
                   </Form.Item>
                 </Col>
                 <Divider>Socials (all optional)</Divider>
@@ -890,7 +890,7 @@ function ModelRegisterForm({
           <p>
             Are you a booster?
             &nbsp;
-            <Link href={{ pathname: '/auth/booster-register', query: { previous: previousUrl || router.asPath } }}>
+            <Link href="/auth/booster-register">
               Sign up here.
             </Link>
           </p>

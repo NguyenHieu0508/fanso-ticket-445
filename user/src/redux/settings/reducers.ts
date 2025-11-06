@@ -16,7 +16,8 @@ const initialState = {
   maximumWalletPrice: 300,
   minimumTipPrice: 10,
   maximumTipPrice: 10000,
-  minimumPayoutAmount: 50
+  minimumPayoutAmount: 50,
+  twilioSmsEnabled: false
 };
 
 const settingReducers = [

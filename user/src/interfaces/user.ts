@@ -1,3 +1,5 @@
+import { ITeam } from '@interfaces/team';
+
 export interface IUser {
   _id: string;
   avatar: string;
@@ -24,4 +26,6 @@ export interface IUser {
   schoolName: string;
   otherSchool: any;
   otherSchoolName: string;
+  teams: ITeam[];
+  boosterGroups: any[];
 }

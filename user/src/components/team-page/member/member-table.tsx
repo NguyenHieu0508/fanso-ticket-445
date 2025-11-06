@@ -1,6 +1,8 @@
 /* eslint-disable react/prop-types */
 /* eslint-disable no-nested-ternary */
-import { useEffect, useRef, useState } from 'react';
+import {
+  useEffect, useMemo, useRef, useState
+} from 'react';
 import {
   Table, Input, Select, Button,
   message,
@@ -10,11 +12,14 @@ import {
   Space,
   Typography,
   Tag,
-  Radio
+  Radio,
+  Tooltip
 } from 'antd';
 import {
   DeleteOutlined,
-  CopyOutlined
+  CopyOutlined,
+  RedoOutlined,
+  FileImageOutlined
 } from '@ant-design/icons';
 import { teamService } from '@services/team.service';
 import { ITeam } from '@interfaces/team';
@@ -29,6 +34,7 @@ import { ISettings } from '@interfaces/setting';
 import PhoneInput from 'react-phone-number-input';
 import 'react-phone-number-input/style.css';
 import { showError } from '@lib/utils';
+import { DropdownAction } from '@components/common/dropdown-action';
 import style from './member-table.module.scss';
 
 const { Title } = Typography;
@@ -59,7 +65,7 @@ const classOptions = [
 const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 function EditableCell({
-  editable, children, dataIndex, record, handleSave, validationErrors, teamState, memberType, handleDeleteRoster, ...restProps
+  editable, children, dataIndex, record, handleSave, validationErrors, teamState, memberType, handleDeleteRoster, handleResendInvite, ...restProps
 }) {
   const inputRef = useRef(null);
   const hasError = (validationErrors[record.key]?.[dataIndex] && validationErrors[record.key]?.memberType === memberType) || false;
@@ -105,7 +111,7 @@ function EditableCell({
                   className={style['phone-input']}
                 />
               );
-            case 'delete':
+            case 'actions':
               return <div />;
             default:
               return (
@@ -119,7 +125,6 @@ function EditableCell({
         })()
       ) : (
         (() => {
-          const pendingMemberIds = teamState?.pendingMembers?.map((p) => p._id);
           switch (dataIndex) {
             case 'email':
               if (record?.isVirtualPerformer) {
@@ -127,7 +132,7 @@ function EditableCell({
               }
               return record[dataIndex];
             case 'status':
-              if (record?.isVirtualPerformer || (!record?.isVirtualPerformer && pendingMemberIds.includes(record._id))) {
+              if (record?.isVirtualPerformer || (!record?.isVirtualPerformer && teamState?.pendingMembers?.includes(record._id))) {
                 return <Tag color="orange">Waiting</Tag>;
               } if (teamState?.memberIds?.includes(record._id)) {
                 return <Tag color="green">Accepted</Tag>;
@@ -135,11 +140,45 @@ function EditableCell({
               return <Tag color="orange">Waiting</Tag>;
             case 'phone':
               return <>{formatUSPhoneDotStyle(record[dataIndex])}</>;
-            case 'delete':
-              if (teamState?.memberIds?.includes(record._id)) {
-                return <Button type="link" onClick={() => handleDeleteRoster(record._id)}><DeleteOutlined /></Button>;
-              }
-              return <div />;
+            case 'actions':
+              return (
+                <DropdownAction
+                  menuOptions={[
+                    record?.isVirtualPerformer && {
+                      key: 'upload-image',
+                      name: 'Upload image',
+                      children: (
+                        <Tooltip title="Upload avatar and cover">
+                          <Link
+                            href={`/athlete/account/update/${record?.username || record._id}`}
+                            style={{ display: 'block', textAlign: 'center', color: '#005aa0' }}
+                          >
+                            <FileImageOutlined />
+                          </Link>
+                        </Tooltip>
+                      )
+                    },
+                    (teamState?.pendingMemberIds?.includes(record._id) || teamState?.virtualMemberIds?.includes(record._id)) && {
+                      key: 'resend',
+                      name: 'Resend',
+                      children: (
+                        <Tooltip title="Resend invitation">
+                          <Button type="link" onClick={() => handleResendInvite(record._id)} style={{ width: '100%' }}><RedoOutlined /></Button>
+                        </Tooltip>
+                      )
+                    },
+                    teamState?.memberIds?.includes(record._id) && {
+                      key: 'delete',
+                      name: 'Delete',
+                      children: (
+                        <Tooltip title="Delete athlete from team">
+                          <Button type="link" onClick={() => handleDeleteRoster(record._id)} style={{ width: '100%' }}><DeleteOutlined /></Button>
+                        </Tooltip>
+                      )
+                    }
+                  ]}
+                />
+              );
             default:
               return record[dataIndex];
           }
@@ -156,7 +195,7 @@ export default function MemberList({ team }: Props) {
   const currentUser: IUser = useSelector((state: any) => state.user.current);
   const { csvboxLicenseKey }: ISettings = useSelector((state: any) => state.settings);
   const [rosterData, setRosterData] = useState([{
-    key: '1', _id: '', name: '', email: '', phone: '', class: '', jersey: '', position: '', isNew: false
+    key: '1', _id: '', name: '', email: '', phone: '', class: '', jersey: '', position: '', isNew: false, parent1Email: null, parent2Email: null
   }]);
   const [staffData, setStaffData] = useState([{
     key: '1', _id: '', role: '', name: '', email: '', phone: ''
@@ -172,9 +211,15 @@ export default function MemberList({ team }: Props) {
   const [emailToUser, setEmailToUser] = useState(false);
   const [textToUser, setTextToUser] = useState(false);
   const [emailToParent, setEmailToParent] = useState(team.educationType === 'High School');
-  const [sendMailTimingMode, setSendMailTimingMode] = useState(team.educationType === 'High School' ? 'later' : 'immediately');
+  const [sendMailTimingMode, setSendMailTimingMode] = useState('immediately');
   const [laterMailOption, setLaterMailOption] = useState('system');
   const [teamState, setTeamState] = useState(team || null);
+  const { twilioSmsEnabled } = useSelector((state: any) => state.settings);
+  const numberMissingParentEmails = useMemo(() => {
+    const rows = rosterData.slice(0, Math.max(0, rosterData.length - 1));
+    return rows.filter((r) => !(r?.parent1Email || r?.parent2Email)).length;
+  }, [rosterData]);
+
   const fixedText = `Dear Parent,
 
   ${team.name} is joining Booster.  Booster is both a community for athletes and fans to connect and a fundraising platform.  Student-athletes can can create profiles where they can privately post behind-the-scenes views and other content from our team.  Fans, including parents, friends and family can subscribe to support our team.  We’ve found this to be a great way to support the team.
@@ -230,7 +275,18 @@ export default function MemberList({ team }: Props) {
     }
   };
   const createEmptyRow = (index) => ({
-    key: `${index + 1}`, _id: '', role: '', name: '', email: '', phone: '', class: '', jersey: '', position: '', isNew: false
+    key: `${index + 1}`,
+    _id: '',
+    role: '',
+    name: '',
+    email: '',
+    phone: '',
+    class: '',
+    jersey: '',
+    position: '',
+    isNew: false,
+    parent1Email: null,
+    parent2Email: null
   });
   const handleSaveData = (setData, memberType) => (key, dataIndex, value) => {
     setData((prevData) => {
@@ -306,7 +362,7 @@ export default function MemberList({ team }: Props) {
     { title: 'Jersey', dataIndex: 'jersey', className: 'jersey-col' },
     { title: 'Position', dataIndex: 'position', className: 'position-col' },
     { title: 'Status', dataIndex: 'status' },
-    { title: 'Delete', dataIndex: 'delete', className: 'delete-col' }
+    { title: 'Actions', dataIndex: 'actions', className: 'actions-col' }
   ];
 
   const rosterHighSchoolColumns = [
@@ -333,6 +389,15 @@ export default function MemberList({ team }: Props) {
     }
   };
 
+  const handleResendInvite = async (rosterId) => {
+    try {
+      await teamService.resendInviteRoster(team._id, rosterId);
+      message.success('Resend invitation to athlete successfully!');
+    } catch (error) {
+      showError(error);
+    }
+  };
+
   const renderColumns = (memberType, columns, setData) => columns.map((col) => ({
     ...col,
     onCell: (record) => {
@@ -346,7 +411,8 @@ export default function MemberList({ team }: Props) {
         validationErrors,
         teamState,
         memberType,
-        handleDeleteRoster
+        handleDeleteRoster,
+        handleResendInvite
       };
     }
   }));
@@ -388,7 +454,14 @@ export default function MemberList({ team }: Props) {
       // join existing Roster with new Roster and create empty row
       const existingRosters = rosterData.filter((r) => r._id);
       setRosterData([...existingRosters.concat(newRosters), createEmptyRow(existingRosters.length + newRosters.length)]);
-      setTotalExistsRoster(existingRosters.length + newRosters.length);
+      // add new ids to team state
+      const newPendingMemberIds = newRosters.filter((roster) => !roster.isVirtualPerformer).map((roster) => roster._id);
+      const newVirtualMemberIds = newRosters.filter((roster) => roster.isVirtualPerformer).map((roster) => roster._id);
+      setTeamState((prev) => ({
+        ...prev,
+        pendingMemberIds: [...prev.pendingMemberIds, ...newPendingMemberIds],
+        virtualMemberIds: [...prev.virtualMemberIds, ...newVirtualMemberIds]
+      }));
       message.success('The invitation has been sent to the athletes');
     } catch (error) {
       const err = await error;
@@ -436,8 +509,8 @@ export default function MemberList({ team }: Props) {
 
   useEffect(() => {
     if (sendMailTimingMode === 'immediately') {
-      setTextToUser(true);
       setEmailToUser(true);
+      twilioSmsEnabled && setTextToUser(true);
       return;
     }
     setTextToUser(false);
@@ -505,7 +578,7 @@ export default function MemberList({ team }: Props) {
               onChange={(e) => setSendMailTimingMode(e.target.value)}
             >
               <div>
-                <Radio value="immediately">Email/text Athletes Now</Radio>
+                <Radio value="immediately">{twilioSmsEnabled ? 'Email/Text Athletes Now' : 'Email Athletes Now'}</Radio>
               </div>
               <div>
                 <Radio value="later">Wait! I want to send email to the parents first.</Radio>
@@ -518,7 +591,18 @@ export default function MemberList({ team }: Props) {
                         onChange={(e) => setLaterMailOption(e.target.value)}
                       >
                         <div>
-                          <Radio value="system">Send emails from booster</Radio>
+                          <Radio value="system">
+                            Email parents from booster
+                            {numberMissingParentEmails > 0 && (
+                            <span style={{ color: 'red', fontWeight: 'bold', marginLeft: 8 }}>
+                              WARNING: There are
+                              {' '}
+                              {numberMissingParentEmails}
+                              {' '}
+                              athletes without a parent’s email. Please enter them above.
+                            </span>
+                            )}
+                          </Radio>
                         </div>
                         <div>
                           <Radio value="self">I&apos;ll let them know myself</Radio>
@@ -527,15 +611,17 @@ export default function MemberList({ team }: Props) {
                     </div>
                     {/* Suggested message */}
                     <div>
-                      <Title level={3}>
-                        Suggested message text
-                      </Title>
-                      <Input.TextArea
-                        value={fixedText}
-                        readOnly
-                        autoSize={{ minRows: 6 }}
-                        style={{ maxWidth: 760 }}
-                      />
+                      <div>
+                        <Title level={3}>
+                          Suggested message text
+                        </Title>
+                        <Input.TextArea
+                          value={fixedText}
+                          readOnly
+                          autoSize={{ minRows: 6 }}
+                        // style={{ maxWidth: 760 }}
+                        />
+                      </div>
                       <Button
                         icon={<CopyOutlined />}
                         onClick={copyToClipboard}

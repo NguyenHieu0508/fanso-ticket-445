@@ -479,7 +479,7 @@ export class VideoService {
     if (!video) {
       throw new EntityNotFoundException();
     }
-    if (user.roles && !user.roles.includes('admin') && `${user._id}` !== `${video.performerId}`) {
+    if (user.roles && !user.roles.some((r: string) => r === 'admin' || r === 'sub-admin') && `${user._id}` !== `${video.performerId}`) {
       throw new ForbiddenException();
     }
     if (type === 'teaser' && video.teaserId) {

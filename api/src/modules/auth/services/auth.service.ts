@@ -142,7 +142,7 @@ export class AuthService {
     return encryptPassword === auth.value;
   }
 
-  public async getSourceFromAuthSession(auth: { source: string, sourceId: Types.ObjectId }): Promise<any> {
+  public async getSourceFromAuthSession(auth: { source: string, sourceId: Types.ObjectId; }): Promise<any> {
     if (auth.source === 'user') {
       const user = await this.userService.findById(auth.sourceId);
       return new UserDto(user).toResponse(true);
@@ -231,17 +231,19 @@ export class AuthService {
   }
 
   public async sendIdentityEmail(source: any): Promise<void> {
-    const IdentityLink = `${process.env.DOMAIN}/athlete/account?tab=verification`;
+    // const IdentityLink = `${process.env.DOMAIN}/athlete/account?tab=verification`;
+    // Change email template https://trello.com/c/OOKFtVXE/461-fix-register-step
+    const IdentityLink = `${process.env.DOMAIN}/athlete/account`;
     const siteName = SettingService.getValueByKey(SETTING_KEYS.SITE_NAME) || process.env.DOMAIN;
     await this.mailService.send({
       to: source.email,
-      subject: 'Register Step',
+      subject: 'Welcome to Booster',
       data: {
         name: source?.name || source?.username || 'there',
         IdentityLink,
         siteName
       },
-      template: 'verify-register-step'
+      template: 'welcome-to-booster'
     });
   }
 

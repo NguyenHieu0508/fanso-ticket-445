@@ -40,18 +40,18 @@ export class AdminFeedController {
     @Inject(forwardRef(() => AuthService))
     private readonly authService: AuthService,
     private readonly feedFileService: FeedFileService
-  ) {}
+  ) { }
 
   @Post('/')
   @UseGuards(RoleGuard)
-  @Roles('admin')
+  @Roles('admin', 'sub-admin')
   @HttpCode(HttpStatus.OK)
   @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async create(
     @Body() payload: FeedCreatePayload,
     @CurrentUser() user: UserDto
   ): Promise<DataResponse<any>> {
-    if (user.roles && user.roles.includes('admin') && !payload.fromSourceId) {
+    if (user.roles && user.roles.some((r: string) => r === 'admin' || r === 'sub-admin') && !payload.fromSourceId) {
       throw new MissingFieldsException();
     }
     const data = await this.feedService.create(payload, user);
@@ -60,7 +60,7 @@ export class AdminFeedController {
 
   @Get('/')
   @UseGuards(RoleGuard)
-  @Roles('admin')
+  @Roles('admin', 'sub-admin')
   @HttpCode(HttpStatus.OK)
   @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async getMyFeeds(
@@ -74,7 +74,7 @@ export class AdminFeedController {
 
   @Get('/:id')
   @UseGuards(RoleGuard)
-  @Roles('admin')
+  @Roles('admin', 'sub-admin')
   @HttpCode(HttpStatus.OK)
   @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async getPerformerFeed(
@@ -88,7 +88,7 @@ export class AdminFeedController {
 
   @Put('/:id')
   @UseGuards(RoleGuard)
-  @Roles('admin')
+  @Roles('admin', 'sub-admin')
   @HttpCode(HttpStatus.OK)
   @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async updateFeed(
@@ -102,7 +102,7 @@ export class AdminFeedController {
 
   @Delete('/:id')
   @UseGuards(RoleGuard)
-  @Roles('admin')
+  @Roles('admin', 'sub-admin')
   @HttpCode(HttpStatus.OK)
   @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async deletePerformerFeed(
@@ -115,7 +115,7 @@ export class AdminFeedController {
 
   @Post('/polls')
   @UseGuards(RoleGuard)
-  @Roles('admin')
+  @Roles('admin', 'sub-admin')
   @HttpCode(HttpStatus.OK)
   @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async createPollFeed(
@@ -129,7 +129,7 @@ export class AdminFeedController {
   @Post('photo/upload')
   @HttpCode(HttpStatus.OK)
   @UseGuards(RoleGuard)
-  @Roles('admin')
+  @Roles('admin', 'sub-admin')
   @UseInterceptors(
     FileUploadInterceptor('feed-photo', 'file', {
       destination: getConfig('file').feedProtectedDir,
@@ -150,7 +150,7 @@ export class AdminFeedController {
 
   @Post('video/upload')
   @UseGuards(RoleGuard)
-  @Roles('admin')
+  @Roles('admin', 'sub-admin')
   @HttpCode(HttpStatus.OK)
   @UseInterceptors(
     FileUploadInterceptor('feed-video', 'file', {
@@ -174,7 +174,7 @@ export class AdminFeedController {
   @Post('audio/upload')
   @HttpCode(HttpStatus.OK)
   @UseGuards(RoleGuard)
-  @Roles('admin')
+  @Roles('admin', 'sub-admin')
   @UseInterceptors(
     FileUploadInterceptor('feed-audio', 'file', {
       destination: getConfig('file').feedProtectedDir,
@@ -197,7 +197,7 @@ export class AdminFeedController {
   @Post('thumbnail/upload')
   @HttpCode(HttpStatus.OK)
   @UseGuards(RoleGuard)
-  @Roles('admin')
+  @Roles('admin', 'sub-admin')
   @UseInterceptors(
     FileUploadInterceptor('feed-photo', 'file', {
       destination: getConfig('file').feedDir,
@@ -220,7 +220,7 @@ export class AdminFeedController {
   @Post('teaser/upload')
   @HttpCode(HttpStatus.OK)
   @UseGuards(RoleGuard)
-  @Roles('admin')
+  @Roles('admin', 'sub-admin')
   @UseInterceptors(
     FileUploadInterceptor('feed-video', 'file', {
       destination: getConfig('file').feedDir,

@@ -82,7 +82,7 @@ function LoginForm({
         <Divider style={{ margin: '15px 0' }} />
         <p style={{ marginBottom: 5 }}>Don&apos;t have an account yet?</p>
         <p>
-          <Link href={{ pathname: '/auth/register', query: { previous: router.asPath } }}>
+          <Link href="/auth/register">
             {`Sign up for ${siteName}`}
           </Link>
         </p>

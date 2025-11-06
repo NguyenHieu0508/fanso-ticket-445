@@ -18,11 +18,10 @@ import {
 } from 'src/interfaces';
 import SeoMetaHead from '@components/common/seo-meta-head';
 import { skeletonLoading } from '@lib/loading';
-
 import style from './home.module.scss';
 
 const Banners = dynamic(() => import('@components/common/banner'));
-const HomePerformers = dynamic(() => import('@components/performer/list/home-listing'));
+const StickyContainer = dynamic(() => import('@components/container/home/sticky-container'));
 const StreamActiveItems = dynamic(() => import('@components/streaming/list/active-list-items'));
 const ScrollListFeed = dynamic(() => import('@components/post/list/scroll-list'), { ssr: false, loading: skeletonLoading });
 
@@ -59,10 +58,10 @@ function HomePage({
           <div className={style['home-heading']}>
             <div className={style['left-side']}>
               <h3>
-                HOME
+                FEED
               </h3>
             </div>
-            <div className={style['search-bar-feed']}>
+            {/* <div className={style['search-bar-feed']}>
               <Input
                 className={openSearch ? style.active : ''}
                 prefix={<SearchOutlined />}
@@ -78,21 +77,21 @@ function HomePage({
               <a aria-hidden className={style['open-search']} onClick={() => setOpenSearch(!openSearch)}>
                 {!openSearch ? <SearchOutlined /> : <CloseOutlined />}
               </a>
-            </div>
+            </div> */}
           </div>
           <div className={style['home-container']}>
             <div className={style['left-container']}>
               {user._id && !user.verifiedEmail && settings.requireEmailVerification && <Link href={user.isPerformer ? '/athlete/account' : '/booster/account'}><Alert type="error" style={{ margin: '15px 0', textAlign: 'center' }} message="Please verify your email address, click here to update!" /></Link>}
               <StreamActiveItems />
               {openFilter && (
-              <div className={style['filter-wrapper']}>
-                <Button className={classNames({ active: feedType === '' })} onClick={() => setFeedType('')}>All Posts</Button>
-                <Button className={classNames({ active: feedType === 'text' })} onClick={() => setFeedType('text')}>Text</Button>
-                <Button className={classNames({ active: feedType === 'video' })} onClick={() => setFeedType('video')}>Video</Button>
-                <Button className={classNames({ active: feedType === 'photo' })} onClick={() => setFeedType('photo')}>Photos</Button>
-                <Button className={classNames({ active: feedType === 'audio' })} onClick={() => setFeedType('audio')}>Audio</Button>
-                <Button className={classNames({ active: feedType === 'scheduled-streaming' })} onClick={() => setFeedType('scheduled-streaming')}>Scheduled Streaming</Button>
-              </div>
+                <div className={style['filter-wrapper']}>
+                  <Button className={classNames({ active: feedType === '' })} onClick={() => setFeedType('')}>All Posts</Button>
+                  <Button className={classNames({ active: feedType === 'text' })} onClick={() => setFeedType('text')}>Text</Button>
+                  <Button className={classNames({ active: feedType === 'video' })} onClick={() => setFeedType('video')}>Video</Button>
+                  <Button className={classNames({ active: feedType === 'photo' })} onClick={() => setFeedType('photo')}>Photos</Button>
+                  <Button className={classNames({ active: feedType === 'audio' })} onClick={() => setFeedType('audio')}>Audio</Button>
+                  <Button className={classNames({ active: feedType === 'scheduled-streaming' })} onClick={() => setFeedType('scheduled-streaming')}>Scheduled Streaming</Button>
+                </div>
               )}
               {!totalFeeds && (
                 <div className="main-container custom text-center" style={{ margin: '10px 0' }}>
@@ -118,7 +117,7 @@ function HomePage({
               />
             </div>
             <div className={style['right-container']} id="home-right-container">
-              <HomePerformers />
+              <StickyContainer />
             </div>
           </div>
         </div>

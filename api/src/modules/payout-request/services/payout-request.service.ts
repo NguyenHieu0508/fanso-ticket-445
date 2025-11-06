@@ -174,7 +174,7 @@ export class PayoutRequestService {
     payload?: any
   ): Promise<any> {
     let performerId = user._id;
-    if (user.roles && user.roles.includes('admin') && payload.performerId) {
+    if (user.roles && user.roles.some((r: string) => r === 'admin' || r === 'sub-admin') && payload.performerId) {
       performerId = payload.performerId;
     }
     const [totalEarnedTokens, previousPaidOutTokens, performer] = await Promise.all([

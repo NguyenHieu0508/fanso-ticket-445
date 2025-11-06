@@ -106,7 +106,7 @@ function LockContentMiddle({
         className={style['feed-bg']}
         style={{
           backgroundImage: `url(${thumbUrl})`,
-          filter: thumbUrl === '/leaf.jpg' ? 'blur(2px)' : 'blur(20px)'
+          filter: feed.performer.isBlurLockedFeeds && (thumbUrl === '/leaf.jpg' ? 'blur(2px)' : 'blur(20px)')
         }}
       />
       <div className={style['lock-middle']} style={{ justifyContent: ((teamsNotSubscribed.length >= 8) || (isMobile && teamsNotSubscribed >= 4)) && 'unset' }}>
@@ -251,7 +251,7 @@ function LockContentMiddle({
       {showPurchaseModal && <ConfirmPurchase feed={feed} open={showPurchaseModal} onClose={() => setShowPurchaseModal(false)} />}
       <ConfirmSubscriptionTeam />
       <Modal
-        key="auth_form"
+        key="support_form"
         centered
         title={null}
         open={isShowTeamSupportBox}

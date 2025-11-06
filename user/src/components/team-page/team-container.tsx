@@ -12,7 +12,8 @@ import {
   Spin,
   Descriptions,
   Statistic,
-  Tabs
+  Tabs,
+  Alert
 } from 'antd';
 import dynamic from 'next/dynamic';
 import { useRouter } from 'next/router';
@@ -233,6 +234,16 @@ function TeamContainer({ team, previousRoute }: IProps) {
                 </div>
               </div>
             </div>
+            {team?.stripeInfo.status === 'restricted' && team?.owners.includes(currentUser._id) && (
+              <Alert
+                type="warning"
+                message={(
+                  <div className="text-center">
+                    Your team’s Stripe account is currently restricted. Please visit your Team Profile to review the issue and reconnect your Stripe account
+                  </div>
+            )}
+              />
+            )}
             {balances && !fetching && (
             <div className={style['stats-earning']}>
               <Statistic
@@ -293,7 +304,7 @@ function TeamContainer({ team, previousRoute }: IProps) {
                 </Descriptions.Item>
                 )}
                 {currentUser?._id?.toString() === team?.creatorId?.toString() && <TeamCompletionBox team={team} />}
-                {(!team.isTeamSubscribed && team.isStripeConnected) && (
+                {(!team.isTeamSubscribed && team.isStripeConnected && !currentUser?.isPerformer) && (
                 <div className={style.rightSection}>
                   <SupportBox team={team} />
                 </div>

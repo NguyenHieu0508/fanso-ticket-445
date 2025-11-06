@@ -13,8 +13,8 @@ import { SettingService } from 'src/modules/settings';
 import { SETTING_KEYS } from 'src/modules/settings/constants';
 import { upperFirst } from 'lodash';
 import { InjectModel } from '@nestjs/mongoose';
-import { EmailSent } from 'src/modules/mailer/schemas';
-import { EmailTemplateDto } from 'src/modules/mailer/dtos';
+import { EmailSent, SendgridLog } from 'src/modules/mailer/schemas';
+import { EmailTemplateDto, SendgridLogDto } from 'src/modules/mailer/dtos';
 import { IMail } from '../interfaces';
 import { EmailTemplateModel } from '../models/email-template.model';
 import { EmailTemplateUpdatePayload } from '../payloads/email-template-update.payload';
@@ -31,7 +31,8 @@ export class MailerService {
     @Inject(EMAIL_TEMPLATE_PROVIDER)
     private readonly EmailTemplate: Model<EmailTemplateModel>,
     private readonly logger: DBLoggerService,
-    @InjectModel(EmailSent.name) private emailSentModel: Model<EmailSent>
+    @InjectModel(EmailSent.name) private emailSentModel: Model<EmailSent>,
+    @InjectModel(SendgridLog.name) private sendgridLogModel: Model<SendgridLog>
   ) {
     this.init();
   }
@@ -83,6 +84,8 @@ export class MailerService {
       let layout = '[[BODY]]';
       let subject = '';
       let template = null;
+      const settings = SettingService._settingCache;
+
       if (!html && data.template) {
         // html = await this.getTemplate(data.template);
         template = await this.EmailTemplate.findOne({
@@ -98,11 +101,13 @@ export class MailerService {
           layout = await this.getTemplate(data.layout, true);
         } else {
           html = template.content;
-          subject = template.subject;
+          subject = render(template.subject, {
+            ...data.data,
+            settings
+          });
           layout = template.layout ? await this.getTemplate(template.layout, true) : '[[BODY]]';
         }
       }
-      const settings = SettingService._settingCache;
       const body = html ? render(html, {
         ...data.data,
         settings
@@ -134,7 +139,10 @@ export class MailerService {
         await this.emailSentModel.create({
           senderEmail,
           recipientEmail: Array.isArray(data.to) ? data.to.join(',') : data.to,
-          templateId: template?._id || null
+          templateId: template?._id || null,
+          smtpId: sendMail?.messageId,
+          createdAt: new Date(),
+          updatedAt: new Date()
         });
       }
     } catch (e) {
@@ -194,5 +202,46 @@ export class MailerService {
       .lean()
       .exec();
     return emailTemplates.map((u) => new EmailTemplateDto(u));
+  }
+
+  public async sendgridCallhook(payload: any): Promise<void> {
+    const sgMessageId = payload.find((p) => p.sg_message_id)?.sg_message_id;
+    const smtpId = payload.find((p) => p['smtp-id'])?.['smtp-id'];
+    const sendgridLog = await this.sendgridLogModel.findOne({ sgMessageId });
+    if (sendgridLog) {
+      // normalize & sort incoming payload by timestamp (ascending)
+      const sortedPayload = Array.isArray(payload)
+        ? payload.slice().sort((a, b) => (Number(a.timestamp) || 0) - (Number(b.timestamp) || 0))
+        : [];
+      const existingMetadata = Array.isArray(sendgridLog.metadata) ? sendgridLog.metadata : [];
+      const combined = existingMetadata.concat(sortedPayload);
+      // sort combined metadata by timestamp (ascending)
+      combined.sort((a, b) => (Number(a.timestamp) || 0) - (Number(b.timestamp) || 0));
+
+      sendgridLog.metadata = combined;
+      sendgridLog.updatedAt = new Date();
+      sendgridLog.save();
+    } else {
+      // normalize & sort incoming payload by timestamp (ascending)
+      const sortedPayload = Array.isArray(payload)
+        ? payload.slice().sort((a, b) => (Number(a.timestamp) || 0) - (Number(b.timestamp) || 0))
+        : [];
+
+      await this.sendgridLogModel.create({
+        sgMessageId,
+        smtpId,
+        metadata: sortedPayload,
+        createdAt: new Date(),
+        updatedAt: new Date()
+      });
+    }
+  }
+
+  public async findSendGridLogs(query: any): Promise<SendgridLogDto[]> {
+    const sendgridLogs = await this.sendgridLogModel
+      .find(query)
+      .lean()
+      .exec();
+    return sendgridLogs.map((s) => new SendgridLogDto(s));
   }
 }

@@ -21,15 +21,17 @@ interface IProps {
     avatarUploadUrl?: string;
     onAvatarUploaded?: Function;
     beforeUpload?: Function;
-    avatarUrl?: string
+    avatarUrl?: string;
   };
+  isSubAdminForm?: boolean;
 }
 
 export function AccountForm({
   onFinish,
   user = undefined,
   updating = false,
-  options = {}
+  options = {},
+  isSubAdminForm = false
 }: IProps) {
   const {
     uploadHeaders, avatarUploadUrl, beforeUpload, onAvatarUploaded
@@ -45,7 +47,7 @@ export function AccountForm({
         user || {
           status: 'active',
           gender: 'male',
-          roles: ['user']
+          roles: isSubAdminForm ? ['sub-admin'] : ['user']
         }
       }
     >
@@ -110,14 +112,14 @@ export function AccountForm({
               },
               {
                 min: 3,
-                message: 'Display name must containt at least 3 characters'
+                message: 'Display name must contain at least 3 characters'
               }
             ]}
           >
             <Input placeholder="Display name" />
           </Form.Item>
         </Col>
-        <Col xs={24} md={24}>
+        <Col xs={12} md={12}>
           <Form.Item name="email" label="Email" rules={[{ type: 'email', required: true }]}>
             <Input />
           </Form.Item>
@@ -173,12 +175,16 @@ export function AccountForm({
         <Col xs={12} md={12}>
           <Form.Item name="roles" label="Roles" rules={[{ required: true }]}>
             <Select mode="multiple">
-              <Select.Option key="user" value="user">
-                booster
-              </Select.Option>
-              <Select.Option key="admin" value="admin">
-                Admin
-              </Select.Option>
+              {isSubAdminForm ? (
+                <Select.Option key="sub-admin" value="sub-admin">
+                  Sub Admin
+                </Select.Option>
+              ) : (
+                <Select.Option key="user" value="user">
+                  User
+                </Select.Option>
+              )}
+
             </Select>
           </Form.Item>
         </Col>

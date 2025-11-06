@@ -19,7 +19,8 @@ export const SETTING_KEYS = {
   MAXIMUM_TIP_PRICE: 'maximumTipPrice',
   MINIMUM_PAYOUT_AMOUNT: 'minimumPayoutAmount',
   CSVBOX_LICENSE_KEY: 'csvboxLicenseKey',
-  NOINDEX_HIGH_SCHOOL_TYPE: 'noindexHighSchoolType'
+  NOINDEX_HIGH_SCHOOL_TYPE: 'noindexHighSchoolType',
+  TWILIO_SMS_ENABLED: 'twilioSmsEnabled'
 };
 
 export const MENU_SECTION = {

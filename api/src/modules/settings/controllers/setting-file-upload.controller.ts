@@ -20,7 +20,7 @@ import { S3ObjectCannelACL, Storage } from 'src/modules/storage/contants';
 export class SettingFileUploadController {
   @Post('upload')
   @HttpCode(HttpStatus.OK)
-  @Roles('admin')
+  @Roles('admin', 'sub-admin')
   @UseGuards(RoleGuard)
   @UseInterceptors(
     FileUploadInterceptor('setting', 'file', {

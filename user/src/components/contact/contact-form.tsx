@@ -131,7 +131,7 @@ function ContactForm() {
                 <p>
                   Are you a athlete?
                   &nbsp;
-                  <Link href={{ pathname: '/auth/athlete-register', query: { previous: router.asPath } }}>
+                  <Link href="/auth/athlete-register">
                     Sign up here.
                   </Link>
                 </p>

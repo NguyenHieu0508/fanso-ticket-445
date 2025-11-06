@@ -1,173 +1,174 @@
+/* eslint-disable indent */
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { Document, Types } from 'mongoose';
 
 @Schema({ timestamps: true, strict: true })
 export class Team extends Document {
   @Prop({ required: true })
-    name: string;
+  name: string;
 
   @Prop()
-    description: string;
+  description: string;
 
   @Prop()
-    educationType: string;
+  educationType: string;
 
   @Prop()
-    education: string;
+  education: string;
 
   @Prop()
-    schoolName: string;
+  schoolName: string;
 
   @Prop()
-    schoolCity: string;
+  schoolCity: string;
 
   @Prop()
-    schoolDistrict: string;
+  schoolDistrict: string;
 
   @Prop()
-    schoolStateCode: string;
+  schoolStateCode: string;
 
   @Prop()
-    schoolState: string;
+  schoolState: string;
 
   @Prop()
-    schoolCountry: string;
+  schoolCountry: string;
 
   @Prop()
-    sport: string;
+  sport: string;
 
   // Array of athlete ObjectIds for the roster
   @Prop({
     type: [{ type: Types.ObjectId, _id: false }],
     set: (ids: (string | Types.ObjectId)[]) => ids.map((id) => (id instanceof Types.ObjectId ? id : new Types.ObjectId(id)))
   })
-    memberIds: Types.ObjectId[];
+  memberIds: Types.ObjectId[];
 
   // Array of non-user ObjectIds for the roster
   @Prop({
     type: [{ type: Types.ObjectId, _id: false }],
     set: (ids: (string | Types.ObjectId)[]) => ids.map((id) => (id instanceof Types.ObjectId ? id : new Types.ObjectId(id)))
   })
-    virtualMemberIds: Types.ObjectId[];
+  virtualMemberIds: Types.ObjectId[];
 
   @Prop({
     type: [{ type: Types.ObjectId, _id: false }],
     set: (ids: (string | Types.ObjectId)[]) => ids.map((id) => (id instanceof Types.ObjectId ? id : new Types.ObjectId(id)))
   })
-    pendingMemberIds: Types.ObjectId[];
+  pendingMemberIds: Types.ObjectId[];
 
   // Array of ObjectIds referencing user accounts who are team Owners
   @Prop({
     type: [{ type: Types.ObjectId, _id: false }],
     set: (ids: (string | Types.ObjectId)[]) => ids.map((id) => (id instanceof Types.ObjectId ? id : new Types.ObjectId(id)))
   })
-    owners: Types.ObjectId[];
+  owners: Types.ObjectId[];
 
   // Optional reference for Player of the Week, linking to an Athlete
   @Prop({
     type: Types.ObjectId, ref: 'Performer', default: null
   })
-    playerOfTheWeekId: Types.ObjectId;
+  playerOfTheWeekId: Types.ObjectId;
 
   @Prop()
-    supportBoxText: string; // Optional support box content, e.g., "Support our team!"
+  supportBoxText: string; // Optional support box content, e.g., "Support our team!"
 
   @Prop()
-    subscriptionInfo: string; // Info on how to subscribe/support the team
+  subscriptionInfo: string; // Info on how to subscribe/support the team
 
   @Prop({ type: Types.ObjectId })
-    posterId: Types.ObjectId;
+  posterId: Types.ObjectId;
 
   @Prop()
-    posterPath: string;
+  posterPath: string;
 
   @Prop()
-    logoPath: string;
+  logoPath: string;
 
   @Prop({ type: Types.ObjectId })
-    logoId: Types.ObjectId;
+  logoId: Types.ObjectId;
 
   @Prop({ type: Types.ObjectId })
-    supportBannerId: Types.ObjectId;
+  supportBannerId: Types.ObjectId;
 
   @Prop()
-    supportBannerPath: string;
+  supportBannerPath: string;
 
-  @Prop({ type: Number, default: 5 })
-    monthlySubscriptionPrice: number;
+  @Prop({ type: Number, default: 10 })
+  monthlySubscriptionPrice: number;
 
-  @Prop({ type: Number, default: 20 })
-    yearlySubscriptionPrice: number;
+  @Prop({ type: Number, default: 100 })
+  yearlySubscriptionPrice: number;
 
   @Prop({
     type: Types.ObjectId, ref: 'Athlete', default: null
   })
-    creatorId?: Types.ObjectId;
+  creatorId?: Types.ObjectId;
   // team creator
 
   @Prop({
     type: String
   })
-    stripeAccountId: string; // Shared Stripe Connected Account ID
+  stripeAccountId: string; // Shared Stripe Connected Account ID
 
   @Prop({
     type: String
   })
-    stripeProductId: string;
+  stripeProductId: string;
 
   @Prop()
-    instagram: string;
+  instagram: string;
 
   @Prop()
-    tiktok: string;
+  tiktok: string;
 
   @Prop()
-    twitter: string;
+  twitter: string;
 
   @Prop()
-    teamWeb: string;
+  teamWeb: string;
 
   @Prop()
-    potwContent: string;
+  potwContent: string;
 
   @Prop({ required: true })
-    slug: string;
+  slug: string;
 
   @Prop({ type: Boolean, default: false })
-    isStripeConnected: boolean;
+  isStripeConnected: boolean;
 
   @Prop({ type: Boolean, default: false })
-    hidePOTW: boolean;
+  hidePOTW: boolean;
 
   @Prop({ type: Number, default: 0 })
-    totalBalance: number;
+  totalBalance: number;
 
   @Prop({ type: Number, default: 0 })
-    availableBalance: number;
+  availableBalance: number;
 
   @Prop({ type: Number, default: 0 })
-    pendingBalance: number;
+  pendingBalance: number;
 
   @Prop({ type: Boolean, default: false })
-    verifiedStripe: boolean;
+  verifiedStripe: boolean;
 
   @Prop({ type: Boolean, default: false })
-    isVirtualTeam: boolean;
+  isVirtualTeam: boolean;
 
   @Prop({ type: Boolean, default: false })
-    manualModerationAllPosts: boolean;
+  manualModerationAllPosts: boolean;
 
   @Prop({
     type: Date,
     default: Date.now()
   })
-    createdAt: Date;
+  createdAt: Date;
 
   @Prop({
     type: Date,
     default: Date.now()
   })
-    updatedAt: Date;
+  updatedAt: Date;
 }
 
 export const TeamSchema = SchemaFactory.createForClass(Team);

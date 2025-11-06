@@ -25,4 +25,5 @@ export interface ISettings {
   gaCode: string;
   csvboxLicenseKey: string;
   noindexHighSchoolType: string;
+  twilioSmsEnabled: boolean;
 }

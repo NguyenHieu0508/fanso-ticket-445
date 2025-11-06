@@ -138,7 +138,7 @@ export class SettingService {
     } as any;
     return Object.keys(SettingService._settingCache).reduce((settings, key) => {
       const results = settings;
-      if (SettingService._settingCache[key].autoload && SettingService._publicSettingsCache[key]) {
+      if (SettingService._settingCache[key].autoload && Object.hasOwn(SettingService._publicSettingsCache, key)) {
         results[key] = SettingService._settingCache[key].value;
       }
       return results;

@@ -78,7 +78,10 @@ export function MiddleMenu({ currentUser }: IProps & PropsFromRedux) {
               {currentUser?.isPerformer ? (
                 <li className={classNames({ [style.active]: router.pathname === '/athlete/my-post/create' })}>
                   <Link href="/athlete/my-post/create">
-                    <PlusIcon />
+                    <div className={style['nav-item']}>
+                      <PlusIcon />
+                      <span>New Post</span>
+                    </div>
                   </Link>
                 </li>
               ) : (
@@ -88,6 +91,7 @@ export function MiddleMenu({ currentUser }: IProps & PropsFromRedux) {
                   </Link>
                 </li>
               )}
+              {totalNotReadMessage > 0 && (
               <li key="messenger" className={classNames(style.icon, { [style.active]: router.pathname === '/messages' })}>
                 <Link href="/messages">
                   <MessageIcon />
@@ -98,6 +102,7 @@ export function MiddleMenu({ currentUser }: IProps & PropsFromRedux) {
                   />
                 </Link>
               </li>
+              )}
             </>
           )}
           {!currentUser._id ? (
@@ -112,11 +117,7 @@ export function MiddleMenu({ currentUser }: IProps & PropsFromRedux) {
                   </Link>
                 </li>
                 <li key="signup" className={router.pathname === '/auth/register' ? 'active' : ''}>
-                  <Link href={{
-                    pathname: '/auth/register',
-                    query: { previous: router.asPath }
-                  }}
-                  >
+                  <Link href="/auth/register">
                     Sign Up
                   </Link>
                 </li>

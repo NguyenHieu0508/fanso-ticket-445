@@ -212,7 +212,7 @@ export class PhotoService {
     if (performer) dto.performer = new PerformerDto(performer).toResponse();
     if (gallery) dto.gallery = new GalleryDto(gallery);
     const isBought = user && gallery ? this.paymentService.checkBought(new GalleryDto(gallery), PurchaseItemType.GALLERY, user) : false;
-    const canView = (gallery.isSale && isBought) || (!gallery.isSale && isSubscribed) || (`${user?._id}` === `${gallery?.performerId}`) || (user && user.roles && user.roles.includes('admin'));
+    const canView = (gallery.isSale && isBought) || (!gallery.isSale && isSubscribed) || (`${user?._id}` === `${gallery?.performerId}`) || (user && user.roles && user.roles.some((r: string) => r === 'admin' || r === 'sub-admin'));
     if (file) {
       let fileUrl = file.getUrl(canView);
       if (file.server !== Storage.S3) {
