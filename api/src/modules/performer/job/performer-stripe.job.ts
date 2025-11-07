@@ -100,7 +100,7 @@ export class PerformerStripeJob {
               subject: 'Stripe Account Unable To Receive Funds',
               to: performer.email,
               // data: { performerName, stripeLoginLink: stripeLoginLink?.url },
-              data: { performerName, bankingLink: `${process.env.USER_URL}/athlete/banking` },
+              data: { performerName, bankingLink: `${process.env.USER_URL}/banking` },
               template: 'send-email-when-stripe-account-cannot-receive-money'
             });
           }
@@ -111,7 +111,7 @@ export class PerformerStripeJob {
               subject: 'Stripe Account Is Restricted',
               to: performer.email,
               // data: { performerName, stripeLoginLink: stripeLoginLink?.url },
-              data: { performerName, bankingLink: `${process.env.USER_URL}/athlete/banking` },
+              data: { performerName, bankingLink: `${process.env.USER_URL}/banking` },
               template: 'send-email-when-stripe-status-is-restricted'
             });
           }

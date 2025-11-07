@@ -146,7 +146,7 @@ export class TeamService {
           teamId: team._id
         }) : null,
         this.performerService.findById(teamDto.playerOfTheWeekId),
-        this.stripeService.getAccountPublicInfo(null, 'team', team._id),
+        this.stripeService.getAccountPublicInfo(null, 'team_account', team._id),
         this.otherSchoolModel.findOne({ objectId: teamDto._id }),
         this.performerService.findByIds(team.memberIds),
         this.performerService.findByIds(team.pendingMemberIds),

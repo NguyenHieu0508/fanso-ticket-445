@@ -489,7 +489,7 @@ export class StripeService {
   }
 
   public async getAccountPublicInfo(sourceId?: Types.ObjectId, type?: string, teamId?: string | Types.ObjectId) {
-    const account = type === 'team' ? await this.stripeConnectAccountModel.findOne({ type: 'team_account', teamId })
+    const account = type === 'team_account' ? await this.stripeConnectAccountModel.findOne({ type: 'team_account', teamId })
       : await this.stripeConnectAccountModel.findOne({ sourceId, type: 'performer_account' });
     return new StripeDto(account).toResponse(false);
   }
@@ -604,8 +604,8 @@ export class StripeService {
       // // create an account link
       const accountLinks = await stripe.accountLinks.create({
         account: account.id,
-        refresh_url: type === 'team' ? `${process.env.USER_URL}/team/manager/${teamId}` : `${process.env.USER_URL}/athlete/banking`,
-        return_url: type === 'team' ? `${process.env.USER_URL}/team/manager/${teamId}` : `${process.env.USER_URL}/athlete/banking`,
+        refresh_url: type === 'team' ? `${process.env.USER_URL}/team/manager/${teamId}` : `${process.env.USER_URL}/banking`,
+        return_url: type === 'team' ? `${process.env.USER_URL}/team/manager/${teamId}` : `${process.env.USER_URL}/banking`,
         type: 'account_onboarding',
         collection_options: {
           fields: 'eventually_due'
@@ -703,8 +703,8 @@ export class StripeService {
       // create an account link
       const accountLinks = await stripe.accountLinks.create({
         account: account.id,
-        refresh_url: type === 'team' ? `${process.env.USER_URL}/team/manager/${teamId}` : `${process.env.USER_URL}/athlete/banking`,
-        return_url: type === 'team' ? `${process.env.USER_URL}/team/manager/${teamId}` : `${process.env.USER_URL}/athlete/banking`,
+        refresh_url: type === 'team' ? `${process.env.USER_URL}/team/manager/${teamId}` : `${process.env.USER_URL}/banking`,
+        return_url: type === 'team' ? `${process.env.USER_URL}/team/manager/${teamId}` : `${process.env.USER_URL}/banking`,
         type: 'account_onboarding',
         collection_options: {
           fields: 'eventually_due'
@@ -838,6 +838,10 @@ export class StripeService {
       }
       if (req.type) {
         query.type = req.type;
+      }
+
+      if (req.type === 'performer_account') {
+        query.sourceId = user._id;
       }
       const stripe = this.getCredentials();
       const stripeConnectAccount = await this.stripeConnectAccountModel.findOne(query);

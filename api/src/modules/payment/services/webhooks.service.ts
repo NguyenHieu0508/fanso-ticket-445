@@ -503,7 +503,6 @@ export class WebhooksPaymentService {
   public async stripeAccountWebhook(
     payload: Record<string, any>
   ): Promise<any> {
-    // console.log(payload);
     const { type, data, account } = payload;
     const response = data?.object;
     const {
@@ -515,8 +514,6 @@ export class WebhooksPaymentService {
     let stripeConnectAccount = await this.stripeService.getConnectAccountByAccountId(account);
 
     if (!stripeConnectAccount && payouts_enabled && charges_enabled) {
-      // team or athlete existing stripe connect account or not
-
       // eslint-disable-next-line new-cap
       stripeConnectAccount = accountType === 'team_account' ? new this.stripeConnectAccountModel({
         // owner of the account is team manager => source is performer
@@ -540,10 +537,8 @@ export class WebhooksPaymentService {
       } else {
         await this.performerService.updateOne({ _id: sourceId }, { stripeAccountId: stripeConnectAccount.accountId });
       }
-      const existEntityStripeConnectAccount = await this.stripeService.getConnectAccount(sourceId, accountType, teamId);
-      if (existEntityStripeConnectAccount) {
-        await this.stripeConnectAccountModel.deleteMany({ accountId: existEntityStripeConnectAccount.accountId });
-      }
+      if (accountType === 'team_account') await this.stripeConnectAccountModel.deleteMany({ type: 'team_account', teamId });
+      if (accountType === 'performer_account') await this.stripeConnectAccountModel.deleteMany({ sourceId, type: 'performer_account' });
       stripeConnectAccount.accountId = account;
       stripeConnectAccount.sourceId = sourceId;
       stripeConnectAccount.business_type = business_type;
@@ -557,7 +552,6 @@ export class WebhooksPaymentService {
           const { disabled_reason, requirement_description } = response.requirements;
           const currentRequirements = response.requirements.currently_due;
           const pastRequirements = response.requirements.past_due;
-          // const eventuallyRequirements = response.requirements.eventually_due;
           const performer = await this.performerService.findById(stripeConnectAccount.sourceId);
           if (disabled_reason?.includes('rejected')) {
             await this.stripeService.updateOne({
