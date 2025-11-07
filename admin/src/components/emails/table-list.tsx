@@ -1,5 +1,5 @@
-import { Table } from 'antd';
-import { formatDate } from '@lib/date';
+import { Table, Tag, Tooltip } from 'antd';
+import { formatDate, formatNumberTimestamp } from '@lib/date';
 import { isMobile } from 'react-device-detect';
 import Link from 'next/link';
 
@@ -50,6 +50,54 @@ function EmailSentTableList({
             <small>{record?.template?.description}</small>
           </>
         );
+      }
+    },
+    {
+      title: 'SendGrid Status',
+      dataIndex: 'sendgridLog',
+      render(data, record) {
+        const sendgridColumns = [
+          {
+            title: 'Latest Event Time',
+            dataIndex: 'timestamp',
+            render(date: number) {
+              return <span>{formatNumberTimestamp(date)}</span>;
+            }
+          },
+          {
+            title: 'Event',
+            dataIndex: 'event',
+            render(event) {
+              switch (event) {
+                case 'open':
+                  return <Tag color='green' style={{ textTransform: 'capitalize' }}>Opened</Tag>;
+                case 'dropped':
+                  return <Tag color='red' style={{ textTransform: 'capitalize' }}>Dropped</Tag>;
+                default:
+                  return <Tag color='green' style={{ textTransform: 'capitalize' }}>{event}</Tag>;
+              }
+            }
+          }
+        ];
+        const events = record.sendgridLog?.metadata || [];
+        // bring the first "processed" event to the front (preserve original order for others)
+        const processedEvent = events.find((ev) => ev.event === 'processed');
+        const convertEvents = processedEvent
+          ? [processedEvent, ...events.filter((ev) => ev !== processedEvent)]
+          : events;
+        // The "open" event is when the user has viewed the email
+        const lastNonOpen = convertEvents.slice().reverse().find((ev) => ev.event !== 'open');
+        return <Tooltip title={<Table
+          dataSource={convertEvents}
+          columns={sendgridColumns}
+          pagination={false}
+          rowKey={(item) => `${item.timestamp}-${item.event}`}
+          size="small"
+        />}>
+          {lastNonOpen?.event === 'dropped' ?
+            <Tag color='red' style={{ textTransform: 'capitalize' }}>Dropped</Tag> :
+            <Tag color='green' style={{ textTransform: 'capitalize' }}>{lastNonOpen?.event}</Tag>}
+        </Tooltip>;
       }
     },
     {

@@ -67,4 +67,13 @@ export class MailerController {
     const data = await this.mailService.findOne(id);
     return DataResponse.ok(data);
   }
+
+  @Post('/sendgrid/callhook')
+  @HttpCode(HttpStatus.OK)
+  async sendgridCallhook(
+    @Body() payload: any
+  ): Promise<any> {
+    await this.mailService.sendgridCallhook(payload);
+    return DataResponse.ok(true);
+  }
 }

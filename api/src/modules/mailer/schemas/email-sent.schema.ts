@@ -17,6 +17,9 @@ export class EmailSent extends Document {
   @Prop({ type: Types.ObjectId, index: true })
   templateId: Types.ObjectId;
 
+  @Prop({ type: String, required: true, index: true })
+  smtpId: String;
+
   @Prop({
     type: Date,
     default: Date.now()

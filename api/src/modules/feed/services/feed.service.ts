@@ -542,11 +542,12 @@ export class FeedService {
       const folPerIds = follows.map((s) => `${s.followingId}`);
       const boosterGroupPerIds = boosterGroups.map((s) => `${s.sourceId}`);
       const teamPerIds = flattenDeep(teams.map((t) => t.memberIds || [])).map((id) => `${id}`);
+      const ownerIds = flattenDeep(teams.map((t) => t.owners || [])).map((id) => `${id}`);
       // const performerIds = uniq(subPerIds.concat(folPerIds));
       let performerIds = [];
-      if (teamPerIds.length) {
-        // Show only team members feeds
-        performerIds = uniq(teamPerIds);
+      if (teamPerIds.length || ownerIds.length) {
+        // Show only team members and owners feeds
+        performerIds = uniq([...teamPerIds, ...ownerIds]);
       } else if (boosterGroupPerIds.length) {
         // Only show feeds of athletes added to booster group
         performerIds = boosterGroupPerIds;

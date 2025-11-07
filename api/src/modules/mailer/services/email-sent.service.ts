@@ -5,7 +5,7 @@ import { Model } from 'mongoose';
 import { PageableData } from 'src/kernel';
 import { uniq } from 'lodash';
 import { MailerService } from 'src/modules/mailer/services/mailer.service';
-import { EmailSentDto, EmailTemplateDto } from 'src/modules/mailer/dtos';
+import { EmailSentDto, EmailTemplateDto, SendgridLogDto } from 'src/modules/mailer/dtos';
 import { EmailSent } from '../schemas';
 
 @Injectable()
@@ -41,12 +41,18 @@ export class AdminEmailSentService {
     ]);
 
     const templateIds = uniq(data.map((d) => d.templateId));
-    const templates = templateIds.length ? await this.mailerService.findByIds(templateIds) : [];
+    const smtpIds = data.map((d) => d.smtpId);
+    const [templates, sendGridLogs] = await Promise.all([
+      templateIds.length ? await this.mailerService.findByIds(templateIds) : [],
+      smtpIds.length ? await this.mailerService.findSendGridLogs({ smtpId: { $in: smtpIds } }) : []
+    ]);
 
     const emails = data.map((v) => new EmailSentDto(v));
     emails.forEach((email: EmailSentDto) => {
       const template = templates.find((t) => t?._id?.toString() === email?.templateId?.toString());
       email.template = new EmailTemplateDto(template);
+      const sendgridLog = sendGridLogs.find((s) => (s.smtpId && email.smtpId) && s.smtpId === email.smtpId);
+      email.sendgridLog = new SendgridLogDto(sendgridLog);
     });
 
     return {
