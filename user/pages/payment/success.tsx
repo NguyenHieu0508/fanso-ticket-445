@@ -95,7 +95,8 @@ function PaymentSuccess(props: IProps) {
               >
                 <UserOutlined />
                 MY PROFILE
-              </Button>,
+              </Button>
+              ,
               <Button className="secondary" style={{ margin: '2px' }} key="console" onClick={() => Router.push('/booster/payment-history')}>
                 <HistoryOutlined />
                 PAYMENT HISTORY

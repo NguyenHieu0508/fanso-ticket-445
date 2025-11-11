@@ -36,7 +36,7 @@ function Home() {
               that connects donors directly
               <br />
               to student-athletes
-              <div><Link className={style['mission']} href={'/our-mission'} target="_blank">Our Mission</Link></div>
+              <div><Link className={style.mission} href="/our-mission" target="_blank">Our Mission</Link></div>
             </div>
             <div className={style['hero-btns']}>
               <div>
@@ -98,26 +98,26 @@ function Home() {
             </div>
           </div>
         </div>
-        <div className={style["featured-container"]}>
-          <Link className={style["featured"]} href='/athlete?isFeatured=true'>Featured Athletes</Link>
+        <div className={style['featured-container']}>
+          <Link className={style.featured} href="/athlete?isFeatured=true">Featured Athletes</Link>
         </div>
-        <div className={style["home-social"]}>
-        <div>
-          <a href="https://www.instagram.com/booster.platform" target="_blank">
-            <img src="/home/home-ig.png" width="50" height="50" />
-          </a>
+        <div className={style['home-social']}>
+          <div>
+            <a href="https://www.instagram.com/booster.platform" target="_blank" rel="noreferrer">
+              <img src="/home/home-ig.png" width="50" height="50" />
+            </a>
+          </div>
+          <div>
+            <a href="https://x.com/boosterplatform" target="_blank" rel="noreferrer">
+              <img src="/home/home-x.png" width="50" height="50" />
+            </a>
+          </div>
+          <div>
+            <a href="https://www.tiktok.com/@boosterplatform" target="_blank" rel="noreferrer">
+              <img src="/home/home-tiktok.png" width="50" height="50" />
+            </a>
+          </div>
         </div>
-        <div>
-          <a href="https://x.com/boosterplatform" target="_blank">
-            <img src="/home/home-x.png" width="50" height="50" />
-          </a>
-        </div>
-        <div>
-          <a href="https://www.tiktok.com/@boosterplatform" target="_blank">
-            <img src="/home/home-tiktok.png" width="50" height="50" />
-          </a>
-        </div>
-      </div>
       </div>
 
     </div>
