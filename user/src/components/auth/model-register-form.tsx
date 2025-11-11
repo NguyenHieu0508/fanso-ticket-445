@@ -5,11 +5,10 @@ import {
   Row, Select,
   Radio,
   Space,
-  List,
   Divider,
-  Skeleton,
   Checkbox,
-  message
+  message,
+  AutoComplete
 } from 'antd';
 import {
   InstagramOutlined, TikTokOutlined, XOutlined, SearchOutlined
@@ -26,14 +25,16 @@ import { performerService } from '@services/performer.service';
 import { login } from '@redux/auth/actions';
 import { utilsService } from '@services/utils.service';
 import { IPerformer } from '@interfaces/performer';
-import InfiniteScroll from 'react-infinite-scroll-component';
 import { debounce } from 'lodash';
 import PhoneInput from 'react-phone-number-input';
 import { actionTrackingService } from '@services/action-tracking.service';
 import { useRouter } from 'next/router';
 import { getPreviousUrl, moveManyToEnd } from '@lib/string';
+import dynamic from 'next/dynamic';
 import style from './model-register-form.module.scss';
 import 'react-phone-number-input/style.css';
+
+const Logo = dynamic(() => import('@components/common/base/logo'), { ssr: false });
 
 const { Option } = Select;
 
@@ -74,21 +75,6 @@ const teamOptions = [
   { label: 'Women\'s', value: 'women' }
 ];
 
-const otherCollege = [{
-  id: 'other',
-  displayName: 'Other/Not listed',
-  nickName: '',
-  mascot: '',
-  abbreviation: '',
-  city: '',
-  state: '',
-  country: '',
-  fullName: 'Other/Not listed',
-  division: '',
-  color1: '',
-  color2: ''
-}];
-
 function ModelRegisterForm({
   currentUser,
   handleLogin,
@@ -105,42 +91,29 @@ function ModelRegisterForm({
   const [teamType, setTeamType] = useState('');
   const [teamTabValue, setTeamTabValue] = useState('All Sports');
   const [teamTabName, setTeamTabName] = useState('All Sports');
-  const [schools, setSchools] = useState({ data: [], total: 0 });
+  const [schools, setSchools] = useState([]);
   const [teams, setTeams] = useState({ data: [], total: 0 });
   const [states, setState] = useState([]);
   const [isOtherCollege, setIsOtherCollege] = useState(false);
   const [selectedSchool, setSelectedSchool] = useState(virtualPerformer?.educationType || 'College');
   const [selectedItem, setSelectedItem] = useState(null);
-  const [educationPage, setEducationPage] = useState(1);
   const [teamPage, setTeamPage] = useState(1);
-  const [limit] = useState(99);
   const [q, setQ] = useState('');
-  const [sortBy, setSortBy] = useState('displayName');
-  const [sort, setSort] = useState('asc');
+  const [schoolOptions, setSchoolOptions] = useState([]);
   const [isAgreedStripeTerms, setIsAgreedStripeTerms] = useState(false);
   const [isAgreedNotification, setIsAgreedNotification] = useState(false);
   const [phoneValue, setPhoneValue] = useState(null);
   const [usCities, setUSCities] = useState([]);
   const [formRef] = Form.useForm();
-  const listRef = useRef<HTMLDivElement>(null);
-  const prevSelectedItem = useRef<any>(null); // Track the previous selected item
 
   useEffect(() => {
     if (educationType !== 'College') return;
-    const selectedSchool = schools.data.find((s) => virtualPerformer?.education && s.id === virtualPerformer.education);
-    setSelectedItem(selectedSchool);
-    if (!selectedSchool?.id || !listRef.current) return;
-    formRef.setFieldValue('education', selectedSchool?.id);
-    // Only scroll when the previous selectedItem was null
-    if (!prevSelectedItem.current && selectedItem) {
-      const selectedElement = listRef.current.querySelector(`[data-id="${selectedSchool.id}"]`);
-      if (selectedElement) {
-        selectedElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      }
+    const foundSchool = schools.find((s) => virtualPerformer?.education && s.id === virtualPerformer.education);
+    if (foundSchool) {
+      setSelectedItem(foundSchool);
+      formRef.setFieldValue('education', foundSchool?.id);
     }
-    // Update the previous selected item
-    prevSelectedItem.current = selectedItem;
-  }, [schools.data]);
+  }, [schools]);
 
   const handleCheckboxChange = (e, type: string) => {
     switch (type) {
@@ -154,21 +127,31 @@ function ModelRegisterForm({
     }
   };
 
-  const getSchoolsList = async (more = false, refresh = false) => {
+  const getSchoolsList = async (searchValue = '') => {
     try {
-      const newPage = more ? educationPage + 1 : educationPage;
       setLoading(true);
+      const schoolLimit = 50;
       const { data: resp } = await performerService.getListSchools({
-        limit,
-        offset: refresh ? 0 : (newPage) * limit,
-        q,
-        sort,
-        sortBy
+        limit: schoolLimit,
+        offset: 0,
+        q: searchValue,
+        sort: 'asc',
+        sortBy: 'displayName'
       });
       if (resp) {
-        !more ? setSchools({ data: resp.data, total: resp.total }) : setSchools({ data: schools.data.concat(resp.data), total: resp.total });
+        const schoolsWithOther = [{
+          id: 'other',
+          displayName: 'Other/Not listed',
+          fullName: 'Other/Not listed'
+        }, ...resp.data];
+        setSchools(schoolsWithOther);
+
+        const options = schoolsWithOther.map((school) => ({
+          value: school.id,
+          label: school.displayName || school.fullName
+        }));
+        setSchoolOptions(options);
       }
-      setEducationPage(refresh ? 0 : newPage);
     } catch (error) {
       showError(error || 'Something went wrong! Please try again');
     } finally {
@@ -176,17 +159,22 @@ function ModelRegisterForm({
     }
   };
 
-  const handleSearch = debounce(async (value: string) => {
-    setQ(value);
-  }, 500);
+  const handleSchoolSearch = debounce(async (value: string) => {
+    if (value) {
+      await getSchoolsList(value);
+    } else {
+      await getSchoolsList();
+    }
+  }, 300);
 
   const getTeamsList = async (more = false, refresh = false) => {
     try {
       const newPage = more ? teamPage + 1 : teamPage;
+      const teamLimit = 99;
       const { data: resp } = await performerService.getListTeams({
         gender: teamType,
-        limit,
-        offset: refresh ? 0 : (newPage) * limit
+        limit: teamLimit,
+        offset: refresh ? 0 : (newPage) * teamLimit
       });
       if (resp) {
         setTeams({ data: !more ? resp.data : teams.data.concat(resp.data), total: resp.total });
@@ -269,15 +257,18 @@ function ModelRegisterForm({
     }
   };
 
-  const handleSelectEducation = async (item) => {
-    await formRef.setFieldsValue({ education: item.id });
-    setIsOtherCollege(item.id === 'other');
-    if (item.id === 'other') {
-      setEducationType('Other');
-    } else {
-      setEducationType(selectedSchool);
+  const handleSelectEducation = async (value, option) => {
+    const foundSchool = schools.find((s) => s.id === value);
+    if (foundSchool) {
+      await formRef.setFieldsValue({ education: foundSchool.id });
+      setIsOtherCollege(foundSchool.id === 'other');
+      if (foundSchool.id === 'other') {
+        setEducationType('Other');
+      } else {
+        setEducationType(foundSchool);
+      }
+      setSelectedItem(foundSchool);
     }
-    setSelectedItem(item);
   };
 
   useEffect(() => {
@@ -285,16 +276,14 @@ function ModelRegisterForm({
   }, []);
 
   useEffect(() => {
-    getSchoolsList(false, true);
-  }, [q]);
+    if (educationType === 'College') {
+      getSchoolsList();
+    }
+  }, [educationType]);
 
   useEffect(() => {
     getTeamsList(false, true);
   }, [teamType]);
-
-  const handleLoadMore = (type: string) => {
-    type === 'school' && getSchoolsList(true, false);
-  };
 
   const register = async (values: any) => {
     try {
@@ -377,10 +366,15 @@ function ModelRegisterForm({
   return (
     <div className="main-container">
       <div className={classNames(style['register-box'])}>
-        <h1 className={style.title}>Athlete Sign Up</h1>
-        <p className="text-center">
-          <small>Sign up to make money and interact with your boosters!</small>
-        </p>
+        <div className="header-section">
+          <div className={style.logo}>
+            <Logo />
+          </div>
+          <h1 className={style.title}>Athlete Sign Up</h1>
+          <p className={style.subtitle}>
+            Sign up to make money and interact with your boosters!
+          </p>
+        </div>
         <Form
           name="creator_register"
           initialValues={{
@@ -407,62 +401,17 @@ function ModelRegisterForm({
                   <Space direction="vertical">
                     <Radio.Group options={educationOptions} onChange={(val) => radioTabChange(val, 'education')} value={educationTabValue} name={educationTabName} optionType="button" />
                     {selectedSchool === 'College' && (
-                      <Form.Item name="education" rules={[{ required: true }]}>
-                        <>
-                          <Select
-                            value={q || undefined}
-                            showSearch
-                            filterOption={false}
-                            listHeight={400}
-                            className={classNames(style['search-box'])}
-                            placeholder="Search"
-                            onSearch={(e) => handleSearch(e)}
-                            open={false}
-                            defaultActiveFirstOption={false}
-                            autoClearSearchValue={false}
-                            suffixIcon={<SearchOutlined />}
-                          />
-                          <div
-                            id="scrollableDiv"
-                            style={{
-                              height: 300,
-                              overflow: 'scroll',
-                              padding: '0 16px',
-                              border: '1px solid rgba(140, 140, 140, 0.35)'
-                            }}
-                            ref={listRef}
-                          >
-                            <InfiniteScroll
-                              dataLength={schools?.data.length}
-                              next={() => handleLoadMore('school')}
-                              hasMore={schools?.data.length < schools.total}
-                              loader={<Skeleton avatar paragraph={{ rows: 1 }} active />}
-                              scrollableTarget="scrollableDiv"
-                            >
-                              <List
-                                loading={loading}
-                                dataSource={schools?.data.length ? otherCollege.concat(schools.data) : []}
-                                renderItem={(item: any) => (
-                                  <List.Item
-                                    data-id={item.id}
-                                    className={
-                                      classNames(
-                                        style.item,
-                                        { [style.active]: item?.id === selectedItem?.id }
-                                      )
-                                    }
-                                    key={item.id}
-                                    onClick={() => handleSelectEducation(item)}
-                                  >
-                                    <List.Item.Meta
-                                      title={<span>{item.displayName || item.fullName}</span>}
-                                    />
-                                  </List.Item>
-                                )}
-                              />
-                            </InfiniteScroll>
-                          </div>
-                        </>
+                      <Form.Item name="education" rules={[{ required: true, message: 'Please select a school' }]}>
+                        <AutoComplete
+                          style={{ width: '100%' }}
+                          options={schoolOptions}
+                          onSelect={handleSelectEducation}
+                          onSearch={handleSchoolSearch}
+                          placeholder="Search and select your school"
+                          filterOption={false}
+                          notFoundContent={loading ? 'Loading...' : 'No schools found'}
+                          allowClear
+                        />
                       </Form.Item>
                     )}
                   </Space>
@@ -916,7 +865,7 @@ function ModelRegisterForm({
             </Button>
           </Form.Item>
         </Form>
-        <div className="text-center">
+        <div className={classNames("text-center", style['footer-links'])}>
           <p>
             By signing up you agree to our
             {' '}
@@ -945,7 +894,6 @@ function ModelRegisterForm({
               Sign up here.
             </Link>
           </p>
-
         </div>
       </div>
     </div>

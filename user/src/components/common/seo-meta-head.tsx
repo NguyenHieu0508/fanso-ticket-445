@@ -70,7 +70,7 @@ function SeoMetaHead({
       {item?.username && <meta property="twitter:image:alt" content={`Profile thumb ${item.username}`} />}
       {item?.username && <meta name="twitter:site" content={`@${item.username}`} />}
       {item?.username && <meta name="twitter:athlete" content={`@${item.username}`} />}
-      {noindexHighSchoolType && noindexHighSchoolTypeSetting && <meta name="robots" content="noindex"></meta>}
+      {noindexHighSchoolType && noindexHighSchoolTypeSetting && <meta name="robots" content="noindex" />}
     </Head>
   );
 }

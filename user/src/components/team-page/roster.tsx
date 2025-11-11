@@ -18,7 +18,13 @@ export const Roster: React.FC<RosterProps> = ({ roster }) => (
   <Card title="Roster" className={styles.roster}>
     {roster.map((athlete, index) => (
       <div key={index} className={athlete.active ? styles.active : ''}>
-        <p>{athlete.position} - {athlete.name}</p>
+        <p>
+          {athlete.position}
+          {' '}
+          -
+          {' '}
+          {athlete.name}
+        </p>
       </div>
     ))}
   </Card>

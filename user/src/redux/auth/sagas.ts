@@ -42,7 +42,6 @@ const authSagas = [
         yield put(updateCurrentUser(userResp.data));
         yield put(loginSuccess());
         const team = teamId && (yield teamService.findOne(teamId)).data as ITeam;
-        cookieService.removeCookie('teamId');
         const { pathname, query, as } = getPerformerLinkProps(userResp?.data);
         const { pathname: teamPathName, query: teamQuery, as: teamAs } = getTeamLinkProps(team);
 

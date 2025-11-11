@@ -168,7 +168,6 @@ function TeamContainer({ team, previousRoute }: IProps) {
       const teamId = cookieService.getCookie('teamId');
       if (teamId && teamId === team._id) {
         setConfirmSubscriptionModal(true);
-        cookieService.removeCookie('teamId');
         cookieService.removeCookie('refPostId');
       }
     };
@@ -212,9 +211,9 @@ function TeamContainer({ team, previousRoute }: IProps) {
         </div>
         <div className={style['main-team']}>
           {team.coachIds.includes(currentUser._id) && (
-          <div className={style['left-container']}>
-            <TeamSidebar team={team} />
-          </div>
+            <div className={style['left-container']}>
+              <TeamSidebar team={team} />
+            </div>
           )}
           <div className={style['right-container']}>
             <div className={style['img-name-grp']}>
@@ -241,79 +240,79 @@ function TeamContainer({ team, previousRoute }: IProps) {
                   <div className="text-center">
                     Your team’s Stripe account is currently restricted. Please visit your Team Profile to review the issue and reconnect your Stripe account
                   </div>
-            )}
+                )}
               />
             )}
             {balances && !fetching && (
-            <div className={style['stats-earning']}>
-              <Statistic
-                title="Total"
-                prefix="$"
-                value={balances?.total || 0}
-                precision={2}
-              />
-              <Statistic
-                title="Available"
-                prefix="$"
-                value={balances?.available || 0}
-                precision={2}
-              />
-              <Statistic
-                title="Available soon"
-                prefix="$"
-                value={balances?.pending || 0}
-                precision={2}
-              />
-            </div>
+              <div className={style['stats-earning']}>
+                <Statistic
+                  title="Total"
+                  prefix="$"
+                  value={balances?.total || 0}
+                  precision={2}
+                />
+                <Statistic
+                  title="Available"
+                  prefix="$"
+                  value={balances?.available || 0}
+                  precision={2}
+                />
+                <Statistic
+                  title="Available soon"
+                  prefix="$"
+                  value={balances?.pending || 0}
+                  precision={2}
+                />
+              </div>
             )}
             <div className={style.centerContent}>
               <div className={style.footer}>
                 <ShareButtons team={team} />
                 {team?.instagram && (
-                <Descriptions.Item>
-                  {/* eslint-disable-next-line jsx-a11y/control-has-associated-label */}
-                  <a
-                    href={`https://www.instagram.com/${team.instagram}`}
-                    target="_blank"
-                    rel="noreferrer noopener"
-                    className="atlaskit-smart-link"
-                  >
-                    <Image
-                      fallback="/no-image.jpg"
-                      loading="lazy"
-                      src="/instagram.png"
-                      alt="instagram-logo"
-                      sizes="(max-width: 768px) 10vw, (max-width: 2100px) 5vw"
-                      width={50}
-                      height={50}
-                      preview={false}
-                    />
-                  </a>
-                </Descriptions.Item>
+                  <Descriptions.Item>
+                    {/* eslint-disable-next-line jsx-a11y/control-has-associated-label */}
+                    <a
+                      href={`https://www.instagram.com/${team.instagram}`}
+                      target="_blank"
+                      rel="noreferrer noopener"
+                      className="atlaskit-smart-link"
+                    >
+                      <Image
+                        fallback="/no-image.jpg"
+                        loading="lazy"
+                        src="/instagram.png"
+                        alt="instagram-logo"
+                        sizes="(max-width: 768px) 10vw, (max-width: 2100px) 5vw"
+                        width={50}
+                        height={50}
+                        preview={false}
+                      />
+                    </a>
+                  </Descriptions.Item>
                 )}
                 {team?.tiktok && (
-                <Descriptions.Item>
-                  {/* eslint-disable-next-line jsx-a11y/control-has-associated-label */}
-                  <a
-                    href={`https://www.tiktok.com/${team.tiktok.charAt(0) === '@' ? team.tiktok : `@${team.tiktok}`}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    <TikTokOutlined />
-                  </a>
-                </Descriptions.Item>
+                  <Descriptions.Item>
+                    {/* eslint-disable-next-line jsx-a11y/control-has-associated-label */}
+                    <a
+                      href={`https://www.tiktok.com/${team.tiktok.charAt(0) === '@' ? team.tiktok : `@${team.tiktok}`}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      <TikTokOutlined />
+                    </a>
+                  </Descriptions.Item>
                 )}
                 {currentUser?._id?.toString() === team?.creatorId?.toString() && <TeamCompletionBox team={team} />}
                 {(!team.isTeamSubscribed && team.isStripeConnected && !currentUser?.isPerformer) && (
-                <div className={style.rightSection}>
-                  <SupportBox team={team} />
-                </div>
+                  <div className={style.rightSection}>
+                    <SupportBox team={team} />
+                  </div>
                 )}
               </div>
               {!team?.hidePOTW && team?.playerOfTheWeek && (
-              <div className={style.leftSection}>
-                <PlayerOfTheWeek team={team} />
-              </div>
+                <div className={style.leftSection}>
+                  <PlayerOfTheWeek team={team} />
+                </div>
               )}
             </div>
           </div>
@@ -391,7 +390,7 @@ function TeamContainer({ team, previousRoute }: IProps) {
                   </div>
                   <Divider>You can add up to 10 cards.</Divider>
                 </SubscriptionProvider>
-            )}
+              )}
           </>
         </Modal>
       )}

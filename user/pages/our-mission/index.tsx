@@ -1,11 +1,11 @@
-import Link from "next/link";
-import Head from "next/head";
+import Link from 'next/link';
+import Head from 'next/head';
 
-import style from "./our-mission.module.scss";
+import style from './our-mission.module.scss';
 
 function OurMission() {
   return (
-    <div className={style["container"]}>
+    <div className={style.container}>
       <Head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" />
@@ -14,13 +14,15 @@ function OurMission() {
           rel="stylesheet"
         />
       </Head>
-      <div className={style["hero"]}>
-        <div className={style["hero-inner"]}>
-          <div className={style["term"]}>
-            boost<span className={style["bullet"]}>&bull;</span>er
+      <div className={style.hero}>
+        <div className={style['hero-inner']}>
+          <div className={style.term}>
+            boost
+            <span className={style.bullet}>&bull;</span>
+            er
           </div>
-          <div className={style["noun"]}>noun</div>
-          <ol className={style["definition"]}>
+          <div className={style.noun}>noun</div>
+          <ol className={style.definition}>
             <li>
               a person or thing that boosts, especially an energetic and
               enthusiastic supporter
@@ -32,12 +34,12 @@ function OurMission() {
           </ol>
         </div>
         <img
-          className={style["mission-title"]}
+          className={style['mission-title']}
           src="/mission/mission.png"
           alt="Our Mission"
         />
       </div>
-      <div className={style["main-body"]}>
+      <div className={style['main-body']}>
         <h3>
           We believe direct-donor payments are the future of NIL
         </h3>
@@ -59,19 +61,19 @@ function OurMission() {
           accessible for athletes at all levels.
         </p>
       </div>
-      <div className={style["big-logo"]}>
+      <div className={style['big-logo']}>
         <Link href="/">
-        <img
-          src="/mission/big-logo.png"
-          alt="Booster"
-          className={style["big-logo-img"]}
-        />
+          <img
+            src="/mission/big-logo.png"
+            alt="Booster"
+            className={style['big-logo-img']}
+          />
         </Link>
       </div>
     </div>
   );
 }
 
-OurMission.layout = "landing";
+OurMission.layout = 'landing';
 OurMission.authenticate = false;
 export default OurMission;

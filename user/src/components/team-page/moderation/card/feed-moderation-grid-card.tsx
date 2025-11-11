@@ -1,8 +1,8 @@
 import { IFeed } from '@interfaces/feed';
 import dynamic from 'next/dynamic';
-import style from './feed-moderation-grid-card.module.scss';
 import { ITeam } from '@interfaces/team';
 import { useState } from 'react';
+import style from './feed-moderation-grid-card.module.scss';
 
 const FeedContent = dynamic(() => import('@components/post/card/card-container/feed-content'));
 const ModerationAction = dynamic(() => import('@components/team-page/moderation/actions/moderation-action'));

@@ -11,9 +11,9 @@ import { cookieService } from '@services/cookies.service';
 import styles from './support-box.module.scss';
 
 type Props = {
-    performer: IPerformer;
-    feedId? : string
-  };
+  performer: IPerformer;
+  feedId?: string;
+};
 
 function SupportBox({ performer, feedId }: Props) {
   const currentUser = useSelector((state: any) => state.user.current) as IUser;
@@ -23,10 +23,7 @@ function SupportBox({ performer, feedId }: Props) {
     if (!currentUser._id) {
       message.error('Please log in or register!');
       dispatch(setSubscription({ showModal: false }));
-      Router.push({
-        pathname: '/auth/login',
-        href: '/'
-      });
+      handleRedirect(performer._id, supportType);
       return;
     }
     dispatch(setSubscription({
@@ -45,7 +42,7 @@ function SupportBox({ performer, feedId }: Props) {
     }
   }, [currentUser]);
 
-  const handleRedirect = async (performerId: string, postId : string) => {
+  const handleRedirect = async (performerId: string, postId: string) => {
     cookieService.removeCookie('teamId');
     performerId && await cookieService.setCookie('performerSupport', performerId, 60);
     postId && await cookieService.setCookie('refPostId', postId, 60);
