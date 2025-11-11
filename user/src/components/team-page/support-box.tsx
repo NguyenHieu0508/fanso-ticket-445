@@ -3,7 +3,7 @@ import {
   Card, Button, message, Radio
 } from 'antd';
 import { setSubscription } from '@redux/subscription/actions';
-import Router from 'next/router';
+import { useRouter } from 'next/router';
 import { IUser } from '@interfaces/user';
 import { useDispatch, useSelector } from 'react-redux';
 import { ITeam } from '@interfaces/team';
@@ -21,15 +21,14 @@ function SupportBox({ team, isShowTeamName }: IProps) {
   const currentUser = useSelector((state: any) => state.user.current) as IUser;
   const dispatch = useDispatch();
   const { pathname, query } = getTeamLinkProps(team);
+  const [supportType, setSupportType] = useState('team_monthly');
+  const router = useRouter();
 
   const handleSubscribe = async (subscriptionType) => {
     if (!currentUser._id) {
       message.error('Please log in or register!');
       dispatch(setSubscription({ showModal: false }));
-      Router.push({
-        pathname: '/auth/login',
-        href: '/'
-      });
+      handleRedirect();
       return;
     }
     dispatch(
@@ -44,23 +43,22 @@ function SupportBox({ team, isShowTeamName }: IProps) {
   useEffect(() => {
     if (currentUser._id) {
       const subscriptionType = cookieService.getCookie('subscriptionType');
+      setSupportType(subscriptionType || 'team_monthly');
       subscriptionType && handleSubscribe(subscriptionType);
       cookieService.removeCookie('subscriptionType');
+      cookieService.removeCookie('teamId');
     }
   }, [currentUser]);
 
-  const handleRedirect = async (teamId: string, subscriptionType) => {
+  const handleRedirect = async () => {
     cookieService.removeCookie('performerSupport');
-    teamId && (await cookieService.setCookie('teamId', teamId, 60));
-    subscriptionType
-      && (await cookieService.setCookie('subscriptionType', subscriptionType, 60));
-    Router.push({
+    cookieService.setCookie('teamId', team._id, 60);
+    cookieService.setCookie('subscriptionType', supportType, 60);
+    router.push({
       pathname: '/auth/booster-register',
       href: '/'
     });
   };
-
-  const [supportType, setSupportType] = useState('team_monthly');
 
   const handleChange = (e) => {
     setSupportType(e.target.value);
@@ -133,7 +131,7 @@ function SupportBox({ team, isShowTeamName }: IProps) {
             onClick={() => {
               currentUser?._id
                 ? handleSubscribe(supportType)
-                : handleRedirect(team._id, supportType);
+                : handleRedirect();
             }}
             disabled={!team.isStripeConnected || team.isTeamMember || !team?.stripeInfo?.chargesEnabled}
           >
