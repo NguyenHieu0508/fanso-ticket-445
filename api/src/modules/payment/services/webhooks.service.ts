@@ -513,7 +513,7 @@ export class WebhooksPaymentService {
     } = metadata;
     let stripeConnectAccount = await this.stripeService.getConnectAccountByAccountId(account);
 
-    if (!stripeConnectAccount && payouts_enabled && charges_enabled) {
+    if (!stripeConnectAccount) {
       // eslint-disable-next-line new-cap
       stripeConnectAccount = accountType === 'team_account' ? new this.stripeConnectAccountModel({
         // owner of the account is team manager => source is performer
@@ -553,6 +553,7 @@ export class WebhooksPaymentService {
           const currentRequirements = response.requirements.currently_due;
           const pastRequirements = response.requirements.past_due;
           const performer = await this.performerService.findById(stripeConnectAccount.sourceId);
+
           if (disabled_reason?.includes('rejected')) {
             await this.stripeService.updateOne({
               accountId: account

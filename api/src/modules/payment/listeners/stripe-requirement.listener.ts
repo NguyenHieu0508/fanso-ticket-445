@@ -2,6 +2,7 @@ import { Inject, Injectable, forwardRef } from '@nestjs/common';
 import { QueueEventService } from 'src/kernel';
 import { EVENT } from 'src/kernel/constants';
 import { QueueEvent } from 'src/kernel/infras/queue/constants';
+import { MailerService } from 'src/modules/mailer';
 import { NEW_STRIPE_REQUIREMENT_CHANNEL } from 'src/modules/payment/constants';
 import { PerformerService } from 'src/modules/performer/services';
 import { SocketUserService } from 'src/modules/socket/services/socket-user.service';
@@ -14,7 +15,9 @@ export class StripeRequirementListener {
     @Inject(forwardRef(() => PerformerService))
     private readonly performerService: PerformerService,
     private readonly queueEventService: QueueEventService,
-    private readonly socketUserService: SocketUserService
+    private readonly socketUserService: SocketUserService,
+    private readonly mailService: MailerService
+
   ) {
     this.queueEventService.subscribe(
       NEW_STRIPE_REQUIREMENT_CHANNEL,
@@ -29,10 +32,19 @@ export class StripeRequirementListener {
     }
     const {
       performer,
-      newRequirements
+      currentRequirements
     } = event.data;
     await this.socketUserService.emitToUsers(performer._id, 'new_stripe_requirement_chanel', {
-      newRequirements
+      currentRequirements
+    });
+    (performer?.email && currentRequirements?.length > 0) && await this.mailService.send({
+      subject: 'Stripe Info Requirement',
+      to: performer?.email,
+      data: {
+        performerName: performer?.name || performer?.username || `${performer?.firstName} ${performer?.lastName}`,
+        bankingLink: `${process.env.USER_URL}/banking`
+      },
+      template: 'stripe-info-requirement'
     });
   }
 }
