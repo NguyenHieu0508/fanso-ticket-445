@@ -513,7 +513,7 @@ export class WebhooksPaymentService {
     } = metadata;
     let stripeConnectAccount = await this.stripeService.getConnectAccountByAccountId(account);
 
-    if (!stripeConnectAccount) {
+    if (!stripeConnectAccount && payouts_enabled && charges_enabled) {
       // eslint-disable-next-line new-cap
       stripeConnectAccount = accountType === 'team_account' ? new this.stripeConnectAccountModel({
         // owner of the account is team manager => source is performer
