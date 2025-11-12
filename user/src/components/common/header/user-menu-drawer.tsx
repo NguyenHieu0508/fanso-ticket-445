@@ -1,8 +1,7 @@
 import {
   BankOutlined, BlockOutlined, BookOutlined, CreditCardOutlined,
   DollarOutlined, FireOutlined, HeartOutlined, HistoryOutlined, LogoutOutlined,
-  NotificationOutlined, PlusCircleOutlined, ShoppingCartOutlined,
-  ShoppingOutlined, UserOutlined, TeamOutlined, UserAddOutlined,
+  NotificationOutlined, ShoppingCartOutlined, UserOutlined, TeamOutlined,
   UsergroupAddOutlined, CrownOutlined, SafetyOutlined, LinkOutlined
 } from '@ant-design/icons';
 
@@ -11,6 +10,7 @@ import { logout } from '@redux/auth/actions';
 import {
   Avatar,
   Collapse,
+  CollapseProps,
   Divider, Drawer
 } from 'antd';
 import Link from 'next/link';
@@ -112,7 +112,7 @@ function UserMenuDrawer({
             </span>
           </div>
           <div className={style['sub-info']}>
-            <a
+            {/* <a
               aria-hidden
               className={style['user-balance']}
               onClick={() => (!currentUser.isPerformer ? Router.push('/wallet') : Router.push('/athlete/earning'))}
@@ -122,7 +122,7 @@ function UserMenuDrawer({
               $
               {shortenLargeNumber((currentUser.balance || 0).toFixed(2))}
               {!currentUser.isPerformer && <PlusCircleOutlined />}
-            </a>
+            </a> */}
             {currentUser.isPerformer ? (
               <Link href="/athlete/my-subscriber" className={style['user-balance']}>
                 <HeartOutlined />
@@ -141,7 +141,7 @@ function UserMenuDrawer({
               </Link>
             )}
           </div>
-          <div className={style['sub-info']}>
+          {/* <div className={style['sub-info']}>
             {currentUser.isPerformer && (
               <div className={style['user-balance']}>
                 <UserAddOutlined />
@@ -158,7 +158,7 @@ function UserMenuDrawer({
               &nbsp;
               {shortenLargeNumber(currentUser.stats?.following || 0)}
             </div>
-          </div>
+          </div> */}
         </>
       )}
     >
@@ -291,7 +291,7 @@ function UserMenuDrawer({
                 >
                   <LiveIcon style={{ padding: '4px 4px' }} />
                   {' '}
-                  Go Live
+                  Schedule Go Live
                 </div>
               </Link>
               <Divider />
@@ -316,17 +316,6 @@ function UserMenuDrawer({
               <UserOutlined />
               &nbsp;
               Edit Profile
-            </div>
-          </Link>
-          <Link href="/athlete/blacklist">
-            <div
-              className={classNames(style['menu-item'], {
-                [style.active]: router.asPath === '/athlete/blacklist'
-              })}
-            >
-              <BlockOutlined />
-              &nbsp;
-              Blacklist
             </div>
           </Link>
           {/* <Link href="/athlete/block-countries">
@@ -362,17 +351,6 @@ function UserMenuDrawer({
               Tax Settings
             </div>
           </Link> */}
-          <Link href="/team/create">
-            <div
-              className={classNames(style['menu-item'], {
-                [style.active]: router.asPath === '/team/create'
-              })}
-            >
-              <UsergroupAddOutlined />
-              &nbsp;
-              Create Team
-            </div>
-          </Link>
           <Link href="/athlete/my-booster-group">
             <div
               className={classNames(style['menu-item'], {
@@ -384,29 +362,101 @@ function UserMenuDrawer({
               Add Boosters
             </div>
           </Link>
-          <Link href="/alias/claim">
-            <div
-              className={classNames(style['menu-item'], {
-                [style.active]: router.asPath === '/alias/claim'
-              })}
-            >
-              <LinkOutlined />
-              &nbsp;
-              Claim Alias
-            </div>
-          </Link>
-          <Divider />
-          <Link href="/athlete/my-post">
-            <div
-              className={classNames(style['menu-item'], {
-                [style.active]: router.asPath === '/athlete/my-post'
-              })}
-            >
-              <FireOutlined />
-              &nbsp;
-              My Feeds
-            </div>
-          </Link>
+          <Collapse
+            ghost
+            defaultActiveKey={
+              [
+                '/athlete/blacklist',
+                '/team/create',
+                '/alias/claim',
+                '/athlete/my-post',
+                '/athlete/my-order',
+                '/athlete/earning',
+                '/athlete/payout-request'
+              ].includes(router.pathname) && 'more'
+            }
+          >
+            <Collapse.Panel header="More" key="more">
+              <Link href="/athlete/blacklist">
+                <div
+                  className={classNames(style['menu-item'], {
+                    [style.active]: router.asPath === '/athlete/blacklist'
+                  })}
+                >
+                  <BlockOutlined />
+                  &nbsp;
+                  Blacklist
+                </div>
+              </Link>
+              <Link href="/team/create">
+                <div
+                  className={classNames(style['menu-item'], {
+                    [style.active]: router.asPath === '/team/create'
+                  })}
+                >
+                  <UsergroupAddOutlined />
+                  &nbsp;
+                  Create Team
+                </div>
+              </Link>
+              <Link href="/alias/claim">
+                <div
+                  className={classNames(style['menu-item'], {
+                    [style.active]: router.asPath === '/alias/claim'
+                  })}
+                >
+                  <LinkOutlined />
+                  &nbsp;
+                  Claim Alias
+                </div>
+              </Link>
+              <Link href="/athlete/my-post">
+                <div
+                  className={classNames(style['menu-item'], {
+                    [style.active]: router.asPath === '/athlete/my-post'
+                  })}
+                >
+                  <FireOutlined />
+                  &nbsp;
+                  My Feeds
+                </div>
+              </Link>
+              <Link href="/athlete/my-order">
+                <div
+                  className={classNames(style['menu-item'], {
+                    [style.active]: router.asPath === '/athlete/my-order'
+                  })}
+                >
+                  <ShoppingCartOutlined />
+                  &nbsp;
+                  Order History
+                </div>
+              </Link>
+              <Link href="/athlete/earning">
+                <div
+                  className={classNames(style['menu-item'], {
+                    [style.active]: router.asPath === '/athlete/earning'
+                  })}
+                >
+                  <DollarOutlined />
+                  &nbsp;
+                  Earning History
+                </div>
+              </Link>
+              <Link href="/athlete/payout-request">
+                <div
+                  className={classNames(style['menu-item'], {
+                    [style.active]: router.asPath === '/athlete/payout-request'
+                  })}
+                >
+                  <NotificationOutlined />
+                  &nbsp;
+                  Payout Requests
+                </div>
+              </Link>
+            </Collapse.Panel>
+          </Collapse>
+          {/* <Divider /> */}
           {/* <Link href="/athlete/my-video">
             <div
               className={classNames(style['menu-item'], {
@@ -418,7 +468,7 @@ function UserMenuDrawer({
               My Videos
             </div>
           </Link> */}
-          <Link href="/athlete/my-store">
+          {/* <Link href="/athlete/my-store">
             <div
               className={classNames(style['menu-item'], {
                 [style.active]: router.asPath === '/athlete/my-store'
@@ -428,41 +478,8 @@ function UserMenuDrawer({
               &nbsp;
               My Products
             </div>
-          </Link>
-          <Divider />
-          <Link href={{ pathname: '/athlete/my-order' }}>
-            <div
-              className={classNames(style['menu-item'], {
-                [style.active]: router.asPath === '/athlete/my-order'
-              })}
-            >
-              <ShoppingCartOutlined />
-              &nbsp;
-              Order History
-            </div>
-          </Link>
-          <Link href="/athlete/earning">
-            <div
-              className={classNames(style['menu-item'], {
-                [style.active]: router.asPath === '/athlete/earning'
-              })}
-            >
-              <DollarOutlined />
-              &nbsp;
-              Earning History
-            </div>
-          </Link>
-          <Link href="/athlete/payout-request">
-            <div
-              className={classNames(style['menu-item'], {
-                [style.active]: router.asPath === '/athlete/payout-request'
-              })}
-            >
-              <NotificationOutlined />
-              &nbsp;
-              Payout Requests
-            </div>
-          </Link>
+          </Link> */}
+          {/* <Divider /> */}
           <Divider />
           <DarkmodeSwitch />
           <div aria-hidden className={style['menu-item']} onClick={beforeLogout}>
