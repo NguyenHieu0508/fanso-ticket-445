@@ -31,6 +31,7 @@ import { isObjectId } from 'src/kernel/helpers/string.helper';
 import { PERFORMER_UPDATE_STATUS_CHANNEL, VERIFY_DOCUMENT_STATUS_CHANNEL } from 'src/modules/performer/constants';
 import { PerformerDto } from 'src/modules/performer/dtos';
 import { TeamService } from 'src/modules/team/services';
+import { getTeamLinkProps } from 'src/kernel/helpers/link.helper';
 import { PaymentTransactionModel, StripeConnectAccountModel } from '../models';
 import { PAYMENT_TRANSACTION_MODEL_PROVIDER, STRIPE_CONNECT_ACCOUNT_MODEL_PROVIDER, STRIPE_WEBHOOK_LOG_MODEL_PROVIDER } from '../providers';
 import {
@@ -509,27 +510,27 @@ export class WebhooksPaymentService {
       payouts_enabled, details_submitted, metadata, charges_enabled, business_type
     } = response;
     const {
-      sourceId, teamId, source, accountType
+      sourceId, teamId, source, type: accountType
     } = metadata;
     let stripeConnectAccount = await this.stripeService.getConnectAccountByAccountId(account);
 
-    if (!stripeConnectAccount && payouts_enabled && charges_enabled) {
+    if (!stripeConnectAccount) {
       // eslint-disable-next-line new-cap
-      stripeConnectAccount = accountType === 'team_account' ? new this.stripeConnectAccountModel({
+      stripeConnectAccount = accountType === 'team' ? new this.stripeConnectAccountModel({
         // owner of the account is team manager => source is performer
         source,
         sourceId,
-        type: accountType,
+        type: 'team_account',
         teamId,
         business_type
         // eslint-disable-next-line new-cap
       }) : new this.stripeConnectAccountModel({
         source,
         sourceId,
-        type: accountType,
+        type: 'performer_account',
         business_type
       });
-      if (accountType === 'team_account') {
+      if (accountType === 'team') {
         this.teamService.updateOne(
           { _id: teamId },
           { stripeAccountId: stripeConnectAccount.accountId, isStripeConnected: true }
@@ -537,8 +538,8 @@ export class WebhooksPaymentService {
       } else {
         await this.performerService.updateOne({ _id: sourceId }, { stripeAccountId: stripeConnectAccount.accountId });
       }
-      if (accountType === 'team_account') await this.stripeConnectAccountModel.deleteMany({ type: 'team_account', teamId });
-      if (accountType === 'performer_account') await this.stripeConnectAccountModel.deleteMany({ sourceId, type: 'performer_account' });
+      if (accountType === 'team') await this.stripeConnectAccountModel.deleteMany({ type: 'team_account', teamId });
+      if (accountType === 'individual') await this.stripeConnectAccountModel.deleteMany({ sourceId, type: 'performer_account' });
       stripeConnectAccount.accountId = account;
       stripeConnectAccount.sourceId = sourceId;
       stripeConnectAccount.business_type = business_type;
@@ -572,15 +573,15 @@ export class WebhooksPaymentService {
             break;
           }
           if (!pastRequirements?.includes('individual.id_number') && !currentRequirements?.includes('individual.id_number')) {
-            metadata?.type === 'team' ? this.updateVerifiedStatus(stripeConnectAccount?.teamId, 'team', true) : this.updateVerifiedStatus(performer._id, 'individual', true);
+            accountType === 'team' ? this.updateVerifiedStatus(stripeConnectAccount?.teamId, 'team', true) : this.updateVerifiedStatus(performer._id, 'individual', true);
           } else {
-            metadata?.type === 'team' ? this.updateVerifiedStatus(stripeConnectAccount?.teamId, 'team', false) : this.updateVerifiedStatus(performer._id, 'individual', false);
+            accountType === 'team' ? this.updateVerifiedStatus(stripeConnectAccount?.teamId, 'team', false) : this.updateVerifiedStatus(performer._id, 'individual', false);
           }
           if (stripeConnectAccount.business_type === 'company') {
             if (![pastRequirements, currentRequirements].some((req) => req?.includes('representative.id_number') || req?.includes('owners.id_number'))) {
-              metadata?.type === 'team' ? this.updateVerifiedStatus(stripeConnectAccount?.teamId, 'team', true) : this.updateVerifiedStatus(performer._id, 'individual', true);
+              accountType === 'team' ? this.updateVerifiedStatus(stripeConnectAccount?.teamId, 'team', true) : this.updateVerifiedStatus(performer._id, 'individual', true);
             } else {
-              metadata?.type === 'team' ? this.updateVerifiedStatus(stripeConnectAccount?.teamId, 'team', false) : this.updateVerifiedStatus(performer._id, 'individual', false);
+              accountType === 'team' ? this.updateVerifiedStatus(stripeConnectAccount?.teamId, 'team', false) : this.updateVerifiedStatus(performer._id, 'individual', false);
             }
           }
           await this.performerService.updateOne(
@@ -594,11 +595,16 @@ export class WebhooksPaymentService {
             }
           );
           if (currentRequirements?.length > 0 || pastRequirements?.length > 0) {
+            let bankingUrl = '/banking';
             await this.stripeService.updateOne({
               accountId: account
             }, {
               status: 'restricted'
             });
+            if (accountType === 'team') {
+              const team = await this.teamService.findById(stripeConnectAccount?.teamId);
+              bankingUrl = `${getTeamLinkProps(team).as}/manager/Alabama?tab=stripe`;
+            }
             currentRequirements?.length > 0 && (
               await this.queueEventService.publish(
                 NEW_STRIPE_REQUIREMENT_CHANNEL,
@@ -608,7 +614,8 @@ export class WebhooksPaymentService {
                   data: {
                     performer,
                     currentRequirements,
-                    currentRiskReview: requirement_description
+                    currentRiskReview: requirement_description,
+                    bankingUrl
                   }
                 }
               ));

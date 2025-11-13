@@ -32,7 +32,8 @@ export class StripeRequirementListener {
     }
     const {
       performer,
-      currentRequirements
+      currentRequirements,
+      bankingUrl
     } = event.data;
     await this.socketUserService.emitToUsers(performer._id, 'new_stripe_requirement_chanel', {
       currentRequirements
@@ -42,7 +43,7 @@ export class StripeRequirementListener {
       to: performer?.email,
       data: {
         performerName: performer?.name || performer?.username || `${performer?.firstName} ${performer?.lastName}`,
-        bankingLink: `${process.env.USER_URL}/banking`
+        bankingLink: `${process.env.USER_URL}${bankingUrl}`
       },
       template: 'stripe-info-requirement'
     });
