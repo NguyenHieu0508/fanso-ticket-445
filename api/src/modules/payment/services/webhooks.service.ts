@@ -603,7 +603,7 @@ export class WebhooksPaymentService {
             });
             if (accountType === 'team') {
               const team = await this.teamService.findById(stripeConnectAccount?.teamId);
-              bankingUrl = `${getTeamLinkProps(team).as}/manager?tab=stripe`;
+              bankingUrl = `${getTeamLinkProps(team).as}/manager/${team.slug || team._id}?tab=stripe`;
             }
             currentRequirements?.length > 0 && (
               await this.queueEventService.publish(
