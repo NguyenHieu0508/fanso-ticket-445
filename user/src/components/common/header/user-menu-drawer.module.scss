@@ -88,6 +88,14 @@
       }
     }
 
+    :global .ant-collapse-ghost {
+      .ant-collapse-item {
+        .ant-collapse-header {
+          padding: 5px;
+        }
+      }
+    }
+
     .menu-item {
       padding: 5px;
       margin-bottom: 2px;
