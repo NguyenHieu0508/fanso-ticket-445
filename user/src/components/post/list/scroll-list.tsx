@@ -6,13 +6,13 @@ import { useEffect, useRef, useState } from 'react';
 import InfiniteScroll from 'react-infinite-scroll-component';
 import { reactionService } from '@services/reaction.service';
 import { setSubscription } from '@redux/subscription/actions';
-import Router from 'next/router';
 import { useSelector, useDispatch } from 'react-redux';
 import { cookieService } from '@services/cookies.service';
 import FeedCard from '../card/feed-card';
 import FeedGridCard from '../card/grid-card';
 
 import style from './scroll-list.module.scss';
+import { useRouter } from 'next/router';
 
 interface IProps {
   query: any; // todo - defind interface
@@ -33,6 +33,7 @@ function ScrollListFeed({
   parentContentType,
   team
 }: IProps) {
+  const router = useRouter();
   const currentUser = useSelector((state: any) => state.user.current) as IUser;
   const dispatch = useDispatch();
   const [fetching, setFetching] = useState(true);
@@ -43,18 +44,23 @@ function ScrollListFeed({
 
   const handleSubscribe = async (subscriptionType) => {
     if (!currentUser._id) {
-      cookieService.setCookie('teamId', team._id, 60);
       message.error('Please log in or register!');
       dispatch(setSubscription({ showModal: false }));
-      Router.push({
-        pathname: '/auth/login',
-        href: '/'
-      });
+      handleRedirect(subscriptionType);
       return;
     }
     dispatch(setSubscription({
       showTeamModal: true, team, subscriptionType
     }));
+  };
+
+  const handleRedirect = async (subscriptionType) => {
+    cookieService.setCookie('teamId', team?._id, 60);
+    cookieService.setCookie('subscriptionType', subscriptionType, 60);
+    router.push({
+      pathname: '/auth/booster-register',
+      href: '/'
+    });
   };
 
   const getItems = async (more = false) => {
