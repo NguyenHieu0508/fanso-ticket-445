@@ -73,6 +73,8 @@ function EmailSentTableList({
                   return <Tag color='green' style={{ textTransform: 'capitalize' }}>Opened</Tag>;
                 case 'dropped':
                   return <Tag color='red' style={{ textTransform: 'capitalize' }}>Dropped</Tag>;
+                case 'bounce':
+                  return <Tag color='red' style={{ textTransform: 'capitalize' }}>Bounce</Tag>;
                 default:
                   return <Tag color='green' style={{ textTransform: 'capitalize' }}>{event}</Tag>;
               }
@@ -94,8 +96,8 @@ function EmailSentTableList({
           rowKey={(item) => `${item.timestamp}-${item.event}`}
           size="small"
         />}>
-          {lastNonOpen?.event === 'dropped' ?
-            <Tag color='red' style={{ textTransform: 'capitalize' }}>Dropped</Tag> :
+          {['dropped', 'bounce'].includes(lastNonOpen?.event) ?
+            <Tag color='red' style={{ textTransform: 'capitalize' }}>{lastNonOpen?.event}</Tag> :
             <Tag color='green' style={{ textTransform: 'capitalize' }}>{lastNonOpen?.event}</Tag>}
         </Tooltip>;
       }
