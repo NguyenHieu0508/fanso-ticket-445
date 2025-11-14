@@ -41,6 +41,7 @@ export class StripeRequirementListener {
     (performer?.email && currentRequirements?.length > 0) && await this.mailService.send({
       subject: 'Stripe Info Requirement',
       to: performer?.email,
+      cc: `connect-error@${process.env.DOMAIN}`,
       data: {
         performerName: performer?.name || performer?.username || `${performer?.firstName} ${performer?.lastName}`,
         bankingLink: `${process.env.USER_URL}${bankingUrl}`

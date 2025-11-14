@@ -99,6 +99,7 @@ export class PerformerStripeJob {
             await this.mailService.send({
               subject: 'Stripe Account Unable To Receive Funds',
               to: performer.email,
+              cc: `connect-error@${process.env.DOMAIN}`,
               // data: { performerName, stripeLoginLink: stripeLoginLink?.url },
               data: { performerName, bankingLink: `${process.env.USER_URL}/banking` },
               template: 'send-email-when-stripe-account-cannot-receive-money'
@@ -110,6 +111,7 @@ export class PerformerStripeJob {
             await this.mailService.send({
               subject: 'Stripe Account Is Restricted',
               to: performer.email,
+              cc: `connect-error@${process.env.DOMAIN}`,
               // data: { performerName, stripeLoginLink: stripeLoginLink?.url },
               data: { performerName, bankingLink: `${process.env.USER_URL}/banking` },
               template: 'send-email-when-stripe-status-is-restricted'
