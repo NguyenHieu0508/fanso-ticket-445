@@ -165,115 +165,117 @@ function UserMenuDrawer({
       {currentUser.isPerformer && (
         <div className={style['profile-menu-item']}>
           {currentUser.teams.length > 0 && (
-            currentUser.teams.map((t) => {
-              const { pathname: teamPathname, query: teamQuery, as: teamAs } = getTeamLinkProps(t);
-              return (
-                // If it is a coach then all Collapse.Panel will be opened
-                <Collapse key={t._id} defaultActiveKey={isACoach ? [t.slug] : teamId} style={{ marginBottom: '5px' }}>
-                  <Collapse.Panel header={t.name} key={t.slug}>
-                    <Link
-                      href={{
-                        pathname: `${teamPathname}/[id]`,
-                        query: teamQuery
-                      }}
-                      as={`${teamAs}/${t.slug}`}
-                    >
-                      <div className={classNames(style['menu-item'], {
-                        [style.active]: router.asPath === `${teamAs}/${t.slug}`
-                      })}
-                      >
-                        <HomeIcon />
-                        {' '}
-                        {t.name}
-                        {' '}
-                        Home
-                      </div>
-                    </Link>
-                    {t.owners.includes(currentUser._id) && (
-                      <>
-                        <Link
-                          href={{
-                            pathname: `${teamPathname}/manager/[teamId]?tab=update`,
-                            query: { ...teamQuery, tab: 'update' }
-                          }}
-                          as={`${teamAs}/manager/${t.slug}?tab=update`}
-                        >
-                          <div className={classNames(style['menu-item'], {
-                            [style.active]: router.asPath === `${teamAs}/manager/${t.slug}?tab=update`
-                          })}
-                          >
-                            <TeamOutlined />
-                            {' '}
-                            Edit
-                            {' '}
-                            {t.name}
-                          </div>
-                        </Link>
-                        <Link
-                          href={{
-                            pathname: `${teamPathname}/manager/[teamId]?tab=stripe`,
-                            query: { ...teamQuery, tab: 'stripe' }
-
-                          }}
-                          as={`${teamAs}/manager/${t.slug}?tab=stripe`}
-                        >
-                          <div className={classNames(style['menu-item'], {
-                            [style.active]: router.asPath === `${teamAs}/manager/${t.slug}?tab=stripe`
-                          })}
-                          >
-                            <BankOutlined />
-                            {' '}
-                            {t.name}
-                            {' '}
-                            Banking
-                          </div>
-                        </Link>
-                        <Link
-                          href={{
-                            pathname: `${teamPathname}/manager/[teamId]?tab=roster`,
-                            query: { ...teamQuery, tab: 'roster' }
-
-                          }}
-                          as={`${teamAs}/manager/${t.slug}?tab=roster`}
-                        >
-                          <div className={classNames(style['menu-item'], {
-                            [style.active]: router.asPath === `${teamAs}/manager/${t.slug}?tab=roster`
-                          })}
-                          >
-                            <UsergroupAddOutlined />
-                            {' '}
-                            {t.name}
-                            {' '}
-                            Rosters
-                          </div>
-                        </Link>
-                      </>
-                    )}
-                    {t.owners.includes(currentUser._id) && (
+            <>
+              {currentUser.teams.map((t) => {
+                const { pathname: teamPathname, query: teamQuery, as: teamAs } = getTeamLinkProps(t);
+                return (
+                  // If it is a coach then all Collapse.Panel will be opened
+                  <Collapse key={t._id} defaultActiveKey={isACoach ? [t.slug] : teamId} style={{ marginBottom: '5px' }}>
+                    <Collapse.Panel header={t.name} key={t.slug}>
                       <Link
                         href={{
-                          pathname: `${teamPathname}/moderation/[teamId]`,
+                          pathname: `${teamPathname}/[id]`,
                           query: teamQuery
                         }}
-                        as={`${teamAs}/moderation/${t.slug}`}
+                        as={`${teamAs}/${t.slug}`}
                       >
                         <div className={classNames(style['menu-item'], {
-                          [style.active]: router.asPath === `${teamAs}/moderation/${t.slug}`
+                          [style.active]: router.asPath === `${teamAs}/${t.slug}`
                         })}
                         >
-                          <SafetyOutlined />
-                          Content Moderation
+                          <HomeIcon />
+                          {' '}
+                          {t.name}
+                          {' '}
+                          Home
                         </div>
                       </Link>
-                    )}
-                  </Collapse.Panel>
-                </Collapse>
-              );
-            })
+                      {t.owners.includes(currentUser._id) && (
+                        <>
+                          <Link
+                            href={{
+                              pathname: `${teamPathname}/manager/[teamId]?tab=update`,
+                              query: { ...teamQuery, tab: 'update' }
+                            }}
+                            as={`${teamAs}/manager/${t.slug}?tab=update`}
+                          >
+                            <div className={classNames(style['menu-item'], {
+                              [style.active]: router.asPath === `${teamAs}/manager/${t.slug}?tab=update`
+                            })}
+                            >
+                              <TeamOutlined />
+                              {' '}
+                              Edit
+                              {' '}
+                              {t.name}
+                            </div>
+                          </Link>
+                          <Link
+                            href={{
+                              pathname: `${teamPathname}/manager/[teamId]?tab=stripe`,
+                              query: { ...teamQuery, tab: 'stripe' }
+
+                            }}
+                            as={`${teamAs}/manager/${t.slug}?tab=stripe`}
+                          >
+                            <div className={classNames(style['menu-item'], {
+                              [style.active]: router.asPath === `${teamAs}/manager/${t.slug}?tab=stripe`
+                            })}
+                            >
+                              <BankOutlined />
+                              {' '}
+                              {t.name}
+                              {' '}
+                              Banking
+                            </div>
+                          </Link>
+                          <Link
+                            href={{
+                              pathname: `${teamPathname}/manager/[teamId]?tab=roster`,
+                              query: { ...teamQuery, tab: 'roster' }
+
+                            }}
+                            as={`${teamAs}/manager/${t.slug}?tab=roster`}
+                          >
+                            <div className={classNames(style['menu-item'], {
+                              [style.active]: router.asPath === `${teamAs}/manager/${t.slug}?tab=roster`
+                            })}
+                            >
+                              <UsergroupAddOutlined />
+                              {' '}
+                              {t.name}
+                              {' '}
+                              Rosters
+                            </div>
+                          </Link>
+                        </>
+                      )}
+                      {t.owners.includes(currentUser._id) && (
+                        <Link
+                          href={{
+                            pathname: `${teamPathname}/moderation/[teamId]`,
+                            query: teamQuery
+                          }}
+                          as={`${teamAs}/moderation/${t.slug}`}
+                        >
+                          <div className={classNames(style['menu-item'], {
+                            [style.active]: router.asPath === `${teamAs}/moderation/${t.slug}`
+                          })}
+                          >
+                            <SafetyOutlined />
+                            Content Moderation
+                          </div>
+                        </Link>
+                      )}
+                    </Collapse.Panel>
+                  </Collapse>
+                );
+              })}
+              <Divider />
+            </>
           )}
           {streamSettings.agoraEnable && streamSettings.agoraAppId && (
             <>
-              <Divider />
               <Link href="/athlete/live">
                 <div className={classNames(style['menu-item'], {
                   [style.active]: router.asPath === '/athlete/live'
