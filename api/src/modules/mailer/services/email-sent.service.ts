@@ -9,7 +9,7 @@ import { EmailSentDto, EmailTemplateDto, SendgridLogDto } from 'src/modules/mail
 import { EmailSent } from '../schemas';
 
 @Injectable()
-export class AdminEmailSentService {
+export class EmailSentService {
   constructor(
     @InjectModel(EmailSent.name) private emailSentModel: Model<EmailSent>,
     private readonly mailerService: MailerService

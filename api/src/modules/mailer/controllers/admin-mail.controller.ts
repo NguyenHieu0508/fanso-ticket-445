@@ -11,13 +11,13 @@ import {
 } from '@nestjs/common';
 import { DataResponse } from 'src/kernel';
 import { Roles } from 'src/modules/auth/decorators';
-import { AdminEmailSentService } from '../services';
+import { EmailSentService } from '../services';
 import { RoleGuard } from '../../auth/guards';
 
 @Injectable()
 @Controller('admin/mailer')
 export class AdminMailerController {
-  constructor(private readonly adminEmailSentService: AdminEmailSentService) { }
+  constructor(private readonly emailSentService: EmailSentService) { }
 
   @Get('/')
   @HttpCode(HttpStatus.OK)
@@ -27,7 +27,7 @@ export class AdminMailerController {
   async search(
     @Query() query: any
   ): Promise<DataResponse<any>> {
-    const data = await this.adminEmailSentService.search(query);
+    const data = await this.emailSentService.search(query);
     return DataResponse.ok(data);
   }
 }

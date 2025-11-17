@@ -15,6 +15,7 @@ import { upperFirst } from 'lodash';
 import { InjectModel } from '@nestjs/mongoose';
 import { EmailSent, SendgridLog } from 'src/modules/mailer/schemas';
 import { EmailTemplateDto, SendgridLogDto } from 'src/modules/mailer/dtos';
+import { toObjectId } from 'src/kernel/helpers/string.helper';
 import { IMail } from '../interfaces';
 import { EmailTemplateModel } from '../models/email-template.model';
 import { EmailTemplateUpdatePayload } from '../payloads/email-template-update.payload';
@@ -141,6 +142,8 @@ export class MailerService {
           recipientEmail: Array.isArray(data.to) ? data.to.join(',') : data.to,
           templateId: template?._id || null,
           smtpId: sendMail?.messageId,
+          type: data.data?.emailType,
+          teamId: data.data?.teamId && toObjectId(data.data.teamId),
           createdAt: new Date(),
           updatedAt: new Date()
         });

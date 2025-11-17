@@ -1356,7 +1356,9 @@ export class PerformerService {
           sport: startCase(team?.sport) || startCase(performer?.sport),
           referralCode: referral.code,
           type: 'invite-new-user',
-          inviteLink
+          inviteLink,
+          emailType: 'add-roster',
+          teamId: team._id
         },
         template: 'referral-code'
       });
@@ -1411,7 +1413,9 @@ export class PerformerService {
         managerName: manager?.name || manager.username || 'Team\'s Manager',
         teamName: team?.name || team?.slug,
         referralCode: referral.code,
-        inviteLink
+        inviteLink,
+        emailType: 'add-roster',
+        teamId: team._id
       },
       template: 'invite-join-team'
     });

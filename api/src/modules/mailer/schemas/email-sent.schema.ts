@@ -20,6 +20,12 @@ export class EmailSent extends Document {
   @Prop({ type: String, required: true, index: true })
   smtpId: String;
 
+  @Prop({ type: String, index: true, enum: ['add-roster'] })
+  type: String;
+
+  @Prop({ type: Types.ObjectId, index: true })
+  teamId: Types.ObjectId;
+
   @Prop({
     type: Date,
     default: Date.now()

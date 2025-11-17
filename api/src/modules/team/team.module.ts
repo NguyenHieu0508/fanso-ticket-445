@@ -4,6 +4,9 @@ import { ActionTrackingModule } from 'src/modules/action-tracking/action-trackin
 import { TeamInvitationModule } from 'src/modules/team-invitation/team-invitation.module';
 import { FeedModule } from 'src/modules/feed/feed.module';
 import { ModerationModule } from 'src/modules/moderation/moderation.module';
+import {
+  EmailSent, EmailSentSchema, SendgridLog, SendgridLogSchema
+} from 'src/modules/mailer/schemas';
 import { AuthModule } from '../auth/auth.module';
 import { UserModule } from '../user/user.module';
 import { FileModule } from '../file/file.module';
@@ -30,6 +33,14 @@ import { TeamListener } from './listeners/team.listener';
       {
         name: TeamRole.name,
         schema: TeamRoleSchema
+      },
+      {
+        name: EmailSent.name,
+        schema: EmailSentSchema
+      },
+      {
+        name: SendgridLog.name,
+        schema: SendgridLogSchema
       }
     ]),
     forwardRef(() => UserModule),
