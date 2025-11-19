@@ -522,11 +522,36 @@ export class StripeService {
   }
 
   public async createIndividualConnectAccount(user: PerformerDto, payload: ConnectAccountPayload) {
+    let createdStripeAccountId: string | null = null;
+    let createdDbRecordId: any = null;
+
     try {
       const { type, teamId } = payload;
       if (user?.schoolName && type === 'performer_account') {
         throw new UnauthorizedException();
       }
+
+      // Check for existing account to prevent duplicates
+      const existingAccount = await this.getConnectAccount(user._id, type, teamId);
+      if (existingAccount) {
+        // If account exists and is in pending_setup, return new account link
+        if (existingAccount.status === 'pending_setup') {
+          const stripe = this.getCredentials();
+          const accountLinks = await stripe.accountLinks.create({
+            account: existingAccount.accountId,
+            refresh_url: type === 'team' ? `${process.env.USER_URL}/team/manager/${teamId}` : `${process.env.USER_URL}/banking`,
+            return_url: type === 'team' ? `${process.env.USER_URL}/team/manager/${teamId}` : `${process.env.USER_URL}/banking`,
+            type: 'account_onboarding',
+            collection_options: {
+              fields: 'eventually_due'
+            }
+          });
+          return accountLinks;
+        }
+        // Account already exists and is not pending, throw error
+        throw new HttpException('Stripe account already exists. Please use the reconnect option if you need to update your account.', 400);
+      }
+
       const stripe = this.getCredentials();
       const team = type === 'team' ? await this.teamService.findById(teamId) : null;
 
@@ -535,7 +560,8 @@ export class StripeService {
       }
 
       const statementDescriptor = type === 'team' ? StringHelper.truncate(`BSTR ${team?.name || team?.slug || 'Team'} `, 22) : StringHelper.truncate(`BOOSTER ${user.firstName} ${user.lastName}`, 22);
-      // create a connected account for resources
+
+      // Create a connected account for resources
       const account = await stripe.accounts.create({
         type: 'express',
         email: user.email,
@@ -573,8 +599,9 @@ export class StripeService {
           teamId
         }
       });
+      createdStripeAccountId = account.id;
 
-      // // create an account link
+      // Create an account link
       const accountLinks = await stripe.accountLinks.create({
         account: account.id,
         refresh_url: type === 'team' ? `${process.env.USER_URL}/${getTeamLinkProps(team).as}/manager/${team.slug || team._id}?processing=true` : `${process.env.USER_URL}/banking?processing=true`,
@@ -584,18 +611,116 @@ export class StripeService {
           fields: 'eventually_due'
         }
       });
+
+      // Save account to database immediately (Phase 2 fix)
+      const stripeConnectAccount = new this.stripeConnectAccountModel({
+        accountId: account.id,
+        source: 'performer',
+        sourceId: user._id,
+        type,
+        business_type: 'individual',
+        teamId: type === 'team' ? teamId : null,
+        payoutsEnabled: false,
+        chargesEnabled: false,
+        detailsSubmitted: false,
+        status: 'pending_setup',
+        metaData: account,
+        createdAt: new Date(),
+        updatedAt: new Date()
+      });
+      await stripeConnectAccount.save();
+      createdDbRecordId = stripeConnectAccount._id;
+
+      // Update performer/team with account ID and status
+      if (type === 'team') {
+        const updateResult = await this.teamService.updateOne(
+          { _id: teamId },
+          {
+            $set: {
+              stripeAccountId: account.id,
+              stripeStatus: 'pending_setup',
+              isStripeConnected: false,
+              updatedAt: new Date()
+            }
+          }
+        );
+        if (!updateResult) {
+          throw new Error('Failed to update team with Stripe account information');
+        }
+      } else {
+        const updateResult = await this.performerService.updateOne(
+          { _id: user._id },
+          {
+            $set: {
+              stripeAccountId: account.id,
+              stripeStatus: 'pending_setup',
+              stripeConnected: false,
+              updatedAt: new Date()
+            }
+          }
+        );
+        if (!updateResult) {
+          throw new Error('Failed to update performer with Stripe account information');
+        }
+      }
+
       return accountLinks;
     } catch (e) {
-      throw new HttpException(e?.raw?.message || e?.response || 'Create a connect account on Stripe error, please try again later', 400);
+      // Rollback on error: clean up created resources
+      if (createdStripeAccountId) {
+        try {
+          const stripe = this.getCredentials();
+          await stripe.accounts.del(createdStripeAccountId);
+        } catch (deleteError) {
+          // Log but don't throw - we're already in error state
+          console.error('Failed to delete Stripe account during rollback:', createdStripeAccountId, deleteError);
+        }
+      }
+      if (createdDbRecordId) {
+        try {
+          await this.stripeConnectAccountModel.deleteOne({ _id: createdDbRecordId });
+        } catch (deleteError) {
+          console.error('Failed to delete DB record during rollback:', createdDbRecordId, deleteError);
+        }
+      }
+
+      // Throw user-friendly error
+      const errorMessage = e?.raw?.message || e?.message || e?.response || 'Create a connect account on Stripe error, please try again later';
+      throw new HttpException(errorMessage, e?.statusCode || e?.status || 400);
     }
   }
 
   public async createBusinessConnectAccount(user: PerformerDto, payload: ConnectAccountPayload) {
+    let createdStripeAccountId: string | null = null;
+    let createdDbRecordId: any = null;
+
     try {
       const { type, teamId } = payload;
       if (user?.schoolName && type === 'performer_account') {
         throw new UnauthorizedException();
       }
+
+      // Check for existing account to prevent duplicates
+      const existingAccount = await this.getConnectAccount(user._id, type, teamId);
+      if (existingAccount) {
+        // If account exists and is in pending_setup, return new account link
+        if (existingAccount.status === 'pending_setup') {
+          const stripe = this.getCredentials();
+          const accountLinks = await stripe.accountLinks.create({
+            account: existingAccount.accountId,
+            refresh_url: type === 'team' ? `${process.env.USER_URL}/team/manager/${teamId}` : `${process.env.USER_URL}/banking`,
+            return_url: type === 'team' ? `${process.env.USER_URL}/team/manager/${teamId}` : `${process.env.USER_URL}/banking`,
+            type: 'account_onboarding',
+            collection_options: {
+              fields: 'eventually_due'
+            }
+          });
+          return accountLinks;
+        }
+        // Account already exists and is not pending, throw error
+        throw new HttpException('Stripe account already exists. Please use the reconnect option if you need to update your account.', 400);
+      }
+
       const stripe = this.getCredentials();
       const team = type === 'team' ? await this.teamService.findById(teamId) : null;
 
@@ -604,7 +729,8 @@ export class StripeService {
       }
 
       const statementDescriptor = type === 'team' ? StringHelper.truncate(`BSTR ${team.name} || ${team.slug} || Team`, 22) : StringHelper.truncate(`BOOSTER ${user.firstName} ${user.lastName}`, 22);
-      // create a connected account for model
+
+      // Create a connected account for model
       const account = await stripe.accounts.create({
         type: 'express',
         email: user.email,
@@ -637,8 +763,9 @@ export class StripeService {
           teamId
         }
       });
+      createdStripeAccountId = account.id;
 
-      // create an account link
+      // Create an account link
       const accountLinks = await stripe.accountLinks.create({
         account: account.id,
         refresh_url: type === 'team' ? `${process.env.USER_URL}/${getTeamLinkProps(team).as}/manager/${team.slug || team._id}?processing=true` : `${process.env.USER_URL}/banking?processing=true`,
@@ -648,9 +775,82 @@ export class StripeService {
           fields: 'eventually_due'
         }
       });
+
+      // Save account to database immediately (Phase 2 fix)
+      const stripeConnectAccount = new this.stripeConnectAccountModel({
+        accountId: account.id,
+        source: 'performer',
+        sourceId: user._id,
+        type,
+        business_type: 'company',
+        teamId: type === 'team' ? teamId : null,
+        payoutsEnabled: false,
+        chargesEnabled: false,
+        detailsSubmitted: false,
+        status: 'pending_setup',
+        metaData: account,
+        createdAt: new Date(),
+        updatedAt: new Date()
+      });
+      await stripeConnectAccount.save();
+      createdDbRecordId = stripeConnectAccount._id;
+
+      // Update performer/team with account ID and status
+      if (type === 'team') {
+        const updateResult = await this.teamService.updateOne(
+          { _id: teamId },
+          {
+            $set: {
+              stripeAccountId: account.id,
+              stripeStatus: 'pending_setup',
+              isStripeConnected: false,
+              updatedAt: new Date()
+            }
+          }
+        );
+        if (!updateResult) {
+          throw new Error('Failed to update team with Stripe account information');
+        }
+      } else {
+        const updateResult = await this.performerService.updateOne(
+          { _id: user._id },
+          {
+            $set: {
+              stripeAccountId: account.id,
+              stripeStatus: 'pending_setup',
+              stripeConnected: false,
+              updatedAt: new Date()
+            }
+          }
+        );
+        if (!updateResult) {
+          throw new Error('Failed to update performer with Stripe account information');
+        }
+      }
+
       return accountLinks;
     } catch (e) {
-      throw new HttpException(e?.raw?.message || e?.response || 'Create a connect account on Stripe error, please try again later', 400);
+      // Rollback on error: clean up created resources
+      if (createdStripeAccountId) {
+        try {
+          const stripe = this.getCredentials();
+          await stripe.accounts.del(createdStripeAccountId);
+        } catch (deleteError) {
+          // Log but don't throw - we're already in error state
+          console.error('Failed to delete Stripe account during rollback:', createdStripeAccountId, deleteError);
+        }
+      }
+      if (createdDbRecordId) {
+        try {
+          await this.stripeConnectAccountModel.deleteOne({ _id: createdDbRecordId });
+        } catch (deleteError) {
+          console.error('Failed to delete DB record during rollback:', createdDbRecordId, deleteError);
+        }
+      }
+
+      // Throw user-friendly error
+      const errorMessage = e?.raw?.message || e?.message || e?.response || 'Create a connect account on Stripe error, please try again later';
+      throw new HttpException(errorMessage, e?.statusCode || e?.status || 400);
     }
   }
 
