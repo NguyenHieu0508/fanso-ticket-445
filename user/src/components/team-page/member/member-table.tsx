@@ -141,7 +141,7 @@ function EditableCell({
                   case 'dropped':
                     return <Tag color='red' style={{ textTransform: 'capitalize' }}>Dropped</Tag>;
                   case 'bounce':
-                    return <Tag color='red' style={{ textTransform: 'capitalize' }}>Bounce</Tag>;
+                    return <Tag color='orange' style={{ textTransform: 'capitalize' }}>Bounce</Tag>;
                   default:
                     return <Tag color='green' style={{ textTransform: 'capitalize' }}>{lastObject?.event}</Tag>;
                 }
