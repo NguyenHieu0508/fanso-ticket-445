@@ -264,6 +264,16 @@ const performerSchema = new mongoose.Schema({
     type: Boolean,
     default: false
   },
+  stripeStatus: {
+    type: String,
+    enum: ['none', 'pending_setup', 'active', 'restricted', 'rejected'],
+    default: 'none',
+    index: true
+  },
+  lastStripeRequirements: {
+    type: mongoose.Schema.Types.Mixed,
+    default: null
+  },
   balance: {
     type: Number,
     default: 0

@@ -61,3 +61,10 @@ obfuscator
 # Allow
 !public/robots.txt
 !public/flags
+
+# Misc
+docs/
+CLAUDE.md
+user/CLAUDE.md
+api/CLAUDE.md
+admin/CLAUDE.md

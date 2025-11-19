@@ -137,6 +137,20 @@ export class Team extends Document {
   @Prop({ type: Boolean, default: false })
   isStripeConnected: boolean;
 
+  @Prop({
+    type: String,
+    enum: ['none', 'pending_setup', 'active', 'restricted', 'rejected'],
+    default: 'none',
+    index: true
+  })
+  stripeStatus: string;
+
+  @Prop({
+    type: Types.Schema.Types.Mixed,
+    default: null
+  })
+  lastStripeRequirements: any;
+
   @Prop({ type: Boolean, default: false })
   hidePOTW: boolean;
 
