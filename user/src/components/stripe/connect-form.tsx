@@ -6,10 +6,13 @@ import {
   Alert,
   Button,
   Modal,
-  Result
+  Result,
+  Spin
 } from 'antd';
 import { useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
+import { useRouter } from 'next/router';
+import { delay } from 'lodash';
 import styles from './connect-form.module.scss';
 
 interface IProps {
@@ -18,16 +21,25 @@ interface IProps {
 }
 
 export default function StripeConnectForm({ type = 'individual', team } : IProps) {
-  const [fetching, setFetching] = useState(false);
+  const router = useRouter();
+  const { query } = router;
+  const [fetching, setFetching] = useState(true);
   const [submiting, setSubmiting] = useState(false);
   const [connectAccount, setConnectAccount] = useState(null);
   const [connectUrl, setConnectUrl] = useState('');
   const [showModal, setShowModal] = useState(false);
+  const [reConnectTeam, setReConnectTeam] = useState(false);
+
   const user: IUser = useSelector((state: any) => state.user.current);
 
   const getAccount = async () => {
     try {
       setFetching(true);
+      if (query?.processing === 'true') {
+        await delay(() => {
+          window.history.replaceState({}, '', window.location.pathname);
+        }, 3000);
+      }
       const [loginLink, account] = await Promise.all([
         stripeService.loginLink({ type: type === 'team' ? 'team_account' : 'performer_account', teamId: team?._id }),
         stripeService.retrieveStripeAccount({ type: type === 'team' ? 'team_account' : 'performer_account', teamId: team?._id })
@@ -56,7 +68,7 @@ export default function StripeConnectForm({ type = 'individual', team } : IProps
   const onConnectBusinessAccount = async (reconnect = false) => {
     try {
       setSubmiting(true);
-      const resp = reconnect ? (await stripeService.reconnectStripeAccount('company', { type, teamId: team._id })).data : (await stripeService.connectStripeAccount('company', { type, teamId: team._id })).data;
+      const resp = reconnect ? (await stripeService.reconnectStripeAccount('company', { type, teamId: team?._id || null })).data : (await stripeService.connectStripeAccount('company', { type, teamId: team?._id || null })).data;
       if (resp?.url) {
         window.location.href = resp.url;
       }
@@ -67,10 +79,28 @@ export default function StripeConnectForm({ type = 'individual', team } : IProps
     }
   };
 
+  const confirmReconnect = () => {
+    Modal.confirm({
+      title: 'Reconnect to another account',
+      content:
+        'Reconnecting with Stripe will create a new Stripe Connect account. Clicking this will lose your banking and tax id information so you will need to re-enter it.',
+      okText: 'Continue',
+      cancelText: 'Cancel',
+      onOk: () => {
+        if (type === 'team') {
+          setShowModal(true);
+          setReConnectTeam(true);
+        } else {
+          onConnectIndividualAccount(true);
+        }
+      }
+    });
+  };
+
   useEffect(() => {
     getAccount();
   }, []);
-  if (fetching) return null;
+  if (fetching) return <div className="text-center" style={{ margin: '30px 0' }}><Spin /></div>;
 
   return (
     <div className="stripe-connect-form">
@@ -93,19 +123,26 @@ export default function StripeConnectForm({ type = 'individual', team } : IProps
           title="You are connected with Stripe!"
           subTitle={`Account ID: ${connectAccount?.accountId}`}
           extra={[
-            <Button className="primary">
-              <a href={connectUrl} rel="noreferrer">
-                Click here to log in
-              </a>
-            </Button>,
-            <Button
-              className="success"
-              disabled={submiting}
-              loading={submiting}
-              onClick={() => { type === 'team' ? setShowModal(true) : onConnectIndividualAccount(false); }}
-            >
-              Reconnect by another account
-            </Button>
+            <div className={styles.stripeActions}>
+              <Button className="primary">
+                <a href={connectUrl} rel="noreferrer">
+                  Click here to log in
+                </a>
+              </Button>
+              <div className={styles.reconnectActions}>
+                Or
+                {' '}
+                <Button
+                  type="link"
+                  disabled={submiting}
+                  loading={submiting}
+                  onClick={confirmReconnect}
+                  className={styles.reconnectLink}
+                >
+                  Reconnect to another account
+                </Button>
+              </div>
+            </div>
           ]}
         />
       )}
@@ -115,42 +152,55 @@ export default function StripeConnectForm({ type = 'individual', team } : IProps
         title="There is an issue with your Stripe Account"
         subTitle={`Account ID: ${connectAccount?.accountId}`}
         extra={[
-          <Button className="primary">
-            <a href={connectUrl} rel="noreferrer">
-              Visit Stripe to address issues
-            </a>
-          </Button>,
-          <Button
-            className="success"
-            disabled={submiting}
-            loading={submiting}
-            onClick={() => { type === 'team' ? setShowModal(true) : onConnectIndividualAccount(false); }}
-          >
-            Reconnect by another account
-          </Button>
+          <div className={styles.stripeActions}>
+            <Button className="primary">
+              <a href={connectUrl} rel="noreferrer">
+                Visit Stripe to address issues
+              </a>
+            </Button>
+            <div className={styles.reconnectActions}>
+              Or
+              {' '}
+              <Button
+                type="link"
+                disabled={submiting}
+                loading={submiting}
+                onClick={confirmReconnect}
+              >
+                Reconnect to another account
+              </Button>
+            </div>
+          </div>
         ]}
       />
       )}
-      {(connectAccount && connectAccount?.status === 'pending' && !fetching) && (
+      {((connectAccount && connectAccount?.status === 'pending' && !fetching)) && (
+
       <Result
         status="warning"
         icon={null}
         title="Thanks for connecting your account. We are reviewing your information."
         subTitle={`Account ID: ${connectAccount?.accountId}`}
         extra={[
-          <Button className="primary">
-            <a href={connectUrl} rel="noreferrer">
-              Click here to log in
-            </a>
-          </Button>,
-          <Button
-            className="success"
-            disabled={submiting}
-            loading={submiting}
-            onClick={() => { type === 'team' ? setShowModal(true) : onConnectIndividualAccount(false); }}
-          >
-            Connect by another account
-          </Button>
+          <div className={styles.stripeActions}>
+            <Button className="primary">
+              <a href={connectUrl} rel="noreferrer">
+                Click here to log in
+              </a>
+            </Button>
+            <div className={styles.reconnectActions}>
+              Or
+              {' '}
+              <Button
+                type="link"
+                disabled={submiting}
+                loading={submiting}
+                onClick={confirmReconnect}
+              >
+                Reconnect to another account
+              </Button>
+            </div>
+          </div>
         ]}
       />
       )}
@@ -163,7 +213,7 @@ export default function StripeConnectForm({ type = 'individual', team } : IProps
             className="success"
             disabled={submiting}
             loading={submiting}
-            onClick={() => { type === 'team' ? setShowModal(true) : onConnectIndividualAccount(false); }}
+            onClick={confirmReconnect}
           >
             Reconnect
           </Button>
@@ -213,7 +263,7 @@ export default function StripeConnectForm({ type = 'individual', team } : IProps
             loading={submiting}
             onClick={() => {
               setShowModal(false);
-              onConnectIndividualAccount(false);
+              onConnectIndividualAccount(reConnectTeam);
             }}
           >
             Connect Individual Account
@@ -225,7 +275,7 @@ export default function StripeConnectForm({ type = 'individual', team } : IProps
             loading={submiting}
             onClick={() => {
               setShowModal(false);
-              onConnectBusinessAccount(false);
+              onConnectBusinessAccount(reConnectTeam);
             }}
           >
             Connect Business Account

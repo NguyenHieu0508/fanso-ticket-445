@@ -58,15 +58,16 @@ export class StripeController {
     return DataResponse.ok(info);
   }
 
-  @Post('accounts/reconnect')
+  @Post('accounts/reconnect/:business_type')
   @HttpCode(HttpStatus.OK)
   @UseGuards(RoleGuard)
   @Roles('performer')
   async reconnect(
     @CurrentUser() user: PerformerDto,
-    @Body() payload: ConnectAccountPayload
+    @Body() payload: ConnectAccountPayload,
+    @Param('business_type') businessType: string
   ): Promise<DataResponse<any>> {
-    const info = await this.stripeService.reConnectAccount(user, payload);
+    const info = await this.stripeService.reConnectAccount(user, payload, businessType);
     return DataResponse.ok(info);
   }
 

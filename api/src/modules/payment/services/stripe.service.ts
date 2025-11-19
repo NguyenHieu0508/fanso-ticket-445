@@ -35,6 +35,7 @@ import { UserService } from 'src/modules/user/services';
 import { EarningService } from 'src/modules/earning/services/earning.service';
 import { TeamService } from 'src/modules/team/services';
 import { SubscriptionService } from 'src/modules/subscription/services/subscription.service';
+import { getTeamLinkProps } from 'src/kernel/helpers/link.helper';
 import { PAYMENT_TYPE, TRANSACTION_SUCCESS_CHANNEL } from '../constants';
 import {
   CheckoutSessionModel, PaymentTransactionModel, StripeConnectAccountModel, StripeIdentityModel,
@@ -503,13 +504,13 @@ export class StripeService {
     return accounts.map((account) => new StripeDto(account).toResponse(false));
   }
 
-  public async reConnectAccount(user: PerformerDto, payload: ConnectAccountPayload): Promise<any> {
+  public async reConnectAccount(user: PerformerDto, payload: ConnectAccountPayload, businessType: string): Promise<any> {
     const { type, teamId } = payload;
     const stripeConnectAccount = await this.getConnectAccount(user._id, type, teamId);
     if (stripeConnectAccount) {
       await this.stripeConnectAccountModel.deleteMany({ accountId: stripeConnectAccount.accountId });
     }
-    return this.createIndividualConnectAccount(user, payload);
+    return businessType === 'company' ? this.createBusinessConnectAccount(user, payload) : this.createIndividualConnectAccount(user, payload);
   }
 
   public async createIndividualConnectAccount(user: PerformerDto, payload: ConnectAccountPayload) {
@@ -568,8 +569,8 @@ export class StripeService {
       // // create an account link
       const accountLinks = await stripe.accountLinks.create({
         account: account.id,
-        refresh_url: type === 'team' ? `${process.env.USER_URL}/team/manager/${teamId}` : `${process.env.USER_URL}/banking`,
-        return_url: type === 'team' ? `${process.env.USER_URL}/team/manager/${teamId}` : `${process.env.USER_URL}/banking`,
+        refresh_url: type === 'team' ? `${process.env.USER_URL}/${getTeamLinkProps(team).as}/manager/${team.slug || team._id}?processing=true` : `${process.env.USER_URL}/banking?processing=true`,
+        return_url: type === 'team' ? `${process.env.USER_URL}/${getTeamLinkProps(team).as}/manager/${team.slug || team._id}?processing=true` : `${process.env.USER_URL}/banking?processing=true`,
         type: 'account_onboarding',
         collection_options: {
           fields: 'eventually_due'
@@ -632,8 +633,8 @@ export class StripeService {
       // create an account link
       const accountLinks = await stripe.accountLinks.create({
         account: account.id,
-        refresh_url: type === 'team' ? `${process.env.USER_URL}/team/manager/${teamId}` : `${process.env.USER_URL}/banking`,
-        return_url: type === 'team' ? `${process.env.USER_URL}/team/manager/${teamId}` : `${process.env.USER_URL}/banking`,
+        refresh_url: type === 'team' ? `${process.env.USER_URL}/${getTeamLinkProps(team).as}/manager/${team.slug || team._id}?processing=true` : `${process.env.USER_URL}/banking?processing=true`,
+        return_url: type === 'team' ? `${process.env.USER_URL}/${getTeamLinkProps(team).as}/manager/${team.slug || team._id}?processing=true` : `${process.env.USER_URL}/banking?processing=true`,
         type: 'account_onboarding',
         collection_options: {
           fields: 'eventually_due'

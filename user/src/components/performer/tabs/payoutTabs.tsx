@@ -1,6 +1,5 @@
 import StripeConnectForm from '@components/stripe/connect-form';
 import { ISettings } from '@interfaces/setting';
-import { Tabs } from 'antd';
 import dynamic from 'next/dynamic';
 import { useSelector } from 'react-redux';
 import { IPerformer } from '@interfaces/performer';
