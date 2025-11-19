@@ -27,7 +27,7 @@ export class AdminMailerController {
   async search(
     @Query() query: any
   ): Promise<DataResponse<any>> {
-    const data = await this.emailSentService.search(query);
+    const data = await this.emailSentService.adminSearch(query);
     return DataResponse.ok(data);
   }
 }

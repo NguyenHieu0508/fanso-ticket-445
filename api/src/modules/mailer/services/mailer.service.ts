@@ -137,11 +137,12 @@ export class MailerService {
       };
       const sendMail = await transport.sendMail(transportData);
       if (sendMail?.accepted?.length) {
+        const queuedId = sendMail.response.split('queued as ')[1].trim() || null;
         await this.emailSentModel.create({
           senderEmail,
           recipientEmail: Array.isArray(data.to) ? data.to.join(',') : data.to,
           templateId: template?._id || null,
-          smtpId: sendMail?.messageId,
+          queuedId,
           type: data.data?.emailType,
           teamId: data.data?.teamId && toObjectId(data.data.teamId),
           createdAt: new Date(),
@@ -208,35 +209,32 @@ export class MailerService {
   }
 
   public async sendgridCallhook(payload: any): Promise<void> {
-    const sgMessageId = payload.find((p) => p.sg_message_id)?.sg_message_id;
-    const smtpId = payload.find((p) => p['smtp-id'])?.['smtp-id'];
-    const sendgridLog = await this.sendgridLogModel.findOne({ sgMessageId });
-    if (sendgridLog) {
-      // normalize & sort incoming payload by timestamp (ascending)
-      const sortedPayload = Array.isArray(payload)
-        ? payload.slice().sort((a, b) => (Number(a.timestamp) || 0) - (Number(b.timestamp) || 0))
-        : [];
-      const existingMetadata = Array.isArray(sendgridLog.metadata) ? sendgridLog.metadata : [];
-      const combined = existingMetadata.concat(sortedPayload);
-      // sort combined metadata by timestamp (ascending)
-      combined.sort((a, b) => (Number(a.timestamp) || 0) - (Number(b.timestamp) || 0));
+    const queuedId = payload.find((p) => p.sg_message_id)?.sg_message_id?.split('.')[0];
+    const emailSent = queuedId ? await this.emailSentModel.findOne({ queuedId }) : null;
+    if (emailSent) {
+      const sendgridLog = await this.sendgridLogModel.findOne({ queuedId });
+      // If there is an event called processed, put it at the top of the array
+      const prioritizedPayload = Array.isArray(payload)
+        ? payload.slice().sort((a, b) => {
+          if (a.event === 'processed' && b.event !== 'processed') return -1;
+          if (b.event === 'processed' && a.event !== 'processed') return 1;
+          return 0;
+        }) : payload;
+      if (sendgridLog) {
+        const existingMetadata = Array.isArray(sendgridLog.metadata) ? sendgridLog.metadata : [];
+        const combined = existingMetadata.concat(prioritizedPayload);
 
-      sendgridLog.metadata = combined;
-      sendgridLog.updatedAt = new Date();
-      sendgridLog.save();
-    } else {
-      // normalize & sort incoming payload by timestamp (ascending)
-      const sortedPayload = Array.isArray(payload)
-        ? payload.slice().sort((a, b) => (Number(a.timestamp) || 0) - (Number(b.timestamp) || 0))
-        : [];
-
-      await this.sendgridLogModel.create({
-        sgMessageId,
-        smtpId,
-        metadata: sortedPayload,
-        createdAt: new Date(),
-        updatedAt: new Date()
-      });
+        sendgridLog.metadata = combined;
+        sendgridLog.updatedAt = new Date();
+        sendgridLog.save();
+      } else {
+        await this.sendgridLogModel.create({
+          queuedId,
+          metadata: prioritizedPayload,
+          createdAt: new Date(),
+          updatedAt: new Date()
+        });
+      }
     }
   }
 

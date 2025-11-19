@@ -4,11 +4,8 @@ import { Document } from 'mongoose';
 
 @Schema({ timestamps: true })
 export class SendgridLog extends Document {
-  @Prop({ type: String, index: true })
-  sgMessageId: String;
-
-  @Prop({ type: String, index: true })
-  smtpId: String;
+  @Prop({ type: String, index: true, required: true })
+  queuedId: String;
 
   @Prop({
     type: [{}]

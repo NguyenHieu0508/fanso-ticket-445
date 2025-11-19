@@ -222,7 +222,9 @@ export class TeamService {
       const performer = new PerformerDto(p).toResponse(true);
       const addRosterEmailSent = addRosterEmailsSent.find((e) => e.recipientEmail === performer.email);
       if (addRosterEmailSent) {
-        const sendgridLog = await this.sendgridLogModel.findOne({ smtpId: addRosterEmailSent.smtpId }).lean();
+        const sendgridLog = addRosterEmailSent?.queuedId ? await this.sendgridLogModel
+          .findOne({ queuedId: addRosterEmailSent.queuedId })
+          .lean() : null;
         performer.sendgridLog = sendgridLog;
       }
       results.push(performer);

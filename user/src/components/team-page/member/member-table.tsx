@@ -134,8 +134,8 @@ function EditableCell({
             case 'status':
               const sendgridLog = record?.sendgridLog;
               if (!teamState?.memberIds?.includes(record._id) && sendgridLog) {
-                const last = sendgridLog.metadata && sendgridLog.metadata.length ? sendgridLog.metadata[sendgridLog.metadata.length - 1] : null;
-                switch (last?.event) {
+                const lastObject = sendgridLog.metadata && sendgridLog.metadata.length ? sendgridLog.metadata[sendgridLog.metadata.length - 1] : null;
+                switch (lastObject?.event) {
                   case 'open':
                     return <Tag color='green' style={{ textTransform: 'capitalize' }}>Opened</Tag>;
                   case 'dropped':
@@ -143,7 +143,7 @@ function EditableCell({
                   case 'bounce':
                     return <Tag color='red' style={{ textTransform: 'capitalize' }}>Bounce</Tag>;
                   default:
-                    return <Tag color='green' style={{ textTransform: 'capitalize' }}>{last?.event}</Tag>;
+                    return <Tag color='green' style={{ textTransform: 'capitalize' }}>{lastObject?.event}</Tag>;
                 }
               }
               if (teamState?.memberIds?.includes(record._id)) {

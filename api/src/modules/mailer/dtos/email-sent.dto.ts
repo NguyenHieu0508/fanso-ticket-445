@@ -14,7 +14,7 @@ export class EmailSentDto {
 
   template: EmailTemplateDto;
 
-  smtpId: String;
+  queuedId: String;
 
   sendgridLog: SendgridLogDto;
 
@@ -31,7 +31,7 @@ export class EmailSentDto {
         'recipientEmail',
         'templateId',
         'template',
-        'smtpId',
+        'queuedId',
         'sendgridLog',
         'createdAt',
         'updatedAt'

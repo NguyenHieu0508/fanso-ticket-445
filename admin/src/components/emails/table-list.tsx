@@ -74,7 +74,7 @@ function EmailSentTableList({
                 case 'dropped':
                   return <Tag color='red' style={{ textTransform: 'capitalize' }}>Dropped</Tag>;
                 case 'bounce':
-                  return <Tag color='red' style={{ textTransform: 'capitalize' }}>Bounce</Tag>;
+                  return <Tag color='orange' style={{ textTransform: 'capitalize' }}>Bounce</Tag>;
                 default:
                   return <Tag color='green' style={{ textTransform: 'capitalize' }}>{event}</Tag>;
               }
@@ -82,23 +82,26 @@ function EmailSentTableList({
           }
         ];
         const events = record.sendgridLog?.metadata || [];
-        // bring the first "processed" event to the front (preserve original order for others)
-        const processedEvent = events.find((ev) => ev.event === 'processed');
-        const convertEvents = processedEvent
-          ? [processedEvent, ...events.filter((ev) => ev !== processedEvent)]
-          : events;
-        // The "open" event is when the user has viewed the email
-        const lastNonOpen = convertEvents.slice().reverse().find((ev) => ev.event !== 'open');
+        const lastObject = events && events.length ? events[events.length - 1] : null;
         return <Tooltip title={<Table
-          dataSource={convertEvents}
+          dataSource={events}
           columns={sendgridColumns}
           pagination={false}
           rowKey={(item) => `${item.timestamp}-${item.event}`}
           size="small"
         />}>
-          {['dropped', 'bounce'].includes(lastNonOpen?.event) ?
-            <Tag color='red' style={{ textTransform: 'capitalize' }}>{lastNonOpen?.event}</Tag> :
-            <Tag color='green' style={{ textTransform: 'capitalize' }}>{lastNonOpen?.event}</Tag>}
+          {(() => {
+            switch (lastObject?.event) {
+              case 'open':
+                return <Tag color='green' style={{ textTransform: 'capitalize' }}>Opened</Tag>;
+              case 'dropped':
+                return <Tag color='red' style={{ textTransform: 'capitalize' }}>Dropped</Tag>;
+              case 'bounce':
+                return <Tag color='orange' style={{ textTransform: 'capitalize' }}>Bounce</Tag>;
+              default:
+                return <Tag color='green' style={{ textTransform: 'capitalize' }}>{lastObject?.event}</Tag>;
+            }
+          })()}
         </Tooltip>;
       }
     },
