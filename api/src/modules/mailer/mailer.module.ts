@@ -7,7 +7,7 @@ import {
 import { AdminMailerController, MailerController } from 'src/modules/mailer/controllers';
 import { AuthModule } from '../auth/auth.module';
 import { SettingModule } from '../settings/setting.module';
-import { AdminEmailSentService, MailerService } from './services';
+import { EmailSentService, MailerService } from './services';
 import { emailTemplateProviders } from './providers';
 
 @Module({
@@ -26,7 +26,7 @@ import { emailTemplateProviders } from './providers';
     forwardRef(() => AuthModule),
     forwardRef(() => SettingModule)
   ],
-  providers: [MailerService, AdminEmailSentService, ...emailTemplateProviders],
+  providers: [MailerService, EmailSentService, ...emailTemplateProviders],
   controllers: [MailerController, AdminMailerController],
   exports: [MailerService]
 })

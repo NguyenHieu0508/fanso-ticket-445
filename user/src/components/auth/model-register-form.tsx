@@ -361,8 +361,6 @@ function ModelRegisterForm({
     return team;
   }) : teams.data;
 
-  // console.log(virtualPerformer);
-
   return (
     <div className="main-container">
       <div className={classNames(style['register-box'])}>

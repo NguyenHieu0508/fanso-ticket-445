@@ -1,6 +1,7 @@
 import { Types } from 'mongoose';
 import { pick } from 'lodash';
 import { FileDto } from 'src/modules/file';
+import { SendgridLogDto } from 'src/modules/mailer/dtos';
 
 export class PerformerDto {
   _id: Types.ObjectId;
@@ -336,6 +337,8 @@ export class PerformerDto {
 
   hasTeamRestrictedStripeAccount: boolean;
 
+  sendgridLog: SendgridLogDto;
+
   constructor(data: Partial<any>) {
     Object.assign(
       this,
@@ -476,7 +479,8 @@ export class PerformerDto {
         'isTeamStaff',
         'inviteCode',
         'isBlurLockedFeeds',
-        'hasTeamRestrictedStripeAccount'
+        'hasTeamRestrictedStripeAccount',
+        'sendgridLog'
       ])
     );
   }
@@ -612,6 +616,7 @@ export class PerformerDto {
       isCoach: this.isCoach,
       isTeamStaff: this.isTeamStaff,
       hasTeamRestrictedStripeAccount: this.hasTeamRestrictedStripeAccount,
+      sendgridLog: this.sendgridLog,
       createdAt: this.createdAt,
       updatedAt: this.updatedAt
     };

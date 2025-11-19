@@ -132,12 +132,30 @@ function EditableCell({
               }
               return record[dataIndex];
             case 'status':
-              if (record?.isVirtualPerformer || (!record?.isVirtualPerformer && teamState?.pendingMembers?.includes(record._id))) {
-                return <Tag color="orange">Waiting</Tag>;
-              } if (teamState?.memberIds?.includes(record._id)) {
+              const sendgridLog = record?.sendgridLog;
+              if (!teamState?.memberIds?.includes(record._id) && sendgridLog) {
+                const lastObject = sendgridLog.metadata && sendgridLog.metadata.length ? sendgridLog.metadata[sendgridLog.metadata.length - 1] : null;
+                switch (lastObject?.event) {
+                  case 'open':
+                    return <Tag color='green' style={{ textTransform: 'capitalize' }}>Opened</Tag>;
+                  case 'dropped':
+                    return <Tag color='red' style={{ textTransform: 'capitalize' }}>Dropped</Tag>;
+                  case 'bounce':
+                    return <Tag color='orange' style={{ textTransform: 'capitalize' }}>Bounce</Tag>;
+                  default:
+                    return <Tag color='green' style={{ textTransform: 'capitalize' }}>{lastObject?.event}</Tag>;
+                }
+              }
+              if (teamState?.memberIds?.includes(record._id)) {
                 return <Tag color="green">Accepted</Tag>;
               }
-              return <Tag color="orange">Waiting</Tag>;
+              return <Tag color="green">Received</Tag>;
+            // if (record?.isVirtualPerformer || (!record?.isVirtualPerformer && teamState?.pendingMembers?.includes(record._id))) {
+            //   return <Tag color="orange">Waiting</Tag>;
+            // } if (teamState?.memberIds?.includes(record._id)) {
+            //   return <Tag color="green">Accepted</Tag>;
+            // }
+            // return <Tag color="orange">Waiting</Tag>;
             case 'phone':
               return <>{formatUSPhoneDotStyle(record[dataIndex])}</>;
             case 'actions':
@@ -246,6 +264,7 @@ export default function MemberList({ team }: Props) {
       const data = uniq([...members, ...pendingMembers, ...virtualMembers]);
       setTotalExistsRoster(data.length);
       setRosterData([...data.map((user, index) => ({ ...user, key: `${index + 1}` })), createEmptyRow(data.length)]);
+      setTeamState(resp.data);
     } catch (error) {
       message.error('Failed to load users');
     } finally {
@@ -375,14 +394,15 @@ export default function MemberList({ team }: Props) {
     if (!window.confirm('Are you sure you want to delete this Athlete from team?')) return;
     try {
       await teamService.deleteRoster(team._id, rosterId);
-      setRosterData((prevData) => prevData
-        .filter((item) => item._id !== rosterId)
-        .map((item, idx) => ({ ...item, key: `${idx + 1}` })));
-      setTotalExistsRoster((total) => total - 1);
-      setTeamState((prev) => ({
-        ...prev,
-        memberIds: prev.memberIds.filter((id) => id !== rosterId)
-      }));
+      // setRosterData((prevData) => prevData
+      //   .filter((item) => item._id !== rosterId)
+      //   .map((item, idx) => ({ ...item, key: `${idx + 1}` })));
+      // setTotalExistsRoster((total) => total - 1);
+      // setTeamState((prev) => ({
+      //   ...prev,
+      //   memberIds: prev.memberIds.filter((id) => id !== rosterId)
+      // }));
+      getTeamRoster();
       message.success('Athlete deleted successfully!');
     } catch (error) {
       showError(error);
@@ -451,17 +471,18 @@ export default function MemberList({ team }: Props) {
       const newRosters = (await teamService.addRoster(team._id, {
         rostersPayload: rosterDataPayload, emailToUser, textToUser, emailToParent, sendMailTimingMode
       })).data;
-      // join existing Roster with new Roster and create empty row
-      const existingRosters = rosterData.filter((r) => r._id);
-      setRosterData([...existingRosters.concat(newRosters), createEmptyRow(existingRosters.length + newRosters.length)]);
-      // add new ids to team state
-      const newPendingMemberIds = newRosters.filter((roster) => !roster.isVirtualPerformer).map((roster) => roster._id);
-      const newVirtualMemberIds = newRosters.filter((roster) => roster.isVirtualPerformer).map((roster) => roster._id);
-      setTeamState((prev) => ({
-        ...prev,
-        pendingMemberIds: [...prev.pendingMemberIds, ...newPendingMemberIds],
-        virtualMemberIds: [...prev.virtualMemberIds, ...newVirtualMemberIds]
-      }));
+      // // join existing Roster with new Roster and create empty row
+      // const existingRosters = rosterData.filter((r) => r._id);
+      // setRosterData([...existingRosters.concat(newRosters), createEmptyRow(existingRosters.length + newRosters.length)]);
+      // // add new ids to team state
+      // const newPendingMemberIds = newRosters.filter((roster) => !roster.isVirtualPerformer).map((roster) => roster._id);
+      // const newVirtualMemberIds = newRosters.filter((roster) => roster.isVirtualPerformer).map((roster) => roster._id);
+      // setTeamState((prev) => ({
+      //   ...prev,
+      //   pendingMemberIds: [...prev.pendingMemberIds, ...newPendingMemberIds],
+      //   virtualMemberIds: [...prev.virtualMemberIds, ...newVirtualMemberIds]
+      // }));
+      getTeamRoster();
       message.success('The invitation has been sent to the athletes');
     } catch (error) {
       const err = await error;
@@ -594,13 +615,13 @@ export default function MemberList({ team }: Props) {
                           <Radio value="system">
                             Email parents from booster
                             {numberMissingParentEmails > 0 && (
-                            <span style={{ color: 'red', fontWeight: 'bold', marginLeft: 8 }}>
-                              WARNING: There are
-                              {' '}
-                              {numberMissingParentEmails}
-                              {' '}
-                              athletes without a parent’s email. Please enter them above.
-                            </span>
+                              <span style={{ color: 'red', fontWeight: 'bold', marginLeft: 8 }}>
+                                WARNING: There are
+                                {' '}
+                                {numberMissingParentEmails}
+                                {' '}
+                                athletes without a parent’s email. Please enter them above.
+                              </span>
                             )}
                           </Radio>
                         </div>

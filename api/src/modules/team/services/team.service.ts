@@ -32,6 +32,7 @@ import { PerformerDto } from 'src/modules/performer/dtos';
 import { ActionTrackingService } from 'src/modules/action-tracking/services';
 import { TeamInvitationService } from 'src/modules/team-invitation/services';
 import { FeedService } from 'src/modules/feed/services';
+import { EmailSent, SendgridLog } from 'src/modules/mailer/schemas';
 import {
   AdminHandleJoinTeamPayload,
   CreateTeamPayload, MemberTeamPayload, ResponseJoinTeamPayload, UpdateTeamPayload
@@ -68,7 +69,9 @@ export class TeamService {
     private readonly actionTrackingService: ActionTrackingService,
     private readonly teamInvitationService: TeamInvitationService,
     @Inject(forwardRef(() => FeedService))
-    private readonly feedService: FeedService
+    private readonly feedService: FeedService,
+    @InjectModel(EmailSent.name) private emailSentModel: Model<EmailSent>,
+    @InjectModel(SendgridLog.name) private sendgridLogModel: Model<SendgridLog>
   ) { }
 
   public async find(query) {
@@ -194,14 +197,40 @@ export class TeamService {
       if (coaches) {
         teamDto.coachIds = coaches.map((coach) => coach.userId);
       }
-      teamDto.members = members;
-      teamDto.pendingMembers = pendingMembers;
-      teamDto.virtualMembers = virtualMembers;
-
+      const [memberData, pendingMemberData, virtualMemberData] = await Promise.all([
+        this.populateSendGridLogPerformers(members, team._id),
+        this.populateSendGridLogPerformers(pendingMembers, team._id),
+        this.populateSendGridLogPerformers(virtualMembers, team._id)
+      ]);
+      teamDto.members = memberData;
+      teamDto.pendingMembers = pendingMemberData;
+      teamDto.virtualMembers = virtualMemberData;
       return teamDto;
     } catch (e) {
       throw new HttpException(e?.raw?.message || e?.response || e || 'Something went wrong, please recheck again!', 400);
     }
+  }
+
+  public async populateSendGridLogPerformers(performers: PerformerDto[], teamId: string | Types.ObjectId) {
+    const emails = performers.map((p) => p.email);
+    const addRosterEmailsSent = await this.emailSentModel
+      .find({ recipientEmail: { $in: emails }, type: 'add-roster', teamId })
+      .sort({ createdAt: -1 })
+      .lean();
+    const data = performers.reduce(async (cb, p) => {
+      const results = await cb;
+      const performer = new PerformerDto(p).toResponse(true);
+      const addRosterEmailSent = addRosterEmailsSent.find((e) => e.recipientEmail === performer.email);
+      if (addRosterEmailSent) {
+        const sendgridLog = addRosterEmailSent?.queuedId ? await this.sendgridLogModel
+          .findOne({ queuedId: addRosterEmailSent.queuedId })
+          .lean() : null;
+        performer.sendgridLog = sendgridLog;
+      }
+      results.push(performer);
+      return results;
+    }, [] as any);
+    return data;
   }
 
   async createTeam(payload: CreateTeamPayload): Promise<TeamDto> {

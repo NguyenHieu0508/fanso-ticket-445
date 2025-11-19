@@ -4,9 +4,7 @@ import { pick } from 'lodash';
 export class SendgridLogDto {
   _id: Types.ObjectId;
 
-  sgMessageId: String;
-
-  smtpId: String;
+  queuedId: String;
 
   metadata: any[];
 
@@ -19,8 +17,7 @@ export class SendgridLogDto {
       this,
       pick(data, [
         '_id',
-        'sgMessageId',
-        'smtpId',
+        'queuedId',
         'metadata',
         'createdAt',
         'updatedAt'

@@ -18,7 +18,13 @@ export class EmailSent extends Document {
   templateId: Types.ObjectId;
 
   @Prop({ type: String, required: true, index: true })
-  smtpId: String;
+  queuedId: String;
+
+  @Prop({ type: String, index: true, enum: ['add-roster'] })
+  type: String;
+
+  @Prop({ type: Types.ObjectId, index: true })
+  teamId: Types.ObjectId;
 
   @Prop({
     type: Date,
