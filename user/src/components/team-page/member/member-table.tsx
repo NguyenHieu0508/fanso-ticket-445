@@ -377,18 +377,30 @@ export default function MemberList({ team }: Props) {
     { title: 'Last Name*', dataIndex: 'lastName' },
     { title: 'Email*', dataIndex: 'email' },
     { title: 'Phone', dataIndex: 'phone', className: 'phone-col' },
+    { title: 'Status', dataIndex: 'status' },
+    { title: 'Actions', dataIndex: 'actions', className: 'actions-col' },
     { title: 'Class', dataIndex: 'class' },
     { title: 'Jersey', dataIndex: 'jersey', className: 'jersey-col' },
-    { title: 'Position', dataIndex: 'position', className: 'position-col' },
-    { title: 'Status', dataIndex: 'status' },
-    { title: 'Actions', dataIndex: 'actions', className: 'actions-col' }
+    { title: 'Position', dataIndex: 'position', className: 'position-col' }
   ];
 
-  const rosterHighSchoolColumns = [
-    ...rosterColumns,
+  const parentEmailArray = [
     { title: 'Parent 1 email', dataIndex: 'parent1Email' },
     { title: 'Parent 2 email', dataIndex: 'parent2Email' }
   ];
+
+  // put "class, jersey, position" at the end
+  // https://trello.com/c/PmUl6PAy/504-in-the-roster-move-class-jersey-position-to-the-right-after-partent2email
+  const getRosterHighSchoolColumns = () => {
+    const moveToEnd = ['class', 'jersey', 'position'];
+    const combined = [...rosterColumns, ...parentEmailArray];
+    const endCols = combined.filter(col => moveToEnd.includes(col.dataIndex));
+    const restCols = combined.filter(col => !moveToEnd.includes(col.dataIndex));
+    return [...restCols, ...endCols];
+  };
+
+  const renderRosterColumns = team.educationType === 'High School'
+    ? getRosterHighSchoolColumns() : rosterColumns;
 
   const handleDeleteRoster = async (rosterId) => {
     if (!window.confirm('Are you sure you want to delete this Athlete from team?')) return;
@@ -578,7 +590,7 @@ export default function MemberList({ team }: Props) {
           components={{ body: { cell: EditableCell } }}
           bordered
           dataSource={rosterData}
-          columns={renderColumns('Roster', team.educationType === 'High School' ? rosterHighSchoolColumns : rosterColumns, setRosterData)}
+          columns={renderColumns('Roster', renderRosterColumns, setRosterData)}
           rowClassName={(record) => (record.isNew ? style['row-dimmed'] : '')}
           pagination={false}
         />
