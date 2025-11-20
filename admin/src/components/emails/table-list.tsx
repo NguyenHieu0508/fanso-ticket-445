@@ -75,6 +75,8 @@ function EmailSentTableList({
                   return <Tag color='red' style={{ textTransform: 'capitalize' }}>Dropped</Tag>;
                 case 'bounce':
                   return <Tag color='orange' style={{ textTransform: 'capitalize' }}>Bounce</Tag>;
+                case 'deferred':
+                  return <Tag color='orange' style={{ textTransform: 'capitalize' }}>Deferred</Tag>;
                 default:
                   return <Tag color='green' style={{ textTransform: 'capitalize' }}>{event}</Tag>;
               }
@@ -98,6 +100,8 @@ function EmailSentTableList({
                 return <Tag color='red' style={{ textTransform: 'capitalize' }}>Dropped</Tag>;
               case 'bounce':
                 return <Tag color='orange' style={{ textTransform: 'capitalize' }}>Bounce</Tag>;
+              case 'deferred':
+                return <Tag color='orange' style={{ textTransform: 'capitalize' }}>Deferred</Tag>;
               default:
                 return <Tag color='green' style={{ textTransform: 'capitalize' }}>{lastObject?.event}</Tag>;
             }
