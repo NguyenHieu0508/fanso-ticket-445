@@ -222,7 +222,13 @@ export class MailerService {
         }) : payload;
       if (sendgridLog) {
         const existingMetadata = Array.isArray(sendgridLog.metadata) ? sendgridLog.metadata : [];
-        const combined = existingMetadata.concat(prioritizedPayload);
+        const combined = [...existingMetadata, ...prioritizedPayload];
+        // If there is an event called processed, put it at the top of the array
+        combined.slice().sort((a, b) => {
+          if (a.event === 'processed' && b.event !== 'processed') return -1;
+          if (b.event === 'processed' && a.event !== 'processed') return 1;
+          return 0;
+        });
 
         sendgridLog.metadata = combined;
         sendgridLog.updatedAt = new Date();
