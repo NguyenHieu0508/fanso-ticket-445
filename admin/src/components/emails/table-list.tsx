@@ -71,12 +71,12 @@ function EmailSentTableList({
               switch (event) {
                 case 'open':
                   return <Tag color='green' style={{ textTransform: 'capitalize' }}>Opened</Tag>;
+                case 'deferred':
+                  return <Tag color='orange' style={{ textTransform: 'capitalize' }}>Deferred</Tag>;
                 case 'dropped':
                   return <Tag color='red' style={{ textTransform: 'capitalize' }}>Dropped</Tag>;
                 case 'bounce':
-                  return <Tag color='orange' style={{ textTransform: 'capitalize' }}>Bounce</Tag>;
-                case 'deferred':
-                  return <Tag color='orange' style={{ textTransform: 'capitalize' }}>Deferred</Tag>;
+                  return <Tag color='red' style={{ textTransform: 'capitalize' }}>Bounce</Tag>;
                 default:
                   return <Tag color='green' style={{ textTransform: 'capitalize' }}>{event}</Tag>;
               }
@@ -96,12 +96,12 @@ function EmailSentTableList({
             switch (lastObject?.event) {
               case 'open':
                 return <Tag color='green' style={{ textTransform: 'capitalize' }}>Opened</Tag>;
+              case 'deferred':
+                return <Tag color='orange' style={{ textTransform: 'capitalize' }}>Deferred</Tag>;
               case 'dropped':
                 return <Tag color='red' style={{ textTransform: 'capitalize' }}>Dropped</Tag>;
               case 'bounce':
-                return <Tag color='orange' style={{ textTransform: 'capitalize' }}>Bounce</Tag>;
-              case 'deferred':
-                return <Tag color='orange' style={{ textTransform: 'capitalize' }}>Deferred</Tag>;
+                return <Tag color='red' style={{ textTransform: 'capitalize' }}>Bounce</Tag>;
               default:
                 return <Tag color='green' style={{ textTransform: 'capitalize' }}>{lastObject?.event}</Tag>;
             }

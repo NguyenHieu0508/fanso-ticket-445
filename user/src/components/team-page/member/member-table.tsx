@@ -36,6 +36,7 @@ import 'react-phone-number-input/style.css';
 import { showError } from '@lib/utils';
 import { DropdownAction } from '@components/common/dropdown-action';
 import style from './member-table.module.scss';
+import { formatNumberTimestamp } from '@lib/date';
 
 const { Title } = Typography;
 const { Text } = Typography;
@@ -132,32 +133,65 @@ function EditableCell({
               }
               return record[dataIndex];
             case 'status':
-              const sendgridLog = record?.sendgridLog;
-              if (!teamState?.memberIds?.includes(record._id) && sendgridLog) {
-                const lastObject = sendgridLog.metadata && sendgridLog.metadata.length ? sendgridLog.metadata[sendgridLog.metadata.length - 1] : null;
-                switch (lastObject?.event) {
-                  case 'open':
-                    return <Tag color='green' style={{ textTransform: 'capitalize' }}>Opened</Tag>;
-                  case 'dropped':
-                    return <Tag color='red' style={{ textTransform: 'capitalize' }}>Dropped</Tag>;
-                  case 'bounce':
-                    return <Tag color='orange' style={{ textTransform: 'capitalize' }}>Bounce</Tag>;
-                  case 'deferred':
-                    return <Tag color='orange' style={{ textTransform: 'capitalize' }}>Deferred</Tag>;
-                  default:
-                    return <Tag color='green' style={{ textTransform: 'capitalize' }}>{lastObject?.event}</Tag>;
+              const sendgridColumns = [
+                {
+                  title: 'Latest Event Time',
+                  dataIndex: 'timestamp',
+                  render(date: number) {
+                    return <span>{formatNumberTimestamp(date)}</span>;
+                  }
+                },
+                {
+                  title: 'Event',
+                  dataIndex: 'event',
+                  render(event) {
+                    switch (event) {
+                      case 'open':
+                        return <Tag color='green' style={{ textTransform: 'capitalize' }}>Opened</Tag>;
+                      case 'deferred':
+                        return <Tag color='orange' style={{ textTransform: 'capitalize' }}>Deferred</Tag>;
+                      case 'dropped':
+                        return <Tag color='red' style={{ textTransform: 'capitalize' }}>Dropped</Tag>;
+                      case 'bounce':
+                        return <Tag color='red' style={{ textTransform: 'capitalize' }}>Bounce</Tag>;
+                      default:
+                        return <Tag color='green' style={{ textTransform: 'capitalize' }}>{event}</Tag>;
+                    }
+                  }
                 }
-              }
-              if (teamState?.memberIds?.includes(record._id)) {
+              ];
+              const events = record.sendgridLog?.metadata || [];
+              const lastObject = events && events.length ? events[events.length - 1] : null;
+              if (!lastObject && teamState?.memberIds?.includes(record._id)) {
+                // for old data which doesn't have SendGrid log but already accepted
                 return <Tag color="green">Accepted</Tag>;
+              } else if (!lastObject) {
+                return <Tag color="green">Received</Tag>;
               }
-              return <Tag color="green">Received</Tag>;
-            // if (record?.isVirtualPerformer || (!record?.isVirtualPerformer && teamState?.pendingMembers?.includes(record._id))) {
-            //   return <Tag color="orange">Waiting</Tag>;
-            // } if (teamState?.memberIds?.includes(record._id)) {
-            //   return <Tag color="green">Accepted</Tag>;
-            // }
-            // return <Tag color="orange">Waiting</Tag>;
+              return <Tooltip title={<Table
+                dataSource={events}
+                columns={sendgridColumns}
+                pagination={false}
+                rowKey={(item) => `${item.timestamp}-${item.event}`}
+                size="small"
+              />}>
+                {teamState?.memberIds?.includes(record._id) ?
+                  <Tag color="green">Accepted</Tag> :
+                  (() => {
+                    switch (lastObject?.event) {
+                      case 'open':
+                        return <Tag color='green' style={{ textTransform: 'capitalize' }}>Opened</Tag>;
+                      case 'deferred':
+                        return <Tag color='orange' style={{ textTransform: 'capitalize' }}>Deferred</Tag>;
+                      case 'dropped':
+                        return <Tag color='red' style={{ textTransform: 'capitalize' }}>Dropped</Tag>;
+                      case 'bounce':
+                        return <Tag color='red' style={{ textTransform: 'capitalize' }}>Bounce</Tag>;
+                      default:
+                        return <Tag color='green' style={{ textTransform: 'capitalize' }}>{lastObject?.event}</Tag>;
+                    }
+                  })()}
+              </Tooltip>;
             case 'phone':
               return <>{formatUSPhoneDotStyle(record[dataIndex])}</>;
             case 'actions':
