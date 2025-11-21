@@ -30,3 +30,10 @@ export function getOrdinalIndicator(day: number): string {
   }
   return suffixes[0];
 }
+
+export function formatNumberTimestamp(timestamp: number, format = 'MM/DD/YY HH:mm') {
+  const m = (typeof timestamp === 'number' || /^\d+$/.test(String(timestamp)))
+    ? moment.unix(Number(timestamp))
+    : moment(timestamp);
+  return m.format(format);
+}

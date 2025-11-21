@@ -47,14 +47,14 @@ export function getThumbnail(item, defaultThumb = '/leaf.jpg') {
     || (videos && videos[0] && videos[0]?.thumbnails && videos[0]?.thumbnails[0])
     || item?.performer?.avatar
     || defaultThumb;
-  if (item?.type === 'video') {
-    return item?.thumbnail?.url || (videos && videos[0] && videos[0]?.thumbnails && videos[0]?.thumbnails[0]) || thumbUrl;
-  }
   const teamLogoUrls = (item?.performer?.teams || [])
     .map((t) => t?.logo?.url)
     .filter(Boolean);
   // random logo url if there are multiple teams
   const randomTeamLogoUrl = teamLogoUrls.length ? teamLogoUrls[Math.floor(Math.random() * teamLogoUrls.length)] : null;
+  if (item?.type === 'video') {
+    return item?.thumbnail?.url || randomTeamLogoUrl || (videos && videos[0] && videos[0]?.thumbnails && videos[0]?.thumbnails[0]) || thumbUrl;
+  }
   if (item?.performer?.teams?.length) {
     return item?.thumbnail?.url || randomTeamLogoUrl || item?.performer?.avatar || thumbUrl;
   }
