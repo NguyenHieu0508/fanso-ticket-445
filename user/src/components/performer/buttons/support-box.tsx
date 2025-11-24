@@ -125,7 +125,7 @@ function SupportBox({ performer, feedId }: Props) {
               ? handleSubscribe(supportType)
               : handleRedirect(performer._id, supportType);
           }}
-          disabled={(!currentUser._id || currentUser.isPerformer)}
+          disabled={(currentUser.isPerformer)}
         >
           Support now
         </Button>

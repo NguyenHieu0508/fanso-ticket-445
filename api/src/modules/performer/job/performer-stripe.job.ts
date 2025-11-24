@@ -16,7 +16,7 @@ import { SCHEDULE_SEND_MAIL_STRIPE_RESTRICTED_AGENDA, SCHEDULE_SEND_MAIL_STRIPE_
 import { PerformerModel } from '../models';
 import { PERFORMER_MODEL_PROVIDER } from '../providers';
 
-const SCHEDULE_JOB_REPEAT_PATTERN = '0 12 * * 1,4'; // 12:00 AM every Monday (1) and Thursday (4)
+const SCHEDULE_JOB_REPEAT_PATTERN = '0 12 * * 1'; // 12:00 AM every Monday (1) and Thursday (4)
 const ONBOARDING_REMINDER_REPEAT_PATTERN = '0 13 * * *';
 
 const tz = 'America/Los_Angeles'; // timezone
