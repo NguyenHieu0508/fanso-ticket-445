@@ -632,7 +632,7 @@ function FormRegisterTeam({
               </Form.Item>
             </Col>
             <Col span={12}>
-              <Form.Item name="schoolState" rules={[{ required: educationType === 'High School' }]}>
+              <Form.Item name="schoolState" rules={[{ required: (educationType === 'High School' && teamFormRef.getFieldValue('schoolCountry') === 'US') }]}>
                 <Select
                   disabled={teamFormRef.getFieldValue('schoolCountry') !== 'US'}
                   placeholder="State"
