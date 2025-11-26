@@ -210,9 +210,9 @@ function TeamContainer({ team, previousRoute }: IProps) {
           </div>
         </div>
         <div className={style['main-team']}>
-          {team.coachIds.includes(currentUser._id) && (
+          {team.owners.includes(currentUser._id) && (
             <div className={style['left-container']}>
-              <TeamSidebar team={team} />
+              <TeamSidebar onSelect={(key) => setActiveTab(key)} team={team} />
             </div>
           )}
           <div className={style['right-container']}>
@@ -315,16 +315,16 @@ function TeamContainer({ team, previousRoute }: IProps) {
                 </div>
               )}
             </div>
+            <div className={style['model-content']}>
+              <Tabs
+                activeKey={activeTab}
+                items={items}
+                renderTabBar={team.owners.includes(currentUser._id) ? () => null : undefined}
+                onChange={(key) => setActiveTab(key)}
+                indicator={{ size: 0 }}
+              />
+            </div>
           </div>
-
-        </div>
-        <div className={style['model-content']}>
-          <Tabs
-            activeKey={activeTab}
-            items={items}
-            onChange={(key) => setActiveTab(key)}
-            indicator={{ size: 0 }}
-          />
         </div>
       </div>
       {showAddCardModal && (
@@ -390,7 +390,7 @@ function TeamContainer({ team, previousRoute }: IProps) {
                   </div>
                   <Divider>You can add up to 10 cards.</Divider>
                 </SubscriptionProvider>
-              )}
+            )}
           </>
         </Modal>
       )}

@@ -265,7 +265,7 @@ function ModelRegisterForm({
       if (foundSchool.id === 'other') {
         setEducationType('Other');
       } else {
-        setEducationType(foundSchool);
+        setEducationType('College');
       }
       setSelectedItem(foundSchool);
     }
@@ -863,7 +863,7 @@ function ModelRegisterForm({
             </Button>
           </Form.Item>
         </Form>
-        <div className={classNames("text-center", style['footer-links'])}>
+        <div className={classNames('text-center', style['footer-links'])}>
           <p>
             By signing up you agree to our
             {' '}

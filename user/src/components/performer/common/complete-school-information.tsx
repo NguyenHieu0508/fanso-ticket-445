@@ -135,7 +135,7 @@ export default function CompleteSchoolInformation() {
     if (item.id === 'other') {
       setEducationType('Other');
     } else {
-      setEducationType(selectedSchool);
+      setEducationType('College');
     }
     setSelectedItem(item);
   };

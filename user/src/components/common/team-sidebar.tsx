@@ -9,9 +9,10 @@ import styles from './team-sidebar.module.scss';
 
 interface IProps {
   team: ITeam;
+  onSelect: (key: string) => void;
 }
 
-function TeamSidebar({ team }: IProps) {
+function TeamSidebar({ team, onSelect }: IProps) {
   const { pathname: teamPathname, query: teamQuery, as: teamAs } = getTeamLinkProps(team);
   const router = useRouter();
 
@@ -74,6 +75,7 @@ function TeamSidebar({ team }: IProps) {
         mode="inline"
         className={styles.menu}
         selectedKeys={[selectedKey]}
+        onSelect={(e) => onSelect(e.key)}
       >
         {menuItems.map((item) => {
           const isActive = router.asPath === item.as;
