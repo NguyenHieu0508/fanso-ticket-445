@@ -17,7 +17,7 @@ import { PerformerModel } from '../models';
 import { PERFORMER_MODEL_PROVIDER } from '../providers';
 
 const SCHEDULE_JOB_REPEAT_PATTERN = '0 12 * * 1'; // 12:00 AM every Monday (1) and Thursday (4)
-const ONBOARDING_REMINDER_REPEAT_PATTERN = '0 13 * * *';
+const ONBOARDING_REMINDER_REPEAT_PATTERN = '0 12 * * *';
 
 const tz = 'America/Los_Angeles'; // timezone
 
@@ -165,7 +165,7 @@ export class PerformerStripeJob {
       const PAGE_SIZE = 50;
       let page = 0;
       let isDone = false;
-      const REMINDER_DAYS = [506, 507, 515];
+      const REMINDER_DAYS = [2, 10, 30];
 
       while (!isDone) {
         // eslint-disable-next-line no-await-in-loop
