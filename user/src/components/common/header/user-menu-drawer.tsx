@@ -129,7 +129,7 @@ function UserMenuDrawer({
                 &nbsp;
                 Subscribers
                 &nbsp;
-                {shortenLargeNumber(currentUser.stats?.subscribers || 0)}
+                {currentUser.stats?.subscribers > 0 && shortenLargeNumber(currentUser.stats?.subscribers || 0)}
               </Link>
             ) : (
               <Link href="/booster/my-subscription" className={style['user-balance']}>
