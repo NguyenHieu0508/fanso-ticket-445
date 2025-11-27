@@ -235,7 +235,7 @@ function ProfileContainer({
           <div className={style['bg-2nd']} />
           <div className={style['top-right-profile']}>
             {previousRoute && (
-              <Button className={style['arrow-back']} onClick={() => router.back()}>
+              <Button className={style['arrow-back']} onClick={() => router.push(previousRoute)}>
                 <ArrowLeftOutlined />
                 BACK
               </Button>
@@ -378,7 +378,7 @@ function ProfileContainer({
                 <div className="text-center">
                   Your team’s Stripe account is currently restricted. Please visit your Team Profile to review the issue and reconnect your Stripe account
                 </div>
-            )}
+              )}
             />
           )}
         </div>
