@@ -365,19 +365,6 @@ const performerSchema = new mongoose.Schema({
     type: Boolean,
     default: false
   },
-  stripeCurrentlyDue: [
-    {
-      type: String,
-      _id: false
-    }
-  ],
-  stripeRiskReview: [
-    {
-      type: String,
-      _id: false
-
-    }
-  ],
   teamIds: [
     {
       type: mongoose.Schema.Types.ObjectId,

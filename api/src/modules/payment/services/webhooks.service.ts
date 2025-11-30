@@ -550,7 +550,7 @@ export class WebhooksPaymentService {
       case 'account.updated':
       {
         if (response.requirements && stripeConnectAccount) {
-          const { disabled_reason, requirement_description } = response.requirements;
+          const { disabled_reason } = response.requirements;
           const currentRequirements = response.requirements.currently_due;
           const pastRequirements = response.requirements.past_due;
           const performer = await this.performerService.findById(stripeConnectAccount.sourceId);
@@ -559,17 +559,10 @@ export class WebhooksPaymentService {
             await this.stripeService.updateOne({
               accountId: account
             }, {
-              status: 'rejected'
+              status: 'rejected',
+              currentlyDue: null,
+              updatedAt: new Date()
             });
-            await this.performerService.updateOne(
-              {
-                _id: performer._id
-              },
-              {
-                stripeCurrentlyDue: null,
-                updatedAt: new Date()
-              }
-            );
             break;
           }
           if (!pastRequirements?.includes('individual.id_number') && !currentRequirements?.includes('individual.id_number')) {
@@ -584,16 +577,13 @@ export class WebhooksPaymentService {
               accountType === 'team' ? this.updateVerifiedStatus(stripeConnectAccount?.teamId, 'team', false) : this.updateVerifiedStatus(performer._id, 'individual', false);
             }
           }
-          await this.performerService.updateOne(
-            {
-              _id: performer._id
-            },
-            {
-              stripeCurrentlyDue: currentRequirements,
-              stripeRiskReview: requirement_description,
-              updatedAt: new Date()
-            }
-          );
+          await this.stripeService.updateOne({
+            accountId: account
+          }, {
+            currentlyDue: currentRequirements,
+            updatedAt: new Date(),
+            currentlyDueUpdatedDay: new Date()
+          });
           if (currentRequirements?.length > 0 || pastRequirements?.length > 0) {
             let bankingUrl = '/banking';
             await this.stripeService.updateOne({
@@ -614,7 +604,6 @@ export class WebhooksPaymentService {
                   data: {
                     performer,
                     currentRequirements,
-                    currentRiskReview: requirement_description,
                     bankingUrl
                   }
                 }

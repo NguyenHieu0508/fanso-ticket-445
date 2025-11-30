@@ -205,10 +205,6 @@ export class PerformerModel extends Document {
   // register via team invitation
   isViaTeam: boolean;
 
-  stripeCurrentlyDue: string[];
-
-  stripeRiskReview: string[];
-
   teamIds: string[];
 
   teamManageIds: string[];

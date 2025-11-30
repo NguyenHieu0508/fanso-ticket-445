@@ -276,10 +276,6 @@ export class PerformerDto {
 
   stripeInfo: any;
 
-  stripeCurrentlyDue: string[];
-
-  stripeRiskReview: string[];
-
   teamIds: string[];
 
   schoolRoles: string[];
@@ -449,8 +445,6 @@ export class PerformerDto {
         'isPerformerAutoFollow',
         'autoFollowNewPerformer',
         'stripeInfo',
-        'stripeCurrentlyDue',
-        'stripeRiskReview',
         'teamIds',
         'teams',
         'teamManageIds',
@@ -548,8 +542,6 @@ export class PerformerDto {
       schoolState: this.schoolState,
       schoolCountry: this.schoolCountry,
       invitationCode: this.invitationCode,
-      stripeCurrentlyDue: this.stripeCurrentlyDue,
-      stripeRiskReview: this.stripeRiskReview,
       teams: this.teams,
       teamManageIds: this.teamManageIds,
       supportText: this.supportText,
@@ -776,8 +768,6 @@ export class PerformerDto {
       schoolCountry: this.schoolCountry,
       personalWeb: this.personalWeb,
       stripeConnected: this.stripeConnected,
-      stripeCurrentlyDue: this.stripeCurrentlyDue,
-      stripeRiskReview: this.stripeRiskReview,
       stripeInfo: this.stripeInfo,
       teams: this.teams,
       teamManageIds: this.teamManageIds,

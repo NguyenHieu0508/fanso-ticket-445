@@ -42,6 +42,8 @@ export class StripeDto {
 
   balance: number;
 
+  currentlyDue: string[];
+
   status: string;
 
   createdAt: Date;
@@ -67,6 +69,7 @@ export class StripeDto {
           'business_type',
           'teamId',
           'balance',
+          'currentlyDue',
           'status',
           'createdAt',
           'updatedAt'

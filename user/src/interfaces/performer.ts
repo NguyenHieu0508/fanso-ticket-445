@@ -164,12 +164,11 @@ export interface IPerformer {
 
   invitationCode: string;
 
-  stripeCurrentlyDue: string[];
-
   stripeInfo: {
     payoutsEnabled: boolean,
     chargesEnabled: boolean,
     detailsSubmitted: boolean,
+    currentlyDue: string[],
     type: string,
     business_type: string,
     teamId: string,

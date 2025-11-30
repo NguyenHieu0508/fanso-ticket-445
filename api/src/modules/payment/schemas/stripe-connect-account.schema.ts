@@ -51,6 +51,13 @@ export const StripeConnectAccountSchema = new Schema({
   balance: {
     type: Number
   },
+  currentlyDue: [
+    {
+      type: String,
+      _id: false
+    }
+  ],
+  currentlyDueUpdatedDay: { type: Date, default: Date.now },
   status: {
     type: String,
     default: 'pending'

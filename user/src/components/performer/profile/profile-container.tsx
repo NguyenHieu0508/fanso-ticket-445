@@ -354,7 +354,7 @@ function ProfileContainer({
               <SupportBox performer={performer} />
             </div>
           )}
-          {currentUser?._id?.toString() === performer?._id.toString() && !currentUser.isTeamStaff && performer.stripeCurrentlyDue?.length > 0 && (
+          {currentUser?._id?.toString() === performer?._id.toString() && !currentUser.isTeamStaff && performer?.stripeInfo?.currentlyDue?.length > 0 && (
             <Alert
               type="warning"
               message={(

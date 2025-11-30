@@ -30,6 +30,10 @@ export class StripeConnectAccountModel extends Document {
 
   balance : number;
 
+  currentlyDue: string[];
+
+  currentlyDueUpdatedDay: Date;
+
   status : string;
 
   createdAt: Date;
