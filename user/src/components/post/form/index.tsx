@@ -368,7 +368,7 @@ export function FeedForm({
           rules={[{ required: true, message: 'Please add a description' }]}
         >
           <div className={style['input-f-desc']}>
-            <TextArea showCount value={text} onChange={(e) => setText(e.target.value)} className={style['feed-input']} minLength={1} maxLength={300} rows={3} placeholder={!fileIds.length ? 'Compose new post...' : 'Add a description'} allowClear />
+            <TextArea showCount value={text} onChange={(e) => setText(e.target.value)} className={style['feed-input']} minLength={1} rows={3} placeholder={!fileIds.length ? 'Compose new post...' : 'Add a description'} allowClear />
             <Popover className="emotion-popover" content={<Emotions onEmojiClick={onEmojiClick} />} title={null} trigger="click">
               <span className={style['grp-emotions']}>
                 <SmileOutlined />

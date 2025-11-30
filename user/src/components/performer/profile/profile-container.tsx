@@ -16,7 +16,6 @@ import {
   Collapse
 } from 'antd';
 import dynamic from 'next/dynamic';
-import { useRouter } from 'next/router';
 import { TickIcon } from 'src/icons';
 import { skeletonLoading } from '@lib/loading';
 import { LoadingGridItems } from '@components/video/loading-grid-items';
@@ -40,6 +39,7 @@ import { boosterGroupService } from '@services/booster-group.service';
 import ConfirmSubscriptionTeam from '@components/team-page/confirm-subscription-team';
 import style from './profile-container.module.scss';
 import LiveButton from '../buttons/live-button';
+import { useBackWithFallback } from 'src/hooks/use-back-with-fallback';
 
 const ConfirmSubscriptionPerformerForm = dynamic(() => import('../common/select-subscription'), { ssr: false, loading: () => <LoadingGridItems active limit={12} /> });
 const PostTab = dynamic(() => import('./contents-tabs/post-tab'));
@@ -70,7 +70,6 @@ function ProfileContainer({
   const currentUser = useSelector((state: any) => state.user.current) as IPerformer;
   const settings = useSelector((state: any) => state.settings);
   const { showOrderModal, subscriptionType }: Props = useSelector((state: any) => state.subscription);
-  const router = useRouter();
   const dispatch = useDispatch();
   const [submiting, setSubmiting] = useState(false);
   const [fetching, setFetching] = useState(false);
@@ -79,6 +78,7 @@ function ProfileContainer({
   const [showAddCardModal, setShowAddCardModal] = useState(false);
   const [showUnlockContentModal, setShowUnlockContentModal] = useState(false);
   const [cards, setCards] = useState<IPaymentCard[]>([]);
+  const handleBack = useBackWithFallback('/home'); // fallback to home page
 
   const replaceURLs = (str: string) => {
     if (!str || str === '<p><br></p>') return 'No bio yet';
@@ -235,7 +235,7 @@ function ProfileContainer({
           <div className={style['bg-2nd']} />
           <div className={style['top-right-profile']}>
             {previousRoute && (
-              <Button className={style['arrow-back']} onClick={() => router.back()}>
+              <Button className={style['arrow-back']} onClick={handleBack}>
                 <ArrowLeftOutlined />
                 BACK
               </Button>
@@ -378,7 +378,7 @@ function ProfileContainer({
                 <div className="text-center">
                   Your team’s Stripe account is currently restricted. Please visit your Team Profile to review the issue and reconnect your Stripe account
                 </div>
-            )}
+              )}
             />
           )}
         </div>
