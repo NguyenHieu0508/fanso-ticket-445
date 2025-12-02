@@ -37,13 +37,13 @@ import { getOrdinalIndicator } from '@lib/date';
 import analytics from '@lib/analytics';
 import { boosterGroupService } from '@services/booster-group.service';
 import ConfirmSubscriptionTeam from '@components/team-page/confirm-subscription-team';
+import { useBackWithFallback } from 'src/hooks/use-back-with-fallback';
 import style from './profile-container.module.scss';
 import LiveButton from '../buttons/live-button';
-import { useBackWithFallback } from 'src/hooks/use-back-with-fallback';
 
 const ConfirmSubscriptionPerformerForm = dynamic(() => import('../common/select-subscription'), { ssr: false, loading: () => <LoadingGridItems active limit={12} /> });
 const PostTab = dynamic(() => import('./contents-tabs/post-tab'));
-const ProductTab = dynamic(() => import('./contents-tabs/product-tab'), { ssr: false, loading: () => <LoadingGridItems active limit={12} /> });
+// const ProductTab = dynamic(() => import('./contents-tabs/product-tab'), { ssr: false, loading: () => <LoadingGridItems active limit={12} /> });
 const SubscribeButtons = dynamic(() => import('../buttons/subscribe-buttons'));
 const UserActionsGroup = dynamic(() => import('./user-actions-group'));
 const AboutPerformer = dynamic(() => import('./about-profile'), { ssr: false, loading: skeletonLoading });
@@ -150,18 +150,18 @@ function ProfileContainer({
       key: 'post',
       label: <FireFilled />,
       children: <PostTab performer={performer} />
-    },
+    }
 
     // {
     //   key: 'video',
     //   label: <VideoCameraOutlined />,
     //   children: <VideoTab performer={performer} />
     // },
-    {
-      key: 'store',
-      label: <ShoppingFilled />,
-      children: <ProductTab performer={performer} />
-    }
+    // {
+    //   key: 'store',
+    //   label: <ShoppingFilled />,
+    //   children: <ProductTab performer={performer} />
+    // }
   ];
 
   const pageVisited = async () => {
