@@ -525,7 +525,9 @@
   .hidden {
     visibility: hidden;
   }
-
+  .cursor-pointer {
+    cursor: pointer;
+  }
   .ant-descriptions-item-container .ant-descriptions-item-label,
   .ant-descriptions-item-container .ant-descriptions-item-content {
     align-items: center;
@@ -951,18 +953,18 @@
     &.custom-bg {
       background-color: var(--colorSecondary);
       border-color: var(--colorSecondary);
-      
+
       .ant-alert-message,
       .ant-alert-description {
         color: white;
       }
     }
-    
+
     &.custom-warning {
       background-color: #fff3cd;
       border-color: #ffeaa7;
     }
-    
+
     &.custom-success {
       background-color: #d4edda;
       border-color: #c3e6cb;

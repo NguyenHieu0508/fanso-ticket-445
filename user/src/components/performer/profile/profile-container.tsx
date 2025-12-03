@@ -38,6 +38,7 @@ import analytics from '@lib/analytics';
 import { boosterGroupService } from '@services/booster-group.service';
 import ConfirmSubscriptionTeam from '@components/team-page/confirm-subscription-team';
 import { useBackWithFallback } from 'src/hooks/use-back-with-fallback';
+import { useRouter } from 'next/router';
 import style from './profile-container.module.scss';
 import LiveButton from '../buttons/live-button';
 
@@ -79,7 +80,7 @@ function ProfileContainer({
   const [showUnlockContentModal, setShowUnlockContentModal] = useState(false);
   const [cards, setCards] = useState<IPaymentCard[]>([]);
   const handleBack = useBackWithFallback('/home'); // fallback to home page
-
+  const router = useRouter();
   const replaceURLs = (str: string) => {
     if (!str || str === '<p><br></p>') return 'No bio yet';
     // Todo - need better regex
@@ -196,33 +197,32 @@ function ProfileContainer({
   return (
     <div className={style['performer-profile']}>
       <div className="main-container">
-        {(currentUser?._id?.toString() === performer?._id.toString() && currentUser?.stripeInfo?.status === 'rejected') && (
-          <Alert
-            message={(
-              <div className="text-center">
-                <div className="alert-content">
-                  <div className="alert-title">
-                    Your Stripe account has been rejected
+        {currentUser?._id?.toString() === performer?._id.toString()
+          && currentUser?.stripeInfo?.status === 'rejected' && (
+            <Alert
+              message={(
+                <div className="text-center">
+                  <div className="alert-content">
+                    <div className="alert-title">Your Stripe account has been rejected</div>
+                    <div className="alert-description">
+                      Please re-authorize with Stripe to avoid an interruption in payments.
+                    </div>
                   </div>
-                  <div className="alert-description">
-                    Please re-authorize with Stripe to avoid an interruption in payments.
+                  <div className="alert-action">
+                    <Button
+                      className="secondary"
+                      disabled={submiting}
+                      loading={submiting}
+                      onClick={() => onConnect(true)}
+                    >
+                      Re-authorize with Stripe
+                    </Button>
                   </div>
                 </div>
-                <div className="alert-action">
-                  <Button
-                    className="secondary"
-                    disabled={submiting}
-                    loading={submiting}
-                    onClick={() => onConnect(true)}
-                  >
-                    Re-authorize with Stripe
-                  </Button>
-                </div>
-              </div>
-            )}
-            type="warning"
-            closable
-          />
+              )}
+              type="warning"
+              closable
+            />
         )}
         <div className={style['top-profile']}>
           <Image
@@ -272,15 +272,11 @@ function ProfileContainer({
                 <div className={style.name}>
                   {performer.name || 'N/A'}
                   &nbsp;
-                  {performer.verifiedAccount && (
-                    <TickIcon />
-                  )}
+                  {performer.verifiedAccount && <TickIcon />}
                   &nbsp;
                   {performer.isFeatured && <StarOutlined />}
                 </div>
-                <div className={style.username}>
-                  {`@${performer.username || 'n/a'}`}
-                </div>
+                <div className={style.username}>{`@${performer.username || 'n/a'}`}</div>
               </div>
             </div>
             <UserActionsGroup performer={performer} />
@@ -297,113 +293,136 @@ function ProfileContainer({
               />
               <span className={style.name}>
                 {performer.name || 'N/A'}
-                &nbsp;
-                is on booster
+                &nbsp; is on booster
               </span>
               <p
                 className={style['support-text']}
                 // eslint-disable-next-line react/no-danger
-                dangerouslySetInnerHTML={{ __html: (currentUser._id === performer._id || performer.adminSupportText) ? replaceURLs(performer.adminSupportText) : '' }}
+                dangerouslySetInnerHTML={{
+                  __html:
+                    currentUser._id === performer._id || performer.adminSupportText
+                      ? replaceURLs(performer.adminSupportText)
+                      : ''
+                }}
               />
             </div>
           )}
           <AboutPerformer user={currentUser} defaultActiveKey={['1']} performer={performer} />
           {!currentUser?.isPerformer && !performer.stripeConnected && (
             <>
-              {teamsNotSubscribed?.length > 0 && teamsNotSubscribed.length === 1
-                ? <TeamSupportBox team={teamsNotSubscribed[0]} isShowTeamName />
-                : teamsNotSubscribed.map((s, i) => (
-                  <Collapse className={style['team-collapse']} key={s._id} defaultActiveKey={0} bordered={false} size="large">
+              {teamsNotSubscribed?.length > 0 && teamsNotSubscribed.length === 1 ? (
+                <TeamSupportBox team={teamsNotSubscribed[0]} isShowTeamName />
+              ) : (
+                teamsNotSubscribed.map((s, i) => (
+                  <Collapse
+                    className={style['team-collapse']}
+                    key={s._id}
+                    defaultActiveKey={0}
+                    bordered={false}
+                    size="large"
+                  >
                     <Collapse.Panel header={s.name} key={i} showArrow>
                       <TeamSupportBox team={s} isShowTeamName />
                     </Collapse.Panel>
                   </Collapse>
-                ))}
+                ))
+              )}
             </>
           )}
-          {currentUser?._id?.toString() === performer?._id?.toString() && <ProfileCompletionBox performer={currentUser} />}
+          {currentUser?._id?.toString() === performer?._id?.toString() && (
+            <ProfileCompletionBox performer={currentUser} />
+          )}
           {performer.supportText && (
             <p
               className={style['support-text']}
               // eslint-disable-next-line react/no-danger
-              dangerouslySetInnerHTML={{ __html: (currentUser._id === performer._id || performer.supportText) ? replaceURLs(performer.supportText) : '' }}
+              dangerouslySetInnerHTML={{
+                __html:
+                  currentUser._id === performer._id || performer.supportText
+                    ? replaceURLs(performer.supportText)
+                    : ''
+              }}
             />
           )}
-          {(currentUser?._id?.toString() === performer?._id.toString() && !currentUser.isTeamStaff && !performer.stripeConnected) && (
-            <Alert
-              message={(
-                <div>
-                  Please
-                  {' '}
-                  <Link href="/banking">input your payment information</Link>
-                  {' '}
-                  {/* eslint-disable-next-line react/no-unescaped-entities */}
-                  with Stripe -- our secure payment provider. boosters can't subscribe to your page until you do. Let us know if you have any issues
-                  {' '}
-                  <a href="mailto:support@booster.club">support@booster.club</a>
-                  {' '}
-                  You can still post before you do.
-                </div>
-              )}
-              type="warning"
-              closable
-            />
-          )}
-          {currentUser?._id?.toString() !== performer?._id.toString() && performer.educationType !== 'High School' && performer.stripeConnected && !performer.isSubscribed && !currentUser.isPerformer && (
-            <div className={style.supportContainer}>
-              <SupportBox performer={performer} />
-            </div>
-          )}
-          {currentUser?._id?.toString() === performer?._id.toString() && !currentUser.isTeamStaff && performer?.stripeInfo?.currentlyDue?.length > 0 && (
-            <Alert
-              type="warning"
-              message={(
-                <div className="text-center">
-                  Stripe has requested further information for your account.
-                  {' '}
-                  <br />
-                  To avoid an interruption in service, please update it on Stripe asap.
-                  {' '}
-                  <a href={connectUrl} rel="noreferrer">
-                    Visit Stripe dashboard
-                  </a>
-                </div>
-              )}
-            />
-          )}
-          {currentUser?._id?.toString() === performer?._id.toString() && currentUser?.hasTeamRestrictedStripeAccount && (
-            <Alert
-              type="warning"
-              message={(
-                <div className="text-center">
-                  Your team’s Stripe account is currently restricted. Please visit your Team Profile to review the issue and reconnect your Stripe account
-                </div>
-              )}
-            />
-          )}
-        </div>
-        <div className={style['model-content']}>
-          <Tabs
-            defaultActiveKey="post"
-            items={items}
-            indicator={{ size: 0 }}
-          />
-        </div>
-        {currentUser?._id?.toString() === performer?._id.toString()
-          && (
-            <div>
+          {currentUser?._id?.toString() === performer?._id.toString()
+            && !currentUser.isTeamStaff
+            && !performer.stripeConnected && (
               <Alert
                 message={(
                   <div>
-                    boosters visiting your page will see these options to subscribe
+                    Please
+                    {' '}
+                    <Link href="/banking">input your payment information</Link>
+                    {' '}
+                    {/* eslint-disable-next-line react/no-unescaped-entities */}
+                    with Stripe -- our secure payment provider. boosters can't subscribe to your
+                    page until you do. Let us know if you have any issues
+                    {' '}
+                    <a href="mailto:support@booster.club">support@booster.club</a>
+                    {' '}
+                    You can still
+                    post before you do.
                   </div>
                 )}
                 type="warning"
                 closable
               />
-              <SubscribeButtons performer={performer} />
-            </div>
           )}
+          {currentUser?._id?.toString() !== performer?._id.toString()
+            && performer.educationType !== 'High School'
+            && performer.stripeConnected
+            && !performer.isSubscribed
+            && !currentUser.isPerformer && (
+              <div className={style.supportContainer}>
+                <SupportBox performer={performer} />
+              </div>
+          )}
+          {currentUser?._id?.toString() === performer?._id.toString()
+            && !currentUser.isTeamStaff
+            && performer?.stripeInfo?.currentlyDue?.length > 0 && (
+              <Alert
+                type="warning"
+                message={(
+                  <div className="text-center">
+                    Stripe has requested further information for your account.
+                    {' '}
+                    <br />
+                    To avoid an interruption in service, please update it on Stripe asap.
+                    {' '}
+                    <a href={connectUrl} rel="noreferrer">
+                      Visit Stripe dashboard
+                    </a>
+                  </div>
+                )}
+              />
+          )}
+          {currentUser?._id?.toString() === performer?._id.toString()
+            && currentUser?.hasTeamRestrictedStripeAccount && (
+              <Alert
+                type="warning"
+                message={(
+                  <div className="text-center cursor-pointer">
+                    Your team’s Stripe account is currently restricted. Please visit your Banking
+                    page to review the issue and fix issues with Stripe.
+                  </div>
+                )}
+                onClick={() => router.push('/banking')}
+              />
+          )}
+        </div>
+        <div className={style['model-content']}>
+          <Tabs defaultActiveKey="post" items={items} indicator={{ size: 0 }} />
+        </div>
+        {currentUser?._id?.toString() === performer?._id.toString() && (
+          <div>
+            <Alert
+              message={<div>boosters visiting your page will see these options to subscribe</div>}
+              type="warning"
+              closable
+            />
+            <SubscribeButtons performer={performer} />
+          </div>
+        )}
       </div>
       {showConfirmSubscriptionModal && (
         <Modal
@@ -457,17 +476,14 @@ function ProfileContainer({
                 {subscriptionType === 'monthly' && (
                   <>
                     <div className="total-due">
-                      <h3 className="price">
-                        Total due today
-                      </h3>
+                      <h3 className="price">Total due today</h3>
                       <h3 className="price">
                         $
                         {(performer?.monthlyPrice || 0).toFixed(2)}
                       </h3>
                     </div>
                     <div className="due-day">
-                      You&apos;ll pay
-                      $
+                      You&apos;ll pay $
                       {(performer?.monthlyPrice || 0).toFixed(2)}
                       {' '}
                       monthly on the
@@ -480,17 +496,14 @@ function ProfileContainer({
                 {subscriptionType === 'yearly' && (
                   <>
                     <div className="total-due">
-                      <h3 className="price">
-                        Total due today
-                      </h3>
+                      <h3 className="price">Total due today</h3>
                       <h3 className="price">
                         $
                         {(performer?.yearlyPrice || 0).toFixed(2)}
                       </h3>
                     </div>
                     <div className="due-day">
-                      You&apos;ll pay
-                      $
+                      You&apos;ll pay $
                       {(performer?.yearlyPrice || 0).toFixed(2)}
                       {' '}
                       yearly on
@@ -508,24 +521,27 @@ function ProfileContainer({
           </>
         </Modal>
       )}
-      {(!!cards?.length && showOrderModal)
-        && (
-          <Modal
-            key="order_form"
-            width={500}
-            centered
-            title={null}
-            open={showOrderModal}
-            footer={null}
-            onCancel={() => dispatch(setSubscription({ showOrderModal: false, performerId: '' }))}
-          >
-            <SubscriptionProvider performer={performer}>
-              <OrderSubscription handleUnlock={() => setShowUnlockContentModal(true)} />
-            </SubscriptionProvider>
-          </Modal>
-        )}
+      {!!cards?.length && showOrderModal && (
+        <Modal
+          key="order_form"
+          width={500}
+          centered
+          title={null}
+          open={showOrderModal}
+          footer={null}
+          onCancel={() => dispatch(setSubscription({ showOrderModal: false, performerId: '' }))}
+        >
+          <SubscriptionProvider performer={performer}>
+            <OrderSubscription handleUnlock={() => setShowUnlockContentModal(true)} />
+          </SubscriptionProvider>
+        </Modal>
+      )}
       {!!performer && <ModalWelcomeVideo performer={performer} />}
-      {fetching && <div className="text-center"><Spin /></div>}
+      {fetching && (
+        <div className="text-center">
+          <Spin />
+        </div>
+      )}
       <ConfirmSubscriptionTeam />
     </div>
   );

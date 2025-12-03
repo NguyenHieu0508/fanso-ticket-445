@@ -199,10 +199,7 @@ function TeamContainer({ team, previousRoute }: IProps) {
           <div className={style['bg-2nd']} />
           <div className={style['top-right-team']}>
             {previousRoute && (
-              <Button
-                className={style['arrow-back']}
-                onClick={() => router.back()}
-              >
+              <Button className={style['arrow-back']} onClick={() => router.back()}>
                 <ArrowLeftOutlined />
                 BACK
               </Button>
@@ -237,20 +234,19 @@ function TeamContainer({ team, previousRoute }: IProps) {
               <Alert
                 type="warning"
                 message={(
-                  <div className="text-center">
-                    Your team’s Stripe account is currently restricted. Please visit your Team Profile to review the issue and reconnect your Stripe account
+                  <div className="text-center cursor-pointer">
+                    Your team’s Stripe account is currently restricted. Please visit your Banking
+                    page to review the issue and fix issues with Stripe.
                   </div>
                 )}
+                onClick={() => {
+                  router.push(`/college/${team.education}/team/manager/${team.slug}?tab=stripe`);
+                }}
               />
             )}
             {balances && !fetching && (
               <div className={style['stats-earning']}>
-                <Statistic
-                  title="Total"
-                  prefix="$"
-                  value={balances?.total || 0}
-                  precision={2}
-                />
+                <Statistic title="Total" prefix="$" value={balances?.total || 0} precision={2} />
                 <Statistic
                   title="Available"
                   prefix="$"
@@ -294,7 +290,9 @@ function TeamContainer({ team, previousRoute }: IProps) {
                   <Descriptions.Item>
                     {/* eslint-disable-next-line jsx-a11y/control-has-associated-label */}
                     <a
-                      href={`https://www.tiktok.com/${team.tiktok.charAt(0) === '@' ? team.tiktok : `@${team.tiktok}`}`}
+                      href={`https://www.tiktok.com/${
+                        team.tiktok.charAt(0) === '@' ? team.tiktok : `@${team.tiktok}`
+                      }`}
                       target="_blank"
                       rel="noopener noreferrer"
                     >
@@ -302,8 +300,10 @@ function TeamContainer({ team, previousRoute }: IProps) {
                     </a>
                   </Descriptions.Item>
                 )}
-                {currentUser?._id?.toString() === team?.creatorId?.toString() && <TeamCompletionBox team={team} />}
-                {(!team.isTeamSubscribed && team.isStripeConnected && !currentUser?.isPerformer) && (
+                {currentUser?._id?.toString() === team?.creatorId?.toString() && (
+                  <TeamCompletionBox team={team} />
+                )}
+                {!team.isTeamSubscribed && team.isStripeConnected && !currentUser?.isPerformer && (
                   <div className={style.rightSection}>
                     <SupportBox team={team} />
                   </div>
@@ -339,57 +339,53 @@ function TeamContainer({ team, previousRoute }: IProps) {
         >
           {/* eslint-disable-next-line react/jsx-no-useless-fragment */}
           <>
-            {settings.paymentGateway === 'stripe'
-              && settings.stripePublishableKey && (
-                <SubscriptionProvider team={team}>
-                  <h2 className="text-center">Add your card</h2>
-                  {subscriptionType === 'team_monthly' && team?.monthlySubscriptionPrice && (
-                    <>
-                      <div className="total-due">
-                        <h3 className="price">Total due today</h3>
-                        <h3 className="price">
-                          $
-                          {(team?.monthlySubscriptionPrice || 0).toFixed(2)}
-                        </h3>
-                      </div>
-                      <div className="due-day">
-                        You&apos;ll pay $
+            {settings.paymentGateway === 'stripe' && settings.stripePublishableKey && (
+              <SubscriptionProvider team={team}>
+                <h2 className="text-center">Add your card</h2>
+                {subscriptionType === 'team_monthly' && team?.monthlySubscriptionPrice && (
+                  <>
+                    <div className="total-due">
+                      <h3 className="price">Total due today</h3>
+                      <h3 className="price">
+                        $
                         {(team?.monthlySubscriptionPrice || 0).toFixed(2)}
-                        {' '}
-                        monthly on
-                        the
-                        {new Date().getDate()}
-                        {getOrdinalIndicator(new Date().getDate())}
-                      </div>
-                    </>
-                  )}
-                  {subscriptionType === 'team-yearly' && team?.yearlySubscriptionPrice && (
-                    <>
-                      <div className="total-due">
-                        <h3 className="price">Total due today</h3>
-                        <h3 className="price">
-                          $
-                          {(team?.yearlySubscriptionPrice || 0).toFixed(2)}
-                        </h3>
-                      </div>
-                      <div className="due-day">
-                        You&apos;ll pay $
+                      </h3>
+                    </div>
+                    <div className="due-day">
+                      You&apos;ll pay $
+                      {(team?.monthlySubscriptionPrice || 0).toFixed(2)}
+                      {' '}
+                      monthly on
+                      the
+                      {new Date().getDate()}
+                      {getOrdinalIndicator(new Date().getDate())}
+                    </div>
+                  </>
+                )}
+                {subscriptionType === 'team-yearly' && team?.yearlySubscriptionPrice && (
+                  <>
+                    <div className="total-due">
+                      <h3 className="price">Total due today</h3>
+                      <h3 className="price">
+                        $
                         {(team?.yearlySubscriptionPrice || 0).toFixed(2)}
-                        {' '}
-                        yearly on
-                        {' '}
-                        {moment().format('MMMM')}
-                      </div>
-                    </>
-                  )}
-                  <div className={style['card-form']}>
-                    <StripeCardForm
-                      submit={handleAddCard}
-                      submiting={submiting}
-                    />
-                  </div>
-                  <Divider>You can add up to 10 cards.</Divider>
-                </SubscriptionProvider>
+                      </h3>
+                    </div>
+                    <div className="due-day">
+                      You&apos;ll pay $
+                      {(team?.yearlySubscriptionPrice || 0).toFixed(2)}
+                      {' '}
+                      yearly on
+                      {' '}
+                      {moment().format('MMMM')}
+                    </div>
+                  </>
+                )}
+                <div className={style['card-form']}>
+                  <StripeCardForm submit={handleAddCard} submiting={submiting} />
+                </div>
+                <Divider>You can add up to 10 cards.</Divider>
+              </SubscriptionProvider>
             )}
           </>
         </Modal>

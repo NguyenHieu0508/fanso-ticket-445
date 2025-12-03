@@ -71,8 +71,8 @@ function TeamManager({
         imageUrl={team?.logo?.url}
       />
       <div className="main-container">
-        {/* <PageHeading title="Manager Team" /> */}
-        <h1 className={style['page-heading']}><span>Manager Team</span></h1>
+        {/* <PageHeading title="Manage Team" /> */}
+        <h1 className={style['page-heading']}><span>Manage Team</span></h1>
         <div className={style['manager-team']}>
           <ManageTeamTabs team={team} />
         </div>

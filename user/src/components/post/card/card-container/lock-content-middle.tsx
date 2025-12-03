@@ -106,43 +106,56 @@ function LockContentMiddle({
         className={style['feed-bg']}
         style={{
           backgroundImage: `url(${thumbUrl})`,
-          filter: feed.performer.isBlurLockedFeeds && (thumbUrl === '/leaf.jpg' ? 'blur(2px)' : 'blur(20px)')
+          filter:
+            feed.performer.isBlurLockedFeeds
+            && (thumbUrl === '/leaf.jpg' ? 'blur(2px)' : 'blur(20px)')
         }}
       />
-      <div className={style['lock-middle']} style={{ justifyContent: ((teamsNotSubscribed.length >= 8) || (isMobile && teamsNotSubscribed >= 4)) && 'unset' }}>
-        {(isHovered) ? <UnlockOutlined /> : <LockOutlined />}
-        {!feed.isSale && !feed.isSubscribed && !feed.isTeamSubscribed && !feed.isTeamMemberOwner && (
-          <>
-            {teamsNotSubscribed.length
-              ? (
+      <div
+        className={style['lock-middle']}
+        style={{
+          justifyContent:
+            (teamsNotSubscribed.length >= 8 || (isMobile && teamsNotSubscribed >= 4)) && 'unset'
+        }}
+      >
+        {isHovered ? <UnlockOutlined /> : <LockOutlined />}
+        {!feed.isSale
+          && !feed.isSubscribed
+          && !feed.isTeamSubscribed
+          && !feed.isTeamMemberOwner && (
+            <>
+              {teamsNotSubscribed.length ? (
                 <div className={style['redirect-team-btn']}>
                   {teamsNotSubscribed.map((t: ITeam) => (
                     <Button
                       className="secondary"
                       type="primary"
                       key={t._id}
-                      onClick={() => { setSelectedTeam(t); setIsShowTeamSupportBox(true); }}
+                      onClick={() => {
+                        setSelectedTeam(t);
+                        setIsShowTeamSupportBox(true);
+                      }}
                     >
-                      Subscribe to
-                      {t.name}
+                      {`Subscribe to ${t.name}`}
                     </Button>
                   ))}
                 </div>
-              )
-              : (
+              ) : (
                 <Button
                   onMouseEnter={() => setHover(true)}
                   onMouseLeave={() => setHover(false)}
                   disabled={user.isPerformer && !team?._id}
                   className="secondary"
                   type="primary"
-                // eslint-disable-next-line no-nested-ternary
-                  onClick={() => { team?._id ? handleSubscribe('team_monthly') : handleSubscribe('performer'); }}
+                  // eslint-disable-next-line no-nested-ternary
+                  onClick={() => {
+                    team?._id ? handleSubscribe('team_monthly') : handleSubscribe('performer');
+                  }}
                 >
                   {team?._id ? `Subscribe to ${team.name}` : `Subscribe to ${feed.performer.name}`}
                 </Button>
               )}
-          </>
+            </>
         )}
         {feed.isSale && feed.price > 0 && !feed.isBought && (
           <Button
@@ -152,19 +165,21 @@ function LockContentMiddle({
             className="secondary"
             type="primary"
             // eslint-disable-next-line no-nested-ternary
-            onClick={() => { team?._id ? handleSubscribe('team_monthly') : handleSubscribe('performer'); }}
+            onClick={() => {
+              team?._id ? handleSubscribe('team_monthly') : handleSubscribe('performer');
+            }}
           >
-            {team?._id ? `Subscribe to ${team.name}`
-              : (
-                <>
-                  Pay
-                  &nbsp;
-                  <Price amount={feed.price} />
-                </>
-              )}
+            {team?._id ? (
+              `Subscribe to ${team.name}`
+            ) : (
+              <>
+                Pay &nbsp;
+                <Price amount={feed.price} />
+              </>
+            )}
           </Button>
         )}
-        {(feed.isSale && !feed.price && !user._id) && (
+        {feed.isSale && !feed.price && !user._id && (
           <Button
             onMouseEnter={() => setHover(true)}
             onMouseLeave={() => setHover(false)}
@@ -233,9 +248,7 @@ function LockContentMiddle({
         onCancel={() => setShowLoginModal(false)}
       >
         <h2 className="text-center">booster Log In</h2>
-        <LoginForm
-          onClose={() => setShowLoginModal(false)}
-        />
+        <LoginForm onClose={() => setShowLoginModal(false)} />
       </Modal>
       <Modal
         key="auth_form"
@@ -246,9 +259,22 @@ function LockContentMiddle({
         footer={null}
         onCancel={() => setShowAuthModal(false)}
       >
-        <AuthForm onLogin={() => { handleAuthForm('login'); }} onRegister={() => { handleAuthForm('register'); }} />
+        <AuthForm
+          onLogin={() => {
+            handleAuthForm('login');
+          }}
+          onRegister={() => {
+            handleAuthForm('register');
+          }}
+        />
       </Modal>
-      {showPurchaseModal && <ConfirmPurchase feed={feed} open={showPurchaseModal} onClose={() => setShowPurchaseModal(false)} />}
+      {showPurchaseModal && (
+        <ConfirmPurchase
+          feed={feed}
+          open={showPurchaseModal}
+          onClose={() => setShowPurchaseModal(false)}
+        />
+      )}
       <ConfirmSubscriptionTeam />
       <Modal
         key="support_form"
