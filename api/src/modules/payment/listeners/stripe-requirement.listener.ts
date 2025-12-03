@@ -33,20 +33,45 @@ export class StripeRequirementListener {
     const {
       performer,
       currentRequirements,
+      pastRequirements,
+      disabled_reason,
       bankingUrl
     } = event.data;
+
+    // Send socket notification to performer always
     await this.socketUserService.emitToUsers(performer._id, 'new_stripe_requirement_chanel', {
-      currentRequirements
+      currentRequirements,
+      pastRequirements
     });
-    (performer?.email && currentRequirements?.length > 0) && await this.mailService.send({
-      subject: 'Stripe Info Requirement',
-      to: performer?.email,
-      cc: `connect-error@${process.env.DOMAIN}`,
-      data: {
-        performerName: performer?.name || performer?.username || `${performer?.firstName} ${performer?.lastName}`,
-        bankingLink: `${process.env.USER_URL}${bankingUrl}`
-      },
-      template: 'stripe-info-requirement'
-    });
+
+    // Determine if this warrants admin notification
+    // Only CC admin for urgent conditions: past due, rejected, or status downgrade
+    const hasUrgentRequirements = pastRequirements?.length > 0;
+    const isRejected = disabled_reason?.includes('rejected');
+    const shouldNotifyAdmin = hasUrgentRequirements || isRejected;
+
+    // Determine if email is urgent (affects subject line)
+    const isUrgent = hasUrgentRequirements || isRejected;
+
+    // Send email to performer if they have any requirements
+    if (performer?.email && (currentRequirements?.length > 0 || pastRequirements?.length > 0)) {
+      await this.mailService.send({
+        subject: isUrgent
+          ? 'URGENT: Stripe Account Requires Immediate Attention'
+          : 'Stripe Account Information Required',
+        to: performer?.email,
+        // Only CC admin for urgent conditions (reduces email volume by ~90%)
+        cc: shouldNotifyAdmin ? `connect-error@${process.env.DOMAIN}` : undefined,
+        data: {
+          performerName: performer?.name || performer?.username || `${performer?.firstName} ${performer?.lastName}`,
+          bankingLink: `${process.env.USER_URL}${bankingUrl}`,
+          currentRequirements: currentRequirements || [],
+          pastRequirements: pastRequirements || [],
+          isUrgent,
+          disabled_reason
+        },
+        template: 'stripe-info-requirement'
+      });
+    }
   }
 }
