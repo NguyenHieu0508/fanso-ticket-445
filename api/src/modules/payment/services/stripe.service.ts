@@ -921,6 +921,43 @@ export class StripeService {
     }
   }
 
+  /**
+   * Determines Stripe account status based on Stripe account object
+   * @param account Stripe account object from API
+   * @returns Status string: 'active' | 'restricted' | 'rejected' | 'pending_setup'
+   */
+  private determineStripeStatus(account: any): string {
+    // Check for rejection
+    if (account.requirements?.disabled_reason) {
+      const reason = account.requirements.disabled_reason;
+      if (reason.includes('rejected')) {
+        return 'rejected';
+      }
+    }
+
+    // Check for requirements
+    const currentlyDue = account.requirements?.currently_due || [];
+    const pastDue = account.requirements?.past_due || [];
+    const hasRequirements = currentlyDue.length > 0 || pastDue.length > 0;
+
+    // Active: Payouts enabled, charges enabled, no requirements
+    if (
+      account.payouts_enabled &&
+      account.charges_enabled &&
+      !hasRequirements
+    ) {
+      return 'active';
+    }
+
+    // Restricted: Has requirements
+    if (hasRequirements) {
+      return 'restricted';
+    }
+
+    // Default: Still setting up
+    return 'pending_setup';
+  }
+
   public async retrieveAllConnectAccount() {
     try {
       const stripe = this.getCredentials();
@@ -936,24 +973,80 @@ export class StripeService {
         stripeConnectAccounts.map(async (account) => {
           try {
             const data = await stripe.accounts.retrieve(account.accountId);
+
+            // Determine status from Stripe account data
+            const newStatus = this.determineStripeStatus(data);
+            const isConnected = newStatus === 'active';
+
+            // Update StripeConnectAccount record
             const updatedFields = {
               payoutsEnabled: data.payouts_enabled,
               chargesEnabled: data.charges_enabled,
               detailsSubmitted: data.details_submitted,
+              status: newStatus,
               metaData: data,
               updatedAt: new Date()
             };
             Object.assign(account, updatedFields);
             await account.save();
-            await this.performerService.updateOne(
-              { _id: account.sourceId },
-              { stripeConnected: true }
-            );
+
+            // Prepare update data for performer/team
+            const updateData: any = {
+              stripeConnected: isConnected,
+              stripeStatus: newStatus,
+              updatedAt: new Date()
+            };
+
+            // Store requirements for debugging if present
+            if (data.requirements && (
+              data.requirements.currently_due?.length > 0 ||
+              data.requirements.past_due?.length > 0
+            )) {
+              updateData.lastStripeRequirements = {
+                currently_due: data.requirements.currently_due,
+                past_due: data.requirements.past_due,
+                disabled_reason: data.requirements.disabled_reason,
+                updatedAt: new Date()
+              };
+            }
+
+            // Update performer or team
+            if (account.type === 'team' || account.type === 'team_account') {
+              await this.teamService.updateOne(
+                { _id: account.teamId || account.sourceId },
+                { $set: updateData }
+              );
+            } else {
+              await this.performerService.updateOne(
+                { _id: account.sourceId },
+                { $set: updateData }
+              );
+            }
           } catch (e) {
-            await this.performerService.updateOne(
-              { _id: account.sourceId },
-              { stripeConnected: false }
-            );
+            // On error, mark as disconnected
+            if (account.type === 'team' || account.type === 'team_account') {
+              await this.teamService.updateOne(
+                { _id: account.teamId || account.sourceId },
+                {
+                  $set: {
+                    stripeConnected: false,
+                    stripeStatus: 'pending_setup',
+                    updatedAt: new Date()
+                  }
+                }
+              );
+            } else {
+              await this.performerService.updateOne(
+                { _id: account.sourceId },
+                {
+                  $set: {
+                    stripeConnected: false,
+                    stripeStatus: 'pending_setup',
+                    updatedAt: new Date()
+                  }
+                }
+              );
+            }
           }
         })
       );
@@ -993,25 +1086,79 @@ export class StripeService {
         throw new HttpException('Please connect to Stripe with your account', 404);
       }
       const data = await stripe.accounts.retrieve(stripeConnectAccount.accountId);
+
+      // Determine status from Stripe account data
+      const newStatus = this.determineStripeStatus(data);
+      const isConnected = newStatus === 'active';
+
+      // Update StripeConnectAccount record
       stripeConnectAccount.payoutsEnabled = data.payouts_enabled; // payout status
       stripeConnectAccount.chargesEnabled = data.charges_enabled; // payment status
       stripeConnectAccount.detailsSubmitted = data.details_submitted;
+      stripeConnectAccount.status = newStatus;
       stripeConnectAccount.metaData = data;
-      stripeConnectAccount.createdAt = new Date();
       stripeConnectAccount.updatedAt = new Date();
       await stripeConnectAccount.save();
-      await this.performerService.updateOne({
-        _id: user._id
-      }, {
-        stripeConnected: true
-      });
+
+      // Prepare update data for performer/team
+      const updateData: any = {
+        stripeConnected: isConnected,
+        stripeStatus: newStatus,
+        updatedAt: new Date()
+      };
+
+      // Store requirements for debugging if present
+      if (data.requirements && (
+        data.requirements.currently_due?.length > 0 ||
+        data.requirements.past_due?.length > 0
+      )) {
+        updateData.lastStripeRequirements = {
+          currently_due: data.requirements.currently_due,
+          past_due: data.requirements.past_due,
+          disabled_reason: data.requirements.disabled_reason,
+          updatedAt: new Date()
+        };
+      }
+
+      // Update performer or team
+      if (req.type === 'team' || req.type === 'team_account') {
+        await this.teamService.updateOne(
+          { _id: req.teamId },
+          { $set: updateData }
+        );
+      } else {
+        await this.performerService.updateOne(
+          { _id: user._id },
+          { $set: updateData }
+        );
+      }
+
       return stripeConnectAccount;
     } catch (e) {
-      await this.performerService.updateOne({
-        _id: user._id
-      }, {
-        stripeConnected: false
-      });
+      // On error, mark as disconnected
+      if (req.type === 'team' || req.type === 'team_account') {
+        await this.teamService.updateOne(
+          { _id: req.teamId },
+          {
+            $set: {
+              stripeConnected: false,
+              stripeStatus: 'pending_setup',
+              updatedAt: new Date()
+            }
+          }
+        );
+      } else {
+        await this.performerService.updateOne(
+          { _id: user._id },
+          {
+            $set: {
+              stripeConnected: false,
+              stripeStatus: 'pending_setup',
+              updatedAt: new Date()
+            }
+          }
+        );
+      }
       throw new HttpException(e?.raw?.message || e?.response || 'Retrieve connected account on Stripe error, please try again later', 400);
     }
   }
