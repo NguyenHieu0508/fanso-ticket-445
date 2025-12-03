@@ -43,6 +43,7 @@ function FeedCard({
       setShowUnlockContentModal(true);
       cookieService.removeCookie('subPostId');
     }
+    cookieService.removeCookie('refPostId');
   }, [router.query]);
 
   const callBackModeration = (data) => {
