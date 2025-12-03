@@ -29,9 +29,8 @@ function CommentButton({
         }
       )}
     >
-      {totalComment > 0 && shortenLargeNumber(totalComment)}
-      {' '}
-      <CommentOutlined />
+      {totalComment > 0 && <span className={style.total}>{shortenLargeNumber(totalComment)}</span>}
+      <span><CommentOutlined /></span>
     </Button>
   );
 }

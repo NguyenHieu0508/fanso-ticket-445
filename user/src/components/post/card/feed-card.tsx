@@ -78,6 +78,7 @@ function FeedCard({
                     active={openComment}
                     onClick={() => setOpenComment(!openComment)}
                   />
+                  <TipBtn performer={performer} />
                   {!!performer?.stripeConnected && <TipBtn performer={performer} />}
                 </div>
                 <div className={style['action-item']}>
