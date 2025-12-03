@@ -980,6 +980,52 @@ export class StripeService {
     return 'pending_setup';
   }
 
+  /**
+   * Validates that a connect account is ready to receive payments
+   * @param connectAccount Stripe connect account record
+   * @param entityName Name for error message (e.g., "This creator" or team name)
+   * @throws HttpException if account not ready
+   */
+  public validatePayoutReadiness(
+    connectAccount: any,
+    entityName = 'This creator'
+  ): void {
+    if (!connectAccount) {
+      throw new HttpException(
+        `${entityName} hasn't connected their Stripe account yet. Please ask them to complete their banking setup.`,
+        404
+      );
+    }
+
+    if (!connectAccount.payoutsEnabled) {
+      throw new HttpException(
+        `${entityName}'s Stripe account is not yet ready to receive payments. They need to complete additional verification steps.`,
+        400
+      );
+    }
+
+    if (connectAccount.status === 'restricted') {
+      throw new HttpException(
+        `${entityName}'s Stripe account requires additional information before accepting payments. They have been notified to complete their setup.`,
+        400
+      );
+    }
+
+    if (connectAccount.status === 'rejected') {
+      throw new HttpException(
+        `${entityName}'s Stripe account is not eligible to receive payments.`,
+        403
+      );
+    }
+
+    if (connectAccount.status !== 'active') {
+      throw new HttpException(
+        `${entityName}'s Stripe account is ${connectAccount.status}. Payments are temporarily unavailable.`,
+        400
+      );
+    }
+  }
+
   public async retrieveAllConnectAccount() {
     try {
       const stripe = this.getCredentials();
@@ -1377,6 +1423,14 @@ export class StripeService {
         throw new HttpException('This athlete hasn\'t connected with Stripe yet!', 422);
       }
       const performerDto = new PerformerDto(performer);
+
+      // Validate performer can receive payments
+      const connectAccount = await this.stripeConnectAccountModel.findOne({
+        sourceId: performerId,
+        type: 'performer_account'
+      });
+      this.validatePayoutReadiness(connectAccount, performer.name || 'This creator');
+
       const customer = await this.retrieveCustomer(user);
       if (!customer) throw new NotFoundException('Customer was not found');
       // const existCheckoutSession = await this.paymentService.findOne({ performerId: performer._id, status: 'pending' });
@@ -1497,10 +1551,13 @@ export class StripeService {
       if (!paymentGateway || paymentGateway !== 'stripe') throw new MissingConfigPaymentException();
       const team = await this.teamService.findById(teamId);
       if (!team) throw new NotFoundException('Team was not found');
-      const connectAccount = await this.stripeConnectAccountModel.findOne({ teamId: team._id, status: { $ne: 'closed' } });
-      if (!connectAccount) {
-        throw new HttpException('This team hasn\'t connected with Stripe yet!', 422);
-      }
+
+      // Validate team can receive payments
+      const connectAccount = await this.stripeConnectAccountModel.findOne({
+        teamId,
+        type: 'team_account'
+      });
+      this.validatePayoutReadiness(connectAccount, team.name || 'This team');
       const customer = await this.retrieveCustomer(user);
       if (!customer) throw new NotFoundException('Customer was not found');
 
