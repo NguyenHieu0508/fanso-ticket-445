@@ -515,8 +515,30 @@ export class StripeService {
   public async reConnectAccount(user: PerformerDto, payload: ConnectAccountPayload, businessType: string): Promise<any> {
     const { type, teamId } = payload;
     const stripeConnectAccount = await this.getConnectAccount(user._id, type, teamId);
+
+    // REUSE existing account if it exists - generate new account link for SAME account
     if (stripeConnectAccount) {
-      await this.stripeConnectAccountModel.deleteMany({ accountId: stripeConnectAccount.accountId });
+      const stripe = this.getCredentials();
+
+      // Generate new account link for existing account
+      const accountLinks = await stripe.accountLinks.create({
+        account: stripeConnectAccount.accountId,
+        refresh_url: type === 'team'
+          ? `${process.env.USER_URL}/team/manager/${teamId}`
+          : `${process.env.USER_URL}/banking`,
+        return_url: type === 'team'
+          ? `${process.env.USER_URL}/team/manager/${teamId}`
+          : `${process.env.USER_URL}/banking`,
+        type: 'account_onboarding',
+        collection_options: { fields: 'currently_due' }
+      });
+
+      return { url: accountLinks.url };
+    }
+
+    // Only create new account if none exists
+    if (type === 'team') {
+      return this.createBusinessConnectAccount(user, payload);
     }
     return businessType === 'company' ? this.createBusinessConnectAccount(user, payload) : this.createIndividualConnectAccount(user, payload);
   }
