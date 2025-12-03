@@ -515,108 +515,135 @@ export class WebhooksPaymentService {
     } = metadata;
     let stripeConnectAccount = await this.stripeService.getConnectAccountByAccountId(account);
 
-    if (!stripeConnectAccount && charges_enabled) {
+    // If no DB record exists, this might be first webhook for account created before Phase 2
+    // (or account created via Stripe dashboard directly)
+    if (!stripeConnectAccount) {
+      // Determine status from webhook data
+      const initialStatus = this.stripeService.determineStripeStatus(response);
+      const isConnected = initialStatus === 'active';
+
       // eslint-disable-next-line new-cap
       stripeConnectAccount = accountType === 'team' ? new this.stripeConnectAccountModel({
-        // owner of the account is team manager => source is performer
+        accountId: account,
         source,
         sourceId,
         type: 'team_account',
         teamId,
-        business_type
+        business_type,
+        payoutsEnabled: payouts_enabled,
+        chargesEnabled: charges_enabled,
+        detailsSubmitted: details_submitted,
+        status: initialStatus,
+        createdAt: new Date(),
+        updatedAt: new Date()
         // eslint-disable-next-line new-cap
       }) : new this.stripeConnectAccountModel({
+        accountId: account,
         source,
         sourceId,
         type: 'performer_account',
-        business_type
+        business_type,
+        payoutsEnabled: payouts_enabled,
+        chargesEnabled: charges_enabled,
+        detailsSubmitted: details_submitted,
+        status: initialStatus,
+        createdAt: new Date(),
+        updatedAt: new Date()
       });
+      await stripeConnectAccount.save();
+
+      // Update performer/team with account ID and initial status
       if (accountType === 'team') {
-        this.teamService.updateOne(
+        await this.teamService.updateOne(
           { _id: teamId },
-          { stripeAccountId: stripeConnectAccount.accountId, isStripeConnected: true }
+          {
+            $set: {
+              stripeAccountId: account,
+              stripeStatus: initialStatus,
+              isStripeConnected: isConnected,
+              updatedAt: new Date()
+            }
+          }
         );
       } else {
-        await this.performerService.updateOne({ _id: sourceId }, { stripeAccountId: stripeConnectAccount.accountId });
+        await this.performerService.updateOne(
+          { _id: sourceId },
+          {
+            $set: {
+              stripeAccountId: account,
+              stripeStatus: initialStatus,
+              stripeConnected: isConnected,
+              updatedAt: new Date()
+            }
+          }
+        );
       }
-      if (accountType === 'team') await this.stripeConnectAccountModel.deleteMany({ type: 'team_account', teamId });
-      if (accountType === 'individual') await this.stripeConnectAccountModel.deleteMany({ sourceId, type: 'performer_account' });
-      stripeConnectAccount.accountId = account;
-      stripeConnectAccount.sourceId = sourceId;
-      stripeConnectAccount.business_type = business_type;
-      await stripeConnectAccount.save();
     }
 
     switch (type) {
       case 'account.updated':
-        {
-          if (response.requirements && stripeConnectAccount) {
-            const { disabled_reason } = response.requirements;
-            const currentRequirements = response.requirements.currently_due;
-            const pastRequirements = response.requirements.past_due;
-            const performer = await this.performerService.findById(stripeConnectAccount.sourceId);
+      {
+        if (response.requirements && stripeConnectAccount) {
+          const { disabled_reason, requirement_description } = response.requirements;
+          const currentRequirements = response.requirements.currently_due;
+          const pastRequirements = response.requirements.past_due;
+          const performer = await this.performerService.findById(stripeConnectAccount.sourceId);
 
-            if (disabled_reason?.includes('rejected')) {
-              await this.stripeService.updateOne({
-                accountId: account
-              }, {
-                status: 'rejected',
-                currentlyDue: null,
-                updatedAt: new Date()
-              });
-              break;
+          if (disabled_reason?.includes('rejected')) {
+            await this.stripeService.updateOne({
+              accountId: account
+            }, {
+              status: 'rejected',
+              currentlyDue: null,
+              updatedAt: new Date()
+            });
+            // Sync rejected status to performer/team
+            if (accountType === 'team') {
+              await this.teamService.updateOne(
+                { _id: stripeConnectAccount?.teamId },
+                {
+                  $set: {
+                    stripeStatus: 'rejected',
+                    isStripeConnected: false,
+                    stripeCurrentlyDue: null,
+                    updatedAt: new Date()
+                  }
+                }
+              );
+            } else {
+              await this.performerService.updateOne(
+                { _id: performer._id },
+                {
+                  $set: {
+                    stripeStatus: 'rejected',
+                    stripeConnected: false,
+                    stripeCurrentlyDue: null,
+                    updatedAt: new Date()
+                  }
+                }
+              );
             }
-            if (!pastRequirements?.includes('individual.id_number') && !currentRequirements?.includes('individual.id_number')) {
+            break;
+          }
+          if (!pastRequirements?.includes('individual.id_number') && !currentRequirements?.includes('individual.id_number')) {
+            accountType === 'team' ? this.updateVerifiedStatus(stripeConnectAccount?.teamId, 'team', true) : this.updateVerifiedStatus(performer._id, 'individual', true);
+          } else {
+            accountType === 'team' ? this.updateVerifiedStatus(stripeConnectAccount?.teamId, 'team', false) : this.updateVerifiedStatus(performer._id, 'individual', false);
+          }
+          if (stripeConnectAccount.business_type === 'company') {
+            if (![pastRequirements, currentRequirements].some((req) => req?.includes('representative.id_number') || req?.includes('owners.id_number'))) {
               accountType === 'team' ? this.updateVerifiedStatus(stripeConnectAccount?.teamId, 'team', true) : this.updateVerifiedStatus(performer._id, 'individual', true);
             } else {
               accountType === 'team' ? this.updateVerifiedStatus(stripeConnectAccount?.teamId, 'team', false) : this.updateVerifiedStatus(performer._id, 'individual', false);
             }
-            if (stripeConnectAccount.business_type === 'company') {
-              if (![pastRequirements, currentRequirements].some((req) => req?.includes('representative.id_number') || req?.includes('owners.id_number'))) {
-                accountType === 'team' ? this.updateVerifiedStatus(stripeConnectAccount?.teamId, 'team', true) : this.updateVerifiedStatus(performer._id, 'individual', true);
-              } else {
-                accountType === 'team' ? this.updateVerifiedStatus(stripeConnectAccount?.teamId, 'team', false) : this.updateVerifiedStatus(performer._id, 'individual', false);
-              }
-            }
-            await this.stripeService.updateOne({
-              accountId: account
-            }, {
-              currentlyDue: currentRequirements,
-              updatedAt: new Date(),
-              currentlyDueUpdatedDay: new Date()
-            });
-            if (currentRequirements?.length > 0 || pastRequirements?.length > 0) {
-              let bankingUrl = '/banking';
-              await this.stripeService.updateOne({
-                accountId: account
-              }, {
-                status: 'restricted'
-              });
-              if (accountType === 'team') {
-                const team = await this.teamService.findById(stripeConnectAccount?.teamId);
-                bankingUrl = `${getTeamLinkProps(team).as}/manager/${team.slug || team._id}?tab=stripe`;
-              }
-              currentRequirements?.length > 0 && (
-                await this.queueEventService.publish(
-                  NEW_STRIPE_REQUIREMENT_CHANNEL,
-                  {
-                    channel: NEW_STRIPE_REQUIREMENT_CHANNEL,
-                    eventName: EVENT.CREATED,
-                    data: {
-                      performer,
-                      currentRequirements,
-                      bankingUrl
-                    }
-                  }
-                ));
-            } else if (payouts_enabled && charges_enabled) {
-              await this.stripeService.updateOne({
-                accountId: account
-              }, {
-                status: 'active'
-              });
-            }
           }
+          await this.stripeService.updateOne({
+            accountId: account
+          }, {
+            currentlyDue: currentRequirements,
+            updatedAt: new Date(),
+            currentlyDueUpdatedDay: new Date()
+          });
 
           await this.stripeService.updateOne({
             accountId: account
@@ -625,8 +652,93 @@ export class WebhooksPaymentService {
             detailsSubmitted: details_submitted,
             chargesEnabled: charges_enabled
           });
-          break;
+
+          if (currentRequirements?.length > 0 || pastRequirements?.length > 0) {
+            let bankingUrl = '/banking';
+            await this.stripeService.updateOne({
+              accountId: account
+            }, {
+              status: 'restricted'
+            });
+
+            // Sync restricted status to performer/team
+            const restrictedUpdateData: any = {
+              stripeStatus: 'restricted',
+              stripeConnected: false,
+              lastStripeRequirements: {
+                currently_due: currentRequirements,
+                past_due: pastRequirements,
+                disabled_reason,
+                updatedAt: new Date()
+              },
+              updatedAt: new Date()
+            };
+            if (accountType === 'team') {
+              restrictedUpdateData.isStripeConnected = false;
+              delete restrictedUpdateData.stripeConnected;
+              const team = await this.teamService.findById(stripeConnectAccount?.teamId);
+              bankingUrl = `${getTeamLinkProps(team).as}/manager/${team.slug || team._id}?tab=stripe`;
+              await this.teamService.updateOne(
+                { _id: stripeConnectAccount?.teamId },
+                { $set: restrictedUpdateData }
+              );
+            } else {
+              await this.performerService.updateOne(
+                { _id: performer._id },
+                { $set: restrictedUpdateData }
+              );
+            }
+
+            currentRequirements?.length > 0 && (
+              await this.queueEventService.publish(
+                NEW_STRIPE_REQUIREMENT_CHANNEL,
+                {
+                  channel: NEW_STRIPE_REQUIREMENT_CHANNEL,
+                  eventName: EVENT.CREATED,
+                  data: {
+                    performer,
+                    currentRequirements,
+                    pastRequirements,
+                    disabled_reason,
+                    currentRiskReview: requirement_description,
+                    bankingUrl
+                  }
+                }
+              ));
+          } else if (payouts_enabled && charges_enabled) {
+            await this.stripeService.updateOne({
+              accountId: account
+            }, {
+              status: 'active'
+            });
+            // Sync active status to performer/team
+            if (accountType === 'team') {
+              await this.teamService.updateOne(
+                { _id: stripeConnectAccount?.teamId },
+                {
+                  $set: {
+                    stripeStatus: 'active',
+                    isStripeConnected: true,
+                    updatedAt: new Date()
+                  }
+                }
+              );
+            } else {
+              await this.performerService.updateOne(
+                { _id: performer._id },
+                {
+                  $set: {
+                    stripeStatus: 'active',
+                    stripeConnected: true,
+                    updatedAt: new Date()
+                  }
+                }
+              );
+            }
+          }
         }
+        break;
+      }
       case 'account.application.deauthorized':
         {
           if (stripeConnectAccount) {

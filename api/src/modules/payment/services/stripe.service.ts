@@ -948,7 +948,7 @@ export class StripeService {
    * @param account Stripe account object from API
    * @returns Status string: 'active' | 'restricted' | 'rejected' | 'pending_setup'
    */
-  private determineStripeStatus(account: any): string {
+  public determineStripeStatus(account: any): string {
     // Check for rejection
     if (account.requirements?.disabled_reason) {
       const reason = account.requirements.disabled_reason;
