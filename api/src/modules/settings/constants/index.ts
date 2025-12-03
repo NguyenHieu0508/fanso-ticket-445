@@ -98,7 +98,9 @@ export const SETTING_KEYS = {
   EMOTIVE_SMS_LIST_GROWTH_API_KEY: 'emotiveSmsListGrowthApiKey',
   EMOTIVE_SMS_SUBSCRIBE_IDENTIFIER: 'emotiveSubscribeIdentifier',
   STRIPE_ERROR_REMINDER_ENABLED: 'stripeErrorReminderEnabled',
-  STRIPE_ERROR_REMINDER_SCHEDULER: 'stripeErrorReminderScheduler'
+  STRIPE_ERROR_REMINDER_SCHEDULER: 'stripeErrorReminderScheduler',
+  STRIPE_NOTIFICATION_RESTRICTED_ACCOUNTS: 'stripeNotificationRestrictedAccounts',
+  STRIPE_NOTIFICATION_DISABLED_ACCOUNTS: 'stripeNotificationDisabledAccounts'
 };
 
 export const MENU_SECTION = {

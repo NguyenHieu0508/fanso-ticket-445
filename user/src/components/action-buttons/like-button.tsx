@@ -88,8 +88,7 @@ function LikeButton({
       onClick={onReaction}
       disabled={loading || !user?._id}
     >
-      {total > 0 && shortenLargeNumber(total)}
-      &nbsp;
+      {total > 0 && <span className={style.total}>{shortenLargeNumber(total)}</span>}
       {['feed'].includes(displayType) ? (
         <>
           {isLiked ? <HeartFilled /> : <HeartOutlined />}
