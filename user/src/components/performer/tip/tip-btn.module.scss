@@ -5,6 +5,9 @@
   box-shadow: none;
   border: unset;
   color: var(--colorBlack);
+  display: flex;
+  align-items: center;
+  gap: 4px;
 
   :global .anticon {
     font-size: 20px;

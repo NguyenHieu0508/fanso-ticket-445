@@ -185,7 +185,7 @@ function ProfileContainer({
         cookieService.removeCookie('refPostId');
       }
     };
-    if (currentUser && currentUser._id && !!currentUser?.isPerformer && performer) {
+    if (currentUser && currentUser._id && !currentUser?.isPerformer && performer) {
       fetchData();
       getCards();
     }

@@ -42,7 +42,9 @@ const authSagas = [
         yield put(updateCurrentUser(userResp.data));
         yield put(loginSuccess());
         const team = teamId && (yield teamService.findOne(teamId)).data as ITeam;
-        const { pathname, query, as } = getPerformerLinkProps(userResp?.data);
+        const performer = performerId && (yield performerService.findOne(performerId)).data as IPerformer;
+
+        const { pathname, query, as } = getPerformerLinkProps(!userResp?.data?.isPerformer ? performer : userResp?.data);
         const { pathname: teamPathName, query: teamQuery, as: teamAs } = getTeamLinkProps(team);
 
         if (userResp?.data?.isPerformer) {
@@ -76,7 +78,6 @@ const authSagas = [
               }, as);
         }
         if (!userResp?.data?.isPerformer) {
-          const performer = performerId && (yield performerService.findOne(performerId)).data as IPerformer;
           if (refPostId) {
             currentPath !== `/post/${refPostId}` && Router.push({
               pathname: `/post/${refPostId}`,

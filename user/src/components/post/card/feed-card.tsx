@@ -13,7 +13,7 @@ import style from './feed-card.module.scss';
 
 const FeedContent = dynamic(() => import('./card-container/feed-content'));
 const TipBtn = dynamic(() => import('@components/performer/tip/tip-btn'));
-const BookmarkButton = dynamic(() => import('@components/action-buttons/bookmark-button'));
+// const BookmarkButton = dynamic(() => import('@components/action-buttons/bookmark-button'));
 const LikeButton = dynamic(() => import('@components/action-buttons/like-button'));
 const ReportBtn = dynamic(() => import('@components/report/report-btn'));
 const CommentButton = dynamic(() => import('@components/action-buttons/comment-button'), { ssr: false, loading: skeletonLoadingBtn });
@@ -78,11 +78,12 @@ function FeedCard({
                     active={openComment}
                     onClick={() => setOpenComment(!openComment)}
                   />
+                  <TipBtn performer={performer} />
                   {!!performer?.stripeConnected && <TipBtn performer={performer} />}
                 </div>
                 <div className={style['action-item']}>
                   <ReportBtn target="feed" targetId={feed._id} performer={performer} />
-                  <BookmarkButton objectId={feed._id} objectType="feed" bookmarked={feed.isBookMarked} />
+                  {/* <BookmarkButton objectId={feed._id} objectType="feed" bookmarked={feed.isBookMarked} /> */}
                 </div>
               </div>
               {openComment && (
