@@ -118,6 +118,16 @@ export class PerformerStripeJob {
       if (!this.queueService.isInActiveQueueJob(job)) return;
       const { repeat } = job.opts;
       if (repeat.jobId !== SCHEDULE_SEND_MAIL_STRIPE_RESTRICTED_AGENDA || repeat?.pattern !== SCHEDULE_JOB_REPEAT_PATTERN) return;
+      const [
+        stripeNotificationRestrictedAccounts,
+        stripeNotificationDisabledAccounts
+      ] = await Promise.all([
+        this.settingService.getKeyValue(SETTING_KEYS.STRIPE_NOTIFICATION_RESTRICTED_ACCOUNTS),
+        this.settingService.getKeyValue(SETTING_KEYS.STRIPE_NOTIFICATION_DISABLED_ACCOUNTS)
+      ]);
+
+      // Nothing to notify if both notification settings are disabled.
+      if (!stripeNotificationRestrictedAccounts && !stripeNotificationDisabledAccounts) return;
       let isDone = false;
       const PAGE_SIZE = 50;
       const array = Array.from({ length: 1000 }).map((val, index) => (index));
@@ -146,7 +156,7 @@ export class PerformerStripeJob {
           // const stripeLoginLink = await stripe.accounts.createLoginLink(stripeAccount.accountId);
 
           // Stripe account can't receive money
-          if (!stripeAccount.chargesEnabled) {
+          if (!stripeAccount.chargesEnabled && stripeNotificationDisabledAccounts) {
             await this.mailService.send({
               subject: 'Stripe Account Unable To Receive Funds',
               to: performer.email,
@@ -158,7 +168,7 @@ export class PerformerStripeJob {
           }
 
           // Stripe account is restricted
-          if (stripeAccount.status === 'restricted') {
+          if (stripeAccount.status === 'restricted' && stripeNotificationRestrictedAccounts) {
             await this.mailService.send({
               subject: 'Stripe Account Is Restricted',
               to: performer.email,
