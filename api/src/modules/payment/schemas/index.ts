@@ -6,3 +6,4 @@ export * from './stripe-identity.schema';
 export * from './subscription-plan.schema';
 export * from './stripe-webhook-log.schema';
 export * from './checkout-session.schema';
+export * from './stripe-connect-failure.schema';

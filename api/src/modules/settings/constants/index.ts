@@ -116,7 +116,8 @@ export const SETTING_KEYS = {
   HUBSPOT_ACCESS_TOKEN: 'hubspotAccessToken',
   HUBSPOT_PORTAL_ID: 'hubspotPortalId',
   HUBSPOT_FORM_GUID: 'hubspotFormGuid',
-  ALLOW_HIGHSCHOOL_COMMENT: 'allowHighschoolComment'
+  ALLOW_HIGHSCHOOL_COMMENT: 'allowHighschoolComment',
+  STRIPE_ADMIN_CC_ALL_EMAILS: 'stripeAdminCcAllEmails'
 };
 
 export const MENU_SECTION = {

@@ -1,5 +1,5 @@
 import {
-  Table, Avatar
+  Table, Avatar, Tag
 } from 'antd';
 import { EditOutlined, DeleteOutlined, TeamOutlined } from '@ant-design/icons';
 import { formatDate } from '@lib/date';
@@ -37,6 +37,39 @@ export function TableListTeam(props: IProps) {
     {
       title: 'Name',
       dataIndex: 'name'
+    },
+    {
+      title: 'Stripe Status',
+      dataIndex: 'stripeStatus',
+      render(stt) {
+        switch (stt) {
+          case 'active':
+            return <Tag color="blue">Active</Tag>;
+          case 'pending_setup':
+            return <Tag color="purple">Pending</Tag>;
+          case 'restricted':
+            return <Tag color="red">Restricted</Tag>;
+          case 'rejected':
+            return <Tag color="default">Rejected</Tag>;
+          case 'none':
+          default:
+            return <Tag color="default">Not Connected</Tag>;
+        }
+      }
+    },
+    {
+      title: 'Stripe Account',
+      dataIndex: 'stripeAccountId',
+      render(accountId: string) {
+        if (accountId) {
+          return (
+            <a href={`https://dashboard.stripe.com/connect/accounts/${accountId}/activity`} target="_blank" rel="noopener noreferrer">
+              Dashboard
+            </a>
+          );
+        }
+        return <span>-</span>;
+      }
     },
     {
       title: 'Player of the Week',

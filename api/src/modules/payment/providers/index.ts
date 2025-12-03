@@ -6,6 +6,7 @@ import {
   PaymentCustomerSchema,
   PaymentTransactionSchema,
   StripeConnectAccountSchema,
+  StripeConnectFailureSchema,
   StripeIdentitySchema,
   StripeWebhookLogSchema,
   SubscriptionPlanSchema
@@ -21,6 +22,7 @@ export const STRIPE_CONNECT_ACCOUNT_MODEL_PROVIDER = 'STRIPE_CONNECT_ACCOUNT_MOD
 export const STRIPE_IDENTITY_MODEL_PROVIDER = 'STRIPE_IDENTITY_MODEL_PROVIDER';
 export const STRIPE_WEBHOOK_LOG_MODEL_PROVIDER = 'STRIPE_WEBHOOK_LOG_MODEL_PROVIDER';
 export const CHECKOUT_SESSION_MODEL_PROVIDER = 'CHECKOUT_SESSION_MODEL_PROVIDER';
+export const STRIPE_CONNECT_FAILURE_MODEL_PROVIDER = 'STRIPE_CONNECT_FAILURE_MODEL_PROVIDER';
 
 export const paymentProviders = [
   {
@@ -66,6 +68,11 @@ export const paymentProviders = [
   {
     provide: CHECKOUT_SESSION_MODEL_PROVIDER,
     useFactory: (connection: Connection) => connection.model('CheckoutSession', CheckoutSessionSchema),
+    inject: [MONGO_DB_PROVIDER]
+  },
+  {
+    provide: STRIPE_CONNECT_FAILURE_MODEL_PROVIDER,
+    useFactory: (connection: Connection) => connection.model('StripeConnectFailure', StripeConnectFailureSchema),
     inject: [MONGO_DB_PROVIDER]
   }
 ];

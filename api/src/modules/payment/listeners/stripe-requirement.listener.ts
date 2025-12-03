@@ -5,6 +5,8 @@ import { QueueEvent } from 'src/kernel/infras/queue/constants';
 import { MailerService } from 'src/modules/mailer';
 import { NEW_STRIPE_REQUIREMENT_CHANNEL } from 'src/modules/payment/constants';
 import { PerformerService } from 'src/modules/performer/services';
+import { SettingService } from 'src/modules/settings';
+import { SETTING_KEYS } from 'src/modules/settings/constants';
 import { SocketUserService } from 'src/modules/socket/services/socket-user.service';
 
 const STRIPE_REQUIREMENT_TOPIC = 'STRIPE_REQUIREMENT_TOPIC';
@@ -45,10 +47,13 @@ export class StripeRequirementListener {
     });
 
     // Determine if this warrants admin notification
+    // Check if admin wants to be CC'd on all emails (setting toggle)
+    const ccAllEmails = SettingService.getValueByKey(SETTING_KEYS.STRIPE_ADMIN_CC_ALL_EMAILS);
     // Only CC admin for urgent conditions: past due, rejected, or status downgrade
+    // OR if the admin has enabled CC on all emails
     const hasUrgentRequirements = pastRequirements?.length > 0;
     const isRejected = disabled_reason?.includes('rejected');
-    const shouldNotifyAdmin = hasUrgentRequirements || isRejected;
+    const shouldNotifyAdmin = ccAllEmails || hasUrgentRequirements || isRejected;
 
     // Determine if email is urgent (affects subject line)
     const isUrgent = hasUrgentRequirements || isRejected;

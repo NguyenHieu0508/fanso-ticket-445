@@ -43,7 +43,7 @@ import {
 } from '../models';
 import { AuthorizeCardPayload } from '../payloads/authorise-card.payload';
 import {
-  STRIPE_CONNECT_ACCOUNT_MODEL_PROVIDER, STRIPE_IDENTITY_MODEL_PROVIDER, SUBSCRIPTION_PLAN_MODEL_PROVIDER, SUBSCRIPTION_TEAM_PLAN_MODEL_PROVIDER, CHECKOUT_SESSION_MODEL_PROVIDER
+  STRIPE_CONNECT_ACCOUNT_MODEL_PROVIDER, STRIPE_IDENTITY_MODEL_PROVIDER, SUBSCRIPTION_PLAN_MODEL_PROVIDER, SUBSCRIPTION_TEAM_PLAN_MODEL_PROVIDER, CHECKOUT_SESSION_MODEL_PROVIDER, STRIPE_CONNECT_FAILURE_MODEL_PROVIDER
 } from '../providers';
 import { CustomerCardService } from './customer-card.service';
 import { ConnectAccountPayload, StripeCheckoutSessionPayload } from '../payloads';
@@ -71,6 +71,8 @@ export class StripeService {
   constructor(
     @Inject(STRIPE_CONNECT_ACCOUNT_MODEL_PROVIDER)
     private readonly stripeConnectAccountModel: Model<StripeConnectAccountModel>,
+    @Inject(STRIPE_CONNECT_FAILURE_MODEL_PROVIDER)
+    private readonly stripeConnectFailureModel: Model<any>,
     private readonly queueEventService: QueueEventService,
     private readonly socketUserService: SocketUserService,
     @Inject(STRIPE_IDENTITY_MODEL_PROVIDER)
@@ -117,6 +119,43 @@ export class StripeService {
   private checkProduction() {
     const secretKey = SettingService.getValueByKey(SETTING_KEYS.STRIPE_SECRET_KEY);
     return secretKey.includes('live');
+  }
+
+  /**
+   * Log failed Stripe Connect account creation attempts for debugging and recovery
+   */
+  private async logConnectFailure(data: {
+    performerId?: string;
+    teamId?: string;
+    userId?: string;
+    stripeAccountId?: string;
+    accountType: 'individual' | 'business';
+    failureStage: 'stripe_create' | 'db_save' | 'stripe_rollback' | 'db_rollback';
+    errorCode?: string;
+    errorMessage: string;
+    requestPayload?: any;
+    stripeError?: any;
+    rollbackStatus?: 'not_needed' | 'pending' | 'completed' | 'failed';
+    rollbackError?: string;
+  }) {
+    try {
+      // Sanitize request payload - remove sensitive data
+      const sanitizedPayload = data.requestPayload ? {
+        ...data.requestPayload,
+        ssn_last_4: data.requestPayload.ssn_last_4 ? '[REDACTED]' : undefined,
+        dob: data.requestPayload.dob ? '[REDACTED]' : undefined,
+        id_number: data.requestPayload.id_number ? '[REDACTED]' : undefined
+      } : undefined;
+
+      await this.stripeConnectFailureModel.create({
+        ...data,
+        requestPayload: sanitizedPayload,
+        createdAt: new Date()
+      });
+    } catch (logError) {
+      // Don't let logging failure affect main flow
+      console.error('Failed to log Stripe Connect failure:', logError);
+    }
   }
 
   private async retrieveCustomer(user: UserDto) {
@@ -688,13 +727,22 @@ export class StripeService {
 
       return accountLinks;
     } catch (e) {
+      // Determine failure stage and rollback status
+      // eslint-disable-next-line no-nested-ternary
+      const failureStage = createdStripeAccountId ? (createdDbRecordId ? 'db_save' : 'stripe_create') : 'stripe_create';
+      let rollbackStatus: 'not_needed' | 'pending' | 'completed' | 'failed' = 'not_needed';
+      let rollbackError: string | undefined;
+
       // Rollback on error: clean up created resources
       if (createdStripeAccountId) {
+        rollbackStatus = 'pending';
         try {
           const stripe = this.getCredentials();
           await stripe.accounts.del(createdStripeAccountId);
+          rollbackStatus = 'completed';
         } catch (deleteError) {
-          // Log but don't throw - we're already in error state
+          rollbackStatus = 'failed';
+          rollbackError = deleteError?.message || 'Failed to delete Stripe account';
           console.error('Failed to delete Stripe account during rollback:', createdStripeAccountId, deleteError);
         }
       }
@@ -702,9 +750,26 @@ export class StripeService {
         try {
           await this.stripeConnectAccountModel.deleteOne({ _id: createdDbRecordId });
         } catch (deleteError) {
+          rollbackError = (rollbackError ? `${rollbackError}; ` : '') + (deleteError?.message || 'Failed to delete DB record');
           console.error('Failed to delete DB record during rollback:', createdDbRecordId, deleteError);
         }
       }
+
+      // Log the failure for debugging and recovery
+      await this.logConnectFailure({
+        performerId: payload.type !== 'team' ? user._id.toString() : undefined,
+        teamId: payload.type === 'team' ? payload.teamId : undefined,
+        userId: user._id.toString(),
+        stripeAccountId: createdStripeAccountId || undefined,
+        accountType: 'individual',
+        failureStage,
+        errorCode: e?.code || e?.statusCode?.toString(),
+        errorMessage: e?.raw?.message || e?.message || 'Unknown error',
+        requestPayload: { type: payload.type, teamId: payload.teamId, businessType: payload.businessType },
+        stripeError: e?.raw ? { type: e?.type, code: e?.code, message: e?.raw?.message } : undefined,
+        rollbackStatus,
+        rollbackError
+      });
 
       // Throw user-friendly error
       const errorMessage = e?.raw?.message || e?.message || e?.response || 'Create a connect account on Stripe error, please try again later';
@@ -852,13 +917,22 @@ export class StripeService {
 
       return accountLinks;
     } catch (e) {
+      // Determine failure stage and rollback status
+      // eslint-disable-next-line no-nested-ternary
+      const failureStage = createdStripeAccountId ? (createdDbRecordId ? 'db_save' : 'stripe_create') : 'stripe_create';
+      let rollbackStatus: 'not_needed' | 'pending' | 'completed' | 'failed' = 'not_needed';
+      let rollbackError: string | undefined;
+
       // Rollback on error: clean up created resources
       if (createdStripeAccountId) {
+        rollbackStatus = 'pending';
         try {
           const stripe = this.getCredentials();
           await stripe.accounts.del(createdStripeAccountId);
+          rollbackStatus = 'completed';
         } catch (deleteError) {
-          // Log but don't throw - we're already in error state
+          rollbackStatus = 'failed';
+          rollbackError = deleteError?.message || 'Failed to delete Stripe account';
           console.error('Failed to delete Stripe account during rollback:', createdStripeAccountId, deleteError);
         }
       }
@@ -866,9 +940,26 @@ export class StripeService {
         try {
           await this.stripeConnectAccountModel.deleteOne({ _id: createdDbRecordId });
         } catch (deleteError) {
+          rollbackError = (rollbackError ? `${rollbackError}; ` : '') + (deleteError?.message || 'Failed to delete DB record');
           console.error('Failed to delete DB record during rollback:', createdDbRecordId, deleteError);
         }
       }
+
+      // Log the failure for debugging and recovery
+      await this.logConnectFailure({
+        performerId: payload.type !== 'team' ? user._id.toString() : undefined,
+        teamId: payload.type === 'team' ? payload.teamId : undefined,
+        userId: user._id.toString(),
+        stripeAccountId: createdStripeAccountId || undefined,
+        accountType: 'business',
+        failureStage,
+        errorCode: e?.code || e?.statusCode?.toString(),
+        errorMessage: e?.raw?.message || e?.message || 'Unknown error',
+        requestPayload: { type: payload.type, teamId: payload.teamId, businessType: payload.businessType },
+        stripeError: e?.raw ? { type: e?.type, code: e?.code, message: e?.raw?.message } : undefined,
+        rollbackStatus,
+        rollbackError
+      });
 
       // Throw user-friendly error
       const errorMessage = e?.raw?.message || e?.message || e?.response || 'Create a connect account on Stripe error, please try again later';
@@ -964,9 +1055,9 @@ export class StripeService {
 
     // Active: Payouts enabled, charges enabled, no requirements
     if (
-      account.payouts_enabled &&
-      account.charges_enabled &&
-      !hasRequirements
+      account.payouts_enabled
+      && account.charges_enabled
+      && !hasRequirements
     ) {
       return 'active';
     }
@@ -1067,8 +1158,8 @@ export class StripeService {
 
             // Store requirements for debugging if present
             if (data.requirements && (
-              data.requirements.currently_due?.length > 0 ||
-              data.requirements.past_due?.length > 0
+              data.requirements.currently_due?.length > 0
+              || data.requirements.past_due?.length > 0
             )) {
               updateData.lastStripeRequirements = {
                 currently_due: data.requirements.currently_due,
@@ -1177,8 +1268,8 @@ export class StripeService {
 
       // Store requirements for debugging if present
       if (data.requirements && (
-        data.requirements.currently_due?.length > 0 ||
-        data.requirements.past_due?.length > 0
+        data.requirements.currently_due?.length > 0
+        || data.requirements.past_due?.length > 0
       )) {
         updateData.lastStripeRequirements = {
           currently_due: data.requirements.currently_due,
@@ -1418,10 +1509,6 @@ export class StripeService {
       if (!paymentGateway || paymentGateway !== 'stripe') throw new MissingConfigPaymentException();
       const performer = await this.performerService.findById(performerId);
       if (!performer) throw new NotFoundException('Athlete was not found');
-      const connectAccount = await this.stripeConnectAccountModel.findOne({ sourceId: performer._id, status: { $ne: 'closed' } });
-      if (!connectAccount) {
-        throw new HttpException('This athlete hasn\'t connected with Stripe yet!', 422);
-      }
       const performerDto = new PerformerDto(performer);
 
       // Validate performer can receive payments
