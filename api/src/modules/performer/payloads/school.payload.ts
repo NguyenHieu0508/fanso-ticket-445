@@ -3,43 +3,43 @@ import { IsNotEmpty, IsOptional, IsString } from 'class-validator';
 export class SchoolCreatePayload {
   @IsString()
   @IsNotEmpty()
-  displayName: string;
+    displayName: string;
 
   @IsString()
   @IsNotEmpty()
-  nickName: string;
+    nickName: string;
 
   @IsString()
   @IsOptional()
-  mascot: string;
+    mascot: string;
 
   @IsString()
   @IsNotEmpty()
-  abbreviation: string;
+    abbreviation: string;
 
   @IsString()
   @IsNotEmpty()
-  city: string;
+    city: string;
 
   @IsString()
   @IsNotEmpty()
-  state: string;
+    state: string;
 
   @IsString()
   @IsNotEmpty()
-  country: string;
+    country: string;
 
   @IsString()
   @IsNotEmpty()
-  fullName: string;
+    fullName: string;
 
   @IsString()
   @IsOptional()
-  division: string;
+    division: string;
 }
 
 export class OtherSchoolPayload {
   @IsString()
   @IsNotEmpty()
-  status: string;
+    status: string;
 }

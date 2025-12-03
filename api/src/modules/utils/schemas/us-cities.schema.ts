@@ -4,130 +4,130 @@ import { Document } from 'mongoose';
 @Schema({ timestamps: true, strict: true })
 export class USCities extends Document {
   @Prop({ required: true, index: true })
-  id: string;
+    id: string;
 
   @Prop({ required: true })
-  city: string;
+    city: string;
 
   @Prop({ required: true })
-  city_asci: string;
+    city_asci: string;
 
   @Prop()
-  city_alt: string;
+    city_alt: string;
 
   @Prop({ required: true, index: true })
-  state_id: string;
+    state_id: string;
 
   @Prop()
-  state_name: string;
+    state_name: string;
 
   @Prop()
-  country_fips: string;
+    country_fips: string;
 
   @Prop()
-  country_name: string;
+    country_name: string;
 
   @Prop()
-  country_fips_all: string;
+    country_fips_all: string;
 
   @Prop()
-  country_name_all: string;
+    country_name_all: string;
 
   @Prop()
-  lat: number;
+    lat: number;
 
   @Prop()
-  lng: number;
+    lng: number;
 
   @Prop()
-  population: number;
+    population: number;
 
   @Prop({ required: true, index: true })
-  population_proper: number;
+    population_proper: number;
 
   @Prop()
-  density: number;
+    density: number;
 
   @Prop()
-  source: string;
+    source: string;
 
   @Prop()
-  military: boolean;
+    military: boolean;
 
   @Prop()
-  incorporated: boolean;
+    incorporated: boolean;
 
   @Prop()
-  cdp: boolean;
+    cdp: boolean;
 
   @Prop()
-  timezone: string;
+    timezone: string;
 
   @Prop()
-  ranking: number;
+    ranking: number;
 
   @Prop()
-  zips: string;
+    zips: string;
 
   @Prop()
-  age_median: number;
+    age_median: number;
 
   @Prop()
-  male: number;
+    male: number;
 
   @Prop()
-  female: number;
+    female: number;
 
   @Prop()
-  married: number;
+    married: number;
 
   @Prop()
-  family_size: number;
+    family_size: number;
 
   @Prop()
-  income_household_median: number;
+    income_household_median: number;
 
   @Prop()
-  income_household_six_figure: number;
+    income_household_six_figure: number;
 
   @Prop()
-  home_ownership: number;
+    home_ownership: number;
 
   @Prop()
-  home_value: number;
+    home_value: number;
 
   @Prop()
-  rent_median: number;
+    rent_median: number;
 
   @Prop()
-  education_college_or_above: number;
+    education_college_or_above: number;
 
   @Prop()
-  labor_force_participation: number;
+    labor_force_participation: number;
 
   @Prop()
-  unemployment_rate: number;
+    unemployment_rate: number;
 
   @Prop()
-  race_white: number;
+    race_white: number;
 
   @Prop()
-  race_black: number;
+    race_black: number;
 
   @Prop()
-  race_asian: number;
+    race_asian: number;
 
   @Prop()
-  race_native: number;
+    race_native: number;
 
   @Prop()
-  race_pacific: number;
+    race_pacific: number;
 
   @Prop()
-  race_other: number;
+    race_other: number;
 
   @Prop()
-  race_multiple: number;
+    race_multiple: number;
 }
 
 export const USCitiesSchema = SchemaFactory.createForClass(USCities);

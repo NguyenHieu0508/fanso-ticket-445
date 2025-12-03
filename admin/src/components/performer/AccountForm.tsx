@@ -20,14 +20,13 @@ import {
   List,
   Skeleton
 } from 'antd';
-import { SearchOutlined } from '@ant-design/icons';
+import { SearchOutlined, UploadOutlined } from '@ant-design/icons';
 import {
   IPerformer,
   IPerformerCategory,
   IBody
 } from 'src/interfaces';
 import InfiniteScroll from 'react-infinite-scroll-component';
-import { UploadOutlined } from '@ant-design/icons';
 import { AvatarUpload } from '@components/user/avatar-upload';
 import { CoverUpload } from '@components/user/cover-upload';
 import {
@@ -103,7 +102,9 @@ const otherCollege = [{
   color2: ''
 }];
 
-export function AccountForm({ performer, onFinish, submiting, categories, bodyInfo, onBeforeUpload }: IProps) {
+export function AccountForm({
+  performer, onFinish, submiting, categories, bodyInfo, onBeforeUpload
+}: IProps) {
   const _bio = useRef(performer?.bio || '');
   const _supportText = useRef(performer?.supportText || '');
   const _adminSupportText = useRef(performer?.adminSupportText || '');
@@ -1097,12 +1098,12 @@ export function AccountForm({ performer, onFinish, submiting, categories, bodyIn
                       || 'Click here to preview'}
                   </a>
                 )) || (
-                    <a>
-                      Intro video is
-                      {config.MAX_SIZE_TEASER || 200}
-                      MB or below
-                    </a>
-                  )}
+                <a>
+                  Intro video is
+                  {config.MAX_SIZE_TEASER || 200}
+                  MB or below
+                </a>
+                )}
               </div>
               {uploadVideoPercentage ? (
                 <Progress percent={Math.round(uploadVideoPercentage)} />
