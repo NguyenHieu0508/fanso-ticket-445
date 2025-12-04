@@ -224,7 +224,7 @@ function ProfileContainer({
               type="warning"
               closable
             />
-          )}
+        )}
         <div className={style['top-profile']}>
           <Image
             loading="lazy"
@@ -368,7 +368,7 @@ function ProfileContainer({
                 type="warning"
                 closable
               />
-            )}
+          )}
           {currentUser?._id?.toString() !== performer?._id.toString()
             && performer.educationType !== 'High School'
             && performer.stripeConnected
@@ -377,7 +377,7 @@ function ProfileContainer({
               <div className={style.supportContainer}>
                 <SupportBox performer={performer} />
               </div>
-            )}
+          )}
           {currentUser?._id?.toString() === performer?._id.toString()
             && !currentUser.isTeamStaff
             && performer?.stripeInfo?.currentlyDue?.length > 0 && (
@@ -396,20 +396,19 @@ function ProfileContainer({
                   </div>
                 )}
               />
-            )}
+          )}
           {currentUser?._id?.toString() === performer?._id.toString()
             && currentUser?.hasTeamRestrictedStripeAccount && (
               <Alert
                 type="warning"
                 message={(
                   <div className="text-center cursor-pointer">
-                    Your team’s Stripe account is currently restricted. Please visit your Banking
-                    page to review the issue and fix issues with Stripe.
+                    Your Stripe account is currently restricted. Please visit your Banking page to review the issue and fix issues with Stripe.
                   </div>
                 )}
                 onClick={() => router.push('/banking')}
               />
-            )}
+          )}
         </div>
         {!!performer?.teams?.length && (
           <div className={style['model-team']}>
