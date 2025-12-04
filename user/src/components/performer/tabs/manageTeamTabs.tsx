@@ -18,7 +18,7 @@ interface IProp {
 
 function ManageTeamTabs({ team }: IProp) {
   const router = useRouter();
-  const [defaultTab, setDefaultTab] = useState('stripe') as any;
+  const [defaultTab, setDefaultTab] = useState(router.query.tab || 'stripe') as any;
   const [submitting, setSubmitting] = useState(false);
 
   const submit = async (data: any) => {
@@ -37,17 +37,18 @@ function ManageTeamTabs({ team }: IProp) {
     }
   };
 
-  useEffect(() => {
-    const { tab } = router.query;
-    if (typeof tab === 'string') {
-      setDefaultTab(tab);
-    }
-  }, [router.query.tab]);
+  const handleChangeTab = (key: string) => {
+    setDefaultTab(key);
+    const url = new URL(window.location.href);
+    url.searchParams.set('tab', key);
+    window.history.replaceState({}, '', url);
+  };
+
   return (
     <div className={styles.account_tabs}>
       <Tabs
         activeKey={defaultTab}
-        onChange={setDefaultTab}
+        onChange={handleChangeTab}
         size="large"
       >
         <Tabs.TabPane
