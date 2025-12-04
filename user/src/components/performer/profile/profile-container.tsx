@@ -7,7 +7,8 @@ import {
 import StatsRow from '@components/performer/profile/stats-row';
 import { IPerformer } from '@interfaces/performer';
 import {
-  Button, Image, Tabs,
+  Button,
+  Image,
   Alert,
   Modal,
   Divider,
@@ -146,24 +147,23 @@ function ProfileContainer({
     }
   };
 
-  const items = [
-    {
-      key: 'post',
-      label: <FireFilled />,
-      children: <PostTab performer={performer} />
-    }
-
-    // {
-    //   key: 'video',
-    //   label: <VideoCameraOutlined />,
-    //   children: <VideoTab performer={performer} />
-    // },
-    // {
-    //   key: 'store',
-    //   label: <ShoppingFilled />,
-    //   children: <ProductTab performer={performer} />
-    // }
-  ];
+  // const items = [
+  //   {
+  //     key: 'post',
+  //     label: <FireFilled />,
+  //     children: <PostTab performer={performer} />
+  //   },
+  //   {
+  //     key: 'video',
+  //     label: <VideoCameraOutlined />,
+  //     children: <VideoTab performer={performer} />
+  //   },
+  //   {
+  //     key: 'store',
+  //     label: <ShoppingFilled />,
+  //     children: <ProductTab performer={performer} />
+  //   }
+  // ];
 
   const pageVisited = async () => {
     await boosterGroupService.visitedProfilePage(performer.username);
@@ -223,7 +223,7 @@ function ProfileContainer({
               type="warning"
               closable
             />
-        )}
+          )}
         <div className={style['top-profile']}>
           <Image
             loading="lazy"
@@ -367,7 +367,7 @@ function ProfileContainer({
                 type="warning"
                 closable
               />
-          )}
+            )}
           {currentUser?._id?.toString() !== performer?._id.toString()
             && performer.educationType !== 'High School'
             && performer.stripeConnected
@@ -376,7 +376,7 @@ function ProfileContainer({
               <div className={style.supportContainer}>
                 <SupportBox performer={performer} />
               </div>
-          )}
+            )}
           {currentUser?._id?.toString() === performer?._id.toString()
             && !currentUser.isTeamStaff
             && performer?.stripeInfo?.currentlyDue?.length > 0 && (
@@ -395,7 +395,7 @@ function ProfileContainer({
                   </div>
                 )}
               />
-          )}
+            )}
           {currentUser?._id?.toString() === performer?._id.toString()
             && currentUser?.hasTeamRestrictedStripeAccount && (
               <Alert
@@ -408,10 +408,11 @@ function ProfileContainer({
                 )}
                 onClick={() => router.push('/banking')}
               />
-          )}
+            )}
         </div>
         <div className={style['model-content']}>
-          <Tabs defaultActiveKey="post" items={items} indicator={{ size: 0 }} />
+          {/* <Tabs defaultActiveKey="post" items={items} indicator={{ size: 0 }} /> */}
+          <PostTab performer={performer} />
         </div>
         {currentUser?._id?.toString() === performer?._id.toString() && (
           <div>
