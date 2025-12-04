@@ -358,8 +358,19 @@
     }
   }
 
+  .model-team {
+    .title {
+      font-size: 2em;
+      margin-bottom: 20px;
+    }
+  }
+
   .model-content {
     padding-bottom: 30px;
+
+    .title {
+      font-size: 2em;
+    }
 
     .subscriptionContainer {
       display: flex;

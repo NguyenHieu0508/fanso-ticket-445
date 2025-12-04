@@ -54,6 +54,7 @@ const UnlockContent = dynamic(() => import('@components/post/unlock-content'), {
 const SupportBox = dynamic(() => import('../buttons/support-box'));
 const TeamSupportBox = dynamic(() => import('@components/team-page/support-box'), { ssr: false });
 const ProfileCompletionBox = dynamic(() => import('./profile-completion-box'));
+const TeamIntroductionList = dynamic(() => import('@components/team-page/introduction/team-introduction-list'));
 
 type IProps = {
   performer: IPerformer;
@@ -410,8 +411,15 @@ function ProfileContainer({
               />
             )}
         </div>
+        {!!performer?.teams?.length && (
+          <div className={style['model-team']}>
+            <h1 className={style.title}>Teams</h1>
+            <TeamIntroductionList teams={performer.teams} />
+          </div>
+        )}
         <div className={style['model-content']}>
           {/* <Tabs defaultActiveKey="post" items={items} indicator={{ size: 0 }} /> */}
+          <h1 className={style.title}>Feed</h1>
           <PostTab performer={performer} />
         </div>
         {currentUser?._id?.toString() === performer?._id.toString() && (
