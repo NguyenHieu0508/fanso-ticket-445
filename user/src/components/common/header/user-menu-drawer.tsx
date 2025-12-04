@@ -86,9 +86,7 @@ function UserMenuDrawer({
       onClose={() => onCloseProfile()}
       open={openProfile}
       key="profile-drawer"
-      className={classNames(
-        style['profile-drawer']
-      )}
+      className={classNames(style['profile-drawer'])}
       width={300}
       title={(
         <>
@@ -126,17 +124,14 @@ function UserMenuDrawer({
             {currentUser.isPerformer ? (
               <Link href="/athlete/my-subscriber" className={style['user-balance']}>
                 <HeartOutlined />
-                &nbsp;
-                Subscribers
-                &nbsp;
-                {currentUser.stats?.subscribers > 0 && shortenLargeNumber(currentUser.stats?.subscribers || 0)}
+                &nbsp; Subscribers &nbsp;
+                {currentUser.stats?.subscribers > 0
+                  && shortenLargeNumber(currentUser.stats?.subscribers || 0)}
               </Link>
             ) : (
               <Link href="/booster/my-subscription" className={style['user-balance']}>
                 <HeartOutlined />
-                &nbsp;
-                Subscriptions
-                &nbsp;
+                &nbsp; Subscriptions &nbsp;
                 {shortenLargeNumber(currentUser.stats?.totalSubscriptions || 0)}
               </Link>
             )}
@@ -167,10 +162,18 @@ function UserMenuDrawer({
           {currentUser.teams.length > 0 && (
             <>
               {currentUser.teams.map((t) => {
-                const { pathname: teamPathname, query: teamQuery, as: teamAs } = getTeamLinkProps(t);
+                const {
+                  pathname: teamPathname,
+                  query: teamQuery,
+                  as: teamAs
+                } = getTeamLinkProps(t);
                 return (
                   // If it is a coach then all Collapse.Panel will be opened
-                  <Collapse key={t._id} defaultActiveKey={isACoach ? [t.slug] : teamId} style={{ marginBottom: '5px' }}>
+                  <Collapse
+                    key={t._id}
+                    defaultActiveKey={isACoach ? [t.slug] : teamId}
+                    style={{ marginBottom: '5px' }}
+                  >
                     <Collapse.Panel header={t.name} key={t.slug}>
                       <Link
                         href={{
@@ -179,9 +182,10 @@ function UserMenuDrawer({
                         }}
                         as={`${teamAs}/${t.slug}`}
                       >
-                        <div className={classNames(style['menu-item'], {
-                          [style.active]: router.asPath === `${teamAs}/${t.slug}`
-                        })}
+                        <div
+                          className={classNames(style['menu-item'], {
+                            [style.active]: router.asPath === `${teamAs}/${t.slug}`
+                          })}
                         >
                           <HomeIcon />
                           {' '}
@@ -199,14 +203,15 @@ function UserMenuDrawer({
                             }}
                             as={`${teamAs}/manager/${t.slug}?tab=update`}
                           >
-                            <div className={classNames(style['menu-item'], {
-                              [style.active]: router.asPath === `${teamAs}/manager/${t.slug}?tab=update`
-                            })}
+                            <div
+                              className={classNames(style['menu-item'], {
+                                [style.active]:
+                                  router.asPath === `${teamAs}/manager/${t.slug}?tab=update`
+                              })}
                             >
                               <TeamOutlined />
                               {' '}
                               Edit
-                              {' '}
                               {t.name}
                             </div>
                           </Link>
@@ -214,13 +219,14 @@ function UserMenuDrawer({
                             href={{
                               pathname: `${teamPathname}/manager/[teamId]?tab=stripe`,
                               query: { ...teamQuery, tab: 'stripe' }
-
                             }}
                             as={`${teamAs}/manager/${t.slug}?tab=stripe`}
                           >
-                            <div className={classNames(style['menu-item'], {
-                              [style.active]: router.asPath === `${teamAs}/manager/${t.slug}?tab=stripe`
-                            })}
+                            <div
+                              className={classNames(style['menu-item'], {
+                                [style.active]:
+                                  router.asPath === `${teamAs}/manager/${t.slug}?tab=stripe`
+                              })}
                             >
                               <BankOutlined />
                               {' '}
@@ -233,13 +239,14 @@ function UserMenuDrawer({
                             href={{
                               pathname: `${teamPathname}/manager/[teamId]?tab=roster`,
                               query: { ...teamQuery, tab: 'roster' }
-
                             }}
                             as={`${teamAs}/manager/${t.slug}?tab=roster`}
                           >
-                            <div className={classNames(style['menu-item'], {
-                              [style.active]: router.asPath === `${teamAs}/manager/${t.slug}?tab=roster`
-                            })}
+                            <div
+                              className={classNames(style['menu-item'], {
+                                [style.active]:
+                                  router.asPath === `${teamAs}/manager/${t.slug}?tab=roster`
+                              })}
                             >
                               <UsergroupAddOutlined />
                               {' '}
@@ -258,9 +265,10 @@ function UserMenuDrawer({
                           }}
                           as={`${teamAs}/moderation/${t.slug}`}
                         >
-                          <div className={classNames(style['menu-item'], {
-                            [style.active]: router.asPath === `${teamAs}/moderation/${t.slug}`
-                          })}
+                          <div
+                            className={classNames(style['menu-item'], {
+                              [style.active]: router.asPath === `${teamAs}/moderation/${t.slug}`
+                            })}
                           >
                             <SafetyOutlined />
                             Content Moderation
@@ -277,9 +285,10 @@ function UserMenuDrawer({
           {streamSettings.agoraEnable && streamSettings.agoraAppId && (
             <>
               <Link href="/athlete/live">
-                <div className={classNames(style['menu-item'], {
-                  [style.active]: router.asPath === '/athlete/live'
-                })}
+                <div
+                  className={classNames(style['menu-item'], {
+                    [style.active]: router.asPath === '/athlete/live'
+                  })}
                 >
                   <LiveIcon className={style['live-now-icon']} />
                   {' '}
@@ -287,9 +296,11 @@ function UserMenuDrawer({
                 </div>
               </Link>
               <Link href="/athlete/my-post/create?type=scheduled-streaming">
-                <div className={classNames(style['menu-item'], {
-                  [style.active]: router.asPath === '/athlete/my-post/create?type=scheduled-streaming'
-                })}
+                <div
+                  className={classNames(style['menu-item'], {
+                    [style.active]:
+                      router.asPath === '/athlete/my-post/create?type=scheduled-streaming'
+                  })}
                 >
                   <LiveIcon style={{ padding: '4px 4px' }} />
                   {' '}
@@ -300,13 +311,13 @@ function UserMenuDrawer({
             </>
           )}
           <Link href="/profile">
-            <div className={classNames(style['menu-item'], {
-              [style.active]: router.asPath === '/profile'
-            })}
+            <div
+              className={classNames(style['menu-item'], {
+                [style.active]: router.asPath === '/profile'
+              })}
             >
               <HomeIcon />
-              &nbsp;
-              My Profile
+              &nbsp; My Profile
             </div>
           </Link>
           <Link href="/athlete/account">
@@ -316,8 +327,7 @@ function UserMenuDrawer({
               })}
             >
               <UserOutlined />
-              &nbsp;
-              Edit Profile
+              &nbsp; Edit Profile
             </div>
           </Link>
           {/* <Link href="/athlete/block-countries">
@@ -338,8 +348,17 @@ function UserMenuDrawer({
               })}
             >
               <BankOutlined />
-              &nbsp;
-              Banking
+              &nbsp; Banking
+            </div>
+          </Link>
+          <Link href="/team/create">
+            <div
+              className={classNames(style['menu-item'], {
+                [style.active]: router.asPath === '/team/create'
+              })}
+            >
+              <UsergroupAddOutlined />
+              &nbsp; Create Team
             </div>
           </Link>
           {/* <Link href="/athlete/tax">
@@ -360,8 +379,7 @@ function UserMenuDrawer({
               })}
             >
               <CrownOutlined />
-              &nbsp;
-              Add Boosters
+              &nbsp; Add Boosters
             </div>
           </Link>
           <Collapse
@@ -386,21 +404,10 @@ function UserMenuDrawer({
                   })}
                 >
                   <BlockOutlined />
-                  &nbsp;
-                  Blacklist
+                  &nbsp; Blacklist
                 </div>
               </Link>
-              <Link href="/team/create">
-                <div
-                  className={classNames(style['menu-item'], {
-                    [style.active]: router.asPath === '/team/create'
-                  })}
-                >
-                  <UsergroupAddOutlined />
-                  &nbsp;
-                  Create Team
-                </div>
-              </Link>
+
               <Link href="/alias/claim">
                 <div
                   className={classNames(style['menu-item'], {
@@ -408,8 +415,7 @@ function UserMenuDrawer({
                   })}
                 >
                   <LinkOutlined />
-                  &nbsp;
-                  Claim Alias
+                  &nbsp; Claim Alias
                 </div>
               </Link>
               <Link href="/athlete/my-post">
@@ -419,8 +425,7 @@ function UserMenuDrawer({
                   })}
                 >
                   <FireOutlined />
-                  &nbsp;
-                  My Feeds
+                  &nbsp; My Feeds
                 </div>
               </Link>
               <Link href="/athlete/my-order">
@@ -430,8 +435,7 @@ function UserMenuDrawer({
                   })}
                 >
                   <ShoppingCartOutlined />
-                  &nbsp;
-                  Order History
+                  &nbsp; Order History
                 </div>
               </Link>
               <Link href="/athlete/earning">
@@ -441,8 +445,7 @@ function UserMenuDrawer({
                   })}
                 >
                   <DollarOutlined />
-                  &nbsp;
-                  Earning History
+                  &nbsp; Earning History
                 </div>
               </Link>
               <Link href="/athlete/payout-request">
@@ -452,8 +455,7 @@ function UserMenuDrawer({
                   })}
                 >
                   <NotificationOutlined />
-                  &nbsp;
-                  Payout Requests
+                  &nbsp; Payout Requests
                 </div>
               </Link>
             </Collapse.Panel>
@@ -486,8 +488,7 @@ function UserMenuDrawer({
           <DarkmodeSwitch />
           <div aria-hidden className={style['menu-item']} onClick={beforeLogout}>
             <LogoutOutlined />
-            &nbsp;
-            Sign Out
+            &nbsp; Sign Out
           </div>
         </div>
       )}
@@ -500,8 +501,7 @@ function UserMenuDrawer({
               })}
             >
               <UserOutlined />
-              &nbsp;
-              Edit Profile
+              &nbsp; Edit Profile
             </div>
           </Link>
           {['stripe'].includes(settings.paymentGateway) && settings.stripePublishableKey && (
@@ -512,8 +512,7 @@ function UserMenuDrawer({
                 })}
               >
                 <CreditCardOutlined />
-                &nbsp;
-                Add Card
+                &nbsp; Add Card
               </div>
             </Link>
           )}
@@ -524,8 +523,7 @@ function UserMenuDrawer({
               })}
             >
               <BookOutlined />
-              &nbsp;
-              Bookmarks
+              &nbsp; Bookmarks
             </div>
           </Link>
           <Link href="/booster/my-subscription">
@@ -535,8 +533,7 @@ function UserMenuDrawer({
               })}
             >
               <HeartOutlined />
-              &nbsp;
-              Subscriptions
+              &nbsp; Subscriptions
             </div>
           </Link>
           <Divider />
@@ -547,8 +544,7 @@ function UserMenuDrawer({
               })}
             >
               <ShoppingCartOutlined />
-              &nbsp;
-              Order History
+              &nbsp; Order History
             </div>
           </Link>
           <Link href="/booster/payment-history">
@@ -558,26 +554,24 @@ function UserMenuDrawer({
               })}
             >
               <HistoryOutlined />
-              &nbsp;
-              Payment History
+              &nbsp; Payment History
             </div>
           </Link>
           <Link href="/booster/wallet-transaction">
-            <div className={classNames(style['menu-item'], {
-              [style.active]: router.asPath === '/booster/wallet-transaction'
-            })}
+            <div
+              className={classNames(style['menu-item'], {
+                [style.active]: router.asPath === '/booster/wallet-transaction'
+              })}
             >
               <DollarOutlined />
-              &nbsp;
-              Wallet Transactions
+              &nbsp; Wallet Transactions
             </div>
           </Link>
           <Divider />
           <DarkmodeSwitch />
           <div className={style['menu-item']} aria-hidden onClick={beforeLogout}>
             <LogoutOutlined />
-            &nbsp;
-            Sign Out
+            &nbsp; Sign Out
           </div>
         </div>
       )}
