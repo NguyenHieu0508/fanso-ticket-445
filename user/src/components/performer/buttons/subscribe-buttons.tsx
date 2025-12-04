@@ -13,7 +13,7 @@ import style from './subscribe-buttons.module.scss';
 
 type Props = {
   performer: IPerformer;
-  feedId? : string
+  feedId?: string;
 };
 
 function SubscribeButtons({
@@ -41,7 +41,7 @@ function SubscribeButtons({
     feedId && await cookieService.setCookie('subPostId', feedId, 60);
   };
 
-  const handleRedirect = async (performerId: string, postId : string) => {
+  const handleRedirect = async (performerId: string, postId: string) => {
     cookieService.removeCookie('teamId');
     performerId && await cookieService.setCookie('performerSupport', performerId, 60);
     postId && await cookieService.setCookie('refPostId', postId, 60);
@@ -55,81 +55,83 @@ function SubscribeButtons({
   return (
     <>
       {!user._id && (
-      <div className={classNames(
-        style['subscription-bl']
-      )}
-      >
-        <Button
-          type="primary"
-          className={style['sub-btn']}
-          onClick={() => handleRedirect(performer._id, feedId)}
+        <div className={classNames(
+          style['subscription-bl']
+        )}
         >
-          <div>
-            Click here to support
-            {' '}
-            {performer?.name || performer?.username || 'Athlete'}
-          </div>
-        </Button>
-      </div>
+          <Button
+            type="primary"
+            className={style['sub-btn']}
+            onClick={() => handleRedirect(performer._id, feedId)}
+          >
+            <div>
+              Click here to support
+              {' '}
+              {performer?.name || performer?.username || 'Athlete'}
+            </div>
+          </Button>
+        </div>
       )}
       {performer._id !== user._id
-      && (
-      <>
-        {!performer?.isSubscribed && (
-        <h3 className="text-center">
-          Support student-athlete
-          {' '}
-          {(performer?.name || performer?.username)}
-        </h3>
+        && (
+          <>
+            {!performer?.isSubscribed && (
+              <h3 className="text-center">
+                Support student-athlete
+                {' '}
+                {(performer?.name || performer?.username)}
+              </h3>
+            )}
+            {!performer?.isSubscribed && (
+              <div className={classNames(
+                style['subscription-bl']
+              )}
+              >
+                <h5>Monthly Supporter : </h5>
+                <Button
+                  className={style['sub-btn']}
+                  type="primary"
+                  // disabled={(!user._id || user.isPerformer || !performer?.stripeInfo?.chargesEnabled)}
+                  disabled={(!user._id || user.isPerformer)}
+                  onClick={() => handleSubscribe('monthly')}
+                >
+                  Support
+                  {' '}
+                  {(performer?.name || performer?.username)}
+                  {' '}
+                  for
+                  {' '}
+                  $
+                  {(performer?.monthlyPrice || 0).toFixed(2)}
+                </Button>
+              </div>
+            )}
+            {!performer.isSubscribed && (
+              <div className={classNames(
+                style['subscription-bl']
+              )}
+              >
+                <h5>Yearly Supporter : </h5>
+                <Button
+                  type="primary"
+                  className={style['sub-btn']}
+                  // disabled={(!user._id || user.isPerformer || !performer?.stripeInfo?.chargesEnabled)}
+                  disabled={(!user._id || user.isPerformer)}
+                  onClick={() => handleSubscribe('yearly')}
+                >
+                  Support
+                  {' '}
+                  {(performer?.name || performer?.username)}
+                  {' '}
+                  for
+                  {' '}
+                  $
+                  {performer.yearlyPrice.toFixed(2)}
+                </Button>
+              </div>
+            )}
+          </>
         )}
-        {!performer?.isSubscribed && (
-        <div className={classNames(
-          style['subscription-bl']
-        )}
-        >
-          <h5>Monthly Supporter : </h5>
-          <Button
-            className={style['sub-btn']}
-            type="primary"
-            disabled={(!user._id || user.isPerformer || !performer?.stripeInfo?.chargesEnabled)}
-            onClick={() => handleSubscribe('monthly')}
-          >
-            Support
-            {' '}
-            {(performer?.name || performer?.username)}
-            {' '}
-            for
-            {' '}
-            $
-            {(performer?.monthlyPrice || 0).toFixed(2)}
-          </Button>
-        </div>
-        )}
-        {!performer.isSubscribed && (
-        <div className={classNames(
-          style['subscription-bl']
-        )}
-        >
-          <h5>Yearly Supporter : </h5>
-          <Button
-            type="primary"
-            className={style['sub-btn']}
-            disabled={(!user._id || user.isPerformer || !performer?.stripeInfo?.chargesEnabled)}
-            onClick={() => handleSubscribe('yearly')}
-          >
-            Support
-            {' '}
-            {(performer?.name || performer?.username)}
-            {' '}
-            for
-            {' '}
-            $
-            {performer.yearlyPrice.toFixed(2)}
-          </Button>
-        </div>
-        )}
-      </>
-      )}
     </>
   );
 }

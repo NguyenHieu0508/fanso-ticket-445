@@ -1,18 +1,15 @@
 import { Collapse, Descriptions } from 'antd';
 import {
-  IPerformer, ISettings, ITeam, IUser
+  IPerformer, ISettings, IUser
 } from 'src/interfaces';
 import classNames from 'classnames';
 import {
   InstagramOutlined, TikTokOutlined, XOutlined
 } from '@ant-design/icons';
-import Link from 'next/link';
 import { useInView } from 'react-intersection-observer';
 import { useEffect } from 'react';
 import { useSelector } from 'react-redux';
 import analytics from '@lib/analytics';
-import { useRouter } from 'next/router';
-import { getPerformerLinkProps, getTeamLinkProps } from '@lib/common';
 import style from './about-profile.module.scss';
 
 type IProps = {
@@ -25,7 +22,6 @@ export function AboutPerformer({
   performer, defaultActiveKey, user
 }: IProps) {
   if (!performer) return null;
-  const router = useRouter();
   const { gaCode }: ISettings = useSelector((state: any) => state.settings);
   const { ref, inView } = useInView({
     threshold: 1
@@ -185,23 +181,6 @@ export function AboutPerformer({
               </Descriptions.Item>
             )}
           </Descriptions>
-          {!!performer?.teams?.length && (
-            <Descriptions.Item span={3}>
-              <h4>Teams</h4>
-              {performer.teams.map((team: ITeam) => {
-                const { pathname, query, as } = getTeamLinkProps(team);
-
-                return (
-                  <div key={`${team._id}`}>
-                    <Link href={{ pathname: `${pathname}/${team.slug || team._id}`, query }} as={`${as}/${team.slug || team._id}`}>
-                      {team.name}
-                    </Link>
-                  </div>
-                );
-              })}
-
-            </Descriptions.Item>
-          )}
         </Collapse.Panel>
       </Collapse>
     </div>

@@ -1,0 +1,11 @@
+.team-introduction-list {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  flex-wrap: wrap;
+  gap: 15px;
+
+  @media screen and (max-width: 768px) {
+    gap: 10px;
+  }
+}

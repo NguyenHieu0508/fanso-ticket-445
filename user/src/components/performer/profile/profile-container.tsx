@@ -7,7 +7,8 @@ import {
 import StatsRow from '@components/performer/profile/stats-row';
 import { IPerformer } from '@interfaces/performer';
 import {
-  Button, Image, Tabs,
+  Button,
+  Image,
   Alert,
   Modal,
   Divider,
@@ -53,6 +54,7 @@ const UnlockContent = dynamic(() => import('@components/post/unlock-content'), {
 const SupportBox = dynamic(() => import('../buttons/support-box'));
 const TeamSupportBox = dynamic(() => import('@components/team-page/support-box'), { ssr: false });
 const ProfileCompletionBox = dynamic(() => import('./profile-completion-box'));
+const TeamIntroductionList = dynamic(() => import('@components/team-page/introduction/team-introduction-list'));
 
 type IProps = {
   performer: IPerformer;
@@ -146,24 +148,23 @@ function ProfileContainer({
     }
   };
 
-  const items = [
-    {
-      key: 'post',
-      label: <FireFilled />,
-      children: <PostTab performer={performer} />
-    }
-
-    // {
-    //   key: 'video',
-    //   label: <VideoCameraOutlined />,
-    //   children: <VideoTab performer={performer} />
-    // },
-    // {
-    //   key: 'store',
-    //   label: <ShoppingFilled />,
-    //   children: <ProductTab performer={performer} />
-    // }
-  ];
+  // const items = [
+  //   {
+  //     key: 'post',
+  //     label: <FireFilled />,
+  //     children: <PostTab performer={performer} />
+  //   },
+  //   {
+  //     key: 'video',
+  //     label: <VideoCameraOutlined />,
+  //     children: <VideoTab performer={performer} />
+  //   },
+  //   {
+  //     key: 'store',
+  //     label: <ShoppingFilled />,
+  //     children: <ProductTab performer={performer} />
+  //   }
+  // ];
 
   const pageVisited = async () => {
     await boosterGroupService.visitedProfilePage(performer.username);
@@ -223,7 +224,7 @@ function ProfileContainer({
               type="warning"
               closable
             />
-        )}
+          )}
         <div className={style['top-profile']}>
           <Image
             loading="lazy"
@@ -367,7 +368,7 @@ function ProfileContainer({
                 type="warning"
                 closable
               />
-          )}
+            )}
           {currentUser?._id?.toString() !== performer?._id.toString()
             && performer.educationType !== 'High School'
             && performer.stripeConnected
@@ -376,7 +377,7 @@ function ProfileContainer({
               <div className={style.supportContainer}>
                 <SupportBox performer={performer} />
               </div>
-          )}
+            )}
           {currentUser?._id?.toString() === performer?._id.toString()
             && !currentUser.isTeamStaff
             && performer?.stripeInfo?.currentlyDue?.length > 0 && (
@@ -395,7 +396,7 @@ function ProfileContainer({
                   </div>
                 )}
               />
-          )}
+            )}
           {currentUser?._id?.toString() === performer?._id.toString()
             && currentUser?.hasTeamRestrictedStripeAccount && (
               <Alert
@@ -408,10 +409,18 @@ function ProfileContainer({
                 )}
                 onClick={() => router.push('/banking')}
               />
-          )}
+            )}
         </div>
+        {!!performer?.teams?.length && (
+          <div className={style['model-team']}>
+            <h1 className={style.title}>Teams</h1>
+            <TeamIntroductionList teams={performer.teams} />
+          </div>
+        )}
         <div className={style['model-content']}>
-          <Tabs defaultActiveKey="post" items={items} indicator={{ size: 0 }} />
+          {/* <Tabs defaultActiveKey="post" items={items} indicator={{ size: 0 }} /> */}
+          <h1 className={style.title}>Feed</h1>
+          <PostTab performer={performer} />
         </div>
         {currentUser?._id?.toString() === performer?._id.toString() && (
           <div>
