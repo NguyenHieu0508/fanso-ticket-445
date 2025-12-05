@@ -224,7 +224,7 @@ function ProfileContainer({
               type="warning"
               closable
             />
-        )}
+          )}
         <div className={style['top-profile']}>
           <Image
             loading="lazy"
@@ -368,16 +368,15 @@ function ProfileContainer({
                 type="warning"
                 closable
               />
-          )}
-          {currentUser?._id?.toString() !== performer?._id.toString()
-            && performer.educationType !== 'High School'
+            )}
+          {performer.educationType !== 'High School'
             && performer.stripeConnected
             && !performer.isSubscribed
-            && !currentUser.isPerformer && (
+            && (
               <div className={style.supportContainer}>
                 <SupportBox performer={performer} />
               </div>
-          )}
+            )}
           {currentUser?._id?.toString() === performer?._id.toString()
             && !currentUser.isTeamStaff
             && performer?.stripeInfo?.currentlyDue?.length > 0 && (
@@ -396,7 +395,7 @@ function ProfileContainer({
                   </div>
                 )}
               />
-          )}
+            )}
           {currentUser?._id?.toString() === performer?._id.toString()
             && currentUser?.hasTeamRestrictedStripeAccount && (
               <Alert
@@ -408,7 +407,7 @@ function ProfileContainer({
                 )}
                 onClick={() => router.push('/banking')}
               />
-          )}
+            )}
         </div>
         {!!performer?.teams?.length && (
           <div className={style['model-team']}>
@@ -421,7 +420,7 @@ function ProfileContainer({
           <h1 className={style.title}>Feed</h1>
           <PostTab performer={performer} />
         </div>
-        {currentUser?._id?.toString() === performer?._id.toString() && (
+        {/* {currentUser?._id?.toString() === performer?._id.toString() && (
           <div>
             <Alert
               message={<div>boosters visiting your page will see these options to subscribe</div>}
@@ -430,7 +429,7 @@ function ProfileContainer({
             />
             <SubscribeButtons performer={performer} />
           </div>
-        )}
+        )} */}
       </div>
       {showConfirmSubscriptionModal && (
         <Modal
