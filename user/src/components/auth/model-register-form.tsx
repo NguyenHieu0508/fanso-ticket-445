@@ -204,41 +204,67 @@ function ModelRegisterForm({
     if (eState) {
       formRef.setFieldsValue({ state: eState });
     }
-    if (!virtualPerformer?.schoolCity && !virtualPerformer?.schoolState && !type && countryCode === 'US') {
+    const data = await getUSCitiesByState('AL');
+    if (!currentUser?.schoolCity && !currentUser?.schoolState && !type && countryCode === 'US') {
       // for default
-      const data = await getUSCitiesByState('AL');
       const firstState = data[0] || null;
       formRef.setFieldsValue({ schoolState: 'Alabama' });
       formRef.setFieldsValue({ schoolCity: firstState?.city || '' });
       formRef.setFieldsValue({ state: 'Alabama' });
+      formRef.setFieldsValue({ city: firstState?.city || '' });
     } else {
       // get cities by state of virtual performer
-      await getUSCitiesByState(virtualPerformer?.schoolStateCode || 'AL');
+      await getUSCitiesByState(currentUser?.schoolStateCode || 'AL');
     }
+    const firstState = data[0] || null;
     switch (type) {
       case 'school':
         // set same value for user country
         formRef.setFieldValue('country', countryCode);
         if (countryCode === 'US') {
           formRef.setFieldsValue({ schoolState: 'Alabama' });
-          formRef.setFieldsValue({ state: 'Alabama' });
-          const data = await getUSCitiesByState('AL');
-          const firstState = data[0] || null;
           formRef.setFieldsValue({ schoolCity: firstState?.city || '' });
+          formRef.setFieldsValue({ state: 'Alabama' });
+          formRef.setFieldsValue({ city: firstState?.city || '' });
         } else {
           formRef.setFieldsValue({ schoolState: '' });
           formRef.setFieldsValue({ state: '' });
           formRef.setFieldsValue({ schoolCity: '' });
+          formRef.setFieldsValue({ city: '' });
         }
         break;
       case 'user':
         if (countryCode === 'US') {
           formRef.setFieldsValue({ state: 'Alabama' });
+          formRef.setFieldsValue({ city: firstState?.city || '' });
         } else {
           formRef.setFieldsValue({ state: '' });
+          formRef.setFieldsValue({ city: '' });
         }
         break;
       default: break;
+    }
+  };
+
+  const handleSelectCity = (city, type?: 'school' | 'user') => {
+    const schoolState = formRef.getFieldValue('schoolState');
+    switch (type) {
+      case 'school':
+        formRef.setFieldsValue({ state: schoolState || '' });
+        formRef.setFieldsValue({ city: city || '' });
+        break;
+      case 'user':
+        break;
+      default: break;
+    }
+  };
+
+  const handleChangeCity = (e) => {
+    const value = e.target.value;
+    const schoolCountry = formRef.getFieldValue('schoolCountry');
+    const country = formRef.getFieldValue('country');
+    if (schoolCountry === country) {
+      formRef.setFieldsValue({ city: value });
     }
   };
 
@@ -246,12 +272,14 @@ function ModelRegisterForm({
     const stateCode = US_STATE_AND_TERRITORIES.find((u) => u.name.includes(state))?.code || '';
     const data = stateCode ? await getUSCitiesByState(stateCode) : [];
     const firstState = data[0] || null;
-    formRef.setFieldsValue({ schoolCity: firstState?.city || '' });
     switch (type) {
       case 'school':
+        formRef.setFieldsValue({ schoolCity: firstState?.city || '' });
         formRef.setFieldsValue({ state });
+        formRef.setFieldsValue({ city: firstState?.city || '' });
         break;
       case 'user':
+        formRef.setFieldsValue({ city: firstState?.city || '' });
         break;
       default: break;
     }
@@ -465,7 +493,7 @@ function ModelRegisterForm({
                         validateTrigger={['onChange', 'onBlur']}
                       >
                         {formRef.getFieldValue('schoolCountry') !== 'US'
-                          ? <Input placeholder="City" autoCapitalize="words" />
+                          ? <Input placeholder="City" autoCapitalize="words" onChange={(e) => handleChangeCity(e)} />
                           : (
                             <Select
                               disabled={formRef.getFieldValue('schoolCountry') !== 'US' || loading}
@@ -473,6 +501,7 @@ function ModelRegisterForm({
                               optionFilterProp="label"
                               showSearch
                               loading={loading}
+                              onChange={(val: string) => handleSelectCity(val, 'school')}
                             >
                               {usCities.map((c) => (
                                 <Select.Option value={c.city} label={c.city} key={c._id}>
@@ -635,6 +664,7 @@ function ModelRegisterForm({
                       placeholder="State"
                       optionFilterProp="label"
                       showSearch
+                      onChange={(val: string) => handleSelectStates(val, 'user')}
                     >
                       {states.map((state) => (
                         <Option value={state} label={state} key={state}>
@@ -649,7 +679,23 @@ function ModelRegisterForm({
                     name="city"
                     validateTrigger={['onChange', 'onBlur']}
                   >
-                    <Input placeholder="City" autoCapitalize="words" />
+                    {formRef.getFieldValue('country') !== 'US'
+                      ? <Input placeholder="Enter the city" autoCapitalize="words" />
+                      : (
+                        <Select
+                          disabled={formRef.getFieldValue('country') !== 'US' || loading}
+                          placeholder="City"
+                          optionFilterProp="label"
+                          showSearch
+                          loading={loading}
+                        >
+                          {usCities.map((c) => (
+                            <Select.Option value={c.city} label={c.city} key={c._id}>
+                              {c.city}
+                            </Select.Option>
+                          ))}
+                        </Select>
+                      )}
                   </Form.Item>
                 </Col>
                 <Col span={12}>

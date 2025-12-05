@@ -29,6 +29,8 @@ import { showError } from '@lib/utils';
 import analytics from '@lib/analytics';
 import { values } from 'lodash';
 import style from './accountFrom.module.scss';
+import { utilsService } from '@services/utils.service';
+import { moveManyToEnd } from '@lib/string';
 
 const WYSIWYG = dynamic(() => import('src/wysiwyg'), {
   ssr: false
@@ -59,7 +61,7 @@ export function PerformerAccountForm({
 }: IProps) {
   const _bio = useRef(user?.bio || '');
   const _supportText = useRef(user?.supportText || '');
-
+  const [formRef] = Form.useForm();
   const numCountdown = 60;
   const { countTime, setCountdown } = useCountdown();
   const { gaCode }: ISettings = useSelector((state: any) => state.settings);
@@ -79,6 +81,9 @@ export function PerformerAccountForm({
   const [teamPage, setTeamPage] = useState(1);
   const [limit] = useState(99);
   const [phoneValue, setPhoneValue] = useState(user?.phone || null);
+  const [states, setStates] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [usCities, setUSCities] = useState([]);
   // current socials
   const instagram = user?.instagram || undefined;
   const tiktok = user?.tiktok || undefined;
@@ -205,6 +210,10 @@ export function PerformerAccountForm({
     getTeamsList(false, true);
   }, [teamType]);
 
+  useEffect(() => {
+    handleGetStates('US', true);
+  }, []);
+
   const { publicRuntimeConfig: config } = getConfig();
 
   const teamOptionsConverted = user?.educationType === 'High School' ? teamOptions.map((opt) => {
@@ -225,6 +234,48 @@ export function PerformerAccountForm({
     return team;
   }) : teams.data;
 
+  const getUSCitiesByState = async (stateCode: string) => {
+    try {
+      setLoading(true);
+      const resp = await utilsService.getUSCitiesByState(stateCode);
+      setUSCities(resp?.data || []);
+      return resp?.data || [];
+    } catch (e) { /* empty */ } finally {
+      setLoading(false);
+    }
+    return [];
+  };
+
+  const handleGetStates = async (countryCode, isFirstFetch = false) => {
+    const resp = await utilsService.statesList(countryCode);
+    setStates(moveManyToEnd(resp.data, 'AA', 'AE', 'AP'));
+    // bring 'AA' 'AE' 'AP' to the bottom
+    const stateCode = US_STATE_AND_TERRITORIES.find((u) => u.name.includes(user?.state || 'Alabama'))?.code || '';
+    const data = await getUSCitiesByState(stateCode);
+    if (isFirstFetch) return;
+    const firstState = data[0] || null;
+    const eState = resp.data.find((s) => s === user?.bankingInformation?.state);
+    if (eState) {
+      formRef.setFieldsValue({ state: eState });
+    }
+    formRef.setFieldValue('country', countryCode);
+    if (countryCode === 'US') {
+      formRef.setFieldsValue({ state: 'Alabama' });
+      formRef.setFieldsValue({ city: firstState?.city || '' });
+    } else {
+      formRef.setFieldsValue({ state: '' });
+      formRef.setFieldsValue({ city: '' });
+    }
+  };
+
+  const handleSelectStates = async (state) => {
+    const stateCode = US_STATE_AND_TERRITORIES.find((u) => u.name.includes(state))?.code || '';
+    const data = stateCode ? await getUSCitiesByState(stateCode) : [];
+    const firstState = data[0] || null;
+    formRef.setFieldsValue({ state });
+    formRef.setFieldsValue({ city: firstState?.city || '' });
+  };
+
   return (
     <Form
       {...layout}
@@ -238,6 +289,7 @@ export function PerformerAccountForm({
       }}
       scrollToFirstError
       className={style['account-form']}
+      form={formRef}
     >
       <div
         className={style['top-profile']}
@@ -401,23 +453,62 @@ export function PerformerAccountForm({
           </Form.Item>
         </Col>
         <Col md={12} xs={24}>
-          <Form.Item
-            name="country"
-            label="Country"
-            rules={[{ required: true }]}
-          >
+          <Form.Item name="country" label="Country" rules={[{ required: true }]}>
             <Select
               showSearch
               optionFilterProp="label"
+              onChange={(val: string) => handleGetStates(val)}
             >
               {COUNTRIES.map((c) => (
-                <Option value={c.code} label={c.name} key={c.code}>
+                <Option value={c.code} key={c.code} label={c.name}>
                   <img alt="country_flag" src={c.flag} width="25px" />
                   {' '}
                   {c.name}
                 </Option>
               ))}
             </Select>
+          </Form.Item>
+        </Col>
+        <Col xs={12} md={12}>
+          <Form.Item name="state" label="State">
+            <Select
+              placeholder="State"
+              optionFilterProp="label"
+              disabled={formRef.getFieldValue('country') !== 'US'}
+              showSearch
+              onChange={(val: string) => handleSelectStates(val)}
+            >
+              {states.map((state) => (
+                <Select.Option value={state} label={state} key={state}>
+                  {state}
+                </Select.Option>
+              ))}
+            </Select>
+          </Form.Item>
+        </Col>
+        <Col md={12} xs={24}>
+          <Form.Item
+            name="city"
+            label="City"
+            validateTrigger={['onChange', 'onBlur']}
+          >
+            {formRef.getFieldValue('country') !== 'US'
+              ? <Input placeholder="Enter the city" autoCapitalize="words" />
+              : (
+                <Select
+                  disabled={formRef.getFieldValue('country') !== 'US' || loading}
+                  placeholder="City"
+                  optionFilterProp="label"
+                  showSearch
+                  loading={loading}
+                >
+                  {usCities.map((c) => (
+                    <Select.Option value={c.city} label={c.city} key={c._id}>
+                      {c.city}
+                    </Select.Option>
+                  ))}
+                </Select>
+              )}
           </Form.Item>
         </Col>
         <Col span={24}>
@@ -473,16 +564,6 @@ export function PerformerAccountForm({
             ]}
           >
             <Input.Password placeholder="Confirm new password" />
-          </Form.Item>
-        </Col>
-        <Col md={12} xs={24}>
-          <Form.Item name="state" label="State">
-            <Input />
-          </Form.Item>
-        </Col>
-        <Col md={12} xs={24}>
-          <Form.Item name="city" label="City">
-            <Input />
           </Form.Item>
         </Col>
         <Col span={12}>

@@ -293,46 +293,51 @@ export function AccountForm({ performer, onFinish, submiting, categories, bodyIn
     }
   };
 
-  const handleGetStates = async (countryCode, type?: 'school' | 'user') => {
+  const handleGetStates = async (countryCode, isFirstFetch = false, type?: 'school' | 'user') => {
     const resp = await utilsService.statesList(countryCode);
     // bring 'AA' 'AE' 'AP' to the bottom
     setStates(moveManyToEnd(resp.data, 'AA', 'AE', 'AP'));
+    const stateCode = US_STATE_AND_TERRITORIES.find((u) => u.name.includes(performer?.state || 'Alabama'))?.code || '';
+    const data = await getUSCitiesByState(stateCode);
+    const firstState = data[0] || null;
     const eState = resp.data.find((s) => s === performer?.bankingInformation?.state);
     if (eState) {
       formRef.setFieldsValue({ state: eState });
     }
     if (!performer?.schoolCity && !performer?.schoolState && !type && countryCode === 'US') {
       // for default
-      const data = await getUSCitiesByState('AL');
-      const firstState = data[0] || null;
-      formRef.setFieldsValue({ schoolState: 'Alabama' });
+      formRef.setFieldsValue({ schoolState: performer?.schoolState || 'Alabama' });
       formRef.setFieldsValue({ schoolCity: firstState?.city || '' });
-      formRef.setFieldsValue({ state: 'Alabama' });
+      formRef.setFieldsValue({ state: performer?.state || 'Alabama' });
+      formRef.setFieldsValue({ city: firstState?.city || '' });
     } else {
       // get cities by state of virtual performer
       await getUSCitiesByState(performer?.schoolStateCode || 'AL');
     }
+    if (isFirstFetch) return;
     switch (type) {
       case 'school':
         // set same value for user country
         formRef.setFieldValue('country', countryCode);
         if (countryCode === 'US') {
           formRef.setFieldsValue({ schoolState: 'Alabama' });
-          formRef.setFieldsValue({ state: 'Alabama' });
-          const data = await getUSCitiesByState('AL');
-          const firstState = data[0] || null;
           formRef.setFieldsValue({ schoolCity: firstState?.city || '' });
+          formRef.setFieldsValue({ state: 'Alabama' });
+          formRef.setFieldsValue({ city: firstState?.city || '' });
         } else {
           formRef.setFieldsValue({ schoolState: '' });
           formRef.setFieldsValue({ state: '' });
           formRef.setFieldsValue({ schoolCity: '' });
+          formRef.setFieldsValue({ city: '' });
         }
         break;
       case 'user':
         if (countryCode === 'US') {
           formRef.setFieldsValue({ state: 'Alabama' });
+          formRef.setFieldsValue({ city: firstState?.city || '' });
         } else {
           formRef.setFieldsValue({ state: '' });
+          formRef.setFieldsValue({ city: '' });
         }
         break;
       default: break;
@@ -343,14 +348,38 @@ export function AccountForm({ performer, onFinish, submiting, categories, bodyIn
     const stateCode = US_STATE_AND_TERRITORIES.find((u) => u.name.includes(state))?.code || '';
     const data = stateCode ? await getUSCitiesByState(stateCode) : [];
     const firstState = data[0] || null;
-    formRef.setFieldsValue({ schoolCity: firstState?.city || '' });
     switch (type) {
       case 'school':
+        formRef.setFieldsValue({ schoolCity: firstState?.city || '' });
         formRef.setFieldsValue({ state });
+        formRef.setFieldsValue({ city: firstState?.city || '' });
+        break;
+      case 'user':
+        formRef.setFieldsValue({ city: firstState?.city || '' });
+        break;
+      default: break;
+    }
+  };
+
+  const handleSelectCity = (city, type?: 'school' | 'user') => {
+    const schoolState = formRef.getFieldValue('schoolState');
+    switch (type) {
+      case 'school':
+        formRef.setFieldsValue({ state: schoolState || '' });
+        formRef.setFieldsValue({ city: city || '' });
         break;
       case 'user':
         break;
       default: break;
+    }
+  };
+
+  const handleChangeCity = (e) => {
+    const value = e.target.value;
+    const schoolCountry = formRef.getFieldValue('schoolCountry');
+    const country = formRef.getFieldValue('country');
+    if (schoolCountry === country) {
+      formRef.setFieldsValue({ city: value });
     }
   };
 
@@ -366,7 +395,7 @@ export function AccountForm({ performer, onFinish, submiting, categories, bodyIn
   };
 
   useEffect(() => {
-    handleGetStates('US');
+    handleGetStates('US', true);
   }, []);
 
   useEffect(() => {
@@ -568,7 +597,7 @@ export function AccountForm({ performer, onFinish, submiting, categories, bodyIn
                 <Select
                   showSearch
                   optionFilterProp="label"
-                  onChange={(val: string) => handleGetStates(val, 'school')}
+                  onChange={(val: string) => handleGetStates(val, false, 'school')}
                 >
                   {COUNTRIES.map((c) => (
                     <Option value={c.code} key={c.code} label={c.name}>
@@ -603,7 +632,7 @@ export function AccountForm({ performer, onFinish, submiting, categories, bodyIn
                 validateTrigger={['onChange', 'onBlur']}
               >
                 {formRef.getFieldValue('schoolCountry') !== 'US'
-                  ? <Input placeholder="City" autoCapitalize="words" />
+                  ? <Input placeholder="City" autoCapitalize="words" onChange={(e) => handleChangeCity(e)} />
                   : (
                     <Select
                       disabled={formRef.getFieldValue('schoolCountry') !== 'US' || loading}
@@ -611,6 +640,7 @@ export function AccountForm({ performer, onFinish, submiting, categories, bodyIn
                       optionFilterProp="label"
                       showSearch
                       loading={loading}
+                      onChange={(val: string) => handleSelectCity(val, 'school')}
                     >
                       {usCities.map((c) => (
                         <Select.Option value={c.city} label={c.city} key={c._id}>
@@ -820,11 +850,11 @@ export function AccountForm({ performer, onFinish, submiting, categories, bodyIn
           </Col>
         ]}
         <Col md={12} xs={24}>
-          <Form.Item name="country" rules={[{ required: true }]}>
+          <Form.Item name="country" label="Country" rules={[{ required: true }]}>
             <Select
               showSearch
               optionFilterProp="label"
-              onChange={(val: string) => handleGetStates(val, 'user')}
+              onChange={(val: string) => handleGetStates(val, false, 'user')}
             >
               {COUNTRIES.map((c) => (
                 <Option value={c.code} key={c.code} label={c.name}>
@@ -834,6 +864,48 @@ export function AccountForm({ performer, onFinish, submiting, categories, bodyIn
                 </Option>
               ))}
             </Select>
+          </Form.Item>
+        </Col>
+        <Col xs={12} md={12}>
+          <Form.Item name="state" label="State">
+            <Select
+              placeholder="State"
+              optionFilterProp="label"
+              disabled={formRef.getFieldValue('country') !== 'US'}
+              showSearch
+              onChange={(val: string) => handleSelectStates(val, 'user')}
+            >
+              {states.map((state) => (
+                <Select.Option value={state} label={state} key={state}>
+                  {state}
+                </Select.Option>
+              ))}
+            </Select>
+          </Form.Item>
+        </Col>
+        <Col md={12} xs={24}>
+          <Form.Item
+            name="city"
+            label="City"
+            validateTrigger={['onChange', 'onBlur']}
+          >
+            {formRef.getFieldValue('country') !== 'US'
+              ? <Input placeholder="Enter the city" autoCapitalize="words" />
+              : (
+                <Select
+                  disabled={formRef.getFieldValue('country') !== 'US' || loading}
+                  placeholder="City"
+                  optionFilterProp="label"
+                  showSearch
+                  loading={loading}
+                >
+                  {usCities.map((c) => (
+                    <Select.Option value={c.city} label={c.city} key={c._id}>
+                      {c.city}
+                    </Select.Option>
+                  ))}
+                </Select>
+              )}
           </Form.Item>
         </Col>
         <Col span={12}>
@@ -871,26 +943,6 @@ export function AccountForm({ performer, onFinish, submiting, categories, bodyIn
                 </Select.Option>
               ))}
             </Select>
-          </Form.Item>
-        </Col>
-        <Col xs={12} md={12}>
-          <Form.Item name="state" label="State">
-            <Select
-              placeholder="State"
-              optionFilterProp="label"
-              showSearch
-            >
-              {states.map((state) => (
-                <Select.Option value={state} label={state} key={state}>
-                  {state}
-                </Select.Option>
-              ))}
-            </Select>
-          </Form.Item>
-        </Col>
-        <Col xs={12} md={12}>
-          <Form.Item name="city" label="City">
-            <Input placeholder="Enter the city" />
           </Form.Item>
         </Col>
         <Col xs={12} md={12}>
