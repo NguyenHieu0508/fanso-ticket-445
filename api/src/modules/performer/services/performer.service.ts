@@ -274,14 +274,24 @@ export class PerformerService {
     const teamStripeAccountIds = teams.map((s) => s.stripeAccountId);
     const teamStripeAccounts = await this.stripeService.getAccountsPublicInfo(teamStripeAccountIds);
 
-    const teamArray = teams.map((t) => {
+    const teamArray = await teams.reduce(async (cb, t) => {
+      const results = await cb;
       const team = new TeamDto(t);
       const teamStripeAccount = teamStripeAccounts.find((s) => `${s.teamId}` === `${team._id}`);
       const subscriptionTeam = subscriptionTeams.find((s) => `${s._id}` === `${team._id}`);
       team.isTeamSubscribed = subscriptionTeam && moment().isBefore(subscriptionTeam.expiredAt);
       team.stripeInfo = teamStripeAccount;
-      return team;
-    });
+      const logo = await this.fileService.findById(team?.logoId);
+      if (logo) {
+        team.logo = {
+          url: await logo.getUrl(),
+          mimeType: logo.mimeType
+        };
+      }
+      results.push(team);
+      return results;
+    }, [] as any);
+
     dto.teams = teamArray;
     dto.educationInfo = schoolInfo;
     dto.sport = sportInfo;
