@@ -592,8 +592,9 @@ export class PerformerService {
       data.tiktok = data.tiktok.charAt(0) === '@' ? data.tiktok : `@${data.tiktok}`;
     }
 
+    let school = null;
     if (data.education || data.sport) {
-      const school = await this.findSchoolById(data.education);
+      school = await this.findSchoolById(data.education);
       const sport = await this.findSportBySlug(data.sport);
       data.searchField = `${sport?.sport || ''} ${school?.displayName || ''}`;
     }
@@ -622,11 +623,25 @@ export class PerformerService {
       });
     }
 
+    let ownerStringIds = [];
+    if (data.inviteCode) {
+      const referral = await this.referralModel.findOne({ code: data.inviteCode });
+      const team = await this.teamService.findById(referral?.teamId);
+      ownerStringIds = team?.owners?.map((o) => o.toString());
+    }
+    let performerType = 'Athlete';
+    const checkIsCoach = await this.teamService.checkIsCoach(performer._id);
+    if (checkIsCoach) {
+      performerType = 'Coach';
+    } else if (ownerStringIds.includes(performer._id.toString())) {
+      performerType = 'Manager';
+    }
+
     const adminEmail = await SettingService.getValueByKey(SETTING_KEYS.ADMIN_EMAIL);
     adminEmail && await this.mailService.send({
-      subject: 'New performer sign up',
+      subject: `New ${performerType} sign up`,
       to: adminEmail,
-      data: { performer },
+      data: { performerName: performer?.name || performer.username, schoolName: school?.displayName || data?.otherSchoolName || null },
       template: 'new-performer-notify-admin'
     });
 
@@ -1553,7 +1568,7 @@ export class PerformerService {
       this.mailService.send({
         subject: 'New performer sign up',
         to: adminEmail,
-        data: { performer },
+        data: { performerName: performer?.name || performer.username },
         template: 'new-performer-notify-admin'
       }).catch();
     }
