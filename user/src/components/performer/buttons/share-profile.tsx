@@ -76,7 +76,7 @@ function SocialSharePerformer({ performer }: IProps) {
     }).catch((error) => console.log('Error sharing', error));
   };
 
-  const renderWebShareMobileButton = () => {
+  const renderShareButton = () => {
     if (isMobile) {
       if (navigator.share) {
         return (
@@ -107,7 +107,7 @@ function SocialSharePerformer({ performer }: IProps) {
   };
 
   return (
-    renderWebShareMobileButton()
+    renderShareButton()
   );
 }
 
