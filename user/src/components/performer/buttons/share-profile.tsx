@@ -13,6 +13,8 @@ import getConfig from 'next/config';
 import { stripTags } from '@lib/string';
 import analytics from '@lib/analytics';
 import style from './share-button.module.scss';
+import { getPerformerLinkProps } from '@lib/common';
+import { isMobile } from 'react-device-detect';
 
 const { publicRuntimeConfig } = getConfig();
 
@@ -23,7 +25,8 @@ type IProps = {
 function SocialSharePerformer({ performer }: IProps) {
   const { siteName } = useSelector((state: any) => state.ui);
   const title = stripTags(performer?.bio || performer?.name || performer?.username);
-  const shareUrl = `https://${publicRuntimeConfig.DOMAIN}/${performer?.username || performer?._id}`;
+  // const shareUrl = `https://${publicRuntimeConfig.DOMAIN}/${performer?.username || performer?._id}`;
+  const shareUrl = `${publicRuntimeConfig.SITE_URL}${getPerformerLinkProps(performer).as}`;
   const { theme } = useTheme();
   const user: IUser = useSelector((state: any) => state.user.current);
   const { gaCode }: ISettings = useSelector((state: any) => state.settings);
@@ -59,13 +62,52 @@ function SocialSharePerformer({ performer }: IProps) {
     </div>
   );
 
+  const handleWebShareAPI = () => {
+    navigator.share({
+      title: `Athlete ${performer?.name || performer.username}`,
+      text: title,
+      url: shareUrl
+    }).then(() => {
+      getAnalytics.track('Profile Shared', {
+        user_id: user?._id || 'non login',
+        profile_id: performer._id,
+        share_platform: 'native'
+      });
+    }).catch((error) => console.log('Error sharing', error));
+  };
+
+  const renderWebShareMobileButton = () => {
+    if (isMobile) {
+      if (navigator.share) {
+        return (
+          <Button className="normal" onClick={handleWebShareAPI}>
+            <ShareIcon />
+            <span className="show-mobile">Share</span>
+          </Button>
+        );
+      } else {
+        return (
+          <Popover title="Share to social network" content={shareContent} trigger="click">
+            <Button className="normal">
+              <ShareIcon />
+              <span className="show-mobile">Share</span>
+            </Button>
+          </Popover>
+        );
+      }
+    }
+    return (
+      <Popover title="Share to social network" content={shareContent} trigger="click">
+        <Button className="normal">
+          <ShareIcon />
+          <span className="show-mobile">Share</span>
+        </Button>
+      </Popover>
+    );
+  };
+
   return (
-    <Popover title="Share to social network" content={shareContent} trigger="click">
-      <Button className="normal">
-        <ShareIcon />
-        <span className="show-mobile">Share</span>
-      </Button>
-    </Popover>
+    renderWebShareMobileButton()
   );
 }
 
