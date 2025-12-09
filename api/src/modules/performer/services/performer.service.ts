@@ -1575,9 +1575,14 @@ export class PerformerService {
     const adminEmail = await SettingService.getValueByKey(SETTING_KEYS.ADMIN_EMAIL);
     if (adminEmail) {
       let ownerStringIds = [];
-      if (option?.team) {
+      const team = option?.team;
+      if (team) {
         ownerStringIds = option.team?.owners?.map((o) => o.toString());
       }
+
+      const school = await this.findSchoolById(performer?.education) || null;
+      const otherSchool = await this.otherSchoolModel.findOne({ objectType: 'performer', objectId: toObjectId(performer._id) }) || null;
+
       let performerType = 'Athlete';
       const checkIsCoach = await this.teamService.checkIsCoach(performer._id);
       if (checkIsCoach) {
@@ -1585,12 +1590,6 @@ export class PerformerService {
       } else if (ownerStringIds.includes(performer._id.toString())) {
         performerType = 'Manager';
       }
-
-      let school = null;
-      if (performer.education) {
-        school = await this.findSchoolById(performer.education);
-      }
-      const otherSchool = await this.otherSchoolModel.findOne({ objectType: 'performer', objectId: toObjectId(performer._id) });
 
       this.mailService.send({
         subject: `New ${performerType} sign up`,

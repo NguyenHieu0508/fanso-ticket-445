@@ -978,6 +978,7 @@ export class TeamService {
           educationType: team.educationType,
           education: team.education,
           schoolCity: team.schoolCity,
+          schoolName: team?.schoolName || '',
           schoolDistrict: team.schoolDistrict,
           schoolStateCode: team?.schoolStateCode || '',
           schoolState: team.schoolState,
