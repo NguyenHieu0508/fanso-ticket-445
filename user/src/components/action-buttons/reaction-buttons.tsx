@@ -22,7 +22,7 @@ function ReactionButtons({
   totalLike = 0,
   totalBookmark = 0,
   totalComment = 0,
-  onCommentClick = () => {},
+  onCommentClick = () => { },
   activeComment = false,
   isBookmarked = false
 }: Props) {
@@ -30,7 +30,7 @@ function ReactionButtons({
     <div className={style['act-btns']}>
       <LikeButton objectType={objectType} objectId={objectId} liked={isLiked} totalLike={totalLike} />
       <CommentButton onClick={onCommentClick} active={activeComment} totalComment={totalComment} />
-      <BookmarkButton objectType={objectType} objectId={objectId} bookmarked={isBookmarked} />
+      {/* <BookmarkButton objectType={objectType} objectId={objectId} bookmarked={isBookmarked} /> */}
     </div>
   );
 }

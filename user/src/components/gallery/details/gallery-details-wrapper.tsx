@@ -89,7 +89,7 @@ function GalleryDetailsWrapper({
         )}
         >
           <PerformerAvatar performer={gallery?.performer} />
-          <BookmarkButton objectId={gallery?._id} objectType="gallery" bookmarked={gallery?.isBookMarked} />
+          {/* <BookmarkButton objectId={gallery?._id} objectType="gallery" bookmarked={gallery?.isBookMarked} /> */}
         </div>
       </div>
       <div className="main-container">

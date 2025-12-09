@@ -60,12 +60,12 @@ function UserActionsGroup({
         <MessageIcon />
         <span className="show-mobile">Message</span>
       </Button>
-      <BookmarkButton
+      {/* <BookmarkButton
         classes={classNames(style['btn-action'], style['btn-border'])}
         objectId={performer?._id}
         objectType="performer"
         bookmarked={!!performer?.isBookMarked}
-      />
+      /> */}
       <ShareButtons performer={performer} />
     </div>
   );

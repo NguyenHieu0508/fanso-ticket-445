@@ -74,9 +74,9 @@ function ProductDetailsWrapper({
             <div className="o-w-ner">
               <PerformerAvatar performer={product.performer} />
             </div>
-            <div className="act-btns">
+            {/* <div className="act-btns">
               <BookmarkButton objectId={product._id} objectType="product" bookmarked={product.isBookMarked} />
-            </div>
+            </div> */}
           </div>
         </div>
       </div>
