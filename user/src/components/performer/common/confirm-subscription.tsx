@@ -232,7 +232,7 @@ function SelectSubscription() {
                 <li>
                   <CheckSquareOutlined />
                   {' '}
-                  Requested personalised Pay Per View content
+                  Requested personalized Pay Per View content
                 </li>
                 <li>
                   <CheckSquareOutlined />

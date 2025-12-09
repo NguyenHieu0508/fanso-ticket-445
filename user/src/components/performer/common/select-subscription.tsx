@@ -21,13 +21,13 @@ import classNames from 'classnames';
 
 interface IProps {
   performer: IPerformer;
-  onCancelConfirmSubscription : Function;
+  onCancelConfirmSubscription: Function;
   onHandleAddCard: Function;
 }
 
 function ConfirmSubscriptionPerformerForm({
   performer, onCancelConfirmSubscription, onHandleAddCard
-} : IProps) {
+}: IProps) {
   const user = useSelector((state: any) => state.user.current) as IUser;
   const settings = useSelector((state: any) => state.settings) as ISettings;
   const { paymentGateway } = useSelector((state: any) => state.settings) as ISettings;
@@ -139,7 +139,7 @@ function ConfirmSubscriptionPerformerForm({
         <li>
           <CheckSquareOutlined />
           {' '}
-          Requested personalised Pay Per View content
+          Requested personalized Pay Per View content
         </li>
         <li>
           <CheckSquareOutlined />
