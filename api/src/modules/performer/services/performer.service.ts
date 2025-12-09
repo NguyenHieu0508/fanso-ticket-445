@@ -641,7 +641,7 @@ export class PerformerService {
     adminEmail && await this.mailService.send({
       subject: `New ${performerType} sign up`,
       to: adminEmail,
-      data: { performerName: performer?.name || performer.username, schoolName: school?.displayName || data?.otherSchoolName || null },
+      data: { performerName: performer?.name || performer.username, schoolName: data?.schoolName || school?.displayName || data?.otherSchoolName || null },
       template: 'new-performer-notify-admin'
     });
 
