@@ -85,6 +85,18 @@
         color: var(--colorBlack);
         text-align: start;
         font-weight: 600;
+        padding: 10px;
+      }
+
+      .ant-collapse-content {
+        .ant-collapse-content-box {
+          padding: 10px;
+
+          div {
+            padding: 2px;
+            gap: 3px;
+          }
+        }
       }
     }
 
@@ -102,6 +114,9 @@
       cursor: pointer;
       font-size: 15px;
       color: var(--colorBlack);
+      display: flex;
+      align-items: center;
+      line-height: normal;
 
       .live-now-icon {
         color: white;

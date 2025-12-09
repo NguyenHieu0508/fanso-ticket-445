@@ -190,8 +190,6 @@ function UserMenuDrawer({
                           <HomeIcon />
                           {' '}
                           {t.name}
-                          {' '}
-                          Home
                         </div>
                       </Link>
                       {t.owners.includes(currentUser._id) && (
@@ -212,6 +210,7 @@ function UserMenuDrawer({
                               <TeamOutlined />
                               {' '}
                               Edit
+                              {' '}
                               {t.name}
                             </div>
                           </Link>
