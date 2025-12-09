@@ -236,7 +236,7 @@ export function FormUploadVideo(props: IProps) {
               </Select>
             </Form.Item>
           </Col>
-          <Col md={12} xs={24}>
+          {/* <Col md={12} xs={24}>
             <Form.Item name="isSale" label="For sale?">
               <Switch
                 checkedChildren="Pay per view"
@@ -250,7 +250,7 @@ export function FormUploadVideo(props: IProps) {
                 <InputNumber style={{ width: '100%' }} min={1} />
               </Form.Item>
             )}
-          </Col>
+          </Col> */}
           <Col md={12} xs={24}>
             <Form.Item name="isSchedule" label="Scheduled?">
               <Switch

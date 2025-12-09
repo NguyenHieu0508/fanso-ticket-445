@@ -380,7 +380,7 @@ export function FeedForm({
           <Form.Item>
             <Radio.Group value={intendedFor} onChange={(e) => setIntendedFor(e.target.value)}>
               <Radio key="subscriber" value="subscriber">Only for Subscribers</Radio>
-              <Radio key="sale" value="sale">Pay per View</Radio>
+              {/* <Radio key="sale" value="sale">Pay per View</Radio> */}
               <Radio key="follower" value="follower">Free for Everyone</Radio>
             </Radio.Group>
           </Form.Item>

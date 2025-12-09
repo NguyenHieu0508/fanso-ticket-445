@@ -63,7 +63,7 @@ function FormGallery({
         >
           <Input.TextArea rows={3} />
         </Form.Item>
-        <Form.Item
+        {/* <Form.Item
           name="isSale"
           label="For sale?"
         >
@@ -77,7 +77,7 @@ function FormGallery({
           >
             <InputNumber min={1} />
           </Form.Item>
-        )}
+        )} */}
         <Form.Item
           name="status"
           label="Status"
