@@ -83,9 +83,12 @@ export class TransactionMailerListener {
         to: adminEmail,
         data: {
           performerName: performer?.name || performer?.username || `${performer?.firstName} ${performer?.lastName}`,
-          userName: user?.name || user?.username || `${user?.firstName} ${user?.lastName}`
+          userName: user?.name || user?.username || `${user?.firstName} ${user?.lastName}`,
+          teamName: team?.name || null,
+          totalPrice: transaction.totalPrice || 0,
+          transactionId: transaction._id.toString().slice(16, 24).toUpperCase()
         },
-        template: 'admin-payment-success'
+        template: 'admin-subscription-success'
       });
     }
     // mail to user

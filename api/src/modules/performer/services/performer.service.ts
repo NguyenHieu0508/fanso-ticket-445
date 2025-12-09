@@ -572,8 +572,16 @@ export class PerformerService {
     if (countPerformerEmail || countUserEmail) {
       const existsPerformer = await this.performerModel.findOne({ email: data.email.toLowerCase(), isVirtualPerformer: true });
       if (existsPerformer) {
-        await this.updatePerformer(existsPerformer, data);
-        await this.notifyAdmin(existsPerformer);
+        let referral = null;
+        let team = null;
+        if (data.inviteCode) {
+          referral = await this.referralModel.findOne({ code: data.inviteCode });
+          team = await this.teamService.findById(referral?.teamId);
+        }
+        await Promise.all([
+          this.updatePerformer(existsPerformer, data),
+          this.notifyAdmin(existsPerformer, { team })
+        ]);
         return new PerformerDto(existsPerformer);
       }
       throw new EmailExistedException();
@@ -641,7 +649,7 @@ export class PerformerService {
     adminEmail && await this.mailService.send({
       subject: `New ${performerType} sign up`,
       to: adminEmail,
-      data: { performerName: performer?.name || performer.username, schoolName: school?.displayName || data?.otherSchoolName || null },
+      data: { performerName: performer?.name || performer.username, schoolName: data?.schoolName || school?.displayName || data?.otherSchoolName || null },
       template: 'new-performer-notify-admin'
     });
 
@@ -1512,7 +1520,8 @@ export class PerformerService {
     }
     await this.updatePerformer(performer, data, referral.teamId);
     await this.referralModel.updateOne({ _id: referral._id }, { $set: { status: 'completed' } });
-    await this.notifyAdmin(performer);
+    const team = await this.teamService.findById(referral.teamId);
+    await this.notifyAdmin(performer, { team });
     return new PerformerDto(performer);
   }
 
@@ -1562,13 +1571,30 @@ export class PerformerService {
     await performer.save();
   }
 
-  private async notifyAdmin(performer: any): Promise<void> {
+  private async notifyAdmin(performer: any, option?: any): Promise<void> {
     const adminEmail = await SettingService.getValueByKey(SETTING_KEYS.ADMIN_EMAIL);
     if (adminEmail) {
+      let ownerStringIds = [];
+      const team = option?.team;
+      if (team) {
+        ownerStringIds = option.team?.owners?.map((o) => o.toString());
+      }
+
+      const school = await this.findSchoolById(performer?.education) || null;
+      const otherSchool = await this.otherSchoolModel.findOne({ objectType: 'performer', objectId: toObjectId(performer._id) }) || null;
+
+      let performerType = 'Athlete';
+      const checkIsCoach = await this.teamService.checkIsCoach(performer._id);
+      if (checkIsCoach) {
+        performerType = 'Coach';
+      } else if (ownerStringIds.includes(performer._id.toString())) {
+        performerType = 'Manager';
+      }
+
       this.mailService.send({
-        subject: 'New performer sign up',
+        subject: `New ${performerType} sign up`,
         to: adminEmail,
-        data: { performerName: performer?.name || performer.username },
+        data: { performerName: performer?.name || performer.username, schoolName: performer?.schoolName || school?.displayName || otherSchool?.displayName || null },
         template: 'new-performer-notify-admin'
       }).catch();
     }
