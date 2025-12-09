@@ -61,7 +61,7 @@ function CreatePost() {
                 <Tooltip title="Create a Text post">Aa</Tooltip>
               </div>
               <div aria-hidden className={style['type-item']} onClick={() => { setType('audio'); setChosenType(true); }}>
-                <Tooltip title="Create a Audio post"><AudioOutlined /></Tooltip>
+                <Tooltip title="Create an Audio post"><AudioOutlined /></Tooltip>
               </div>
               <div aria-hidden className={style['type-item']} onClick={() => { setType('scheduled-streaming'); setChosenType(true); }}>
                 <Tooltip title="Create a Scheduled stream post"><LiveIcon /></Tooltip>
