@@ -42,6 +42,9 @@ function Profile({
     if (router.query.status === 'join-booster-group-success') {
       message.success(`Congratulations on joining ${performer?.name || performer.username} Booster group!`);
     }
+    if (router.query.status === 'athlete-subscription-success') {
+      message.success('Congratulations on your successful athlete subscription!');
+    }
   }, [router.query, error]);
 
   if (err) {

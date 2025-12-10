@@ -26,6 +26,7 @@ import dynamic from 'next/dynamic';
 import analytics from '@lib/analytics';
 import { actionTrackingService } from '@services/action-tracking.service';
 import { getPreviousUrl } from '@lib/string';
+import { getPerformerLinkProps } from '@lib/common';
 
 const StripeCardForm = dynamic(() => import('@components/payment/stripe-card-form'), { ssr: false });
 
@@ -52,6 +53,7 @@ function SelectSubscription() {
   const router = useRouter();
   const dispatch = useDispatch();
   const previousUrl = getPreviousUrl(router);
+  const { as } = getPerformerLinkProps(performer);
 
   const handleAddCard = async (payload: any) => {
     if (cards.length >= 10) {
@@ -108,7 +110,7 @@ function SelectSubscription() {
         performerId: performer._id,
         paymentGateway,
         cardId,
-        successUrl: `/post/${postId}?status=SUCCESS`
+        successUrl: postId ? `/post/${postId}?status=SUCCESS` : `${as}?status=athlete-subscription-success`,
       });
       await actionTrackingService.create({
         actionObjectId: user._id,

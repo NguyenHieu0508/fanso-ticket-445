@@ -21,18 +21,19 @@ import { getOrdinalIndicator } from '@lib/date';
 import moment from 'moment';
 import style from 'antd/es/affix/style';
 import dynamic from 'next/dynamic';
+import { getPerformerLinkProps } from '@lib/common';
 
 const StripeCardForm = dynamic(() => import('@components/payment/stripe-card-form'), { ssr: false });
 
 type Props = {
-  subscriptionType : string;
-  performer : IPerformer;
-  showOrderModal : boolean;
-  postId :string
+  subscriptionType: string;
+  performer: IPerformer;
+  showOrderModal: boolean;
+  postId: string;
 };
 
 interface IProps {
-  handleUnlock? : Function
+  handleUnlock?: Function;
 }
 
 function OrderSubscription(handleUnlock) {
@@ -46,10 +47,11 @@ function OrderSubscription(handleUnlock) {
   const [cards, setCards] = useState<IPaymentCard[]>([]);
   const dispatch = useDispatch();
   const { paymentGateway, stripePublishableKey } = useSelector((state: any) => state.settings) as ISettings;
-  const settings = useSelector((state:any) => state.settings);
+  const settings = useSelector((state: any) => state.settings);
   const stripe = paymentGateway === 'stripe' && stripePublishableKey && useStripe();
   const { socket } = useContext(SocketContext);
   const router = useRouter();
+  const { as } = getPerformerLinkProps(performer);
 
   const handleAddCard = async (payload: any) => {
     if (cards.length >= 10) {
@@ -109,7 +111,7 @@ function OrderSubscription(handleUnlock) {
         performerId: performer._id,
         paymentGateway,
         cardId,
-        successUrl: postId ? `/post/${postId}?status=SUCCESS` : null
+        successUrl: postId ? `/post/${postId}?status=SUCCESS` : `${as}?status=athlete-subscription-success`
       });
       // message.info(
       //   'Redirecting to payment gateway, do not reload page at this time',
@@ -154,49 +156,49 @@ function OrderSubscription(handleUnlock) {
     <>
       <h2 className="text-center">Order summary</h2>
       {subscriptionType === 'monthly' && (
-      <>
-        <div className="total-due">
-          <h3 className="price">
-            Total due today
-          </h3>
-          <h3 className="price">
+        <>
+          <div className="total-due">
+            <h3 className="price">
+              Total due today
+            </h3>
+            <h3 className="price">
+              $
+              {(performer?.monthlyPrice || 0).toFixed(2)}
+            </h3>
+          </div>
+          <h5 className="text-center">
+            You&apos;ll pay
             $
             {(performer?.monthlyPrice || 0).toFixed(2)}
-          </h3>
-        </div>
-        <h5 className="text-center">
-          You&apos;ll pay
-          $
-          {(performer?.monthlyPrice || 0).toFixed(2)}
-          {' '}
-          monthly on the
-          {' '}
-          {new Date().getDate()}
-          {getOrdinalIndicator(new Date().getDate())}
-        </h5>
-      </>
+            {' '}
+            monthly on the
+            {' '}
+            {new Date().getDate()}
+            {getOrdinalIndicator(new Date().getDate())}
+          </h5>
+        </>
       )}
       {subscriptionType === 'yearly' && (
-      <>
-        <div className="total-due">
-          <h3 className="price">
-            Total due today
-          </h3>
-          <h3 className="price">
+        <>
+          <div className="total-due">
+            <h3 className="price">
+              Total due today
+            </h3>
+            <h3 className="price">
+              $
+              {(performer?.yearlyPrice || 0).toFixed(2)}
+            </h3>
+          </div>
+          <h5 className="text-center">
+            You&apos;ll pay
             $
             {(performer?.yearlyPrice || 0).toFixed(2)}
-          </h3>
-        </div>
-        <h5 className="text-center">
-          You&apos;ll pay
-          $
-          {(performer?.yearlyPrice || 0).toFixed(2)}
-          {' '}
-          yearly on
-          {' '}
-          {moment().format('MMMM')}
-        </h5>
-      </>
+            {' '}
+            yearly on
+            {' '}
+            {moment().format('MMMM')}
+          </h5>
+        </>
       )}
       <>
         <div className={style['card-form']}>

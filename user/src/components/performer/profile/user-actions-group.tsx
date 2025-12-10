@@ -1,19 +1,18 @@
 import { IPerformer } from '@interfaces/performer';
-import {
-  Button,
-  message
-} from 'antd';
+import { Button } from 'antd';
 import { useRouter } from 'next/router';
 import { connect, ConnectedProps } from 'react-redux';
 import { MessageIcon } from 'src/icons';
 import classNames from 'classnames';
 import dynamic from 'next/dynamic';
 import style from './user-actions-group.module.scss';
+import { useState } from 'react';
 
 const FollowButton = dynamic(() => import('../buttons/follow-button'));
 const TipPerformerButton = dynamic(() => import('../tip/tip-btn'));
-const BookmarkButton = dynamic(() => import('@components/action-buttons/bookmark-button'));
+// const BookmarkButton = dynamic(() => import('@components/action-buttons/bookmark-button'));
 const ShareButtons = dynamic(() => import('../buttons/share-profile'), { ssr: false });
+const SubscriptionModal = dynamic(() => import('../modal/subscription-modal'), { ssr: false });
 
 const mapStates = (state: any) => ({
   user: state.user.current
@@ -32,10 +31,11 @@ function UserActionsGroup({
   user
 }: Props) {
   const router = useRouter();
+  const [isOpenSubscribeModal, setIsOpenSubscribeModal] = useState(false);
 
   const handleMessage = async () => {
     if (!performer.isSubscribed) {
-      return message.warning('Please subscribe to start the conversation.');
+      return setIsOpenSubscribeModal(true);
     }
     return router.push({
       pathname: '/messages',
@@ -47,27 +47,37 @@ function UserActionsGroup({
   };
 
   return (
-    <div className={classNames(
-      style['actions-grp']
-    )}
-    >
-      <FollowButton performer={performer} />
-      {(!!performer?.stripeConnected && performer?.stripeInfo?.chargesEnabled) && <TipPerformerButton classes={classNames(style['btn-action'], style['btn-border'])} performer={performer} hideText />}
-      <Button
-        // disabled={!user._id || user.isPerformer}
-        onClick={() => handleMessage()}
+    <>
+      <div className={classNames(
+        style['actions-grp']
+      )}
       >
-        <MessageIcon />
-        <span className="show-mobile">Message</span>
-      </Button>
-      {/* <BookmarkButton
+        <FollowButton performer={performer} />
+        {(!!performer?.stripeConnected && performer?.stripeInfo?.chargesEnabled) && <TipPerformerButton classes={classNames(style['btn-action'], style['btn-border'])} performer={performer} hideText />}
+        <Button
+          // disabled={!user._id || user.isPerformer}
+          onClick={() => handleMessage()}
+        >
+          <MessageIcon />
+          <span className="show-mobile">Message</span>
+        </Button>
+        {/* <BookmarkButton
         classes={classNames(style['btn-action'], style['btn-border'])}
         objectId={performer?._id}
         objectType="performer"
         bookmarked={!!performer?.isBookMarked}
       /> */}
-      <ShareButtons performer={performer} />
-    </div>
+        <ShareButtons performer={performer} />
+      </div>
+      {isOpenSubscribeModal && (
+        <SubscriptionModal
+          performer={performer}
+          open={isOpenSubscribeModal}
+          onClose={() => setIsOpenSubscribeModal(false)}
+          header='Subscribe to chat'
+        />
+      )}
+    </>
   );
 }
 
