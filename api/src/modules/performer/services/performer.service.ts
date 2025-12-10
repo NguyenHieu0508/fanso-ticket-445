@@ -631,27 +631,12 @@ export class PerformerService {
       });
     }
 
-    let ownerStringIds = [];
+    let team = null;
     if (data.inviteCode) {
       const referral = await this.referralModel.findOne({ code: data.inviteCode });
-      const team = await this.teamService.findById(referral?.teamId);
-      ownerStringIds = team?.owners?.map((o) => o.toString());
+      team = await this.teamService.findById(referral?.teamId);
     }
-    let performerType = 'Athlete';
-    const checkIsCoach = await this.teamService.checkIsCoach(performer._id);
-    if (checkIsCoach) {
-      performerType = 'Coach';
-    } else if (ownerStringIds.includes(performer._id.toString())) {
-      performerType = 'Manager';
-    }
-
-    const adminEmail = await SettingService.getValueByKey(SETTING_KEYS.ADMIN_EMAIL);
-    adminEmail && await this.mailService.send({
-      subject: `New ${performerType} sign up`,
-      to: adminEmail,
-      data: { performerName: performer?.name || performer.username, schoolName: data?.schoolName || school?.displayName || data?.otherSchoolName || null },
-      template: 'new-performer-notify-admin'
-    });
+    await this.notifyAdmin(performer, { team });
 
     await this.queueEventService.publish(
       ATHLETE_SIGNUP_CHANNEL,
@@ -1591,12 +1576,12 @@ export class PerformerService {
         performerType = 'Manager';
       }
 
-      this.mailService.send({
+      await this.mailService.send({
         subject: `New ${performerType} sign up`,
         to: adminEmail,
         data: { performerName: performer?.name || performer.username, schoolName: performer?.schoolName || school?.displayName || otherSchool?.displayName || null },
         template: 'new-performer-notify-admin'
-      }).catch();
+      });
     }
   }
 
