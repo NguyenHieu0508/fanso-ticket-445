@@ -515,7 +515,7 @@ function UserMenuDrawer({
               </div>
             </Link>
           )}
-          <Link href="/booster/bookmarks">
+          {/* <Link href="/booster/bookmarks">
             <div
               className={classNames(style['menu-item'], {
                 [style.active]: router.asPath === '/booster/bookmarks'
@@ -524,7 +524,7 @@ function UserMenuDrawer({
               <BookOutlined />
               &nbsp; Bookmarks
             </div>
-          </Link>
+          </Link> */}
           <Link href="/booster/my-subscription">
             <div
               className={classNames(style['menu-item'], {
