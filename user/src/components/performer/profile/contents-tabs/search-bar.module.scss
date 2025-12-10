@@ -21,10 +21,11 @@
       border: none;
       outline: none;
       box-shadow: none;
-      padding: 0 5px;
+      padding: 5px;
 
       &.active {
-        color: var(--colorPrimary);
+        color: var(--colorWhite);
+        background-color: var(--colorPrimary);
       }
     }
   }
@@ -32,10 +33,6 @@
   @media screen and (max-width: 550px) {
     .grid-btns {
       gap: 15px;
-
-      :global .ant-btn {
-        padding: 0;
-      }
 
       a {
         margin: 0;

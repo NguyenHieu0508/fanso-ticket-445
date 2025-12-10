@@ -26,4 +26,6 @@ export interface ISettings {
   csvboxLicenseKey: string;
   noindexHighSchoolType: string;
   twilioSmsEnabled: boolean;
+  isGridFeedDesktop: boolean;
+  isGridFeedMobile: boolean;
 }

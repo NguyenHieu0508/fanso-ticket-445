@@ -20,7 +20,9 @@ export const SETTING_KEYS = {
   MINIMUM_PAYOUT_AMOUNT: 'minimumPayoutAmount',
   CSVBOX_LICENSE_KEY: 'csvboxLicenseKey',
   NOINDEX_HIGH_SCHOOL_TYPE: 'noindexHighSchoolType',
-  TWILIO_SMS_ENABLED: 'twilioSmsEnabled'
+  TWILIO_SMS_ENABLED: 'twilioSmsEnabled',
+  IS_GRID_FEED_DESKTOP: 'isGridFeedDesktop',
+  IS_GRID_FEED_MOBILE: 'isGridFeedMobile'
 };
 
 export const MENU_SECTION = {

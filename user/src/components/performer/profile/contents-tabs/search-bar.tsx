@@ -25,12 +25,13 @@ interface IProps {
   onFilter: Function;
   handleViewGrid?: Function;
   tab: string;
+  isGridProp: boolean;
 }
 
 export default function FilterContentsBar({
-  onFilter, handleViewGrid, tab
+  onFilter, handleViewGrid, tab, isGridProp
 }: IProps) {
-  const [isGrid, setIsGrid] = useState(false);
+  const [isGrid, setIsGrid] = useState(isGridProp || false);
   const [type, setType] = useState('');
 
   const onSearch = debounce(async (e) => {

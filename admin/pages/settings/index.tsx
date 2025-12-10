@@ -316,6 +316,7 @@ function Settings() {
           mode="horizontal"
         >
           <Menu.Item key="general">General</Menu.Item>
+          <Menu.Item key="customize">Customize</Menu.Item>
           <Menu.Item key="email">Email</Menu.Item>
           <Menu.Item key="mailer">SMTP</Menu.Item>
           <Menu.Item key="custom">SEO</Menu.Item>
@@ -331,7 +332,6 @@ function Settings() {
           <Menu.Item key="sightengine">Sightengine</Menu.Item>
           <Menu.Item key="emotive">Emotive</Menu.Item>
           <Menu.Item key="stripe">Stripe</Menu.Item>
-
         </Menu>
 
         {loading ? (
