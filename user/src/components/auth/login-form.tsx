@@ -75,7 +75,7 @@ function LoginForm({
       </Form>
       <div className="text-center">
         <p style={{ fontSize: 12 }}>
-          Need help logging in ?
+          Need help logging in?
           {' '}
           <Link href="/page/help"> Visit the Help Center.</Link>
         </p>
