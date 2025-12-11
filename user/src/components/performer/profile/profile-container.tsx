@@ -194,7 +194,6 @@ function ProfileContainer({
 
   // Teams connected to Stripe and user not subscribed to team
   const teamsNotSubscribed = performer?.teams?.filter((team) => team.isStripeConnected && !team?.isTeamSubscribed);
-  console.log(currentUser);
 
   return (
     <div className={style['performer-profile']}>
