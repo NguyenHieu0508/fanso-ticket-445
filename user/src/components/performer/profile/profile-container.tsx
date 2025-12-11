@@ -194,6 +194,7 @@ function ProfileContainer({
 
   // Teams connected to Stripe and user not subscribed to team
   const teamsNotSubscribed = performer?.teams?.filter((team) => team.isStripeConnected && !team?.isTeamSubscribed);
+  console.log(currentUser);
 
   return (
     <div className={style['performer-profile']}>
@@ -224,7 +225,7 @@ function ProfileContainer({
               type="warning"
               closable
             />
-          )}
+        )}
         <div className={style['top-profile']}>
           <Image
             loading="lazy"
@@ -368,15 +369,14 @@ function ProfileContainer({
                 type="warning"
                 closable
               />
-            )}
+          )}
           {performer.educationType !== 'High School'
             && performer.stripeConnected
-            && !performer.isSubscribed
-            && (
+            && !performer.isSubscribed && (
               <div className={style.supportContainer}>
                 <SupportBox performer={performer} />
               </div>
-            )}
+          )}
           {currentUser?._id?.toString() === performer?._id.toString()
             && !currentUser.isTeamStaff
             && performer?.stripeInfo?.currentlyDue?.length > 0 && (
@@ -395,19 +395,21 @@ function ProfileContainer({
                   </div>
                 )}
               />
-            )}
+          )}
           {currentUser?._id?.toString() === performer?._id.toString()
-            && currentUser?.hasTeamRestrictedStripeAccount && (
+            && !currentUser?.hasTeamRestrictedStripeAccount && (
               <Alert
                 type="warning"
                 message={(
                   <div className="text-center cursor-pointer">
-                    Your Stripe account is currently restricted. Please visit your Banking page to review the issue and fix issues with Stripe.
+                    Your team’s Stripe account is currently restricted. Please visit your
+                    <span className={style['banking-link']}> Banking page </span>
+                    to review the issue and fix issues with Stripe.
                   </div>
                 )}
-                onClick={() => router.push('/banking')}
+                onClick={() => currentUser.teams[0] && router.push(`/college/${currentUser.teams[0].education}/team/manager/${currentUser.teams[0].slug}?tab=stripe`)}
               />
-            )}
+          )}
         </div>
         {!!performer?.teams?.length && (
           <div className={style['model-team']}>

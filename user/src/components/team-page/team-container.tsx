@@ -235,8 +235,9 @@ function TeamContainer({ team, previousRoute }: IProps) {
                 type="warning"
                 message={(
                   <div className="text-center cursor-pointer">
-                    Your team’s Stripe account is currently restricted. Please visit your Banking
-                    page to review the issue and fix issues with Stripe.
+                    Your team’s Stripe account is currently restricted. Please visit your
+                    <span className={style['banking-link']}> Banking page </span>
+                    to review the issue and fix issues with Stripe.
                   </div>
                 )}
                 onClick={() => {
