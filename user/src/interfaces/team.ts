@@ -125,7 +125,7 @@ export interface ITeam {
 
   manualModerationAllPosts: boolean;
 
-  totalFeedPendingModeration: number;
+  totalFeedPendingModerate: number;
 
   createdAt: Date;
 

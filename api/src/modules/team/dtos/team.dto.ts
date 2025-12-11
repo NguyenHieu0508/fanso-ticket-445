@@ -114,7 +114,7 @@ export class TeamDto {
 
   manualModerationAllPosts: boolean;
 
-  totalFeedPendingModeration: number;
+  totalFeedPendingModerate: number;
 
   createdAt: Date;
 
@@ -179,7 +179,7 @@ export class TeamDto {
           'pendingMemberIds',
           'pendingMembers',
           'manualModerationAllPosts',
-          'totalFeedPendingModeration',
+          'totalFeedPendingModerate',
           'createdAt',
           'updatedAt'
         ])
@@ -233,7 +233,7 @@ export class TeamDto {
       pendingMemberIds: this.pendingMemberIds,
       pendingMembers: this.pendingMembers,
       manualModerationAllPosts: this.manualModerationAllPosts,
-      totalFeedPendingModeration: this.totalFeedPendingModeration,
+      totalFeedPendingModerate: this.totalFeedPendingModerate,
       createdAt: this.createdAt,
       updatedAt: this.updatedAt
     };

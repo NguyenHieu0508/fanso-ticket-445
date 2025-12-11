@@ -144,7 +144,7 @@ export class TeamService {
       if (!team) throw new NotFoundException('Team not found');
       const teamDto = new TeamDto(team);
       const fromSourceIds = uniq([...team.memberIds, ...team.owners]).map((_id) => _id);
-      const [poster, logo, supportBanner, subscription, playerOfTheWeek, stripeInfo, otherSchool, members, pendingMembers, virtualMembers, coaches, totalFeedPendingModeration] = await Promise.all([
+      const [poster, logo, supportBanner, subscription, playerOfTheWeek, stripeInfo, otherSchool, members, pendingMembers, virtualMembers, coaches, totalFeedPendingModerate] = await Promise.all([
         this.fileService.findById(teamDto?.posterId),
         this.fileService.findById(teamDto?.logoId),
         this.fileService.findById(teamDto?.supportBannerId),
@@ -202,7 +202,7 @@ export class TeamService {
       if (coaches) {
         teamDto.coachIds = coaches.map((coach) => coach.userId);
       }
-      teamDto.totalFeedPendingModeration = totalFeedPendingModeration;
+      teamDto.totalFeedPendingModerate = totalFeedPendingModerate;
       const [memberData, pendingMemberData, virtualMemberData] = await Promise.all([
         this.populateSendGridLogPerformers(members, team._id),
         this.populateSendGridLogPerformers(pendingMembers, team._id),
