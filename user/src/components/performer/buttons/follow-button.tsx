@@ -9,6 +9,7 @@ import { useSelector } from 'react-redux';
 import { showError } from '@lib/utils';
 import { ISettings } from '@interfaces/setting';
 import analytics from '@lib/analytics';
+import { useRouter } from 'next/router';
 import style from './follow-button.module.scss';
 
 interface P {
@@ -22,10 +23,11 @@ function FollowButton({ performer, onFollow, classes }: P) {
   const [isFollowed, setIsFollowed] = useState(performer.isFollowed);
   const user = useSelector((state: any) => state.user.current) as IUser;
   const { gaCode }: ISettings = useSelector((state: any) => state.settings);
-
+  const router = useRouter();
   const handleFollow = async () => {
     if (!user._id) {
-      message.error('Please log in or register!');
+      message.error('Please register!');
+      router.push('/auth/booster-register');
       return;
     }
     try {
