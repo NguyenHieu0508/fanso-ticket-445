@@ -28,9 +28,9 @@ import moment from 'moment';
 import { showError } from '@lib/utils';
 import analytics from '@lib/analytics';
 import { values } from 'lodash';
-import style from './accountFrom.module.scss';
 import { utilsService } from '@services/utils.service';
 import { moveManyToEnd } from '@lib/string';
+import style from './accountFrom.module.scss';
 
 const WYSIWYG = dynamic(() => import('src/wysiwyg'), {
   ssr: false
@@ -52,8 +52,8 @@ interface IProps {
 
 const teamOptions = [
   { label: 'All Sports', value: '' },
-  { label: 'Men\'s', value: 'men' },
-  { label: 'Women\'s', value: 'women' }
+  { label: 'Women\'s', value: 'women' },
+  { label: 'Men\'s', value: 'men' }
 ];
 
 export function PerformerAccountForm({

@@ -35,8 +35,8 @@ const educationOptions = [
 
 const teamOptions = [
   { label: 'All Teams', value: '' },
-  { label: 'Men\'s', value: 'Men' },
-  { label: 'Women\'s', value: 'Women' }
+  { label: 'Women\'s', value: 'Women' },
+  { label: 'Men\'s', value: 'Men' }
 ];
 
 function CollectInfoForm({

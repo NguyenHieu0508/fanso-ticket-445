@@ -38,8 +38,8 @@ import { useRouter } from 'next/router';
 import { getPreviousUrl, moveManyToEnd } from '@lib/string';
 import { getTeamLinkProps } from '@lib/common';
 import { actionTrackingService } from '@services/action-tracking.service';
-import style from './form-team.module.scss';
 import { tr } from 'date-fns/locale';
+import style from './form-team.module.scss';
 
 const { Option } = Select;
 
@@ -73,8 +73,8 @@ const educationOptions = [
 
 const teamOptions = [
   { label: 'All Sports', value: '' },
-  { label: 'Men\'s', value: 'men' },
-  { label: 'Women\'s', value: 'women' }
+  { label: 'Women\'s', value: 'women' },
+  { label: 'Men\'s', value: 'men' }
 ];
 
 const layout = {

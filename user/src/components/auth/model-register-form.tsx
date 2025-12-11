@@ -71,8 +71,8 @@ const educationOptions = [
 
 const teamOptions = [
   { label: 'All Sports', value: '' },
-  { label: 'Men\'s', value: 'men' },
-  { label: 'Women\'s', value: 'women' }
+  { label: 'Women\'s', value: 'women' },
+  { label: 'Men\'s', value: 'men' }
 ];
 
 function ModelRegisterForm({
@@ -260,7 +260,7 @@ function ModelRegisterForm({
   };
 
   const handleChangeCity = (e) => {
-    const value = e.target.value;
+    const { value } = e.target;
     const schoolCountry = formRef.getFieldValue('schoolCountry');
     const country = formRef.getFieldValue('country');
     if (schoolCountry === country) {
