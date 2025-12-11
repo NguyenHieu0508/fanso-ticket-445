@@ -121,12 +121,11 @@ function UserMenuDrawer({
               {shortenLargeNumber((currentUser.balance || 0).toFixed(2))}
               {!currentUser.isPerformer && <PlusCircleOutlined />}
             </a> */}
-            {currentUser.isPerformer ? (
+            {currentUser.stats?.subscribers > 0 && (currentUser.isPerformer ? (
               <Link href="/athlete/my-subscriber" className={style['user-balance']}>
                 <HeartOutlined />
                 &nbsp; Subscribers &nbsp;
-                {currentUser.stats?.subscribers > 0
-                  && shortenLargeNumber(currentUser.stats?.subscribers || 0)}
+                {shortenLargeNumber(currentUser.stats?.subscribers || 0)}
               </Link>
             ) : (
               <Link href="/booster/my-subscription" className={style['user-balance']}>
@@ -134,7 +133,7 @@ function UserMenuDrawer({
                 &nbsp; Subscriptions &nbsp;
                 {shortenLargeNumber(currentUser.stats?.totalSubscriptions || 0)}
               </Link>
-            )}
+            ))}
           </div>
           {/* <div className={style['sub-info']}>
             {currentUser.isPerformer && (
@@ -210,7 +209,6 @@ function UserMenuDrawer({
                               <TeamOutlined />
                               {' '}
                               Edit
-                              {' '}
                               {t.name}
                             </div>
                           </Link>
