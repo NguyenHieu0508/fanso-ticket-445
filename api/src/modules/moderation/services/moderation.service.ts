@@ -226,6 +226,10 @@ export class ModerationService implements OnModuleInit {
     return this.moderationModel.find(query);
   }
 
+  public async countDocuments(query?: any) {
+    return this.moderationModel.countDocuments(query).lean();
+  }
+
   public async findOne(query) {
     return this.moderationModel.findOne(query);
   }

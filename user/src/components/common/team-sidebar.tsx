@@ -26,7 +26,7 @@ function TeamSidebar({ team, onSelect }: IProps) {
     },
     {
       key: '2',
-      label: 'Moderate',
+      label: team.totalFeedPendingModeration ? <span style={{ fontWeight: 800 }}>Moderate ({team.totalFeedPendingModeration})</span> : 'Moderate',
       pathname: `${teamPathname}/moderation/[teamId]`,
       as: `${teamAs}/moderation/${team.slug}`,
       query: { ...teamQuery }

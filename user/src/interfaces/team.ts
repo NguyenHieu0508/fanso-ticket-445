@@ -25,41 +25,41 @@ export interface ITeam {
 
   supportBoxText?: string;
 
-  monthlySubscriptionPrice : number;
+  monthlySubscriptionPrice: number;
 
-  yearlySubscriptionPrice : number;
+  yearlySubscriptionPrice: number;
 
   subscriptionInfo?: string;
 
   poster: any;
 
-  posterId? : string;
+  posterId?: string;
 
   logo: any;
 
-  logoId? : string;
+  logoId?: string;
 
-  supportBanner : any;
+  supportBanner: any;
 
-  supportBannerId? : string;
+  supportBannerId?: string;
 
-  instagram? : string;
+  instagram?: string;
 
-  tiktok? : string;
+  tiktok?: string;
 
   twitter?: string;
 
   teamWeb?: string;
 
-  isTeamSubscribed : boolean;
+  isTeamSubscribed: boolean;
 
-  isTeamMember : boolean;
+  isTeamMember: boolean;
 
-  isStripeConnected : boolean;
+  isStripeConnected: boolean;
 
-  creatorId : string;
+  creatorId: string;
 
-  potwContent : string;
+  potwContent: string;
 
   slug: string;
 
@@ -119,11 +119,13 @@ export interface ITeam {
 
   sport: any;
 
-  stripeInfo : any;
+  stripeInfo: any;
 
-  coachId : string;
+  coachId: string;
 
-  manualModerationAllPosts : boolean;
+  manualModerationAllPosts: boolean;
+
+  totalFeedPendingModeration: number;
 
   createdAt: Date;
 
