@@ -213,9 +213,11 @@ export class PerformerDto {
 
     slug: string;
 
-    is_men: string;
+    is_men: boolean;
 
-    is_women: string;
+    is_women: boolean;
+
+    is_nongendered: boolean;
 
     season: string;
   };

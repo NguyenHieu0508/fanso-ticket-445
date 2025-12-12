@@ -53,7 +53,8 @@ interface IProps {
 const teamOptions = [
   { label: 'All Sports', value: '' },
   { label: 'Women\'s', value: 'women' },
-  { label: 'Men\'s', value: 'men' }
+  { label: 'Men\'s', value: 'men' },
+  { label: 'Nongendered', value: 'nongendered' }
 ];
 
 export function PerformerAccountForm({

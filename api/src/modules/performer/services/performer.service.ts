@@ -1168,6 +1168,7 @@ export class PerformerService {
     if (req.gender) {
       query.is_men = req.gender === 'men';
       query.is_women = req.gender === 'women';
+      query.is_nongendered = req.gender === 'nongendered';
     }
     let sort = {
       sport: 1

@@ -84,7 +84,8 @@ const educationOptions = [
 const teamOptions = [
   { label: 'All Sports', value: '' },
   { label: 'Men\'s', value: 'men' },
-  { label: 'Women\'s', value: 'women' }
+  { label: 'Women\'s', value: 'women' },
+  { label: 'Nongendered', value: 'nongendered' }
 ];
 
 const otherCollege = [{
