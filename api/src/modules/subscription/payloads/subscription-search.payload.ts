@@ -24,6 +24,11 @@ export class SubscriptionSearchRequestPayload extends SearchRequest {
   @ApiProperty()
   @IsString()
   @IsOptional()
+    teamId: string;
+
+  @ApiProperty()
+  @IsString()
+  @IsOptional()
     transactionId: string;
 
   @ApiProperty()

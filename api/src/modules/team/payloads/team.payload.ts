@@ -145,6 +145,11 @@ export class UpdateTeamPayload {
   @IsString()
   @IsOptional()
   schoolName: string;
+
+  @IsOptional()
+  @IsString()
+  @ApiProperty({ description: 'Visibility of boosters list: public, boosters, hidden', nullable: true })
+  boosterVisibility: string;
 }
 
 export class CreateTeamPayload extends UpdateTeamPayload {

@@ -2,8 +2,10 @@ import {
   Form, Input, Button, message, Progress,
   Col,
   Row,
-  InputNumber
+  InputNumber,
+  Select
 } from 'antd';
+
 import {
   InstagramOutlined, TikTokOutlined,
   XOutlined
@@ -116,6 +118,18 @@ export function FormTeam({
             rules={[{ required: true, message: 'Please input price!' }]}
           >
             <InputNumber min={1} />
+          </Form.Item>
+        </Col>
+        <Col md={24} xs={24}>
+          <Form.Item
+            name="boosterVisibility"
+            label="Show list of boosters on page"
+          >
+            <Select>
+              <Select.Option value="public">Show to everyone (public)</Select.Option>
+              <Select.Option value="boosters">Only show to boosters</Select.Option>
+              <Select.Option value="hidden">Don't show</Select.Option>
+            </Select>
           </Form.Item>
         </Col>
         <Col md={12} xs={24}>

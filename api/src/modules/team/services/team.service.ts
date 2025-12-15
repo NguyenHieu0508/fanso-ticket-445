@@ -551,6 +551,81 @@ export class TeamService {
     return team.memberIds.includes(userId) || team.virtualMemberIds.includes(userId);
   }
 
+  async getTeamSupporters(teamId: string, query: { limit?: number; offset?: number }, user?: UserDto) {
+    try {
+      const team = await this.TeamModel.findById(teamId);
+      if (!team) throw new EntityNotFoundException();
+
+      const visibility = team.boosterVisibility || 'public';
+
+      if (visibility === 'hidden') {
+        return { data: [], total: 0 };
+      }
+
+      if (visibility === 'boosters') {
+        if (!user) {
+           return { data: [], total: 0 };
+        }
+
+        const isOwner = (team.owners || []).some((id) => id.toString() === user._id.toString());
+        const isMember = (team.memberIds || []).some((id) => id.toString() === user._id.toString());
+
+        if (!isOwner && !isMember) {
+          const subscription = await this.subscriptionService.findOneSubscription({
+            userId: user._id,
+            teamId: team._id,
+            status: 'active',
+            expiredAt: { $gt: new Date() }
+          });
+
+          if (!subscription) {
+             return { data: [], total: 0 };
+          }
+        }
+      }
+
+      const { limit = 100, offset = 0 } = query;
+
+      // Get active subscriptions for this team
+      const subscriptions = await this.subscriptionService.findSubscriptionList({
+        teamId,
+        status: 'active',
+        expiredAt: { $gt: new Date() }
+      });
+
+      // Paginate results
+      const paginatedSubscriptions = subscriptions.slice(offset, offset + limit);
+
+      // Get user details
+      const userIds = paginatedSubscriptions.map((sub) => sub.userId);
+      const users = await this.userService.findByIds(userIds);
+
+      // Map subscriptions with user info
+      const supportersWithInfo = paginatedSubscriptions.map((sub) => {
+        const user = users.find((u) => u._id.toString() === sub.userId.toString());
+        return {
+          _id: sub._id,
+          userInfo: user ? {
+            _id: user._id,
+            firstName: user.firstName,
+            lastName: user.lastName,
+            name: user.name
+          } : null,
+          createdAt: sub.createdAt,
+          subscriptionType: sub.subscriptionType
+        };
+      });
+
+      return {
+        data:supportersWithInfo,
+        total: subscriptions.length
+      };
+    } catch (e) {
+      throw new HttpException(e?.message || 'Failed to get team supporters', 400);
+    }
+  }
+
+
   async addRoster(payload: MemberTeamPayload): Promise<Team> {
     const {
       teamId, rosterIds, staffIds

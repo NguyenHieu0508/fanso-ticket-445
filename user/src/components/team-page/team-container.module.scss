@@ -727,8 +727,19 @@
     }
   }
 
-  .banking-link{
+  .banking-link {
     color: var(--colorPrimary);
     font-weight: 600;
+  }
+
+  .boxesContainer {
+    display: flex;
+    gap: 2rem;
+    align-items: center;
+    justify-content: center;
+
+    @media screen and (max-width: 1024px) {
+      flex-direction: column;
+    }
   }
 }

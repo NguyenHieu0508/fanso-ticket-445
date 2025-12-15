@@ -1,0 +1,99 @@
+.boostersContainer {
+  // margin: 20px 0;
+  max-width: 550px;
+  margin: 0 auto;
+}
+
+.boostersBox {
+  // border: 1px solid #000000;
+  border-radius: 8px;
+  padding: 10px 20px;
+  box-shadow: none;
+  background-color: var(--supportBg);
+  :global(.ant-card-body) {
+    padding: 0;
+  }
+
+  .header {
+    margin-bottom: 12px;
+
+    h2 {
+      font-size: 20px;
+      font-weight: 600;
+      color: #000000;
+      margin: 0;
+      text-align: center;
+    }
+  }
+
+  .description {
+    font-size: 14px;
+    color: #333333;
+    margin-bottom: 16px;
+    line-height: 1.5;
+  }
+
+  .supportersList {
+    margin: 16px 0;
+
+    .columns {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px 24px;
+
+      .column {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .supporterItem {
+        font-size: 14px;
+        color: #000000;
+        line-height: 1.6;
+        list-style-type: disc;
+      }
+    }
+  }
+
+  .footer {
+    text-align: center;
+    // margin-top: 16px;
+    // padding-top: 12px;
+    // border-top: 1px solid #e8e8e8;
+    padding-bottom: 12px;
+    a {
+      width: 100%;
+      background-color: var(--colorPrimary);
+      color: white;
+      border: none;
+      border-radius: 5px;
+      padding: 12px 0;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      display: block;
+      text-align: center;
+      text-decoration: none;
+
+      &:hover {
+        opacity: 0.9;
+        color: white;
+        text-decoration: none;
+      }
+    }
+  }
+}
+
+// Responsive design
+@media (max-width: 768px) {
+  .boostersBox {
+    padding: 16px;
+
+    .supportersList {
+      .columns {
+        gap: 4px;
+      }
+    }
+  }
+}

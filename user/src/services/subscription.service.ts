@@ -16,5 +16,9 @@ class SubscriptionService extends APIRequest {
   cancelSubscription(id: string, gateway: string) {
     return this.post(`/payment/${gateway}/cancel-subscription/${id}`);
   }
+
+  getTeamSupporters(teamId: string, query?: { [key: string]: any }) {
+    return this.get(this.buildUrl(`/team/${teamId}/supporters`, query));
+  }
 }
 export const subscriptionService = new SubscriptionService();

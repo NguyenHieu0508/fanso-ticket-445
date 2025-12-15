@@ -300,7 +300,6 @@ export class PaymentService {
     const {
       type, teamId, cardId, successUrl
     } = payload;
-
     const paymentGateway = SettingService.getValueByKey(SETTING_KEYS.PAYMENT_GATEWAY) || 'stripe';
 
     // Fetch the team information
@@ -313,7 +312,6 @@ export class PaymentService {
     if (!stripeAccount) {
       throw new EntityNotFoundException('Stripe account not found!');
     }
-
     // Check if the subscription type is free
     if (type === SUBSCRIPTION_TYPE.FREE) {
       const subscription = await this.subscriptionService.findOneSubscription({
@@ -324,10 +322,8 @@ export class PaymentService {
         throw new HttpException('You have already subscribed to this team for free!', 422);
       }
     }
-
     // Determine subscription type (free, monthly, yearly)
     const subscriptionType = this.subscriptionService.getPaymentType(type);
-
     // Create a subscription transaction
     const transaction = await this.createTeamSubscriptionPaymentTransaction(
       teamDto,
@@ -336,7 +332,6 @@ export class PaymentService {
       user,
       paymentGateway
     );
-
     if (paymentGateway === 'stripe') {
       // Ensure a valid payment card is provided
       if (!cardId) {
@@ -358,7 +353,6 @@ export class PaymentService {
           : PAYMENT_STATUS.CREATED;
         transaction.paymentResponseInfo = plan;
         transaction.invoiceId = plan.latest_invoice as any;
-
         // Update subscription with Stripe subscription ID
         await this.subscriptionService.updateTeamSubscriptionId(
           new PaymentDto(transaction),

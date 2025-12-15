@@ -48,6 +48,11 @@ const ConfirmSubscriptionTeam = dynamic(
   () => import('@components/team-page/confirm-subscription-team'),
   { ssr: false }
 );
+const BoostersBox = dynamic(
+  () => import('@components/team-page/boosters-box'),
+  { ssr: false }
+);
+
 
 type IProps = {
   team: ITeam;
@@ -291,9 +296,8 @@ function TeamContainer({ team, previousRoute }: IProps) {
                   <Descriptions.Item>
                     {/* eslint-disable-next-line jsx-a11y/control-has-associated-label */}
                     <a
-                      href={`https://www.tiktok.com/${
-                        team.tiktok.charAt(0) === '@' ? team.tiktok : `@${team.tiktok}`
-                      }`}
+                      href={`https://www.tiktok.com/${team.tiktok.charAt(0) === '@' ? team.tiktok : `@${team.tiktok}`
+                        }`}
                       target="_blank"
                       rel="noopener noreferrer"
                     >
@@ -304,11 +308,17 @@ function TeamContainer({ team, previousRoute }: IProps) {
                 {currentUser?._id?.toString() === team?.creatorId?.toString() && (
                   <TeamCompletionBox team={team} />
                 )}
-                {!team.isTeamSubscribed && team.isStripeConnected && !currentUser?.isPerformer && (
-                  <div className={style.rightSection}>
-                    <SupportBox team={team} />
-                  </div>
-                )}
+                <div className={style.boxesContainer}>
+                  {!team.isTeamSubscribed && team.isStripeConnected && !currentUser?.isPerformer && (
+                    <div className={style.rightSection}>
+                      <SupportBox team={team} />
+                    </div>
+                  )}
+                  {team.isStripeConnected && (
+                    <BoostersBox team={team} className={style.rightSection} />
+                  )}
+                </div>
+
               </div>
               {!team?.hidePOTW && team?.playerOfTheWeek && (
                 <div className={style.leftSection}>

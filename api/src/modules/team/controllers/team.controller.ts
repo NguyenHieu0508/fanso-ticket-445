@@ -67,6 +67,25 @@ export class TeamController {
     return DataResponse.ok(data);
   }
 
+  @Get('/:teamId/supporters')
+  @UseGuards(LoadUser)
+  @HttpCode(HttpStatus.OK)
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
+  async getTeamSupporters(
+    @Param('teamId') teamId: string,
+    @Query('limit') limit?: number,
+    @Query('offset') offset?: number,
+    @CurrentUser() user?: UserDto
+  ): Promise<DataResponse<any>> {
+    const data = await this.teamService.getTeamSupporters(teamId, {
+      limit: limit || 100,
+      offset: offset || 0
+    }, user);
+    return DataResponse.ok(data);
+  }
+
+
+
   @HttpCode(HttpStatus.OK)
   @Roles('performer')
   @UseGuards(RoleGuard)
