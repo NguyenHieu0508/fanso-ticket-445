@@ -198,3 +198,10 @@ export const getPreviousUrl = (router: ReturnType<typeof useRouter>) => {
   // fallback: current path (e.g. /auth/register)
   return router.asPath || '/auth/register';
 };
+
+export function formatArrayToString(arr: string[]): string {
+  if (!arr || arr.length === 0) return '';
+  if (arr.length === 1) return arr[0];
+  if (arr.length === 2) return `${arr[0]} and ${arr[1]}`;
+  return `${arr.slice(0, -1).join(', ')} and ${arr[arr.length - 1]}`;
+}

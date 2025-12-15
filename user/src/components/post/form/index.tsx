@@ -23,6 +23,7 @@ import { getImageBase64, showError } from '@lib/utils';
 import analytics from '@lib/analytics';
 import { useSelector } from 'react-redux';
 import style from './form.module.scss';
+import { formatArrayToString } from '@lib/string';
 
 const VideoPlayer = dynamic(() => (import('@components/video/player/video-player')), { ssr: false });
 const Emotions = dynamic(() => (import('@components/common/emotions')), { ssr: false });
@@ -71,6 +72,7 @@ export function FeedForm({
 
   const [_, forceUpdate] = useReducer((x) => x + 1, 0);
   const [formRef] = Form.useForm();
+  const teamNames = formatArrayToString((user?.teams || []).map(t => t.name));
 
   const handleDeleteFile = (field: string) => {
     if (field === 'thumbnail') {
@@ -348,257 +350,262 @@ export function FeedForm({
   };
 
   return (
-    <div className={classNames(style['feed-form'])}>
-      <Form
-        form={formRef}
-        {...layout}
-        onFinish={onSubmit}
-        validateMessages={validateMessages}
-        initialValues={feed || ({
-          text: '',
-          price: 4.99,
-          isSale: false,
-          status: 'active'
-        })}
-        scrollToFirstError
-      >
-        <Form.Item
-          name="text"
-          validateTrigger={['onChange', 'onBlur']}
-          rules={[{ required: true, message: 'Please add a description' }]}
+    <>
+      {teamNames ?
+        <p>This will be posted to your profile, {teamNames}</p> :
+        <p>This will be posted to your profile</p>}
+      <div className={classNames(style['feed-form'])}>
+        <Form
+          form={formRef}
+          {...layout}
+          onFinish={onSubmit}
+          validateMessages={validateMessages}
+          initialValues={feed || ({
+            text: '',
+            price: 4.99,
+            isSale: false,
+            status: 'active'
+          })}
+          scrollToFirstError
         >
-          <div className={style['input-f-desc']}>
-            <TextArea showCount value={text} onChange={(e) => setText(e.target.value)} className={style['feed-input']} minLength={1} rows={3} placeholder={!fileIds.length ? 'Compose new post...' : 'Add a description'} allowClear />
-            <Popover className="emotion-popover" content={<Emotions onEmojiClick={onEmojiClick} />} title={null} trigger="click">
-              <span className={style['grp-emotions']}>
-                <SmileOutlined />
-              </span>
-            </Popover>
-          </div>
-        </Form.Item>
-        {['video', 'photo', 'audio'].includes(type) && (
-          <Form.Item>
-            <Radio.Group value={intendedFor} onChange={(e) => setIntendedFor(e.target.value)}>
-              <Radio key="subscriber" value="subscriber">Only for Subscribers</Radio>
-              {/* <Radio key="sale" value="sale">Pay per View</Radio> */}
-              <Radio key="follower" value="follower">Free for Everyone</Radio>
-            </Radio.Group>
-          </Form.Item>
-        )}
-        {intendedFor === 'sale' && (
-          <Form.Item label="Price" name="price" rules={[{ required: true, message: 'Please add the price' }]}>
-            <InputNumber min={1} />
-          </Form.Item>
-        )}
-        {['video', 'photo'].includes(type) && (
-          <Form.Item>
-            <UploadList
-              type={type}
-              files={fileList}
-              remove={removeFile}
-              onAddMore={beforeUploadFiles}
-              uploading={uploading}
-            />
-          </Form.Item>
-        )}
-        {['audio'].includes(type) && (
-          <Form.Item>
-            {audioUrl && (
-              <div className={style['audio-wrapper']}>
-                <div className={style['audio-file']}>
-                  <PreviewAudioPlayer source={audioUrl} />
-                </div>
-                <Button
-                  className={style['audio-remove']}
-                  type="primary"
-                  onClick={() => { removeFile(fileList[0]); setAudioUrl(null); }}
-                >
-                  <DeleteOutlined />
-                </Button>
-              </div>
-            )}
-            <div className={style['audio-actions']}>
-              <AudioRecorder
-                getTimeRecord={getTimeRecord}
-                isActive={openAudioRecorder}
-                onStartStopRecord={onStartStopRecord}
-                onFinish={(file) => beforeUploadRecord(file)}
-                onClose={() => setOpenAudioRecorder(false)}
-              />
-
-              <Upload
-                className={style['audio-upload-btn']}
-                key="upload_record"
-                customRequest={() => false}
-                accept="audio/*, video/*"
-                beforeUpload={beforeUploadAudio}
-                maxCount={1}
-                disabled={uploading || isRecord || openAudioRecorder}
-                showUploadList={false}
-              >
-                <Button>
-                  <UploadOutlined />
-                  {' '}
-                  Upload record
-                </Button>
-              </Upload>
+          <Form.Item
+            name="text"
+            validateTrigger={['onChange', 'onBlur']}
+            rules={[{ required: true, message: 'Please add a description' }]}
+          >
+            <div className={style['input-f-desc']}>
+              <TextArea showCount value={text} onChange={(e) => setText(e.target.value)} className={style['feed-input']} minLength={1} rows={3} placeholder={!fileIds.length ? 'Compose new post...' : 'Add a description'} allowClear />
+              <Popover className="emotion-popover" content={<Emotions onEmojiClick={onEmojiClick} />} title={null} trigger="click">
+                <span className={style['grp-emotions']}>
+                  <SmileOutlined />
+                </span>
+              </Popover>
             </div>
           </Form.Item>
-        )}
-        {['scheduled-streaming'].includes(type) && (
-          <Form.Item
-            label="Scheduled for streaming"
-            extra={<div className="error-color">{`UTC: ${streamingScheduled ? moment(streamingScheduled.toDate()).utc().format('LLL') : ''}`}</div>}
-          >
-            <DatePicker
-              showNow={false}
-              showTime={{ format: 'HH:mm' }}
-              onChange={(v) => setStreamingScheduled(v)}
-              disabledDate={(current) => current && current < dayjs().add(1, 'day').startOf('day')}
-              defaultValue={streamingScheduled}
-              style={{ width: '100%' }}
-            />
-          </Form.Item>
-        )}
-        <Checkbox checked={showPoll} onChange={() => setShowPoll(!showPoll)} className="black-color">Include a poll</Checkbox>
-
-        {showPoll && <PollForm feed={feed} onChange={onChangePolls} />}
-        <Row>
-          {thumbnail && (thumbnail?.url || thumbnailBlob) && (
-            <Col md={12} xs={12}>
-              <Form.Item label="Thumbnail" className="text-center">
-                <div className={style['thumb-previews']}>
+          {['video', 'photo', 'audio'].includes(type) && (
+            <Form.Item>
+              <Radio.Group value={intendedFor} onChange={(e) => setIntendedFor(e.target.value)}>
+                <Radio key="subscriber" value="subscriber">Only for Subscribers</Radio>
+                {/* <Radio key="sale" value="sale">Pay per View</Radio> */}
+                <Radio key="follower" value="follower">Free for Everyone</Radio>
+              </Radio.Group>
+            </Form.Item>
+          )}
+          {intendedFor === 'sale' && (
+            <Form.Item label="Price" name="price" rules={[{ required: true, message: 'Please add the price' }]}>
+              <InputNumber min={1} />
+            </Form.Item>
+          )}
+          {['video', 'photo'].includes(type) && (
+            <Form.Item>
+              <UploadList
+                type={type}
+                files={fileList}
+                remove={removeFile}
+                onAddMore={beforeUploadFiles}
+                uploading={uploading}
+              />
+            </Form.Item>
+          )}
+          {['audio'].includes(type) && (
+            <Form.Item>
+              {audioUrl && (
+                <div className={style['audio-wrapper']}>
+                  <div className={style['audio-file']}>
+                    <PreviewAudioPlayer source={audioUrl} />
+                  </div>
                   <Button
+                    className={style['audio-remove']}
                     type="primary"
-                    onClick={() => handleDeleteFile('thumbnail')}
+                    onClick={() => { removeFile(fileList[0]); setAudioUrl(null); }}
                   >
                     <DeleteOutlined />
                   </Button>
-                  <Image alt="thumbnail" src={thumbnail?.url || thumbnailBlob} />
                 </div>
-              </Form.Item>
-            </Col>
-          )}
-          {teaser && (
-            <Col md={12} xs={12}>
-              <Form.Item label="Teaser">
-                <div
-                  className={style['teaser-previews']}
-                  aria-hidden
-                  onClick={() => setIsShowPreviewTeaser(!!teaser?._id)}
-                  style={{ backgroundImage: `url(${teaser.thumbnail})` }}
+              )}
+              <div className={style['audio-actions']}>
+                <AudioRecorder
+                  getTimeRecord={getTimeRecord}
+                  isActive={openAudioRecorder}
+                  onStartStopRecord={onStartStopRecord}
+                  onFinish={(file) => beforeUploadRecord(file)}
+                  onClose={() => setOpenAudioRecorder(false)}
+                />
+
+                <Upload
+                  className={style['audio-upload-btn']}
+                  key="upload_record"
+                  customRequest={() => false}
+                  accept="audio/*, video/*"
+                  beforeUpload={beforeUploadAudio}
+                  maxCount={1}
+                  disabled={uploading || isRecord || openAudioRecorder}
+                  showUploadList={false}
                 >
-                  <PlayCircleOutlined />
-                  <Button className={style['f-remove']} type="primary" onClick={() => handleDeleteFile('teaser')}>
-                    <DeleteOutlined />
+                  <Button>
+                    <UploadOutlined />
+                    {' '}
+                    Upload record
                   </Button>
-                </div>
-                {teaser.percent ? <Progress percent={Math.round(teaser.percent)} /> : null}
-              </Form.Item>
-            </Col>
+                </Upload>
+              </div>
+            </Form.Item>
           )}
-        </Row>
-        <div className={style['submit-btns']}>
-          {['video', 'photo', 'audio', 'scheduled-streaming'].includes(type) && [
-            <Upload
-              key="upload_thumb"
-              customRequest={() => true}
-              accept={'image/*'}
-              beforeUpload={beforeUploadThumbnail}
-              multiple={false}
-              showUploadList={false}
-              disabled={uploading}
-              listType="picture"
+          {['scheduled-streaming'].includes(type) && (
+            <Form.Item
+              label="Scheduled for streaming"
+              extra={<div className="error-color">{`UTC: ${streamingScheduled ? moment(streamingScheduled.toDate()).utc().format('LLL') : ''}`}</div>}
             >
-              <Button type="primary">
-                <PictureOutlined />
-                {' '}
-                Add thumbnail
-              </Button>
-            </Upload>
-          ]}
-          {['video'].includes(type) && [
-            <Upload
-              key="upload_teaser"
-              customRequest={() => true}
-              accept={'video/*'}
-              beforeUpload={beforeUploadteaser}
-              multiple={false}
-              showUploadList={false}
-              disabled={uploading}
-              listType="picture"
+              <DatePicker
+                showNow={false}
+                showTime={{ format: 'HH:mm' }}
+                onChange={(v) => setStreamingScheduled(v)}
+                disabledDate={(current) => current && current < dayjs().add(1, 'day').startOf('day')}
+                defaultValue={streamingScheduled}
+                style={{ width: '100%' }}
+              />
+            </Form.Item>
+          )}
+          <Checkbox checked={showPoll} onChange={() => setShowPoll(!showPoll)} className="black-color">Include a poll</Checkbox>
+
+          {showPoll && <PollForm feed={feed} onChange={onChangePolls} />}
+          <Row>
+            {thumbnail && (thumbnail?.url || thumbnailBlob) && (
+              <Col md={12} xs={12}>
+                <Form.Item label="Thumbnail" className="text-center">
+                  <div className={style['thumb-previews']}>
+                    <Button
+                      type="primary"
+                      onClick={() => handleDeleteFile('thumbnail')}
+                    >
+                      <DeleteOutlined />
+                    </Button>
+                    <Image alt="thumbnail" src={thumbnail?.url || thumbnailBlob} />
+                  </div>
+                </Form.Item>
+              </Col>
+            )}
+            {teaser && (
+              <Col md={12} xs={12}>
+                <Form.Item label="Teaser">
+                  <div
+                    className={style['teaser-previews']}
+                    aria-hidden
+                    onClick={() => setIsShowPreviewTeaser(!!teaser?._id)}
+                    style={{ backgroundImage: `url(${teaser.thumbnail})` }}
+                  >
+                    <PlayCircleOutlined />
+                    <Button className={style['f-remove']} type="primary" onClick={() => handleDeleteFile('teaser')}>
+                      <DeleteOutlined />
+                    </Button>
+                  </div>
+                  {teaser.percent ? <Progress percent={Math.round(teaser.percent)} /> : null}
+                </Form.Item>
+              </Col>
+            )}
+          </Row>
+          <div className={style['submit-btns']}>
+            {['video', 'photo', 'audio', 'scheduled-streaming'].includes(type) && [
+              <Upload
+                key="upload_thumb"
+                customRequest={() => true}
+                accept={'image/*'}
+                beforeUpload={beforeUploadThumbnail}
+                multiple={false}
+                showUploadList={false}
+                disabled={uploading}
+                listType="picture"
+              >
+                <Button type="primary">
+                  <PictureOutlined />
+                  {' '}
+                  Add thumbnail
+                </Button>
+              </Upload>
+            ]}
+            {['video'].includes(type) && [
+              <Upload
+                key="upload_teaser"
+                customRequest={() => true}
+                accept={'video/*'}
+                beforeUpload={beforeUploadteaser}
+                multiple={false}
+                showUploadList={false}
+                disabled={uploading}
+                listType="picture"
+              >
+                <Button type="primary">
+                  <VideoCameraAddOutlined />
+                  {' '}
+                  Add teaser
+                </Button>
+              </Upload>
+            ]}
+          </div>
+          {feed && (
+            <Form.Item
+              name="status"
+              label="Status"
             >
-              <Button type="primary">
-                <VideoCameraAddOutlined />
-                {' '}
-                Add teaser
-              </Button>
-            </Upload>
-          ]}
-        </div>
-        {feed && (
-          <Form.Item
-            name="status"
-            label="Status"
-          >
-            <Select>
-              <Select.Option key="active" value="active">
-                Active
-              </Select.Option>
-              <Select.Option key="inactive" value="inactive">
-                Inactive
-              </Select.Option>
-            </Select>
-          </Form.Item>
-        )}
-        <div className={style['submit-btns']}>
-          <Button
-            className="primary"
-            htmlType="submit"
-            loading={uploading}
-            disabled={uploading}
-            style={{ marginTop: 5 }}
-          >
-            SUBMIT
-          </Button>
-          {(!feed || !feed._id) && !queryType && (
+              <Select>
+                <Select.Option key="active" value="active">
+                  Active
+                </Select.Option>
+                <Select.Option key="inactive" value="inactive">
+                  Inactive
+                </Select.Option>
+              </Select>
+            </Form.Item>
+          )}
+          <div className={style['submit-btns']}>
             <Button
-              onClick={() => discard()}
-              className="secondary"
+              className="primary"
+              htmlType="submit"
+              loading={uploading}
               disabled={uploading}
               style={{ marginTop: 5 }}
             >
-              DISCARD
+              SUBMIT
             </Button>
-          )}
-        </div>
-      </Form>
-      {isShowPreviewTeaser && (
-        <Modal
-          width={767}
-          footer={null}
-          onOk={() => setIsShowPreviewTeaser(false)}
-          onCancel={() => setIsShowPreviewTeaser(false)}
-          open={isShowPreviewTeaser}
-          destroyOnClose
-        >
-          <VideoPlayer
-            options={{
-              autoplay: true,
-              controls: true,
-              playsinline: true,
-              fluid: true,
-              sources: [
-                {
-                  src: teaser?.url,
-                  type: 'video/mp4'
-                }
-              ]
-            }}
-          />
-        </Modal>
-      )}
-    </div>
+            {(!feed || !feed._id) && !queryType && (
+              <Button
+                onClick={() => discard()}
+                className="secondary"
+                disabled={uploading}
+                style={{ marginTop: 5 }}
+              >
+                DISCARD
+              </Button>
+            )}
+          </div>
+        </Form>
+        {isShowPreviewTeaser && (
+          <Modal
+            width={767}
+            footer={null}
+            onOk={() => setIsShowPreviewTeaser(false)}
+            onCancel={() => setIsShowPreviewTeaser(false)}
+            open={isShowPreviewTeaser}
+            destroyOnClose
+          >
+            <VideoPlayer
+              options={{
+                autoplay: true,
+                controls: true,
+                playsinline: true,
+                fluid: true,
+                sources: [
+                  {
+                    src: teaser?.url,
+                    type: 'video/mp4'
+                  }
+                ]
+              }}
+            />
+          </Modal>
+        )}
+      </div>
+    </>
   );
 }
 
