@@ -490,8 +490,8 @@ export class StripeService {
   }
 
   public async getAccountPublicInfo(sourceId?: Types.ObjectId, type?: string, teamId?: string | Types.ObjectId) {
-    const account = type === 'team_account' ? await this.stripeConnectAccountModel.findOne({ type: 'team_account', teamId })
-      : await this.stripeConnectAccountModel.findOne({ sourceId, type: 'performer_account' });
+    const account = type === 'team_account' ? await this.stripeConnectAccountModel.findOne({ type: 'team_account', teamId, status: { $ne: 'closed' } })
+      : await this.stripeConnectAccountModel.findOne({ sourceId, type: 'performer_account', status: { $ne: 'closed' } });
     return new StripeDto(account).toResponse(false);
   }
 

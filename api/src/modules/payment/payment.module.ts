@@ -5,6 +5,7 @@ import {
 import { CouponModule } from 'src/modules/coupon/coupon.module';
 import { RequestLoggerMiddleware } from 'src/modules/logger/request-log.middleware';
 import { OrderModule } from 'src/modules/order/order.module';
+import { StripeConnectJob } from 'src/modules/payment/job';
 import { AuthModule } from '../auth/auth.module';
 import { PerformerModule } from '../performer/performer.module';
 import { FeedModule } from '../feed/feed.module';
@@ -68,7 +69,8 @@ import { TeamModule } from '../team/team.module';
     SettingsUpdatedListener,
     StripeRequirementListener,
     CustomerCardService,
-    WebhooksPaymentService
+    WebhooksPaymentService,
+    StripeConnectJob
   ],
   controllers: [
     PaymentController,

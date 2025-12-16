@@ -1,3 +1,4 @@
+/* eslint-disable indent */
 /* eslint-disable camelcase */
 import {
   Injectable, Inject, forwardRef, BadRequestException, HttpException
@@ -350,25 +351,25 @@ export class WebhooksPaymentService {
 
     switch (type) {
       case 'payout.created':
-      {
-        if (request) {
-          return { ok: true };
+        {
+          if (request) {
+            return { ok: true };
+          }
+          const payoutData = {
+            ...responsePayout,
+            status: STATUSES.PENDING,
+            source: SOURCE_TYPE.PERFORMER,
+            sourceId: connectedAccount.sourceId,
+            paymentAccountType: 'stripe',
+            requestTokens: responsePayout.amount / 100,
+            tokenConversionRate: SettingService.getValueByKey(SETTING_KEYS.TOKEN_CONVERSION_RATE) || 1,
+            payoutId: responsePayout.id,
+            updatedAt: new Date(),
+            createdAt: new Date()
+          } as PayoutRequestModel;
+          await this.payoutRequestModel.create(payoutData);
+          break;
         }
-        const payoutData = {
-          ...responsePayout,
-          status: STATUSES.PENDING,
-          source: SOURCE_TYPE.PERFORMER,
-          sourceId: connectedAccount.sourceId,
-          paymentAccountType: 'stripe',
-          requestTokens: responsePayout.amount / 100,
-          tokenConversionRate: SettingService.getValueByKey(SETTING_KEYS.TOKEN_CONVERSION_RATE) || 1,
-          payoutId: responsePayout.id,
-          updatedAt: new Date(),
-          createdAt: new Date()
-        } as PayoutRequestModel;
-        await this.payoutRequestModel.create(payoutData);
-        break;
-      }
       case 'payout.paid':
         {
           if (!request) {
@@ -408,70 +409,70 @@ export class WebhooksPaymentService {
 
     switch (type) {
       case 'identity.verification_session.created':
-      {
-        if (response) {
-          await this.performerService.updateOne({ _id: user._id }, { ...user, verifyDocumentStatus: status, updatedAt: new Date() });
-          this.stripeService.createIdentityInfo(data);
-          return { ok: true };
-        }
-        break;
-      }
-      case 'identity.verification_session.requires_input':
-      {
-        if (last_error) {
-          await this.performerService.updateOne({ _id: user._id }, {
-            ...user, submittedDocument: false, verifyDocumentStatus: 'rejected', updatedAt: new Date()
-          });
-        }
-        await this.queueEventService.publish(
-          VERIFY_DOCUMENT_STATUS_CHANNEL,
-          {
-            channel: VERIFY_DOCUMENT_STATUS_CHANNEL,
-            eventName: EVENT.REJECTED,
-            data: {
-              ...new PerformerDto(user)
-            }
+        {
+          if (response) {
+            await this.performerService.updateOne({ _id: user._id }, { ...user, verifyDocumentStatus: status, updatedAt: new Date() });
+            this.stripeService.createIdentityInfo(data);
+            return { ok: true };
           }
-        );
-        break;
-      }
-      case 'identity.verification_session.verified':
-      {
-        await this.performerService.updateOne({ _id: user._id }, {
-          ...user, verifiedDocument: true, verifyDocumentStatus: status, updatedAt: new Date()
-        });
-        const newPerformer = await this.performerService.findById(metadata.user_id);
-        if (oldVerifiedDocument !== newPerformer.verifiedDocument && newPerformer.verifiedDocument) {
+          break;
+        }
+      case 'identity.verification_session.requires_input':
+        {
+          if (last_error) {
+            await this.performerService.updateOne({ _id: user._id }, {
+              ...user, submittedDocument: false, verifyDocumentStatus: 'rejected', updatedAt: new Date()
+            });
+          }
           await this.queueEventService.publish(
-            PERFORMER_UPDATE_STATUS_CHANNEL,
+            VERIFY_DOCUMENT_STATUS_CHANNEL,
             {
-              channel: PERFORMER_UPDATE_STATUS_CHANNEL,
-              eventName: EVENT.UPDATED,
+              channel: VERIFY_DOCUMENT_STATUS_CHANNEL,
+              eventName: EVENT.REJECTED,
               data: {
-                ...new PerformerDto(newPerformer),
-                oldVerifiedDocument
+                ...new PerformerDto(user)
               }
             }
           );
+          break;
         }
-        break;
-      }
+      case 'identity.verification_session.verified':
+        {
+          await this.performerService.updateOne({ _id: user._id }, {
+            ...user, verifiedDocument: true, verifyDocumentStatus: status, updatedAt: new Date()
+          });
+          const newPerformer = await this.performerService.findById(metadata.user_id);
+          if (oldVerifiedDocument !== newPerformer.verifiedDocument && newPerformer.verifiedDocument) {
+            await this.queueEventService.publish(
+              PERFORMER_UPDATE_STATUS_CHANNEL,
+              {
+                channel: PERFORMER_UPDATE_STATUS_CHANNEL,
+                eventName: EVENT.UPDATED,
+                data: {
+                  ...new PerformerDto(newPerformer),
+                  oldVerifiedDocument
+                }
+              }
+            );
+          }
+          break;
+        }
       case 'identity.verification_session.processing':
-      {
-        await this.performerService.updateOne({ _id: user._id }, {
-          ...user, submittedDocument: true, verifyDocumentStatus: status, updatedAt: new Date()
-        });
-        break;
-      }
+        {
+          await this.performerService.updateOne({ _id: user._id }, {
+            ...user, submittedDocument: true, verifyDocumentStatus: status, updatedAt: new Date()
+          });
+          break;
+        }
       default: break;
     }
     return { success: true };
   }
 
   public async updateVerifiedStatus(
-    refId : string | ObjectId,
-    type : string,
-    status : boolean
+    refId: string | ObjectId,
+    type: string,
+    status: boolean
   ): Promise<any> {
     switch (type) {
       case 'team':
@@ -548,84 +549,114 @@ export class WebhooksPaymentService {
 
     switch (type) {
       case 'account.updated':
-      {
-        if (response.requirements && stripeConnectAccount) {
-          const { disabled_reason } = response.requirements;
-          const currentRequirements = response.requirements.currently_due;
-          const pastRequirements = response.requirements.past_due;
-          const performer = await this.performerService.findById(stripeConnectAccount.sourceId);
+        {
+          if (response.requirements && stripeConnectAccount) {
+            const { disabled_reason } = response.requirements;
+            const currentRequirements = response.requirements.currently_due;
+            const pastRequirements = response.requirements.past_due;
+            const performer = await this.performerService.findById(stripeConnectAccount.sourceId);
 
-          if (disabled_reason?.includes('rejected')) {
-            await this.stripeService.updateOne({
-              accountId: account
-            }, {
-              status: 'rejected',
-              currentlyDue: null,
-              updatedAt: new Date()
-            });
-            break;
-          }
-          if (!pastRequirements?.includes('individual.id_number') && !currentRequirements?.includes('individual.id_number')) {
-            accountType === 'team' ? this.updateVerifiedStatus(stripeConnectAccount?.teamId, 'team', true) : this.updateVerifiedStatus(performer._id, 'individual', true);
-          } else {
-            accountType === 'team' ? this.updateVerifiedStatus(stripeConnectAccount?.teamId, 'team', false) : this.updateVerifiedStatus(performer._id, 'individual', false);
-          }
-          if (stripeConnectAccount.business_type === 'company') {
-            if (![pastRequirements, currentRequirements].some((req) => req?.includes('representative.id_number') || req?.includes('owners.id_number'))) {
+            if (disabled_reason?.includes('rejected')) {
+              await this.stripeService.updateOne({
+                accountId: account
+              }, {
+                status: 'rejected',
+                currentlyDue: null,
+                updatedAt: new Date()
+              });
+              break;
+            }
+            if (!pastRequirements?.includes('individual.id_number') && !currentRequirements?.includes('individual.id_number')) {
               accountType === 'team' ? this.updateVerifiedStatus(stripeConnectAccount?.teamId, 'team', true) : this.updateVerifiedStatus(performer._id, 'individual', true);
             } else {
               accountType === 'team' ? this.updateVerifiedStatus(stripeConnectAccount?.teamId, 'team', false) : this.updateVerifiedStatus(performer._id, 'individual', false);
             }
+            if (stripeConnectAccount.business_type === 'company') {
+              if (![pastRequirements, currentRequirements].some((req) => req?.includes('representative.id_number') || req?.includes('owners.id_number'))) {
+                accountType === 'team' ? this.updateVerifiedStatus(stripeConnectAccount?.teamId, 'team', true) : this.updateVerifiedStatus(performer._id, 'individual', true);
+              } else {
+                accountType === 'team' ? this.updateVerifiedStatus(stripeConnectAccount?.teamId, 'team', false) : this.updateVerifiedStatus(performer._id, 'individual', false);
+              }
+            }
+            await this.stripeService.updateOne({
+              accountId: account
+            }, {
+              currentlyDue: currentRequirements,
+              updatedAt: new Date(),
+              currentlyDueUpdatedDay: new Date()
+            });
+            if (currentRequirements?.length > 0 || pastRequirements?.length > 0) {
+              let bankingUrl = '/banking';
+              await this.stripeService.updateOne({
+                accountId: account
+              }, {
+                status: 'restricted'
+              });
+              if (accountType === 'team') {
+                const team = await this.teamService.findById(stripeConnectAccount?.teamId);
+                bankingUrl = `${getTeamLinkProps(team).as}/manager/${team.slug || team._id}?tab=stripe`;
+              }
+              currentRequirements?.length > 0 && (
+                await this.queueEventService.publish(
+                  NEW_STRIPE_REQUIREMENT_CHANNEL,
+                  {
+                    channel: NEW_STRIPE_REQUIREMENT_CHANNEL,
+                    eventName: EVENT.CREATED,
+                    data: {
+                      performer,
+                      currentRequirements,
+                      bankingUrl
+                    }
+                  }
+                ));
+            } else if (payouts_enabled && charges_enabled) {
+              await this.stripeService.updateOne({
+                accountId: account
+              }, {
+                status: 'active'
+              });
+            }
           }
+
           await this.stripeService.updateOne({
             accountId: account
           }, {
-            currentlyDue: currentRequirements,
-            updatedAt: new Date(),
-            currentlyDueUpdatedDay: new Date()
+            payoutsEnabled: payouts_enabled,
+            detailsSubmitted: details_submitted,
+            chargesEnabled: charges_enabled
           });
-          if (currentRequirements?.length > 0 || pastRequirements?.length > 0) {
-            let bankingUrl = '/banking';
-            await this.stripeService.updateOne({
-              accountId: account
-            }, {
-              status: 'restricted'
-            });
-            if (accountType === 'team') {
-              const team = await this.teamService.findById(stripeConnectAccount?.teamId);
-              bankingUrl = `${getTeamLinkProps(team).as}/manager/${team.slug || team._id}?tab=stripe`;
-            }
-            currentRequirements?.length > 0 && (
-              await this.queueEventService.publish(
-                NEW_STRIPE_REQUIREMENT_CHANNEL,
-                {
-                  channel: NEW_STRIPE_REQUIREMENT_CHANNEL,
-                  eventName: EVENT.CREATED,
-                  data: {
-                    performer,
-                    currentRequirements,
-                    bankingUrl
-                  }
-                }
-              ));
-          } else if (payouts_enabled && charges_enabled) {
-            await this.stripeService.updateOne({
-              accountId: account
-            }, {
-              status: 'active'
-            });
-          }
+          break;
         }
-
-        await this.stripeService.updateOne({
-          accountId: account
-        }, {
-          payoutsEnabled: payouts_enabled,
-          detailsSubmitted: details_submitted,
-          chargesEnabled: charges_enabled
-        });
-        break;
-      }
+      case 'account.application.deauthorized':
+        {
+          if (stripeConnectAccount) {
+            await Promise.all([
+              this.stripeService.updateOne(
+                { accountId: stripeConnectAccount.accountId },
+                { status: 'closed', closedAt: new Date(), updatedAt: new Date() }
+              ),
+              this.performerService.updateOne(
+                { stripeAccountId: stripeConnectAccount.accountId },
+                {
+                  stripeAccountId: '',
+                  verifiedStripe: false,
+                  stripeConnected: false,
+                  updatedAt: new Date()
+                }
+              ),
+              this.teamService.updateOne(
+                { stripeAccountId: stripeConnectAccount.accountId },
+                {
+                  stripeAccountId: '',
+                  verifiedStripe: false,
+                  isStripeConnected: false,
+                  updatedAt: new Date()
+                }
+              )
+            ]);
+          }
+          break;
+        }
       default: break;
     }
     return { success: true };
@@ -648,28 +679,28 @@ export class WebhooksPaymentService {
     // todo handle more update session
     switch (type) {
       case 'checkout.session.async_payment_failed':
-      {
-        await this.stripeService.updateCheckoutSession({ id: response._id }, { status: 'completed', paymentStatus: response.payment_status });
-        break;
-      }
-      case 'checkout.session.async_payment_succeeded':
-      {
-        await this.stripeService.updateCheckoutSession({ id: response._id }, { status: 'completed', paymentStatus: response.payment_status });
-        break;
-      }
-      case 'checkout.session.completed':
-      {
-        await this.stripeService.updateCheckoutSession({ id: response._id }, { status: 'completed', paymentStatus: response.payment_status });
-        if (stripeTax > 0) {
-          await this.paymentService.updateOne({ _id: transactionId }, { tax: stripeTax / 100 });
+        {
+          await this.stripeService.updateCheckoutSession({ id: response._id }, { status: 'completed', paymentStatus: response.payment_status });
+          break;
         }
-        break;
-      }
+      case 'checkout.session.async_payment_succeeded':
+        {
+          await this.stripeService.updateCheckoutSession({ id: response._id }, { status: 'completed', paymentStatus: response.payment_status });
+          break;
+        }
+      case 'checkout.session.completed':
+        {
+          await this.stripeService.updateCheckoutSession({ id: response._id }, { status: 'completed', paymentStatus: response.payment_status });
+          if (stripeTax > 0) {
+            await this.paymentService.updateOne({ _id: transactionId }, { tax: stripeTax / 100 });
+          }
+          break;
+        }
       case 'checkout.session.expired':
-      {
-        await this.stripeService.updateCheckoutSession({ id: response._id }, { status: 'expired', paymentStatus: response.payment_status });
-        break;
-      }
+        {
+          await this.stripeService.updateCheckoutSession({ id: response._id }, { status: 'expired', paymentStatus: response.payment_status });
+          break;
+        }
       default: break;
     }
     return { success: true };
@@ -683,12 +714,12 @@ export class WebhooksPaymentService {
     // todo handle more update tax
     switch (type) {
       case 'tax.settings.updated':
-      {
-        if (response) {
-          await this.stripeService.updateOne({ accountId: account }, { taxCode: response?.defaults?.tax_code, taxHeadOffice: response?.head_office });
+        {
+          if (response) {
+            await this.stripeService.updateOne({ accountId: account }, { taxCode: response?.defaults?.tax_code, taxHeadOffice: response?.head_office });
+          }
+          break;
         }
-        break;
-      }
       default: break;
     }
     return { success: true };
