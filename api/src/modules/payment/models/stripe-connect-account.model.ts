@@ -22,19 +22,21 @@ export class StripeConnectAccountModel extends Document {
 
   detailsSubmitted: boolean;
 
-  type : string;
+  type: string;
 
   business_type: string;
 
   teamId: ObjectId;
 
-  balance : number;
+  balance: number;
 
   currentlyDue: string[];
 
   currentlyDueUpdatedDay: Date;
 
-  status : string;
+  status: string;
+
+  closedAt: Date;
 
   createdAt: Date;
 
