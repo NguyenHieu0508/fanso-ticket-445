@@ -222,8 +222,6 @@ Application.getInitialProps = wrapper.getInitialAppProps((store) => async (conte
 
     // server side to load settings, once time only
     const settings = await settingService.all();
-    console.log(settings);
-
     maintenanceMode = settings.maintenanceMode;
     await updateSettingsStore(store, {
       ...settings
