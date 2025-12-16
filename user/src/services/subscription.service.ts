@@ -20,5 +20,9 @@ class SubscriptionService extends APIRequest {
   getTeamSupporters(teamId: string, query?: { [key: string]: any }) {
     return this.get(this.buildUrl(`/team/${teamId}/supporters`, query));
   }
+
+  getPerformerSupporters(username: string, query?: { [key: string]: any }) {
+    return this.get(this.buildUrl(`/performers/${username}/supporters`, query));
+  }
 }
 export const subscriptionService = new SubscriptionService();

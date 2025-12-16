@@ -1,8 +1,9 @@
 import { validateMessages } from '@lib/message';
 import { updatePerformer } from '@redux/user/actions';
 import {
-  Button, Col, Divider, Form, InputNumber, Row, Switch
+  Button, Col, Divider, Form, InputNumber, Row, Switch, Select
 } from 'antd';
+
 import { useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { IPerformer, ISettings } from 'src/interfaces';
@@ -85,8 +86,8 @@ export function PriceSettingForm({
             name="monthlyPrice"
             label="Monthly Subscription Price"
             rules={[{ required: true, message: 'Please add monthly subscription price' },
-              { min: minimumSubscriptionPrice, type: 'number', message: `Mininum price is $${minimumSubscriptionPrice}` },
-              { max: maximumSubscriptionPrice, type: 'number', message: `Maximum price is $${maximumSubscriptionPrice}` }]}
+            { min: minimumSubscriptionPrice, type: 'number', message: `Mininum price is $${minimumSubscriptionPrice}` },
+            { max: maximumSubscriptionPrice, type: 'number', message: `Maximum price is $${maximumSubscriptionPrice}` }]}
             validateTrigger={['onChange', 'onBlur']}
           >
             <InputNumber style={{ width: '100%' }} min={1} />
@@ -96,8 +97,8 @@ export function PriceSettingForm({
             name="yearlyPrice"
             label="Yearly Subscription Price"
             rules={[{ required: true, message: 'Please add yearly subscription price' },
-              { min: minimumSubscriptionPrice, type: 'number', message: `Mininum price is $${minimumSubscriptionPrice}` },
-              { max: maximumSubscriptionPrice, type: 'number', message: `Maximum price is $${maximumSubscriptionPrice}` }]}
+            { min: minimumSubscriptionPrice, type: 'number', message: `Mininum price is $${minimumSubscriptionPrice}` },
+            { max: maximumSubscriptionPrice, type: 'number', message: `Maximum price is $${maximumSubscriptionPrice}` }]}
             validateTrigger={['onChange', 'onBlur']}
           >
             <InputNumber style={{ width: '100%' }} min={1} />

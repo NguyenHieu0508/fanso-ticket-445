@@ -63,6 +63,8 @@ export class UserDto {
 
   boosterGroups?: BoosterGroupDto[];
 
+  isPublicSupporter: boolean;
+
   createdAt: Date;
 
   updatedAt: Date;
@@ -98,7 +100,9 @@ export class UserDto {
         'subscriptionStatus',
         'isVisitedProfile',
         'sport',
+        'sport',
         'boosterGroups',
+        'isPublicSupporter',
         'createdAt',
         'updatedAt'
       ])
@@ -141,7 +145,8 @@ export class UserDto {
       verifiedEmail: this.verifiedEmail,
       autoFollowNewPerformer: this.autoFollowNewPerformer,
       performerSupportId: this.performerSupportId,
-      teamIds: this.teamIds
+      teamIds: this.teamIds,
+      isPublicSupporter: this.isPublicSupporter
     } as any;
 
     if (isAdmin) {

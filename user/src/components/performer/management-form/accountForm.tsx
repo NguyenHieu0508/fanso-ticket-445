@@ -741,10 +741,23 @@ export function PerformerAccountForm({
             <Switch defaultChecked={false} />
           </Form.Item>
         </Col>
+        <Col md={12} xs={24}>
+          <Form.Item
+            name="boosterVisibility"
+            label="Show list of boosters on page"
+          >
+            <Select>
+              <Select.Option value="public">Show to everyone (public)</Select.Option>
+              <Select.Option value="boosters">Only show to boosters</Select.Option>
+              <Select.Option value="hidden">Don't show</Select.Option>
+            </Select>
+          </Form.Item>
+        </Col>
         <Col span={12}>
           <Form.Item
             name="invitationCode"
             validateTrigger={['onChange', 'onBlur']}
+            label="Invitation Code"
           >
             <Input placeholder="Invitation Code" />
           </Form.Item>

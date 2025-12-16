@@ -236,4 +236,8 @@ export class PerformerModel extends Document {
   parent2Email: string;
 
   verifiedBy: string;
+
+  isBlurLockedFeeds: boolean;
+
+  boosterVisibility: string;
 }

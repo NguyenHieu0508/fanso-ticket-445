@@ -203,6 +203,65 @@ export class PerformerService {
     return this.performerModel.create(payload);
   }
 
+  public async getPerformerSupporters(username: string, query: { limit?: number; offset?: number }, user?: UserDto) {
+    const queryCond = !isObjectId(username) ? { username: username.trim() } : { _id: username };
+    const performer = await this.performerModel.findOne(queryCond);
+    if (!performer) throw new EntityNotFoundException();
+
+    const visibility = performer.boosterVisibility || 'public';
+
+    if (visibility === 'hidden') {
+      return { data: [], total: 0 };
+    }
+
+    if (visibility === 'boosters') {
+      if (!user) {
+        throw new ForbiddenException();
+      }
+      const isOwner = performer._id.toString() === user._id.toString();
+      let hasAccess = isOwner;
+
+      if (!hasAccess && user.roles && (user.roles.includes('admin') || user.roles.includes('sub-admin'))) {
+        hasAccess = true;
+      }
+
+      if (!hasAccess) {
+        const subscription = await this.subscriptionService.findOneSubscription({
+          userId: user._id,
+          performerId: performer._id,
+          status: 'active',
+          expiredAt: { $gt: new Date() }
+        });
+        if (!subscription) throw new ForbiddenException();
+      }
+    }
+
+    const { limit = 100, offset = 0 } = query;
+    const subscriptions = await this.subscriptionService.findSubscriptionList({
+      performerId: performer._id,
+      status: 'active',
+      expiredAt: { $gt: new Date() }
+    });
+
+    const userIds = subscriptions.map((s) => s.userId);
+    const users = await this.userService.findByIds(userIds);
+    const supportersWithInfo = subscriptions.map((s) => {
+      const supporterUser = users.find((u) => u._id.toString() === s.userId.toString());
+      if (!supporterUser || (typeof supporterUser.isPublicSupporter !== 'undefined' && !supporterUser.isPublicSupporter)) return null;
+      return {
+        ...s,
+        userInfo: supporterUser?.toResponse ? supporterUser.toResponse() : supporterUser
+      };
+    }).filter((s) => s && s.userInfo);
+
+    const data = supportersWithInfo.slice(offset, offset + limit);
+
+    return {
+      data,
+      total: supportersWithInfo.length
+    };
+  }
+
   public async findByUsername(
     username: string,
     countryCode?: string,

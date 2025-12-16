@@ -215,6 +215,8 @@ export interface IPerformer {
   isBlurLockedFeeds: boolean;
 
   hasTeamRestrictedStripeAccount: boolean;
+
+  boosterVisibility?: string;
 }
 
 export interface IBanking {

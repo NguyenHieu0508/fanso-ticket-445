@@ -333,6 +333,8 @@ export class PerformerDto {
 
   isBlurLockedFeeds: boolean;
 
+  boosterVisibility: string;
+
   hasTeamRestrictedStripeAccount: boolean;
 
   sendgridLog: SendgridLogDto;
@@ -475,6 +477,7 @@ export class PerformerDto {
         'isTeamStaff',
         'inviteCode',
         'isBlurLockedFeeds',
+        'boosterVisibility',
         'hasTeamRestrictedStripeAccount',
         'sendgridLog'
       ])
@@ -557,7 +560,8 @@ export class PerformerDto {
       isVirtualPerformer: this.isVirtualPerformer,
       otherSchool: this.otherSchool,
       schoolRoles: this.schoolRoles,
-      isBlurLockedFeeds: this.isBlurLockedFeeds
+      isBlurLockedFeeds: this.isBlurLockedFeeds,
+      boosterVisibility: this.boosterVisibility
     };
     const privateInfo = {
       firstName: this.firstName,
@@ -682,7 +686,8 @@ export class PerformerDto {
       position: this.position,
       class: this.class,
       teamRole: this.teamRole,
-      schoolRoles: this.schoolRoles
+      schoolRoles: this.schoolRoles,
+      boosterVisibility: this.boosterVisibility
     } as any;
   }
 
@@ -787,7 +792,8 @@ export class PerformerDto {
       isUploadedAvatar: this.isUploadedAvatar,
       isUploadedCover: this.isUploadedCover,
       schoolRoles: this.schoolRoles,
-      isBlurLockedFeeds: this.isBlurLockedFeeds
+      isBlurLockedFeeds: this.isBlurLockedFeeds,
+      boosterVisibility: this.boosterVisibility
     } as any;
   }
 }

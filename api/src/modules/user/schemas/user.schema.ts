@@ -102,8 +102,11 @@ export const userSchema = new mongoose.Schema({
   sponsorId: {
     type: Types.ObjectId,
     index: true
+  },
+  isPublicSupporter: {
+    type: Boolean,
+    default: true
   }
-
 });
 
 export const UserSchema = userSchema;

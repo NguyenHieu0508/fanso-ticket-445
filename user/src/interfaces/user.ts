@@ -28,4 +28,5 @@ export interface IUser {
   otherSchoolName: string;
   teams: ITeam[];
   boosterGroups: any[];
+  isPublicSupporter: boolean;
 }

@@ -544,8 +544,18 @@
     }
   }
 
-    .banking-link {
-      color: var(--colorPrimary);
-      font-weight: 600;
+  .banking-link {
+    color: var(--colorPrimary);
+    font-weight: 600;
+  }
+
+  .boxContainer {
+    display: flex;
+    flex-direction: row;
+    gap: 1rem;
+
+    @media screen and (max-width: 550px) {
+      flex-direction: column;
     }
+  }
 }

@@ -361,6 +361,11 @@ export class SelfUpdatePayload {
   @IsBoolean()
   @IsOptional()
   isBlurLockedFeeds: boolean;
+
+  @ApiProperty()
+  @IsString()
+  @IsOptional()
+  boosterVisibility: string;
 }
 
 export class PerformerUpdatePayload extends SelfUpdatePayload {

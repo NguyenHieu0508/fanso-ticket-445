@@ -128,6 +128,23 @@ export class PerformerController {
     return DataResponse.ok(new PerformerDto(performer).toResponse(true, false));
   }
 
+  @Get('/:username/supporters')
+  @UseGuards(LoadUser)
+  @HttpCode(HttpStatus.OK)
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
+  async getPerformerSupporters(
+    @Param('username') username: string,
+    @Query('limit') limit: number,
+    @Query('offset') offset: number,
+    @CurrentUser() user?: UserDto
+  ): Promise<DataResponse<any>> {
+    const data = await this.performerService.getPerformerSupporters(username, {
+      limit: limit || 100,
+      offset: offset || 0
+    }, user);
+    return DataResponse.ok(data);
+  }
+
   @Get('/:username')
   @UseGuards(LoadUser)
   @HttpCode(HttpStatus.OK)

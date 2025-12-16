@@ -51,6 +51,11 @@ export class UserUpdatePayload {
   @IsString()
   @IsOptional()
     password: string;
+
+  @ApiProperty()
+  @IsBoolean()
+  @IsOptional()
+    isPublicSupporter: boolean;
 }
 
 export class AdminUpdatePayload extends UserUpdatePayload {

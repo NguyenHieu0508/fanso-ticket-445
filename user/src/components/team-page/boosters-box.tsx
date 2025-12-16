@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Card, Spin, message } from 'antd';
+import { Card, Spin, message, Modal } from 'antd';
 import { ITeam } from '@interfaces/team';
 import { subscriptionService } from '@services/subscription.service';
 import { showError } from '@lib/utils';
@@ -25,7 +25,7 @@ interface ISupporter {
 function BoostersBox({ team, className }: IProps) {
   const [supporters, setSupporters] = useState<ISupporter[]>([]);
   const [loading, setLoading] = useState(false);
-  const [showAll, setShowAll] = useState(false);
+  const [showModal, setShowModal] = useState(false);
 
   const loadSupporters = async () => {
     try {
@@ -67,8 +67,8 @@ function BoostersBox({ team, className }: IProps) {
     return userInfo.name || '';
   };
 
-  // Show max 6 supporters initially, or all if "See all" is clicked
-  const displayedSupporters = showAll ? supporters : supporters.slice(0, 4);
+  // Show max 4 supporters initially
+  const displayedSupporters = supporters.slice(0, 4);
   const hasMore = supporters.length > 4;
 
   if (loading) {
@@ -119,14 +119,53 @@ function BoostersBox({ team, className }: IProps) {
             </div>
           </div>
         </div>
-        {hasMore && !showAll && (
+        {hasMore && (
           <div className={styles.footer}>
-            <Link href="#" onClick={(e) => { e.preventDefault(); setShowAll(true); }}>
+            <Link href="#" onClick={(e) => { e.preventDefault(); setShowModal(true); }}>
               See all
             </Link>
           </div>
         )}
       </Card>
+      <Modal
+        open={showModal}
+        onCancel={() => setShowModal(false)}
+        footer={null}
+        width={600}
+        centered
+        bodyStyle={{ padding: 0 }}
+      >
+        <Card className={styles.boostersBox} style={{ height: 'auto', margin: 0 }}>
+          <div className={styles.header}>
+            <h2>Boosters</h2>
+          </div>
+          <div className={styles.description}>
+            {team.name} supporters who have allowed their names to be public include
+          </div>
+          <div className={styles.supportersList}>
+            <div className={styles.columns}>
+              <div className={styles.column}>
+                {supporters
+                  .filter((_, index) => index % 2 === 0)
+                  .map((supporter) => (
+                    <div key={supporter._id} className={styles.supporterItem}>
+                      • {getSupporterName(supporter)}
+                    </div>
+                  ))}
+              </div>
+              <div className={styles.column}>
+                {supporters
+                  .filter((_, index) => index % 2 !== 0)
+                  .map((supporter) => (
+                    <div key={supporter._id} className={styles.supporterItem}>
+                      • {getSupporterName(supporter)}
+                    </div>
+                  ))}
+              </div>
+            </div>
+          </div>
+        </Card>
+      </Modal>
     </div>
   );
 }

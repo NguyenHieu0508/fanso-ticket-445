@@ -5,7 +5,7 @@ import { updateCurrentUserAvatar, updateUser } from '@redux/user/actions';
 import { authService } from '@services/auth.service';
 import { userService } from '@services/user.service';
 import {
-  Button, Col, Form, Input, Popover, Row, message
+  Button, Col, Form, Input, Popover, Row, message, Select
 } from 'antd';
 import { useRef, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
@@ -126,6 +126,17 @@ function UserAccountFormComponent() {
             ]}
           >
             <Input placeholder="Display Name" />
+          </Form.Item>
+        </Col>
+        <Col xs={24} sm={12}>
+          <Form.Item
+            name="isPublicSupporter"
+            label="Show on supporter boxes"
+          >
+            <Select>
+              <Select.Option value={true}>Yes</Select.Option>
+              <Select.Option value={false}>No</Select.Option>
+            </Select>
           </Form.Item>
         </Col>
         {/* <Col xs={24} sm={12}>

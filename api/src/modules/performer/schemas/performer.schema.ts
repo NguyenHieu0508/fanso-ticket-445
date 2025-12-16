@@ -434,6 +434,10 @@ const performerSchema = new mongoose.Schema({
   isBlurLockedFeeds: {
     type: Boolean,
     default: false
+  },
+  boosterVisibility: {
+    type: String,
+    default: 'public'
   }
 });
 

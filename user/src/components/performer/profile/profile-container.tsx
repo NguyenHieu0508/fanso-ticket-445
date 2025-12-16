@@ -55,6 +55,7 @@ const SupportBox = dynamic(() => import('../buttons/support-box'));
 const TeamSupportBox = dynamic(() => import('@components/team-page/support-box'), { ssr: false });
 const ProfileCompletionBox = dynamic(() => import('./profile-completion-box'));
 const TeamIntroductionList = dynamic(() => import('@components/team-page/introduction/team-introduction-list'));
+const PerformerBoostersBox = dynamic(() => import('./performer-boosters-box'), { ssr: false });
 
 type IProps = {
   performer: IPerformer;
@@ -224,7 +225,7 @@ function ProfileContainer({
               type="warning"
               closable
             />
-        )}
+          )}
         <div className={style['top-profile']}>
           <Image
             loading="lazy"
@@ -368,14 +369,18 @@ function ProfileContainer({
                 type="warning"
                 closable
               />
-          )}
-          {performer.educationType !== 'High School'
-            && performer.stripeConnected
-            && !performer.isSubscribed && (
-              <div className={style.supportContainer}>
-                <SupportBox performer={performer} />
-              </div>
-          )}
+            )}
+          <div className={style.boxContainer}>
+            {performer.educationType !== 'High School'
+              && performer.stripeConnected
+              && !performer.isSubscribed && (
+                <div className={style.supportContainer}>
+                  <SupportBox performer={performer} />
+                </div>
+              )}
+            <PerformerBoostersBox performer={performer} className={style.supportContainer} />
+          </div>
+
           {currentUser?._id?.toString() === performer?._id.toString()
             && !currentUser.isTeamStaff
             && performer?.stripeInfo?.currentlyDue?.length > 0 && (
@@ -394,7 +399,7 @@ function ProfileContainer({
                   </div>
                 )}
               />
-          )}
+            )}
           {currentUser?._id?.toString() === performer?._id.toString()
             && currentUser?.hasTeamRestrictedStripeAccount && (
               <Alert
@@ -408,7 +413,7 @@ function ProfileContainer({
                 )}
                 onClick={() => currentUser.teams[0] && router.push(`/college/${currentUser.teams[0].education}/team/manager/${currentUser.teams[0].slug}?tab=stripe`)}
               />
-          )}
+            )}
         </div>
         {!!performer?.teams?.length && (
           <div className={style['model-team']}>
