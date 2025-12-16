@@ -56,6 +56,7 @@ const TeamSupportBox = dynamic(() => import('@components/team-page/support-box')
 const ProfileCompletionBox = dynamic(() => import('./profile-completion-box'));
 const TeamIntroductionList = dynamic(() => import('@components/team-page/introduction/team-introduction-list'));
 const PerformerBoostersBox = dynamic(() => import('./performer-boosters-box'), { ssr: false });
+const NonLoginMessage = dynamic(() => import('@components/common/non-login-message'), { ssr: false });
 
 type IProps = {
   performer: IPerformer;
@@ -195,10 +196,24 @@ function ProfileContainer({
 
   // Teams connected to Stripe and user not subscribed to team
   const teamsNotSubscribed = performer?.teams?.filter((team) => team.isStripeConnected && !team?.isTeamSubscribed);
+  const hasTeam = performer?.teams && performer.teams.length > 0;
+  let nonLoginMessage = '';
+  if (hasTeam) {
+    const teamNames = performer.teams.map((t) => t.name).join(', ');
+    nonLoginMessage = settings?.athleteWithTeamMessage
+      ?.replace(/{athlete_name}/g, performer.name || performer.username || '')
+      .replace(/{\(team_names\)}/g, teamNames);
+  } else {
+    nonLoginMessage = settings?.athleteNoTeamMessage
+      ?.replace(/{athlete_name}/g, performer.name || performer.username || '');
+  }
 
   return (
     <div className={style['performer-profile']}>
       <div className="main-container">
+        <NonLoginMessage
+          message={nonLoginMessage}
+        />
         {currentUser?._id?.toString() === performer?._id.toString()
           && currentUser?.stripeInfo?.status === 'rejected' && (
             <Alert

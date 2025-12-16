@@ -41,6 +41,8 @@ import TeamCompletionBox from './team-completion-box';
 const ShareButtons = dynamic(
   () => import('@components/performer/buttons/share-team')
 );
+const NonLoginMessage = dynamic(() => import('@components/common/non-login-message'), { ssr: false });
+
 const SupportBox = dynamic(() => import('@components/team-page/support-box'), {
   ssr: false
 });
@@ -193,6 +195,9 @@ function TeamContainer({ team, previousRoute }: IProps) {
   return (
     <div className={style['team-container']}>
       <div className="main-container">
+        <NonLoginMessage
+          message={settings?.teamMessage?.replace(/{team_name}/g, team?.name || '')}
+        />
         <div className={style['top-team']}>
           <Image
             loading="lazy"

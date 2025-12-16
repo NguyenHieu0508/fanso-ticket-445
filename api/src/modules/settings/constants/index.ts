@@ -100,7 +100,11 @@ export const SETTING_KEYS = {
   STRIPE_ERROR_REMINDER_ENABLED: 'stripeErrorReminderEnabled',
   STRIPE_ERROR_REMINDER_SCHEDULER: 'stripeErrorReminderScheduler',
   STRIPE_NOTIFICATION_RESTRICTED_ACCOUNTS: 'stripeNotificationRestrictedAccounts',
-  STRIPE_NOTIFICATION_DISABLED_ACCOUNTS: 'stripeNotificationDisabledAccounts'
+  STRIPE_NOTIFICATION_DISABLED_ACCOUNTS: 'stripeNotificationDisabledAccounts',
+  POPUP_HR_SETTING: 'popupHrSetting',
+  TEAM_MESSAGE: 'teamMessage',
+  ATHLETE_WITH_TEAM_MESSAGE: 'athleteWithTeamMessage',
+  ATHLETE_NO_TEAM_MESSAGE: 'athleteNoTeamMessage'
 };
 
 export const MENU_SECTION = {

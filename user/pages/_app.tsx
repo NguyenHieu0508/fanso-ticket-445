@@ -115,7 +115,10 @@ async function updateSettingsStore(store: Store, settings) {
         SETTING_KEYS.NOINDEX_HIGH_SCHOOL_TYPE,
         SETTING_KEYS.TWILIO_SMS_ENABLED,
         SETTING_KEYS.IS_GRID_FEED_DESKTOP,
-        SETTING_KEYS.IS_GRID_FEED_MOBILE
+        SETTING_KEYS.IS_GRID_FEED_MOBILE,
+        SETTING_KEYS.TEAM_MESSAGE,
+        SETTING_KEYS.ATHLETE_WITH_TEAM_MESSAGE,
+        SETTING_KEYS.ATHLETE_NO_TEAM_MESSAGE
       ])
     )
   );
@@ -219,6 +222,8 @@ Application.getInitialProps = wrapper.getInitialAppProps((store) => async (conte
 
     // server side to load settings, once time only
     const settings = await settingService.all();
+    console.log(settings);
+
     maintenanceMode = settings.maintenanceMode;
     await updateSettingsStore(store, {
       ...settings

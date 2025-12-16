@@ -22,7 +22,10 @@ export const SETTING_KEYS = {
   NOINDEX_HIGH_SCHOOL_TYPE: 'noindexHighSchoolType',
   TWILIO_SMS_ENABLED: 'twilioSmsEnabled',
   IS_GRID_FEED_DESKTOP: 'isGridFeedDesktop',
-  IS_GRID_FEED_MOBILE: 'isGridFeedMobile'
+  IS_GRID_FEED_MOBILE: 'isGridFeedMobile',
+  TEAM_MESSAGE: 'teamMessage',
+  ATHLETE_WITH_TEAM_MESSAGE: 'athleteWithTeamMessage',
+  ATHLETE_NO_TEAM_MESSAGE: 'athleteNoTeamMessage'
 };
 
 export const MENU_SECTION = {

@@ -17,7 +17,10 @@ const initialState = {
   minimumTipPrice: 10,
   maximumTipPrice: 10000,
   minimumPayoutAmount: 50,
-  twilioSmsEnabled: false
+  twilioSmsEnabled: false,
+  teamMessage:'',
+  athleteNoTeamMessage:'',
+  athleteWithTeamMessage:''
 };
 
 const settingReducers = [
