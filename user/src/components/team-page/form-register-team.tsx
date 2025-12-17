@@ -225,9 +225,13 @@ function FormRegisterTeam({
         if (value === 'High School') {
           registerFormRef.setFieldValue('country', teamFormRef.getFieldValue('schoolCountry'));
           registerFormRef.setFieldValue('state', teamFormRef.getFieldValue('schoolState'));
-          teamFormRef.setFieldValue('name', (teamName || '').replace("Men's", "Boy's").replace("Women's", "Girl's"));
+          const newName = (teamName || '').replace("Men's", "Boy's").replace("Women's", "Girl's");
+          setFormVal('name', newName);
+          setFormVal('slug', stripSpecialChars(newName));
         } else {
-          teamFormRef.setFieldValue('name', (teamName || '').replace("Boy's", "Men's").replace("Girl's", "Women's"));
+          const newName = (teamName || '').replace("Boy's", "Men's").replace("Girl's", "Women's");
+          setFormVal('name', newName);
+          setFormVal('slug', stripSpecialChars(newName));
         }
         break;
       case 'sport':
@@ -251,7 +255,11 @@ function FormRegisterTeam({
       If you choose a school in college, it will automatically fill in the Team Info Name and Slug.
       If you enter the Team Info Name and then select the school in college again, the Name and Slug will not change.
     */
-    if (!isEnterTeamInfo) setFormVal('name', `${item.displayName} ${selectedSport?.children || ''}`);
+    if (!isEnterTeamInfo) {
+      const newName = `${item.displayName} ${selectedSport?.children || ''}`;
+      setFormVal('name', newName);
+      setFormVal('slug', stripSpecialChars(newName));
+    }
     setIsOtherCollege(item.id === 'other');
     if (item.id === 'other') {
       setEducationType('Other');
@@ -259,10 +267,16 @@ function FormRegisterTeam({
       setEducationType('College');
     }
     setSelectedCollege(item);
+    const previous = JSON.parse(localStorage.getItem('createTeamForm') || '{}');
+    localStorage.setItem('createTeamForm', JSON.stringify({ ...previous, schoolName: item.displayName }));
   };
 
   const handleSelectSport = async (item) => {
-    if (!isEnterTeamInfo) setFormVal('name', selectedCollege?.displayName ? `${selectedCollege.displayName} ${item.children}` : item.children);
+    if (!isEnterTeamInfo) {
+      const newName = selectedCollege?.displayName ? `${selectedCollege.displayName} ${item.children}` : item.children;
+      setFormVal('name', newName);
+      setFormVal('slug', stripSpecialChars(newName));
+    }
     setSelectedSport(item);
   };
 
@@ -355,7 +369,6 @@ function FormRegisterTeam({
       }
       try {
         const team = await teamService.findOne(teamValues.slug);
-        console.log('team', team);
         if (team?.data) {
           return message.error('Slug has existed.');
         }
@@ -450,6 +463,9 @@ function FormRegisterTeam({
     teamFormRef.setFieldsValue({
       [field]: val
     });
+    const allValues = teamFormRef.getFieldsValue();
+    const previous = JSON.parse(localStorage.getItem('createTeamForm') || '{}');
+    localStorage.setItem('createTeamForm', JSON.stringify({ ...previous, ...allValues }));
   };
 
   const handleSearch = debounce(async (value: string) => {
@@ -464,11 +480,7 @@ function FormRegisterTeam({
     getSchoolsList(false, true);
   }, [q]);
 
-  useEffect(() => {
-    if (teamFormRef.getFieldValue('name')) {
-      setFormVal('slug', stripSpecialChars(teamFormRef.getFieldValue('name')));
-    }
-  }, [teamFormRef.getFieldValue('name')]);
+
 
   useEffect(() => {
     const savedFormData = localStorage.getItem('createTeamForm');
@@ -480,7 +492,9 @@ function FormRegisterTeam({
 
   // when form data change , save to localStorage
   const handleFormChange = (_, allValues) => {
-    localStorage.setItem('createTeamForm', JSON.stringify(allValues));
+    const currentValues = teamFormRef.getFieldsValue();
+    const previous = JSON.parse(localStorage.getItem('createTeamForm') || '{}');
+    localStorage.setItem('createTeamForm', JSON.stringify({ ...previous, ...allValues, ...currentValues }));
   };
 
   const handleCheckboxChange = (e, type: string) => {
