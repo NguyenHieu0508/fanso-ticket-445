@@ -2,7 +2,8 @@
 import { Inject, Injectable, forwardRef } from '@nestjs/common';
 import { Model, Types } from 'mongoose';
 import {
-  EntityNotFoundException, ForbiddenException,
+  EntityNotFoundException,
+  ForbiddenException,
   PageableData,
   QueueEventService
 } from 'src/kernel';
@@ -15,12 +16,11 @@ import { ReactionService } from 'src/modules/reaction/services/reaction.service'
 import { PerformerService } from '../../performer/services';
 import { UserDto } from '../../user/dtos';
 import { UserService } from '../../user/services';
+import { TeamService } from '../../team/services';
 import { COMMENT_CHANNEL, OBJECT_TYPE } from '../contants';
 import { CommentDto } from '../dtos/comment.dto';
 import { CommentModel } from '../models/comment.model';
-import {
-  CommentCreatePayload, CommentEditPayload, CommentSearchRequestPayload
-} from '../payloads';
+import { CommentCreatePayload, CommentEditPayload, CommentSearchRequestPayload } from '../payloads';
 import { COMMENT_MODEL_PROVIDER } from '../providers/comment.provider';
 
 @Injectable()
@@ -38,17 +38,16 @@ export class CommentService {
     private readonly commentModel: Model<CommentModel>,
     private readonly queueEventService: QueueEventService,
     private readonly reactionService: ReactionService,
-    private readonly mailerService: MailerService
+    private readonly mailerService: MailerService,
+    @Inject(forwardRef(() => TeamService))
+    private readonly teamService: TeamService
   ) { }
 
   public async increaseComment(commentId, num = 1) {
     await this.commentModel.updateOne({ _id: commentId }, { $inc: { totalReply: num } });
   }
 
-  public async create(
-    data: CommentCreatePayload,
-    user: UserDto
-  ): Promise<CommentDto> {
+  public async create(data: CommentCreatePayload, user: UserDto): Promise<CommentDto> {
     const comment = { ...data } as any;
     comment.createdBy = user._id;
     comment.createdAt = new Date();
@@ -57,12 +56,18 @@ export class CommentService {
     let resp;
     let link = '#';
     switch (comment.objectType) {
-      case OBJECT_TYPE.FEED:
+      case OBJECT_TYPE.FEED: {
         // eslint-disable-next-line no-case-declarations
         resp = await this.feedService.findById(comment.objectId);
         comment.recipientId = resp.fromSourceId;
         link = `${process.env.USER_URL}/post/${comment.objectId}`;
+        // Check if any team has disabled comments
+        const teams = await this.teamService.find({ memberIds: { $in: [resp.fromSourceId] } });
+        if (teams.some((t) => t.showComments === false)) {
+          throw new ForbiddenException('Comments are turned off for this post.');
+        }
         break;
+      }
       case OBJECT_TYPE.VIDEO:
         // eslint-disable-next-line no-case-declarations
         resp = await this.videoService.findById(comment.objectId);
@@ -79,34 +84,33 @@ export class CommentService {
     }
 
     const newComment = await this.commentModel.create(comment);
-    await this.queueEventService.publish(
-      COMMENT_CHANNEL,
-      {
-        channel: COMMENT_CHANNEL,
-        eventName: EVENT.CREATED,
-        data: new CommentDto(newComment)
-      }
-    );
+    await this.queueEventService.publish(COMMENT_CHANNEL, {
+      channel: COMMENT_CHANNEL,
+      eventName: EVENT.CREATED,
+      data: new CommentDto(newComment)
+    });
     const [performerInfo, userInfo, performer] = await Promise.all([
       this.performerService.findById(user._id),
       this.userService.findById(user._id),
       comment.recipientId && this.performerService.findById(comment.recipientId)
     ]);
 
-    performer?.email && await this.mailerService.send({
-      subject: 'New comment',
-      to: performer?.email,
-      data: {
-        contentType: comment.objectType,
-        userName: user?.name || user?.username,
-        link
-      },
-      template: 'performer-comment-content'
-    });
+    performer?.email
+      && (await this.mailerService.send({
+        subject: 'New comment',
+        to: performer?.email,
+        data: {
+          contentType: comment.objectType,
+          userName: user?.name || user?.username,
+          link
+        },
+        template: 'performer-comment-content'
+      }));
 
     const returnData = new CommentDto(newComment);
     // eslint-disable-next-line no-nested-ternary
-    returnData.creator = (userInfo && new UserDto(userInfo).toResponse()) || (performerInfo && new PerformerDto(performerInfo).toResponse());
+    returnData.creator = (userInfo && new UserDto(userInfo).toResponse())
+      || (performerInfo && new PerformerDto(performerInfo).toResponse());
     return returnData;
   }
 
@@ -132,26 +136,20 @@ export class CommentService {
     return { updated: true };
   }
 
-  public async delete(
-    id: string | Types.ObjectId,
-    user: UserDto
-  ) {
+  public async delete(id: string | Types.ObjectId, user: UserDto) {
     const comment = await this.commentModel.findById(id);
     if (!comment) {
       throw new EntityNotFoundException();
     }
-    if (!user.isPerformer && (comment.createdBy.toString() !== user._id.toString())) {
+    if (!user.isPerformer && comment.createdBy.toString() !== user._id.toString()) {
       throw new ForbiddenException();
     }
     await this.commentModel.deleteOne({ _id: id });
-    await this.queueEventService.publish(
-      COMMENT_CHANNEL,
-      {
-        channel: COMMENT_CHANNEL,
-        eventName: EVENT.DELETED,
-        data: new CommentDto(comment)
-      }
-    );
+    await this.queueEventService.publish(COMMENT_CHANNEL, {
+      channel: COMMENT_CHANNEL,
+      eventName: EVENT.DELETED,
+      data: new CommentDto(comment)
+    });
     return comment;
   }
 
@@ -170,16 +168,24 @@ export class CommentService {
     const query = {} as any;
     if (req.objectId) {
       query.objectId = req.objectId;
+      if (req.objectType === OBJECT_TYPE.FEED) {
+        const feed = await this.feedService.findById(req.objectId);
+        if (feed) {
+          const teams = await this.teamService.find({ memberIds: { $in: [feed.fromSourceId] } });
+          if (teams.some((t) => t.showComments === false)) {
+            return {
+              data: [],
+              total: 0
+            };
+          }
+        }
+      }
     }
     const sort = {
       createdAt: -1
     } as any;
     const [data, total] = await Promise.all([
-      this.commentModel
-        .find(query)
-        .sort(sort)
-        .limit(req.limit)
-        .skip(req.offset),
+      this.commentModel.find(query).sort(sort).limit(req.limit).skip(req.offset),
       this.commentModel.countDocuments(query)
     ]);
     const comments = data.map((d) => new CommentDto(d));
@@ -189,16 +195,22 @@ export class CommentService {
     const [users, performers, reactions] = await Promise.all([
       UIds.length ? this.userService.findByIds(UIds) : [],
       UIds.length ? this.performerService.findByIds(UIds) : [],
-      user && commentIds.length ? this.reactionService.findByQuery({ objectId: { $in: commentIds }, createdBy: user._id }) : []
+      user && commentIds.length
+        ? this.reactionService.findByQuery({ objectId: { $in: commentIds }, createdBy: user._id })
+        : []
     ]);
     comments.forEach((comment: CommentDto) => {
       const performer = performers.find((p) => p._id.toString() === comment.createdBy.toString());
       const userComment = users.find((u) => u._id.toString() === comment.createdBy.toString());
-      const liked = reactions.find((reaction) => reaction.objectId.toString() === comment._id.toString());
+      const liked = reactions.find(
+        (reaction) => reaction.objectId.toString() === comment._id.toString()
+      );
       // eslint-disable-next-line no-nested-ternary
       comment.creator = performer
         ? new PerformerDto(performer).toSearchResponse()
-        : (userComment ? new UserDto(userComment).toResponse() : null);
+        : userComment
+          ? new UserDto(userComment).toResponse()
+          : null;
       comment.isLiked = !!liked;
       comment.isAuth = `${user._id}` === `${comment.recipientId}` || `${user._id}` === `${comment.createdBy}`;
     });

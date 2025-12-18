@@ -50,6 +50,9 @@ function FeedCard({
     setModeration(data);
   };
 
+  // Check if any of the performer's teams have disabled comments
+  const commentsAllowed = !performer?.teams?.some((t: ITeam) => t.showComments === false);
+
   return (
     <>
       <div
@@ -73,11 +76,13 @@ function FeedCard({
                     totalLike={feed.totalLike}
                     liked={feed.isLiked}
                   />
-                  <CommentButton
-                    totalComment={feed.totalComment}
-                    active={openComment}
-                    onClick={() => setOpenComment(!openComment)}
-                  />
+                  {commentsAllowed && (
+                    <CommentButton
+                      totalComment={feed.totalComment}
+                      active={openComment}
+                      onClick={() => setOpenComment(!openComment)}
+                    />
+                  )}
                   {!!performer?.stripeConnected && <TipBtn performer={performer} />}
                 </div>
                 <div className={style['action-item']}>
@@ -85,7 +90,7 @@ function FeedCard({
                   {/* <BookmarkButton objectId={feed._id} objectType="feed" bookmarked={feed.isBookMarked} /> */}
                 </div>
               </div>
-              {openComment && (
+              {openComment && commentsAllowed && (
                 <div className="feed-comment">
                   <CommentWrapper objectId={feed._id} objectType="feed" />
                 </div>

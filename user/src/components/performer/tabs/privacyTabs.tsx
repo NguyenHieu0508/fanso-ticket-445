@@ -1,0 +1,67 @@
+import { ITeam } from '@interfaces/team';
+import { Switch, message, Select } from 'antd';
+import { useState } from 'react';
+import { teamService } from '@services/team.service';
+import styles from './privacyTabs.module.scss';
+
+interface IProp {
+  team: ITeam;
+}
+
+export default function PrivacyTabs({ team }: IProp) {
+  const [showComments, setShowComments] = useState(team.showComments ?? true);
+  // Placeholder states for UI demonstration
+  const [allowDMs, setAllowDMs] = useState(false);
+
+  const handleUpdate = async (field: Partial<ITeam>) => {
+    try {
+      await teamService.updateTeam(team._id, field);
+      message.success('Updated successfully');
+    } catch (e) {
+      const err = await Promise.resolve(e);
+      message.error(err?.message || 'Something went wrong');
+    }
+  };
+
+  return (
+    <div className={styles.privacy_tabs_container}>
+      <div className={styles.privacy_row}>
+        <p className={styles.label}>Booster Visibility</p>
+        <Select
+          defaultValue={team.boosterVisibility || 'public'}
+          style={{ width: '100%', maxWidth: 400 }}
+          onChange={(val) => {
+            handleUpdate({ boosterVisibility: val });
+          }}
+        >
+          <Select.Option value="public">Show to everyone (public)</Select.Option>
+          <Select.Option value="boosters">Only show to boosters</Select.Option>
+          <Select.Option value="hidden">Don&apos;t show</Select.Option>
+        </Select>
+      </div>
+
+      <div className={styles.privacy_row}>
+        <div className={styles.switch_container}>
+          <Switch
+            checked={showComments}
+            onChange={(checked) => {
+              setShowComments(checked);
+              handleUpdate({ showComments: checked });
+            }}
+          />
+          <span className={styles.switch_label}>Show comments on posts</span>
+        </div>
+      </div>
+
+      <div className={styles.privacy_row}>
+        <div className={styles.switch_container}>
+          <Switch
+            checked={allowDMs}
+            onChange={(checked) => setAllowDMs(checked)}
+          />
+          <span className={styles.switch_label}>Allow athletes to send/receive DMs</span>
+        </div>
+      </div>
+    </div>
+  );
+}

@@ -8,6 +8,7 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/router';
 import styles from './tabs.module.scss';
 import ClaimAlias from '../alias/claim-alias';
+import PrivacyTabs from './privacyTabs';
 
 const RosterPage = dynamic(() => import('@components/team-page/member/member-table'));
 const StripeConnectForm = dynamic(() => import('@components/stripe/connect-form'));
@@ -94,6 +95,12 @@ function ManageTeamTabs({ team }: IProp) {
               </div>
             </div>
           </div>
+        </Tabs.TabPane>
+        <Tabs.TabPane
+          tab="Privacy"
+          key="privacy"
+        >
+          <PrivacyTabs team={team} />
         </Tabs.TabPane>
         <Tabs.TabPane
           tab="Roster"

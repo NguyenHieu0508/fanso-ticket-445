@@ -161,6 +161,9 @@ export class Team extends Document {
   @Prop({ type: String, default: 'public' }) // public, boosters, hidden
   boosterVisibility: string;
 
+  @Prop({ type: Boolean, default: true })
+  showComments: boolean;
+
   @Prop({
     type: Date,
     default: Date.now()

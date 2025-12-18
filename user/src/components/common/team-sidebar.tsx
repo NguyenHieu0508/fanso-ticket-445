@@ -26,7 +26,13 @@ function TeamSidebar({ team, onSelect }: IProps) {
     },
     {
       key: '2',
-      label: team.totalFeedPendingModerate ? <span style={{ fontWeight: 800 }}>Moderate ({team.totalFeedPendingModerate})</span> : 'Moderate',
+      label: team.totalFeedPendingModerate ? (
+        <span style={{ fontWeight: 800 }}>
+          Moderate (
+          {team.totalFeedPendingModerate}
+          )
+        </span>
+      ) : 'Moderate',
       pathname: `${teamPathname}/moderation/[teamId]`,
       as: `${teamAs}/moderation/${team.slug}`,
       query: { ...teamQuery }
@@ -47,25 +53,33 @@ function TeamSidebar({ team, onSelect }: IProps) {
     },
     {
       key: '5',
+      label: 'Privacy',
+      pathname: `${teamPathname}/manager/[id]?tab=privacy`,
+      as: `${teamAs}/manager/${team.slug}?tab=privacy`,
+      query: { ...teamQuery, tab: 'privacy' }
+    },
+    {
+      key: '6',
       label: 'Banking',
       pathname: `${teamPathname}/manager/[teamId]?tab=stripe`,
       as: `${teamAs}/manager/${team.slug}?tab=stripe`,
       query: { ...teamQuery, tab: 'stripe' }
     },
     {
-      key: '6',
+      key: '7',
       label: 'Customize',
       pathname: `${teamPathname}/manager/[teamId]?tab=update`,
       as: `${teamAs}/manager/${team.slug}?tab=update`,
       query: { ...teamQuery, tab: 'update' }
     },
     {
-      key: '7',
+      key: '8',
       label: 'About',
       pathname: `${teamPathname}/[id]?tab=about`,
       as: `${teamAs}/${team.slug}?tab=about`,
       query: { ...teamQuery, tab: 'about' }
     }
+
   ];
   const selectedKey = menuItems.find((item) => router.asPath === item.as)?.key || '';
 

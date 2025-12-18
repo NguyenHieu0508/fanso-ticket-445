@@ -1,0 +1,31 @@
+.privacy_tabs_container {
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  align-items: flex-start;
+
+  .privacy_row {
+    margin-bottom: 25px;
+    width: 100%;
+
+    .label {
+      margin-bottom: 10px;
+      font-weight: 600;
+      color: #333;
+      font-size: 16px;
+    }
+
+    .switch_container {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+
+      .switch_label {
+        font-size: 15px;
+        color: #333;
+        font-weight: 500;
+      }
+    }
+  }
+}

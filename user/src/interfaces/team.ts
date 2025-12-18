@@ -129,6 +129,8 @@ export interface ITeam {
 
   totalFeedPendingModerate: number;
 
+  showComments: boolean;
+
   createdAt: Date;
 
   updatedAt: Date;

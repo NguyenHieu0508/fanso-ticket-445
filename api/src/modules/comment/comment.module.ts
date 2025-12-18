@@ -11,6 +11,7 @@ import { PerformerAssetsModule } from '../performer-assets/performer-assets.modu
 import { ReplyCommentListener, ReactionCommentListener, DeleteUserListener } from './listeners';
 import { FeedModule } from '../feed/feed.module';
 import { MailerModule } from '../mailer/mailer.module';
+import { TeamModule } from '../team/team.module';
 
 @Module({
   imports: [
@@ -21,7 +22,8 @@ import { MailerModule } from '../mailer/mailer.module';
     forwardRef(() => PerformerAssetsModule),
     forwardRef(() => ReactionModule),
     forwardRef(() => FeedModule),
-    forwardRef(() => MailerModule)
+    forwardRef(() => MailerModule),
+    forwardRef(() => TeamModule)
   ],
   providers: [
     ...commentProviders,
