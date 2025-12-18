@@ -11,7 +11,7 @@ interface IProp {
 export default function PrivacyTabs({ team }: IProp) {
   const [showComments, setShowComments] = useState(team.showComments ?? true);
   // Placeholder states for UI demonstration
-  const [allowDMs, setAllowDMs] = useState(false);
+  const [allowDMs, setAllowDMs] = useState(team.allowDMs ?? true);
 
   const handleUpdate = async (field: Partial<ITeam>) => {
     try {
@@ -57,7 +57,10 @@ export default function PrivacyTabs({ team }: IProp) {
         <div className={styles.switch_container}>
           <Switch
             checked={allowDMs}
-            onChange={(checked) => setAllowDMs(checked)}
+            onChange={(checked) => {
+              setAllowDMs(checked);
+              handleUpdate({ allowDMs: checked });
+            }}
           />
           <span className={styles.switch_label}>Allow athletes to send/receive DMs</span>
         </div>

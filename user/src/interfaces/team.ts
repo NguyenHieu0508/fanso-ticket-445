@@ -130,6 +130,7 @@ export interface ITeam {
   totalFeedPendingModerate: number;
 
   showComments: boolean;
+  allowDMs: boolean;
 
   createdAt: Date;
 

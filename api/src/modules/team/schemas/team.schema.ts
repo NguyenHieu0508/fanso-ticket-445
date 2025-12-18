@@ -164,6 +164,9 @@ export class Team extends Document {
   @Prop({ type: Boolean, default: true })
   showComments: boolean;
 
+  @Prop({ type: Boolean, default: true })
+  allowDMs: boolean;
+
   @Prop({
     type: Date,
     default: Date.now()

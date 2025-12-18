@@ -94,6 +94,12 @@ export class ConversationService {
         if (!subscribed && !isOwner) {
           throw new HttpException('Please subscribe to start conversation with this athlete', 400);
         }
+
+        // Check if any team has disabled DMs
+        const teams = await this.teamService.find({ memberIds: per._id });
+        if (teams.some((t) => t.allowDMs === false)) {
+          throw new ForbiddenException('Messaging is turned off for this athlete.');
+        }
       }
     }
     let conversation = await this.conversationModel
@@ -230,6 +236,17 @@ export class ConversationService {
       let usersSearch = null;
       if (sender.source === 'user') {
         usersSearch = await this.performerSearchService.searchByKeyword({ q: req.keyword } as any);
+        if (usersSearch && usersSearch.length) {
+          const pIds = usersSearch.map((u) => u._id);
+          const teams = await this.teamService.find({ memberIds: { $in: pIds } });
+          const blockedPerformerIds = new Set();
+          teams.forEach((t) => {
+            if (t.allowDMs === false) {
+              t.memberIds.forEach((mId) => blockedPerformerIds.add(mId.toString()));
+            }
+          });
+          usersSearch = usersSearch.filter((u) => !blockedPerformerIds.has(u._id.toString()));
+        }
       }
       if (sender.source === 'performer') {
         usersSearch = await this.userSearchService.searchByKeyword({ q: req.keyword } as any);

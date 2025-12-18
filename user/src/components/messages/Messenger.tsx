@@ -36,7 +36,7 @@ function Messenger({
     if (!toSource && !toId) {
       dispatch(deactiveConversation());
     }
-  }, []);
+  }, [toSource, toId]);
 
   useEffect(() => {
     socket && socket.on('message_created', (data) => onMessage(data, 'created'));

@@ -13,7 +13,7 @@ export class UpdateTeamPayload {
   @IsOptional()
   @IsString()
   @ApiProperty({ description: 'Description of the team', nullable: true })
-    description?: string;
+  description?: string;
 
   @IsOptional()
   @ApiProperty({
@@ -21,7 +21,7 @@ export class UpdateTeamPayload {
     type: [Types.ObjectId],
     nullable: true
   })
-    memberIds?: Types.ObjectId[];
+  memberIds?: Types.ObjectId[];
 
   @IsOptional()
   @ApiProperty({
@@ -29,7 +29,7 @@ export class UpdateTeamPayload {
     type: [Types.ObjectId],
     nullable: true
   })
-    virtualMemberIds?: Types.ObjectId[];
+  virtualMemberIds?: Types.ObjectId[];
 
   @IsOptional()
   @ApiProperty({
@@ -37,174 +37,182 @@ export class UpdateTeamPayload {
     type: [Types.ObjectId],
     nullable: true
   })
-    owners?: Types.ObjectId[];
+  owners?: Types.ObjectId[];
 
   @IsOptional()
   @ApiProperty({
     description: 'Athlete ID for Player of the Week',
     nullable: true
   })
-    playerOfTheWeekId?: Types.ObjectId;
+  playerOfTheWeekId?: Types.ObjectId;
 
   @IsOptional()
   @IsMongoId()
   @ApiProperty({
     nullable: true
   })
-    creatorId?: Types.ObjectId;
+  creatorId?: Types.ObjectId;
 
   @IsOptional()
   @IsString()
   @ApiProperty({ description: 'Support box text', nullable: true })
-    supportBoxText?: string;
+  supportBoxText?: string;
 
   @IsOptional()
   @IsString()
   @ApiProperty({ description: 'Subscription information', nullable: true })
-    subscriptionInfo?: string;
+  subscriptionInfo?: string;
 
   @IsOptional()
   @ApiProperty({ description: 'Monthly Subscription price', nullable: true })
-    monthlySubscriptionPrice?: number;
+  monthlySubscriptionPrice?: number;
 
   @IsOptional()
   @ApiProperty({ description: 'Yearly Subscription price', nullable: true })
-    yearlySubscriptionPrice?: number;
+  yearlySubscriptionPrice?: number;
 
   @IsOptional()
   @IsString()
   @ApiProperty({ description: 'Instagram link', nullable: true })
-    instagram: string;
+  instagram: string;
 
   @IsOptional()
   @IsString()
   @ApiProperty({ description: 'Tiktok link', nullable: true })
-    tiktok: string;
+  tiktok: string;
 
   @IsOptional()
   @IsString()
   @ApiProperty({ description: 'Twitter link', nullable: true })
-    twitter: string;
+  twitter: string;
 
   @IsOptional()
   @IsString()
   @ApiProperty({ description: 'Web link', nullable: true })
-    teamWeb: string;
+  teamWeb: string;
 
   @IsOptional()
   @IsString()
   @ApiProperty({ description: 'Player of the week content', nullable: true })
-    potwContent: string;
+  potwContent: string;
 
   @IsOptional()
   @IsBoolean()
   @ApiProperty()
-    hidePOTW: boolean;
+  hidePOTW: boolean;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-    education: string;
+  education: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-    sport: string;
+  sport: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-    schoolCity: string;
+  schoolCity: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-    schoolDistrict: string;
+  schoolDistrict: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-    schoolStateCode: string;
+  schoolStateCode: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-    schoolState: string;
+  schoolState: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-    schoolCountry: string;
+  schoolCountry: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-    educationType: string;
+  educationType: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-    schoolName: string;
+  schoolName: string;
 
   @IsOptional()
   @IsString()
-  @ApiProperty({ description: 'Visibility of boosters list: public, boosters, hidden', nullable: true })
-    boosterVisibility: string;
+  @ApiProperty({
+    description: 'Visibility of boosters list: public, boosters, hidden',
+    nullable: true
+  })
+  boosterVisibility: string;
 
   @IsOptional()
   @IsBoolean()
   @ApiProperty()
-    showComments: boolean;
+  showComments: boolean;
+
+  @IsOptional()
+  @IsBoolean()
+  @ApiProperty()
+  allowDMs: boolean;
 }
 
 export class CreateTeamPayload extends UpdateTeamPayload {
   @IsNotEmpty()
   @IsString()
   @ApiProperty({ description: 'Name of the team' })
-    name: string;
+  name: string;
 
   @IsNotEmpty()
   @IsString()
   @ApiProperty()
-    slug: string;
+  slug: string;
 
   @IsString()
   @ApiProperty()
   @IsOptional()
-    creatorRole: string;
+  creatorRole: string;
 
   @ApiProperty()
   @IsString()
   @ValidateIf((o) => o.educationType === 'Other')
   @IsNotEmpty()
-    otherSchoolName: string;
+  otherSchoolName: string;
 
   @ApiProperty()
   @IsOptional()
   @IsString()
-    invitationCode: string;
+  invitationCode: string;
 }
 
 export class ResponseJoinTeamPayload extends UpdateTeamPayload {
   @IsNotEmpty()
   @IsString()
   @ApiProperty()
-    inviteCode: string;
+  inviteCode: string;
 
   @IsNotEmpty()
   @IsString()
   @ApiProperty()
-    action: string;
+  action: string;
 
   @IsNotEmpty()
   @ApiProperty()
   @IsMongoId()
-    messageId: string;
+  messageId: string;
 }
 
 export class AdminHandleJoinTeamPayload {
   @IsNotEmpty()
   @IsString()
   @ApiProperty()
-    action: string;
+  action: string;
 }

@@ -13,6 +13,7 @@ import { UserService } from 'src/modules/user/services';
 import { PerformerDto } from 'src/modules/performer/dtos';
 import { flatten, uniq } from 'lodash';
 import { SocketUserService } from 'src/modules/socket/services/socket-user.service';
+import { TeamService } from 'src/modules/team/services';
 import {
   MessageModel, IRecipient
 } from '../models';
@@ -41,7 +42,9 @@ export class MessageService {
     private readonly queueEventService: QueueEventService,
     @Inject(forwardRef(() => FileService))
     private readonly fileService: FileService,
-    private readonly socketService: SocketUserService
+    private readonly socketService: SocketUserService,
+    @Inject(forwardRef(() => TeamService))
+    private readonly teamService: TeamService
   ) { }
 
   public async updateOne(query: any, params: any, options = {}): Promise<any> {
@@ -89,6 +92,22 @@ export class MessageService {
     );
     if (!found) {
       throw new EntityNotFoundException();
+    }
+    if (sender.source === 'user') {
+      const recipient = conversation.recipients.find((r) => r.sourceId.toString() !== sender.sourceId.toString());
+      if (recipient && recipient.source === 'performer') {
+        const teams = await this.teamService.find({ memberIds: recipient.sourceId });
+        if (teams.some((t) => t.allowDMs === false)) {
+          throw new ForbiddenException('Messaging is turned off for this athlete.');
+        }
+      }
+    }
+
+    if (sender.source === 'performer') {
+      const teams = await this.teamService.find({ memberIds: sender.sourceId });
+      if (teams.some((t) => t.allowDMs === false)) {
+        throw new ForbiddenException('Messaging is turned off.');
+      }
     }
     const message = await this.messageModel.create({
       ...payload,

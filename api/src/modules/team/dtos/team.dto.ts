@@ -118,6 +118,8 @@ export class TeamDto {
 
   showComments: boolean;
 
+  allowDMs: boolean;
+
   totalFeedPendingModerate: number;
 
   createdAt: Date;
@@ -185,6 +187,7 @@ export class TeamDto {
           'manualModerationAllPosts',
           'boosterVisibility',
           'showComments',
+          'allowDMs',
           'totalFeedPendingModerate',
           'createdAt',
           'updatedAt'
@@ -241,6 +244,7 @@ export class TeamDto {
       manualModerationAllPosts: this.manualModerationAllPosts,
       boosterVisibility: this.boosterVisibility,
       showComments: this.showComments,
+      allowDMs: this.allowDMs,
       totalFeedPendingModerate: this.totalFeedPendingModerate,
       createdAt: this.createdAt,
       updatedAt: this.updatedAt
