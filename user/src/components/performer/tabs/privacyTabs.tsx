@@ -3,6 +3,7 @@ import { Switch, message, Select } from 'antd';
 import { useState } from 'react';
 import { teamService } from '@services/team.service';
 import styles from './privacyTabs.module.scss';
+import { showError } from '@lib/utils';
 
 interface IProp {
   team: ITeam;
@@ -18,8 +19,7 @@ export default function PrivacyTabs({ team }: IProp) {
       await teamService.updateTeam(team._id, field);
       message.success('Updated successfully');
     } catch (e) {
-      const err = await Promise.resolve(e);
-      message.error(err?.message || 'Something went wrong');
+      showError(e);
     }
   };
 

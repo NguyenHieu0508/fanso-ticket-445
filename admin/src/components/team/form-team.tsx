@@ -141,7 +141,8 @@ export function FormTeam({
       initialValues={
         team || {
           monthlySubscriptionPrice: 10,
-          yearlySubscriptionPrice: 100
+          yearlySubscriptionPrice: 100,
+          boosterVisibility: 'public'
         }
       }
     >
@@ -355,6 +356,15 @@ export function FormTeam({
               }]}
           >
             <Input placeholder="Slug" />
+          </Form.Item>
+        </Col>
+        <Col md={12} xs={24}>
+          <Form.Item name="boosterVisibility" label="Booster Visibility">
+            <Select>
+              <Select.Option value="public">Show to everyone (public)</Select.Option>
+              <Select.Option value="boosters">Only show to boosters</Select.Option>
+              <Select.Option value="hidden">Don&apos;t show</Select.Option>
+            </Select>
           </Form.Item>
         </Col>
         <Col md={24} xs={24}>
