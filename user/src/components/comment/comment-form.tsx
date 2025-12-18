@@ -59,7 +59,7 @@ export function CommentForm({
       data.objectType = objectType || 'video';
       const res = await commentService.create(data);
       formRef.resetFields();
-      onSuccess({ ...res.data, isAuth: true });
+      onSuccess({ ...res.data, isAuth: true, canDelete: true });
       const getAnalytics = analytics({ ga: gaCode });
       getAnalytics.track('Post Engagement', {
         user_id: user._id,

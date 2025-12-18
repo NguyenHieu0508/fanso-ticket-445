@@ -11,6 +11,7 @@ export interface IComment {
   updatedAt: Date;
   totalReply: number;
   totalLike: number;
+  canDelete: boolean;
 }
 export interface ICreateComment {
   objectId: string;

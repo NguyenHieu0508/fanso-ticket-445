@@ -62,7 +62,9 @@ export const ListComments = forwardRef(({
 
   const onDelete = async (item) => {
     try {
-      // TODO - disable item here
+      if (!window.confirm('Are you sure to delete this comment?')) {
+        return;
+      }
       await commentService.delete(item._id);
 
       const index = data.data.findIndex((i) => i._id === item._id);
@@ -117,9 +119,9 @@ export const ListComments = forwardRef(({
       )}
       {loading && <div className="text-center" style={{ padding: '40px 0' }}><Spin /></div>}
       {!loading && !data.data.length && (
-      <div className="text-center" style={{ padding: '30px 5px' }}>
-        {objectType !== 'comment' ? 'Be the first to comment' : 'No reply comment'}
-      </div>
+        <div className="text-center" style={{ padding: '30px 5px' }}>
+          {objectType !== 'comment' ? 'Be the first to comment' : 'No reply comment'}
+        </div>
       )}
       {!loading && data.data.length < data.total && (
         <p className="text-center">

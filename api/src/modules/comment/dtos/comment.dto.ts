@@ -30,6 +30,8 @@ export class CommentDto {
 
   totalLike?: number;
 
+  canDelete?: boolean;
+
   constructor(data?: Partial<CommentDto>) {
     Object.assign(
       this,
@@ -47,7 +49,8 @@ export class CommentDto {
         'objectType',
         'isLiked',
         'totalReply',
-        'totalLike'
+        'totalLike',
+        'canDelete'
       ])
     );
   }

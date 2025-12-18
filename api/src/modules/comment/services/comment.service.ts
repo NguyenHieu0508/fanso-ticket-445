@@ -13,10 +13,11 @@ import { MailerService } from 'src/modules/mailer';
 import { VideoService } from 'src/modules/performer-assets/services';
 import { PerformerDto } from 'src/modules/performer/dtos';
 import { ReactionService } from 'src/modules/reaction/services/reaction.service';
+import { TeamService } from 'src/modules/team/services';
+import { flattenDeep } from 'lodash';
 import { PerformerService } from '../../performer/services';
 import { UserDto } from '../../user/dtos';
 import { UserService } from '../../user/services';
-import { TeamService } from '../../team/services';
 import { COMMENT_CHANNEL, OBJECT_TYPE } from '../contants';
 import { CommentDto } from '../dtos/comment.dto';
 import { CommentModel } from '../models/comment.model';
@@ -39,7 +40,6 @@ export class CommentService {
     private readonly queueEventService: QueueEventService,
     private readonly reactionService: ReactionService,
     private readonly mailerService: MailerService,
-    @Inject(forwardRef(() => TeamService))
     private readonly teamService: TeamService
   ) { }
 
@@ -199,7 +199,9 @@ export class CommentService {
         ? this.reactionService.findByQuery({ objectId: { $in: commentIds }, createdBy: user._id })
         : []
     ]);
-    comments.forEach((comment: CommentDto) => {
+    const commentData = await comments.reduce(async (cb, c) => {
+      const results = await cb;
+      const comment = new CommentDto(c);
       const performer = performers.find((p) => p._id.toString() === comment.createdBy.toString());
       const userComment = users.find((u) => u._id.toString() === comment.createdBy.toString());
       const liked = reactions.find(
@@ -213,10 +215,28 @@ export class CommentService {
           : null;
       comment.isLiked = !!liked;
       comment.isAuth = `${user._id}` === `${comment.recipientId}` || `${user._id}` === `${comment.createdBy}`;
-    });
+      if (comment.objectType === OBJECT_TYPE.FEED) {
+        const feed = await this.feedService.findById(comment.objectId);
+        const teams = await this.teamService.findByAthleteId(feed?.fromSourceId);
+        const ownerStringIds = flattenDeep(teams.map((t) => t.owners.toString()));
+        if (ownerStringIds.includes(user._id.toString()) || comment.isAuth) {
+          comment.canDelete = true;
+        }
+      } else if (comment.objectType === OBJECT_TYPE.COMMENT) {
+        const parentComment = await this.findById(comment.objectId);
+        const feed = await this.feedService.findById(parentComment.objectId);
+        const teams = await this.teamService.findByAthleteId(feed?.fromSourceId);
+        const ownerStringIds = flattenDeep(teams.map((t) => t.owners.toString()));
+        if (ownerStringIds.includes(user._id.toString()) || comment.isAuth) {
+          comment.canDelete = true;
+        }
+      }
+      results.push(comment);
+      return results;
+    }, [] as any);
 
     return {
-      data: comments,
+      data: commentData,
       total
     };
   }

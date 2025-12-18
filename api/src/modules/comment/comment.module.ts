@@ -1,6 +1,7 @@
 import { Module, forwardRef } from '@nestjs/common';
 import { MongoDBModule } from 'src/kernel';
 import { ReactionModule } from 'src/modules/reaction/reaction.module';
+import { TeamModule } from 'src/modules/team/team.module';
 import { CommentController } from './controllers/comment.controller';
 import { CommentService } from './services/comment.service';
 import { commentProviders } from './providers/comment.provider';
@@ -11,7 +12,6 @@ import { PerformerAssetsModule } from '../performer-assets/performer-assets.modu
 import { ReplyCommentListener, ReactionCommentListener, DeleteUserListener } from './listeners';
 import { FeedModule } from '../feed/feed.module';
 import { MailerModule } from '../mailer/mailer.module';
-import { TeamModule } from '../team/team.module';
 
 @Module({
   imports: [
@@ -37,4 +37,4 @@ import { TeamModule } from '../team/team.module';
   ],
   exports: [CommentService]
 })
-export class CommentModule {}
+export class CommentModule { }

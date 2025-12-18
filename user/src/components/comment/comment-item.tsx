@@ -70,7 +70,7 @@ function CommentItem({
               <span>{item?.creator?.name || item?.creator?.username || 'N/A'}</span>
               <span className="cmt-time">{moment(item.createdAt).fromNow()}</span>
             </span>
-            {user && item?.isAuth && (
+            {user && item?.canDelete && (
               <Dropdown menu={{ items }} className={style['cmt-handle-options']}>
                 <MoreOutlined />
               </Dropdown>
@@ -86,16 +86,16 @@ function CommentItem({
               liked={!!item?.isLiked}
             />
             {canReply && (
-            <Button
-              aria-hidden
-              className={classNames({
-                'cmt-reply': true,
-                active: isReply
-              })}
-              onClick={() => setIsReply(!isReply)}
-            >
-              Reply
-            </Button>
+              <Button
+                aria-hidden
+                className={classNames({
+                  'cmt-reply': true,
+                  active: isReply
+                })}
+                onClick={() => setIsReply(!isReply)}
+              >
+                Reply
+              </Button>
             )}
           </div>
           <div className={isReply ? `${style['reply-bl-form']} ${style.active}` : style['reply-bl-form']}>
@@ -136,7 +136,7 @@ function CommentItem({
 }
 
 CommentItem.defaultProps = {
-  onDelete: () => {},
+  onDelete: () => { },
   canReply: false
 };
 
