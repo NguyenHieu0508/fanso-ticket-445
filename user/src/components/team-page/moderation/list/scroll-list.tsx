@@ -12,7 +12,7 @@ import style from './scroll-list.module.scss';
 interface IProps {
   query: any; // todo - defind interface
   isGrid?: boolean;
-  team : ITeam;
+  team: ITeam;
 }
 
 function ScrollListModerationTeamFeed({
@@ -25,7 +25,6 @@ function ScrollListModerationTeamFeed({
   const [fetching, setFetching] = useState(true);
   const [items, setItems] = useState<IFeed[]>([]);
   const [total, setTotal] = useState(0);
-  const [scrollIntoView, setScrollIntoView] = useState(true);
   const offset = useRef<number>(0);
 
   const getItems = async (more = false) => {
@@ -57,20 +56,7 @@ function ScrollListModerationTeamFeed({
   useEffect(() => {
     offset.current = 0;
     getItems();
-  }, [JSON.stringify(query), teamId]);
-
-  useEffect(() => {
-    // Get the hash from the URL (e.g., #post-3)
-    const { hash } = window.location;
-    if (hash) {
-      const element = document.querySelector(hash);
-      if (element && scrollIntoView) {
-        // Scroll to the element if found
-        element.scrollIntoView({ behavior: 'smooth' });
-        setScrollIntoView(false);
-      }
-    }
-  }, [items]);
+  }, [JSON.stringify(query)]);
 
   return (
     <>
@@ -108,18 +94,18 @@ function ScrollListModerationTeamFeed({
           })}
         </div>
         {!items.length && !fetching && (
-        <div className={style['fixed-scroll']}>
-          <Alert
-            className="text-center"
-            message="No posts were found"
-            type="info"
-          />
-        </div>
+          <div className={style['fixed-scroll']}>
+            <Alert
+              className="text-center"
+              message="No posts were found"
+              type="info"
+            />
+          </div>
         )}
         {fetching && (
-        <div className="text-center">
-          <Spin />
-        </div>
+          <div className="text-center">
+            <Spin />
+          </div>
         )}
       </InfiniteScroll>
 
