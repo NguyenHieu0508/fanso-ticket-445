@@ -253,7 +253,6 @@ export class CommentService {
       comment.isAuth = `${user._id}` === `${comment.recipientId}` || `${user._id}` === `${comment.createdBy}`;
       comment.canModerate = canModerate;
     });
-
     return {
       data: comments,
       total

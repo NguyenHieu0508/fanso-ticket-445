@@ -1,5 +1,7 @@
 import React, { useEffect, useState } from 'react';
-import { Card, Spin, message, Modal } from 'antd';
+import {
+  Card, Spin, message, Modal
+} from 'antd';
 import { ITeam } from '@interfaces/team';
 import { subscriptionService } from '@services/subscription.service';
 import { showError } from '@lib/utils';
@@ -56,17 +58,6 @@ function BoostersBox({ team, className }: IProps) {
     }
   }, [team?._id, team?.boosterVisibility]);
 
-  const getSupporterName = (supporter: ISupporter) => {
-    const { userInfo } = supporter;
-    if (!userInfo) return '';
-
-    if (userInfo.firstName && userInfo.lastName) {
-      return `${userInfo.firstName} ${userInfo.lastName}`;
-    }
-
-    return userInfo.name || '';
-  };
-
   // Show max 4 supporters initially
   const displayedSupporters = supporters.slice(0, 4);
   const hasMore = supporters.length > 4;
@@ -95,7 +86,9 @@ function BoostersBox({ team, className }: IProps) {
           <h2>Boosters</h2>
         </div>
         <div className={styles.description}>
-          {team.name} supporters who have allowed their names to be public include
+          {team.name}
+          {' '}
+          supporters who have allowed their names to be public include
         </div>
         <div className={styles.supportersList}>
           <div className={styles.columns}>
@@ -104,7 +97,9 @@ function BoostersBox({ team, className }: IProps) {
                 .filter((_, index) => index % 2 === 0)
                 .map((supporter) => (
                   <div key={supporter._id} className={styles.supporterItem}>
-                    • {getSupporterName(supporter)}
+                    •
+                    {' '}
+                    {supporter.userInfo.name}
                   </div>
                 ))}
             </div>
@@ -113,7 +108,9 @@ function BoostersBox({ team, className }: IProps) {
                 .filter((_, index) => index % 2 !== 0)
                 .map((supporter) => (
                   <div key={supporter._id} className={styles.supporterItem}>
-                    • {getSupporterName(supporter)}
+                    •
+                    {' '}
+                    {supporter.userInfo.name}
                   </div>
                 ))}
             </div>
@@ -140,7 +137,9 @@ function BoostersBox({ team, className }: IProps) {
             <h2>Boosters</h2>
           </div>
           <div className={styles.description}>
-            {team.name} supporters who have allowed their names to be public include
+            {team.name}
+            {' '}
+            supporters who have allowed their names to be public include
           </div>
           <div className={styles.supportersList}>
             <div className={styles.columns}>
@@ -149,7 +148,9 @@ function BoostersBox({ team, className }: IProps) {
                   .filter((_, index) => index % 2 === 0)
                   .map((supporter) => (
                     <div key={supporter._id} className={styles.supporterItem}>
-                      • {getSupporterName(supporter)}
+                      •
+                      {' '}
+                      {supporter.userInfo.name}
                     </div>
                   ))}
               </div>
@@ -158,7 +159,9 @@ function BoostersBox({ team, className }: IProps) {
                   .filter((_, index) => index % 2 !== 0)
                   .map((supporter) => (
                     <div key={supporter._id} className={styles.supporterItem}>
-                      • {getSupporterName(supporter)}
+                      •
+                      {' '}
+                      {supporter.userInfo.name}
                     </div>
                   ))}
               </div>
