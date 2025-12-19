@@ -9,7 +9,7 @@ export class Moderation extends Document {
 
   @Prop({
     type: String,
-    enum: ['feed']
+    enum: ['feed', 'comment']
   })
   objectType: String;
 

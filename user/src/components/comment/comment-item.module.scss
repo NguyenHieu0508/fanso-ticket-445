@@ -151,3 +151,52 @@
     }
   }
 }
+
+.quarin-box {
+  background-color: #fff;
+  border: 1px solid #000;
+  padding: 15px;
+  margin-top: 10px;
+  margin-bottom: 10px;
+
+  .quarin-title {
+    font-weight: 600;
+    margin-bottom: 5px;
+    font-size: 14px;
+    color: #000;
+  }
+
+  .quarin-subtitle {
+    margin-bottom: 15px;
+    font-size: 13px;
+    color: #333;
+  }
+
+  .quarin-content {
+    border: 1px solid #000;
+    padding: 10px;
+    margin-bottom: 15px;
+  }
+
+  .btn-reject {
+    border: 1px solid #000;
+    color: #000;
+    font-weight: 600;
+    margin-right: 10px;
+  }
+
+  .btn-approve {
+    background-color: #fff;
+    border: 2px solid #000;
+    color: #000;
+    font-weight: 600;
+    box-shadow: 2px 2px 0px #000;
+  }
+}
+
+.moderation-info {
+  font-size: 11px;
+  font-style: italic;
+  color: var(--colorDarkGrey);
+  margin-top: 5px;
+}

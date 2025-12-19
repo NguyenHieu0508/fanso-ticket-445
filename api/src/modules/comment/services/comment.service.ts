@@ -13,11 +13,11 @@ import { MailerService } from 'src/modules/mailer';
 import { VideoService } from 'src/modules/performer-assets/services';
 import { PerformerDto } from 'src/modules/performer/dtos';
 import { ReactionService } from 'src/modules/reaction/services/reaction.service';
-import { TeamService } from 'src/modules/team/services';
-import { flattenDeep } from 'lodash';
 import { PerformerService } from '../../performer/services';
 import { UserDto } from '../../user/dtos';
 import { UserService } from '../../user/services';
+import { TeamService } from '../../team/services';
+import { ModerationService } from '../../moderation/services';
 import { COMMENT_CHANNEL, OBJECT_TYPE } from '../contants';
 import { CommentDto } from '../dtos/comment.dto';
 import { CommentModel } from '../models/comment.model';
@@ -40,7 +40,10 @@ export class CommentService {
     private readonly queueEventService: QueueEventService,
     private readonly reactionService: ReactionService,
     private readonly mailerService: MailerService,
-    private readonly teamService: TeamService
+    @Inject(forwardRef(() => TeamService))
+    private readonly teamService: TeamService,
+    @Inject(forwardRef(() => ModerationService))
+    private readonly moderationService: ModerationService
   ) { }
 
   public async increaseComment(commentId, num = 1) {
@@ -84,6 +87,11 @@ export class CommentService {
     }
 
     const newComment = await this.commentModel.create(comment);
+    await this.moderationService.create({
+      objectId: newComment._id,
+      objectType: 'comment',
+      sourceId: newComment.recipientId
+    }, comment.content, false);
     await this.queueEventService.publish(COMMENT_CHANNEL, {
       channel: COMMENT_CHANNEL,
       eventName: EVENT.CREATED,
@@ -166,6 +174,9 @@ export class CommentService {
     user: UserDto
   ): Promise<PageableData<CommentDto>> {
     const query = {} as any;
+    const moderatedContents = await this.moderationService.getUnModerated();
+    const hiddenCommentIds = moderatedContents.map((p) => p.objectId);
+    let applyModeration = true;
     if (req.objectId) {
       query.objectId = req.objectId;
       if (req.objectType === OBJECT_TYPE.FEED) {
@@ -178,8 +189,20 @@ export class CommentService {
               total: 0
             };
           }
+
+          const isCoach = teams.some((t) => t.owners?.map((o) => o.toString()).includes(user._id.toString()));
+          if (isCoach) {
+            applyModeration = false;
+          }
         }
       }
+    }
+
+    if (applyModeration) {
+      query.$or = [
+        { _id: { $nin: hiddenCommentIds } },
+        { createdBy: user._id }
+      ];
     }
     const sort = {
       createdAt: -1
@@ -192,21 +215,33 @@ export class CommentService {
     const commentIds = data.map((d) => d._id);
 
     const UIds = data.map((d) => d.createdBy);
-    const [users, performers, reactions] = await Promise.all([
+    const [users, performers, reactions, moderations] = await Promise.all([
       UIds.length ? this.userService.findByIds(UIds) : [],
       UIds.length ? this.performerService.findByIds(UIds) : [],
       user && commentIds.length
         ? this.reactionService.findByQuery({ objectId: { $in: commentIds }, createdBy: user._id })
-        : []
+        : [],
+      this.moderationService.find({ objectId: { $in: commentIds } })
     ]);
-    const commentData = await comments.reduce(async (cb, c) => {
-      const results = await cb;
-      const comment = new CommentDto(c);
+
+    const moderatorIds = moderations.map((m) => m.moderatorId).filter((id) => id);
+    const moderators = moderatorIds.length ? await this.performerService.findByIds(moderatorIds) : [];
+    comments.forEach((comment: CommentDto) => {
       const performer = performers.find((p) => p._id.toString() === comment.createdBy.toString());
       const userComment = users.find((u) => u._id.toString() === comment.createdBy.toString());
       const liked = reactions.find(
         (reaction) => reaction.objectId.toString() === comment._id.toString()
       );
+      const moderation = moderations.find((m) => m.objectId.toString() === comment._id.toString());
+      if (moderation) {
+        comment.moderation = moderation;
+        if (moderation.moderatorId) {
+          const moderator = moderators.find((m) => m._id.toString() === moderation.moderatorId.toString());
+          if (moderator) {
+            comment.moderation.moderator = new UserDto(moderator).toResponse();
+          }
+        }
+      }
       // eslint-disable-next-line no-nested-ternary
       comment.creator = performer
         ? new PerformerDto(performer).toSearchResponse()
@@ -215,28 +250,10 @@ export class CommentService {
           : null;
       comment.isLiked = !!liked;
       comment.isAuth = `${user._id}` === `${comment.recipientId}` || `${user._id}` === `${comment.createdBy}`;
-      if (comment.objectType === OBJECT_TYPE.FEED) {
-        const feed = await this.feedService.findById(comment.objectId);
-        const teams = await this.teamService.findByAthleteId(feed?.fromSourceId);
-        const ownerStringIds = flattenDeep(teams.map((t) => t.owners.toString()));
-        if (ownerStringIds.includes(user._id.toString()) || comment.isAuth) {
-          comment.canDelete = true;
-        }
-      } else if (comment.objectType === OBJECT_TYPE.COMMENT) {
-        const parentComment = await this.findById(comment.objectId);
-        const feed = await this.feedService.findById(parentComment.objectId);
-        const teams = await this.teamService.findByAthleteId(feed?.fromSourceId);
-        const ownerStringIds = flattenDeep(teams.map((t) => t.owners.toString()));
-        if (ownerStringIds.includes(user._id.toString()) || comment.isAuth) {
-          comment.canDelete = true;
-        }
-      }
-      results.push(comment);
-      return results;
-    }, [] as any);
+    });
 
     return {
-      data: commentData,
+      data: comments,
       total
     };
   }
