@@ -34,6 +34,8 @@ export class CommentDto {
 
   moderation?: any;
 
+  canModerate?: boolean;
+
   constructor(data?: Partial<CommentDto>) {
     Object.assign(
       this,
@@ -53,7 +55,8 @@ export class CommentDto {
         'totalReply',
         'totalLike',
         'canDelete',
-        'moderation'
+        'moderation',
+        'canModerate'
       ])
     );
   }

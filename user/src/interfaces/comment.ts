@@ -13,6 +13,7 @@ export interface IComment {
   totalLike: number;
   canDelete: boolean;
   moderation?: any;
+  canModerate?: boolean;
 }
 export interface ICreateComment {
   objectId: string;

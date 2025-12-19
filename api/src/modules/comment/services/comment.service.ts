@@ -177,6 +177,7 @@ export class CommentService {
     const moderatedContents = await this.moderationService.getUnModerated();
     const hiddenCommentIds = moderatedContents.map((p) => p.objectId);
     let applyModeration = true;
+    let canModerate = false;
     if (req.objectId) {
       query.objectId = req.objectId;
       if (req.objectType === OBJECT_TYPE.FEED) {
@@ -189,10 +190,11 @@ export class CommentService {
               total: 0
             };
           }
-
           const isCoach = teams.some((t) => t.owners?.map((o) => o.toString()).includes(user._id.toString()));
-          if (isCoach) {
+          const isFeedCreator = feed.fromSourceId.toString() === user._id.toString();
+          if (isCoach || isFeedCreator) {
             applyModeration = false;
+            canModerate = true;
           }
         }
       }
@@ -213,7 +215,6 @@ export class CommentService {
     ]);
     const comments = data.map((d) => new CommentDto(d));
     const commentIds = data.map((d) => d._id);
-
     const UIds = data.map((d) => d.createdBy);
     const [users, performers, reactions, moderations] = await Promise.all([
       UIds.length ? this.userService.findByIds(UIds) : [],
@@ -234,7 +235,7 @@ export class CommentService {
       );
       const moderation = moderations.find((m) => m.objectId.toString() === comment._id.toString());
       if (moderation) {
-        comment.moderation = moderation;
+        comment.moderation = moderation.toObject ? moderation.toObject() : moderation;
         if (moderation.moderatorId) {
           const moderator = moderators.find((m) => m._id.toString() === moderation.moderatorId.toString());
           if (moderator) {
@@ -250,6 +251,7 @@ export class CommentService {
           : null;
       comment.isLiked = !!liked;
       comment.isAuth = `${user._id}` === `${comment.recipientId}` || `${user._id}` === `${comment.createdBy}`;
+      comment.canModerate = canModerate;
     });
 
     return {

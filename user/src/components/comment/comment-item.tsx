@@ -1,4 +1,6 @@
-import { CaretUpOutlined, MoreOutlined } from '@ant-design/icons';
+import {
+  CaretUpOutlined, CheckCircleOutlined, CloseCircleOutlined, MoreOutlined, SafetyOutlined
+} from '@ant-design/icons';
 import { CommentForm } from '@components/comment';
 import {
   Button, Dropdown, MenuProps,
@@ -13,6 +15,7 @@ import { useSelector } from 'react-redux';
 import { IComment, IUser } from 'src/interfaces/index';
 import dynamic from 'next/dynamic';
 import { moderationService } from 'src/services';
+import { capitalizeFirstLetter } from '@lib/string';
 import style from './comment-item.module.scss';
 import { ListComments } from './list-comments';
 
@@ -96,40 +99,61 @@ function CommentItem({
               </Dropdown>
             )}
           </div>
-          {((moderationStatus === 'rejected' || moderationStatus === 'pending') && item.moderation.moderatorType !== 'moderator') ? (
-            <div className={style['quarin-box']}>
+          {item?.moderation && item.canModerate ? (
+            <div className={classNames(style['quarin-box'], {
+              [style['quarin-pending']]: moderationStatus === 'pending',
+              [style['quarin-rejected']]: moderationStatus === 'rejected',
+              [style['quarin-approved']]: moderationStatus === 'approved'
+            })}
+            >
               <p className={style['quarin-title']}>
+                {moderationStatus === 'pending' && <SafetyOutlined />}
+                {moderationStatus === 'approved' && <CheckCircleOutlined style={{ color: '#52c41a' }} />}
+                {moderationStatus === 'rejected' && <CloseCircleOutlined style={{ color: '#ff4d4f' }} />}
                 {moderationStatus === 'pending'
-                  ? 'This comment has been quarantined by our AI moderation system.'
-                  : 'This comment has been rejected.'}
+                  ? 'Quarantined by AI'
+                  : `Comment ${capitalizeFirstLetter(moderationStatus)}`}
               </p>
-              <p className={style['quarin-subtitle']}>It will not be shown to Athletes or boosters unless you approve the comment</p>
+              <p className={style['quarin-subtitle']}>
+                {moderationStatus === 'approved' && 'This comment is approved and visible to the public.'}
+                {moderationStatus === 'pending' && 'This comment is hidden. Athletes or boosters will not see it unless you approve.'}
+                {moderationStatus === 'rejected' && 'This comment has been rejected and is hidden from the public.'}
+              </p>
               <div className={style['quarin-content']}>
                 <p className="cmt-text">{item.content}</p>
               </div>
-              <div className="text-right">
-                {moderationStatus === 'rejected' && moderator && (
-                  <span className={style['moderation-info']} style={{ marginRight: 10 }}>
-                    Rejected by
+              <div className={style['quarin-actions']}>
+                {moderator && moderationStatus !== 'pending' && (
+                  <span className={style['moderation-info']}>
+                    {moderationStatus === 'approved' ? <CheckCircleOutlined style={{ color: '#52c41a' }} /> : <CloseCircleOutlined style={{ color: '#ff4d4f' }} />}
                     {' '}
-                    {moderator?.firstName || moderator?.lastName || moderator?.name || moderator?.username}
+                    {capitalizeFirstLetter(moderationStatus)}
+                    {' '}
+                    by
+                    {' '}
+                    {moderator?.name || moderator?.username}
                   </span>
                 )}
-                <Button className={style['btn-reject']} onClick={() => handleModeration('rejected')}>Reject</Button>
-                <Button className={style['btn-approve']} type="primary" onClick={() => handleModeration('approved')}>Approve</Button>
+                <Button
+                  className={style['btn-reject']}
+                  onClick={() => handleModeration('rejected')}
+                  icon={<CloseCircleOutlined />}
+                  danger={moderationStatus !== 'rejected'}
+                >
+                  Reject
+                </Button>
+                <Button
+                  className={style['btn-approve']}
+                  type="primary"
+                  onClick={() => handleModeration('approved')}
+                  icon={<CheckCircleOutlined />}
+                >
+                  Approve
+                </Button>
               </div>
             </div>
           ) : (
-            <>
-              <p className="cmt-text">{item.content}</p>
-              {moderationStatus === 'approved' && moderator && (
-                <p className={style['moderation-info']}>
-                  Approved by
-                  {' '}
-                  {moderator?.name || moderator?.username}
-                </p>
-              )}
-            </>
+            <p className="cmt-text">{item.content}</p>
           )}
           {moderationStatus === 'approved' && (
             <>
