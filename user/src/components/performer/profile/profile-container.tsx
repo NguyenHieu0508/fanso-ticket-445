@@ -14,7 +14,9 @@ import {
   Divider,
   message,
   Spin,
-  Collapse
+  Collapse,
+  Row,
+  Col
 } from 'antd';
 import dynamic from 'next/dynamic';
 import { TickIcon } from 'src/icons';
@@ -57,6 +59,8 @@ const ProfileCompletionBox = dynamic(() => import('./profile-completion-box'));
 const TeamIntroductionList = dynamic(() => import('@components/team-page/introduction/team-introduction-list'));
 const PerformerBoostersBox = dynamic(() => import('./performer-boosters-box'), { ssr: false });
 const NonLoginMessage = dynamic(() => import('@components/common/non-login-message'), { ssr: false });
+const TalkJSChatWidget = dynamic(() => import('@components/talkjs/TalkJSChatWidget'), { ssr: false });
+const AthleteChatWidget = dynamic(() => import('@components/talkjs/AthleteChatWidget'), { ssr: false });
 
 type IProps = {
   performer: IPerformer;
@@ -83,6 +87,7 @@ function ProfileContainer({
   const [showAddCardModal, setShowAddCardModal] = useState(false);
   const [showUnlockContentModal, setShowUnlockContentModal] = useState(false);
   const [cards, setCards] = useState<IPaymentCard[]>([]);
+  const [chatEnabled, setChatEnabled] = useState(true);
   const handleBack = useBackWithFallback('/home'); // fallback to home page
   const router = useRouter();
   const replaceURLs = (str: string) => {
@@ -386,15 +391,15 @@ function ProfileContainer({
               />
             )}
           <div className={style.boxContainer}>
-            {performer.educationType !== 'High School'
+            {!hasTeam && performer.educationType !== 'High School'
               && performer.stripeConnected
               && !performer.isSubscribed && (
                 <div className={style.supportContainer}>
                   <SupportBox performer={performer} />
                 </div>
               )}
-            <PerformerBoostersBox performer={performer} className={style.supportContainer} />
           </div>
+          {!hasTeam && <PerformerBoostersBox performer={performer} className={style.supportContainer} />}
 
           {currentUser?._id?.toString() === performer?._id.toString()
             && !currentUser.isTeamStaff
@@ -430,12 +435,27 @@ function ProfileContainer({
               />
             )}
         </div>
-        {!!performer?.teams?.length && (
-          <div className={style['model-team']}>
-            <h1 className={style.title}>Teams</h1>
-            <TeamIntroductionList teams={performer.teams} />
-          </div>
-        )}
+        <div className={style['model-team']}>
+          <Row gutter={[16, 16]} align="top">
+            {performer?.teams?.length > 1 && (
+              <Col xs={24} md={chatEnabled ? 16 : 24}>
+                <h1 className={style.title}>Teams</h1>
+                <TeamIntroductionList teams={performer.teams} />
+              </Col>
+            )}
+            {chatEnabled && (
+              <Col xs={24} md={performer?.teams?.length ? 8 : 24}>
+                <div style={{ marginTop: '55px' }}>
+                  <AthleteChatWidget
+                    performer={performer}
+                    teams={performer.teams}
+                    onError={() => setChatEnabled(false)}
+                  />
+                </div>
+              </Col>
+            )}
+          </Row>
+        </div>
         <div className={style['model-content']}>
           {/* <Tabs defaultActiveKey="post" items={items} indicator={{ size: 0 }} /> */}
           <h1 className={style.title}>Feed</h1>

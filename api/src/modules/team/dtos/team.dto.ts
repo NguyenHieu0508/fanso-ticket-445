@@ -126,6 +126,8 @@ export class TeamDto {
 
   updatedAt: Date;
 
+  talkjsConversationId: string;
+
   constructor(data: any) {
     data
       && Object.assign(
@@ -190,7 +192,8 @@ export class TeamDto {
           'allowDMs',
           'totalFeedPendingModerate',
           'createdAt',
-          'updatedAt'
+          'updatedAt',
+          'talkjsConversationId'
         ])
       );
   }

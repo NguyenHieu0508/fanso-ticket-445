@@ -66,6 +66,7 @@ export const FeedSchema = new Schema({
   price: { type: Number, default: 0 },
   isSchedule: { type: Boolean, default: false },
   scheduleAt: { type: Date, default: Date.now },
+  talkjsConversationId: { type: String },
   createdAt: { type: Date, default: Date.now },
   updatedAt: { type: Date, default: Date.now }
 });

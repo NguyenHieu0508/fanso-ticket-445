@@ -167,6 +167,9 @@ export class Team extends Document {
   @Prop({ type: Boolean, default: true })
   allowDMs: boolean;
 
+  @Prop({ type: String })
+  talkjsConversationId: string;
+
   @Prop({
     type: Date,
     default: Date.now()

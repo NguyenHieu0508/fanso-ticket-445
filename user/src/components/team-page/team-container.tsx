@@ -55,6 +55,7 @@ const BoostersBox = dynamic(
   { ssr: false }
 );
 
+const TalkJSChatWidget = dynamic(() => import('@components/talkjs/TalkJSChatWidget'), { ssr: false });
 
 type IProps = {
   team: ITeam;
@@ -88,6 +89,7 @@ function TeamContainer({ team, previousRoute }: IProps) {
     performerIds: team?.memberIds || [],
     teamId: team?._id
   });
+  const [chatEnabled, setChatEnabled] = useState(true);
 
   const handleAddCard = async (payload: any) => {
     if (cards.length >= 10) {
@@ -321,6 +323,15 @@ function TeamContainer({ team, previousRoute }: IProps) {
                   )}
                   {team.isStripeConnected && (
                     <BoostersBox team={team} className={style.rightSection} />
+                  )}
+                  {team.isStripeConnected && chatEnabled && (
+                    <div className={style.rightSection}>
+                      <TalkJSChatWidget
+                        targetId={team._id}
+                        targetType="team"
+                        onError={() => setChatEnabled(false)}
+                      />
+                    </div>
                   )}
                 </div>
 

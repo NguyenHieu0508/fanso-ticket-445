@@ -1,0 +1,423 @@
+import {
+  Injectable, HttpException, Inject, forwardRef, HttpStatus
+} from '@nestjs/common';
+import { HttpService } from '@nestjs/axios';
+import { createHmac } from 'crypto';
+import * as jwt from 'jsonwebtoken';
+import { lastValueFrom } from 'rxjs';
+import { Types } from 'mongoose';
+import { FeedService } from 'src/modules/feed/services';
+import { TeamService } from 'src/modules/team/services';
+import { PerformerService } from 'src/modules/performer/services';
+import { UserService } from 'src/modules/user/services';
+import { SettingService } from 'src/modules/settings/services';
+import { SubscriptionService } from 'src/modules/subscription/services/subscription.service';
+import { SETTING_KEYS } from 'src/modules/settings/constants';
+import { TALKJS_TARGET_TYPE } from '../constants';
+
+@Injectable()
+export class TalkjsService {
+  private readonly baseUrl = 'https://api.talkjs.com/v1';
+
+  constructor(
+    private readonly httpService: HttpService,
+    @Inject(forwardRef(() => FeedService))
+    private readonly feedService: FeedService,
+    @Inject(forwardRef(() => TeamService))
+    private readonly teamService: TeamService,
+    @Inject(forwardRef(() => PerformerService))
+    private readonly performerService: PerformerService,
+    @Inject(forwardRef(() => UserService))
+    private readonly userService: UserService,
+    @Inject(forwardRef(() => SettingService))
+    private readonly settingService: SettingService,
+    @Inject(forwardRef(() => SubscriptionService))
+    private readonly subscriptionService: SubscriptionService
+  ) { }
+
+  private async getSettings() {
+    const enabled = await this.settingService.getKeyValue(SETTING_KEYS.TALKJS_ENABLED);
+    const appId = await this.settingService.getKeyValue(SETTING_KEYS.TALKJS_APP_ID);
+    const secretKey = await this.settingService.getKeyValue(SETTING_KEYS.TALKJS_SECRET_KEY);
+
+    if (!enabled) {
+      throw new HttpException('TalkJS is disabled', HttpStatus.BAD_REQUEST);
+    }
+    if (!appId || !secretKey) {
+      throw new HttpException('TalkJS config is missing', HttpStatus.INTERNAL_SERVER_ERROR);
+    }
+
+    return { appId, secretKey };
+  }
+
+  async generateSignature(userId: string): Promise<string> {
+    const { secretKey } = await this.getSettings();
+    return createHmac('sha256', secretKey)
+      .update(userId)
+      .digest('hex');
+  }
+
+  /**
+   * Generate JWT token for TalkJS authentication
+   * Required for @talkjs/react-components
+   */
+  async generateToken(userId: string): Promise<string> {
+    const { appId, secretKey } = await this.getSettings();
+    return jwt.sign(
+      { tokenType: 'user' },
+      secretKey,
+      {
+        issuer: appId,
+        subject: userId,
+        expiresIn: '1d'
+      }
+    );
+  }
+
+  async upsertUser(user: any) {
+    const { appId, secretKey } = await this.getSettings();
+    const url = `${this.baseUrl}/${appId}/users/${user._id}`;
+    const payload = {
+      name: user.name || `${user.firstName} ${user.lastName}`.trim() || user.username,
+      email: [user.email],
+      welcomeMessage: 'Welcome to the chat!',
+      avatar: user.avatar,
+      role: 'user'
+    };
+    try {
+      await lastValueFrom(this.httpService.put(url, payload, {
+        headers: { Authorization: `Bearer ${secretKey}` }
+      }));
+    } catch (e) {
+      // eslint-disable-next-line no-console
+      console.error('TalkJS upsertUser error:', e.response?.data || e.message);
+      throw new HttpException('Failed to sync user to TalkJS', 500);
+    }
+  }
+
+  async createConversation(conversationId: string, subject: string) {
+    const { appId, secretKey } = await this.getSettings();
+    const url = `${this.baseUrl}/${appId}/conversations/${conversationId}`;
+    const payload = {
+      subject
+    };
+    try {
+      await lastValueFrom(this.httpService.put(url, payload, {
+        headers: { Authorization: `Bearer ${secretKey}` }
+      }));
+    } catch (e) {
+      // eslint-disable-next-line no-console
+      console.error('TalkJS createConversation error:', e.response?.data || e.message);
+      throw new HttpException('Failed to create conversation in TalkJS', 500);
+    }
+  }
+
+  async addParticipant(conversationId: string, userId: string) {
+    const { appId, secretKey } = await this.getSettings();
+    const url = `${this.baseUrl}/${appId}/conversations/${conversationId}/participants/${userId}`;
+    try {
+      await lastValueFrom(this.httpService.put(url, {}, {
+        headers: { Authorization: `Bearer ${secretKey}` }
+      }));
+    } catch (e) {
+      // eslint-disable-next-line no-console
+      console.error('TalkJS addParticipant error:', e.response?.data || e.message);
+      throw new HttpException('Failed to add participant to TalkJS conversation', 500);
+    }
+  }
+
+  /**
+   * Check if user has access to feed chat (owner, subscribed to athlete, or subscribed to team)
+   */
+  private async checkFeedChatAccess(feedOwnerId: any, currentUserId: string): Promise<void> {
+    // Feed owner always has access
+    if (feedOwnerId.toString() === currentUserId) return;
+
+    // Check if user is subscribed to the athlete (feed owner)
+    const isSubscribedToAthlete = await this.subscriptionService.checkSubscribed(feedOwnerId, currentUserId);
+    if (isSubscribedToAthlete) return;
+
+    // Check if user is subscribed to any of the athlete's teams
+    const athleteTeams = await this.teamService.findByAthleteId(feedOwnerId);
+    const teamSubscriptions = await Promise.all(
+      (athleteTeams || []).map((team) => this.subscriptionService.checkTeamSubscribed(team._id, currentUserId))
+    );
+    const isSubscribedToTeam = teamSubscriptions.some((sub) => !!sub);
+    if (isSubscribedToTeam) return;
+
+    // No access
+    throw new HttpException('You must be subscribed to the athlete or their team to access this chat', HttpStatus.FORBIDDEN);
+  }
+
+  /**
+   * Check if user is a member of the team
+   */
+  private async checkTeamChatAccess(team: any, currentUserId: string): Promise<void> {
+    const memberIds = (team.memberIds || []).map((id: any) => id.toString());
+    const virtualMemberIds = (team.virtualMemberIds || []).map((id: any) => id.toString());
+    const owners = (team.owners || []).map((id: any) => id.toString());
+
+    const allMembers = [...memberIds, ...virtualMemberIds, ...owners];
+    const isMember = allMembers.includes(currentUserId);
+
+    if (!isMember) {
+      throw new HttpException('Only team members can access this chat', HttpStatus.FORBIDDEN);
+    }
+  }
+
+  /**
+   * Check if user has access to athlete DM (self or subscribed)
+   */
+  private async checkAthleteChatAccess(athleteId: string, currentUserId: string): Promise<void> {
+    // Athlete can access their own DM
+    if (athleteId === currentUserId) return;
+
+    // Check if user is subscribed to the athlete
+    const isSubscribedToAthlete = await this.subscriptionService.checkSubscribed(athleteId, currentUserId);
+    if (isSubscribedToAthlete) return;
+
+    // Check if user is subscribed to any of the athlete's teams
+    const athleteTeams = await this.teamService.findByAthleteId(athleteId);
+    const teamSubscriptions = await Promise.all(
+      (athleteTeams || []).map((team) => this.subscriptionService.checkTeamSubscribed(team._id, currentUserId))
+    );
+    const isSubscribedToTeam = teamSubscriptions.some((sub) => !!sub);
+    if (isSubscribedToTeam) return;
+
+    // No access
+    throw new HttpException('You must be subscribed to the athlete or their team to access this chat', HttpStatus.FORBIDDEN);
+  }
+
+  /**
+   * Check if user has access to athlete DM (returns boolean for filtering)
+   */
+  private async hasAthleteChatAccess(athleteId: string, currentUserId: string): Promise<boolean> {
+    // Athlete can access their own DM
+    if (athleteId === currentUserId) return true;
+
+    // Check if user is subscribed to the athlete
+    const isSubscribedToAthlete = await this.subscriptionService.checkSubscribed(athleteId, currentUserId);
+    if (isSubscribedToAthlete) return true;
+
+    // Check if user is subscribed to any of the athlete's teams
+    const athleteTeams = await this.teamService.findByAthleteId(athleteId);
+    const teamSubscriptions = await Promise.all(
+      (athleteTeams || []).map((team) => this.subscriptionService.checkTeamSubscribed(team._id, currentUserId))
+    );
+    return teamSubscriptions.some((sub) => !!sub);
+  }
+
+  /**
+   * Check if user is a member of the team (returns boolean for filtering)
+   */
+  private hasTeamChatAccess(team: any, currentUserId: string): boolean {
+    const memberIds = (team.memberIds || []).map((id: any) => id.toString());
+    const virtualMemberIds = (team.virtualMemberIds || []).map((id: any) => id.toString());
+    const owners = (team.owners || []).map((id: any) => id.toString());
+
+    const allMembers = [...memberIds, ...virtualMemberIds, ...owners];
+    return allMembers.includes(currentUserId);
+  }
+
+  async initChat(payload: { targetId: string; targetType: string; currentUserId: string }) {
+    const { targetId, targetType, currentUserId } = payload;
+    let targetEntity: any;
+    let conversationId: string;
+    let subject: string;
+
+    // Handle different target types
+    if (targetType === TALKJS_TARGET_TYPE.ATHLETE) {
+      const athlete = await this.performerService.findById(targetId);
+      if (!athlete) throw new HttpException('Athlete not found', 404);
+      targetEntity = athlete;
+      subject = `${athlete.name || athlete.username}'s conversation`;
+    }
+
+    if (targetType === TALKJS_TARGET_TYPE.TEAM) {
+      targetEntity = await this.teamService.findById(targetId);
+      if (!targetEntity) throw new HttpException('Team not found', 404);
+      subject = `${targetEntity.name}'s conversation`;
+
+      // Check team membership access
+      await this.checkTeamChatAccess(targetEntity, currentUserId);
+    }
+
+    if (targetType === TALKJS_TARGET_TYPE.FEED) {
+      targetEntity = await this.feedService.findById(targetId);
+      if (!targetEntity) throw new HttpException('Feed not found', 404);
+      subject = `${targetEntity.title || 'Discussion'}`;
+
+      // Check subscription access for Feed chat
+      await this.checkFeedChatAccess(targetEntity.fromSourceId, currentUserId);
+    }
+
+    if (!targetEntity) {
+      throw new HttpException('Invalid target type', 400);
+    }
+
+    // 2. Manage Conversation ID
+    conversationId = targetEntity.talkjsConversationId;
+    if (!conversationId) {
+      conversationId = new Types.ObjectId().toHexString();
+      // Update DB
+      if (targetType === TALKJS_TARGET_TYPE.ATHLETE) {
+        await this.performerService.updateOne({ _id: targetEntity._id }, { talkjsConversationId: conversationId });
+      } else if (targetType === TALKJS_TARGET_TYPE.TEAM) {
+        await this.teamService.updateOne({ _id: targetEntity._id }, { talkjsConversationId: conversationId });
+      } else if (targetType === TALKJS_TARGET_TYPE.FEED) {
+        await this.feedService.updateFeedById(targetEntity._id, { talkjsConversationId: conversationId });
+      }
+      // Create in TalkJS
+      await this.createConversation(conversationId, subject);
+    }
+
+    // 3. Sync User
+    let currentUser = await this.userService.findById(currentUserId);
+    if (!currentUser) {
+      // Try searching in performer also if not found in user
+      currentUser = await this.performerService.findById(currentUserId) as any;
+    }
+    if (!currentUser) throw new HttpException('User not found', 404);
+
+    await this.upsertUser(currentUser);
+
+    // 4. Join Conversation
+    await this.addParticipant(conversationId, currentUser._id.toString());
+
+    // 5. Generate JWT Token (for @talkjs/react-components)
+    const { appId } = await this.getSettings();
+    const token = await this.generateToken(currentUser._id.toString());
+
+    return {
+      appId,
+      userId: currentUser._id.toString(),
+      token,
+      conversationId,
+      userName: currentUser.name || currentUser.username
+    };
+  }
+
+  /**
+   * Initialize chat for Athlete Profile page
+   * Returns list of conversation contexts (athlete + their teams)
+   */
+  async initAthleteChat(payload: { athleteId: string; currentUserId: string }) {
+    const { athleteId, currentUserId } = payload;
+
+    // 1. Find athlete
+    const athlete = await this.performerService.findById(athleteId);
+    if (!athlete) throw new HttpException('Athlete not found', 404);
+
+    // 2. Find athlete's teams
+    const teams = await this.teamService.findByAthleteId(athlete._id);
+
+    // 3. Build contexts list with access check
+    const contexts: Array<{ id: string; name: string; type: string; avatar?: string }> = [];
+
+    // Check access to athlete DM
+    const hasAthleteDmAccess = await this.hasAthleteChatAccess(athleteId, currentUserId);
+    if (hasAthleteDmAccess) {
+      contexts.push({
+        id: athlete._id.toString(),
+        name: athlete.name || athlete.username,
+        type: TALKJS_TARGET_TYPE.ATHLETE,
+        avatar: athlete.avatar
+      });
+    }
+
+    // Check access to each team (must be a member)
+    const teamAccessChecks = await Promise.all(
+      (teams || []).map(async (team) => ({
+        team,
+        hasAccess: this.hasTeamChatAccess(team, currentUserId)
+      }))
+    );
+
+    teamAccessChecks
+      .filter((check) => check.hasAccess)
+      .forEach((check) => {
+        contexts.push({
+          id: check.team._id.toString(),
+          name: check.team.name,
+          type: TALKJS_TARGET_TYPE.TEAM
+        });
+      });
+
+    // 4. Sync current user
+    let currentUser = await this.userService.findById(currentUserId);
+    if (!currentUser) {
+      currentUser = await this.performerService.findById(currentUserId) as any;
+    }
+    if (!currentUser) throw new HttpException('User not found', 404);
+    await this.upsertUser(currentUser);
+
+    // 5. Generate JWT Token (for @talkjs/react-components)
+    const { appId } = await this.getSettings();
+    const token = await this.generateToken(currentUser._id.toString());
+
+    return {
+      appId,
+      userId: currentUser._id.toString(),
+      token,
+      userName: currentUser.name || currentUser.username,
+      contexts
+    };
+  }
+
+  /**
+   * Initialize a specific conversation for an athlete context
+   * Called after user selects a context from initAthleteChat
+   */
+  async initAthleteConversation(payload: {
+    targetId: string;
+    targetType: string;
+    currentUserId: string;
+  }) {
+    const { targetId, targetType, currentUserId } = payload;
+    let targetEntity: any;
+    let conversationId: string;
+    let subject: string;
+
+    // Get target entity
+    if (targetType === TALKJS_TARGET_TYPE.ATHLETE) {
+      targetEntity = await this.performerService.findById(targetId);
+      if (!targetEntity) throw new HttpException('Athlete not found', 404);
+      subject = `${targetEntity.name || targetEntity.username}'s conversation`;
+
+      // Check subscription access for athlete DM
+      await this.checkAthleteChatAccess(targetId, currentUserId);
+    }
+
+    if (targetType === TALKJS_TARGET_TYPE.TEAM) {
+      targetEntity = await this.teamService.findById(targetId);
+      if (!targetEntity) throw new HttpException('Team not found', 404);
+      subject = `${targetEntity.name}'s conversation`;
+
+      // Check team membership access
+      await this.checkTeamChatAccess(targetEntity, currentUserId);
+    }
+
+    if (!targetEntity) {
+      throw new HttpException('Invalid target type for athlete chat', 400);
+    }
+
+    // Manage Conversation ID
+    conversationId = targetEntity.talkjsConversationId;
+    if (!conversationId) {
+      conversationId = new Types.ObjectId().toHexString();
+      // Update DB
+      if (targetType === TALKJS_TARGET_TYPE.ATHLETE) {
+        await this.performerService.updateOne({ _id: targetEntity._id }, { talkjsConversationId: conversationId });
+      } else if (targetType === TALKJS_TARGET_TYPE.TEAM) {
+        await this.teamService.updateOne({ _id: targetEntity._id }, { talkjsConversationId: conversationId });
+      }
+      // Create in TalkJS
+      await this.createConversation(conversationId, subject);
+    }
+
+    // Join Conversation
+    await this.addParticipant(conversationId, currentUserId);
+
+    return { conversationId };
+  }
+}

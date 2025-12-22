@@ -9,6 +9,11 @@ import nextCookie from 'next-cookies';
 import FeedCard from '@components/post/card/feed-card';
 import PageHeading from '@components/common/page-heading';
 import { NextPageContext } from 'next/types';
+import { Row, Col } from 'antd';
+import dynamic from 'next/dynamic';
+import { useState } from 'react';
+
+const TalkJSChatWidget = dynamic(() => import('@components/talkjs/TalkJSChatWidget'), { ssr: false });
 
 interface IProps {
   feed: IFeed;
@@ -19,14 +24,31 @@ interface IProps {
 function PostDetails({
   feed, previousRoute, team
 }: IProps) {
+  const [chatEnabled, setChatEnabled] = useState(true);
+
   return (
     <>
       <SeoMetaHead pageTitle={`${feed?.slug || ''}`} />
       <div className="main-container">
         {previousRoute && <PageHeading title="Back" icon={<ArrowLeftOutlined />} />}
-        <div className="main-container">
-          <FeedCard team={team} feed={feed} />
-        </div>
+        <Row gutter={[16, 16]}>
+          <Col xs={24} md={chatEnabled ? 15 : 24} lg={chatEnabled ? 16 : 24}>
+            <div className="main-container" style={{ padding: 0 }}>
+              <FeedCard team={team} feed={feed} />
+            </div>
+          </Col>
+          {chatEnabled && (
+            <Col xs={24} md={9} lg={8}>
+              <div className="chat-container" style={{ position: 'sticky', top: '10px' }}>
+                <TalkJSChatWidget
+                  targetId={feed._id}
+                  targetType="feed"
+                  onError={() => setChatEnabled(false)}
+                />
+              </div>
+            </Col>
+          )}
+        </Row>
       </div>
     </>
   );

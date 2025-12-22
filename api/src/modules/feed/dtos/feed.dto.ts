@@ -87,6 +87,8 @@ export class FeedDto {
 
   moderation: any;
 
+  talkjsConversationId: string;
+
   constructor(data: Partial<FeedDto>) {
     Object.assign(
       this,
@@ -131,7 +133,8 @@ export class FeedDto {
         'streamingScheduled',
         'isFollowed',
         'isFirst',
-        'moderation'
+        'moderation',
+        'talkjsConversationId'
       ])
     );
   }

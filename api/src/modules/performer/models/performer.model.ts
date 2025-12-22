@@ -240,4 +240,6 @@ export class PerformerModel extends Document {
   isBlurLockedFeeds: boolean;
 
   boosterVisibility: string;
+
+  talkjsConversationId: string;
 }

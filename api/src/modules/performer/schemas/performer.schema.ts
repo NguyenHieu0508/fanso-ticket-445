@@ -438,6 +438,9 @@ const performerSchema = new mongoose.Schema({
   boosterVisibility: {
     type: String,
     default: 'public'
+  },
+  talkjsConversationId: {
+    type: String
   }
 });
 

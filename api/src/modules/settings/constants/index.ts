@@ -104,7 +104,10 @@ export const SETTING_KEYS = {
   POPUP_HR_SETTING: 'popupHrSetting',
   TEAM_MESSAGE: 'teamMessage',
   ATHLETE_WITH_TEAM_MESSAGE: 'athleteWithTeamMessage',
-  ATHLETE_NO_TEAM_MESSAGE: 'athleteNoTeamMessage'
+  ATHLETE_NO_TEAM_MESSAGE: 'athleteNoTeamMessage',
+  TALKJS_APP_ID: 'talkjsAppId',
+  TALKJS_SECRET_KEY: 'talkjsSecretKey',
+  TALKJS_ENABLED: 'talkjsEnabled'
 };
 
 export const MENU_SECTION = {

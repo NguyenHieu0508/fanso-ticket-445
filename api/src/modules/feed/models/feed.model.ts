@@ -50,4 +50,6 @@ export class FeedModel extends Document {
   createdAt: Date;
 
   updatedAt: Date;
+
+  talkjsConversationId: string;
 }

@@ -339,6 +339,8 @@ export class PerformerDto {
 
   sendgridLog: SendgridLogDto;
 
+  talkjsConversationId: string;
+
   constructor(data: Partial<any>) {
     Object.assign(
       this,
@@ -479,7 +481,8 @@ export class PerformerDto {
         'isBlurLockedFeeds',
         'boosterVisibility',
         'hasTeamRestrictedStripeAccount',
-        'sendgridLog'
+        'sendgridLog',
+        'talkjsConversationId'
       ])
     );
   }

@@ -44,6 +44,7 @@ import { TeamInvitationModule } from './modules/team-invitation/team-invitation.
 import { SlugModule } from './modules/slug/slug.module';
 import { ModerationModule } from './modules/moderation/moderation.module';
 import { CustomerEngageModule } from './modules/customer-engage/customer-engage.module';
+import { TalkjsModule } from './modules/talkjs/talkjs.module';
 
 @Module({
   imports: [
@@ -103,7 +104,8 @@ import { CustomerEngageModule } from './modules/customer-engage/customer-engage.
     TeamInvitationModule,
     SlugModule,
     ModerationModule,
-    CustomerEngageModule
+    CustomerEngageModule,
+    TalkjsModule
   ],
   controllers: [AppController],
   providers: [AppService]
