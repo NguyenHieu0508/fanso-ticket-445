@@ -19,8 +19,17 @@ interface IProp {
 
 function ManageTeamTabs({ team }: IProp) {
   const router = useRouter();
-  const [defaultTab, setDefaultTab] = useState(router.query.tab || 'stripe') as any;
+  const allowedTabs = ['update', 'stripe', 'privacy', 'roster', 'alias'];
+  const queryTab = Array.isArray(router.query.tab) ? router.query.tab[0] : (router.query.tab as string | undefined);
+  const initialTab = queryTab && allowedTabs.includes(queryTab) ? queryTab : 'stripe';
+  const [defaultTab, setDefaultTab] = useState<string>(initialTab);
   const [submitting, setSubmitting] = useState(false);
+
+  useEffect(() => {
+    const q = Array.isArray(router.query.tab) ? router.query.tab[0] : (router.query.tab as string | undefined);
+    const validated = q && allowedTabs.includes(q) ? q : 'stripe';
+    setDefaultTab(validated);
+  }, [router.query.tab]);
 
   const submit = async (data: any) => {
     try {
