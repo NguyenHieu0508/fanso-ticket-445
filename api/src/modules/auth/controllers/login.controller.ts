@@ -18,7 +18,7 @@ import {
 } from 'src/modules/user/constants';
 import { PerformerService } from 'src/modules/performer/services';
 import { SETTING_KEYS } from 'src/modules/settings/constants';
-import { AuthGooglePayload, AuthTwitterPayload, LoginByUsernamePayload } from '../payloads';
+import { AuthGooglePayload, LoginByUsernamePayload } from '../payloads';
 import { AuthService, SocialLoginService } from '../services';
 import {
   PasswordIncorrectException,
@@ -92,9 +92,7 @@ export class LoginController {
   @Post('twitter/login')
   @HttpCode(HttpStatus.OK)
   @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
-  public async twitterLogin(
-    @Body() payload: AuthTwitterPayload
-  ): Promise<DataResponse<any>> {
+  public async twitterLogin(): Promise<DataResponse<any>> {
     const resp = await this.socialLoginService.loginTwitter();
     return DataResponse.ok(resp);
   }

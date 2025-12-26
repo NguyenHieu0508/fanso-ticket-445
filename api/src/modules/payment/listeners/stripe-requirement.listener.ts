@@ -36,7 +36,7 @@ export class StripeRequirementListener {
       performer,
       currentRequirements,
       pastRequirements,
-      disabled_reason,
+      disabled_reason: disabledReason,
       bankingUrl
     } = event.data;
 
@@ -52,7 +52,7 @@ export class StripeRequirementListener {
     // Only CC admin for urgent conditions: past due, rejected, or status downgrade
     // OR if the admin has enabled CC on all emails
     const hasUrgentRequirements = pastRequirements?.length > 0;
-    const isRejected = disabled_reason?.includes('rejected');
+    const isRejected = disabledReason?.includes('rejected');
     const shouldNotifyAdmin = ccAllEmails || hasUrgentRequirements || isRejected;
 
     // Determine if email is urgent (affects subject line)
@@ -73,7 +73,7 @@ export class StripeRequirementListener {
           currentRequirements: currentRequirements || [],
           pastRequirements: pastRequirements || [],
           isUrgent,
-          disabled_reason
+          disabled_reason: disabledReason
         },
         template: 'stripe-info-requirement'
       });

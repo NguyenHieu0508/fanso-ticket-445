@@ -674,7 +674,7 @@ export class StripeService {
       });
 
       // Save account to database immediately (Phase 2 fix)
-      const stripeConnectAccount = new this.stripeConnectAccountModel({
+      const stripeConnectAccount = await this.stripeConnectAccountModel.create({
         accountId: account.id,
         source: 'performer',
         sourceId: user._id,
@@ -689,7 +689,6 @@ export class StripeService {
         createdAt: new Date(),
         updatedAt: new Date()
       });
-      await stripeConnectAccount.save();
       createdDbRecordId = stripeConnectAccount._id;
 
       // Update performer/team with account ID and status
@@ -864,7 +863,7 @@ export class StripeService {
       });
 
       // Save account to database immediately (Phase 2 fix)
-      const stripeConnectAccount = new this.stripeConnectAccountModel({
+      const stripeConnectAccount = await this.stripeConnectAccountModel.create({
         accountId: account.id,
         source: 'performer',
         sourceId: user._id,
@@ -879,7 +878,6 @@ export class StripeService {
         createdAt: new Date(),
         updatedAt: new Date()
       });
-      await stripeConnectAccount.save();
       createdDbRecordId = stripeConnectAccount._id;
 
       // Update performer/team with account ID and status

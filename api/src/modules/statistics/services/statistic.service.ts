@@ -110,7 +110,7 @@ export class StatisticService {
       totalRefundedOrders,
       totalGrossPrice: totalGrossPrice[0]?.total || 0,
       totalNetPrice: totalNetPrice[0]?.total || 0,
-      totalPriceCommission: (totalGrossPrice[0]?.total - totalNetPrice[0]?.total) || 0
+      totalPriceCommission: ((totalGrossPrice[0]?.total || 0) - (totalNetPrice[0]?.total || 0))
     };
   }
 }

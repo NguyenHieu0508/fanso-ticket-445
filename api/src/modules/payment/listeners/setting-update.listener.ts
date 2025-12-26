@@ -46,11 +46,11 @@ export class SettingsUpdatedListener {
     ].includes(key)) {
       return;
     }
-    if (`${value}` === `${oldValue}`) return;
-
-    // await this.paymentCardModel.deleteMany({ paymentGateway: 'stripe' });
-    // await this.paymentCustomerModel.deleteMany({});
-    // await this.subscriptionPlanModel.deleteMany({});
-    // await this.stripeConnectAccountModel.deleteMany({});
+    if (`${value}` !== `${oldValue}`) {
+      // await this.paymentCardModel.deleteMany({ paymentGateway: 'stripe' });
+      // await this.paymentCustomerModel.deleteMany({});
+      // await this.subscriptionPlanModel.deleteMany({});
+      // await this.stripeConnectAccountModel.deleteMany({});
+    }
   }
 }
