@@ -13,7 +13,7 @@ interface IContext {
   id: string;
   type: 'athlete' | 'team';
   name: string;
-  avatar?: string;
+  photoUrl?: string;
 }
 
 interface IProps {
@@ -117,9 +117,9 @@ export default function AthleteChatWidget({
   // Collapsible header for conversation selector
   const conversationSelectorHeader = (
     <div className={style['conversation-header']}>
-      {selectedContext?.avatar && (
+      {selectedContext?.photoUrl && (
         <img
-          src={selectedContext.avatar}
+          src={selectedContext.photoUrl}
           alt={selectedContext.name}
           className={style['header-avatar']}
         />
@@ -145,6 +145,13 @@ export default function AthleteChatWidget({
             [style.active]: selectedContext?.id === ctx.id
           })}
         >
+          {ctx.photoUrl && (
+            <img
+              src={ctx.photoUrl}
+              alt={ctx.name}
+              className={style['context-avatar']}
+            />
+          )}
           <div className={style['context-info']}>
             <div className={style['context-name']}>{ctx.name}</div>
             <div className={style['context-type']}>

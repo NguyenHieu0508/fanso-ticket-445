@@ -13,6 +13,7 @@ import { UserService } from 'src/modules/user/services';
 import { SettingService } from 'src/modules/settings/services';
 import { SubscriptionService } from 'src/modules/subscription/services/subscription.service';
 import { SETTING_KEYS } from 'src/modules/settings/constants';
+import { TeamDto } from 'src/modules/team/dtos';
 import { TALKJS_TARGET_TYPE } from '../constants';
 
 @Injectable()
@@ -81,7 +82,7 @@ export class TalkjsService {
       name: user.name || `${user.firstName} ${user.lastName}`.trim() || user.username,
       email: [user.email],
       welcomeMessage: 'Welcome to the chat!',
-      avatar: user.avatar,
+      photoUrl: user.avatar,
       role: 'user'
     };
     try {
@@ -95,11 +96,12 @@ export class TalkjsService {
     }
   }
 
-  async createConversation(conversationId: string, subject: string) {
+  async createConversation(conversationId: string, subject: string, photoUrl: string) {
     const { appId, secretKey } = await this.getSettings();
     const url = `${this.baseUrl}/${appId}/conversations/${conversationId}`;
     const payload = {
-      subject
+      subject,
+      photoUrl
     };
     try {
       await lastValueFrom(this.httpService.put(url, payload, {
@@ -158,7 +160,7 @@ export class TalkjsService {
     const owners = (team.owners || []).map((id: any) => id.toString());
 
     const allMembers = [...memberIds, ...virtualMemberIds, ...owners];
-    const isMember = allMembers.includes(currentUserId);
+    const isMember = allMembers.includes(currentUserId.toString());
 
     if (!isMember) {
       throw new HttpException('Only team members can access this chat', HttpStatus.FORBIDDEN);
@@ -216,7 +218,7 @@ export class TalkjsService {
     const owners = (team.owners || []).map((id: any) => id.toString());
 
     const allMembers = [...memberIds, ...virtualMemberIds, ...owners];
-    return allMembers.includes(currentUserId);
+    return allMembers.includes(currentUserId.toString());
   }
 
   async initChat(payload: { targetId: string; targetType: string; currentUserId: string }) {
@@ -224,22 +226,26 @@ export class TalkjsService {
     let targetEntity: any;
     let conversationId: string;
     let subject: string;
+    let photoUrl: string = '';
 
     // Handle different target types
     if (targetType === TALKJS_TARGET_TYPE.ATHLETE) {
       const athlete = await this.performerService.findById(targetId);
       if (!athlete) throw new HttpException('Athlete not found', 404);
-      targetEntity = athlete;
+      targetEntity = athlete.toPublicResponse();
       subject = `${athlete.name || athlete.username}'s conversation`;
+      photoUrl = athlete.avatar;
     }
 
     if (targetType === TALKJS_TARGET_TYPE.TEAM) {
-      targetEntity = await this.teamService.findById(targetId);
-      if (!targetEntity) throw new HttpException('Team not found', 404);
-      subject = `${targetEntity.name}'s conversation`;
-
+      const teamFound = await this.teamService.findById(targetId);
+      const team = new TeamDto(teamFound).toResponse();
+      if (!teamFound) throw new HttpException('Team not found', 404);
+      // targetEntity = teamFound.toResponse();
+      subject = `${teamFound.name}'s conversation`;
+      photoUrl = team.logo;
       // Check team membership access
-      await this.checkTeamChatAccess(targetEntity, currentUserId);
+      await this.checkTeamChatAccess(teamFound, currentUserId);
     }
 
     if (targetType === TALKJS_TARGET_TYPE.FEED) {
@@ -268,7 +274,7 @@ export class TalkjsService {
         await this.feedService.updateFeedById(targetEntity._id, { talkjsConversationId: conversationId });
       }
       // Create in TalkJS
-      await this.createConversation(conversationId, subject);
+      await this.createConversation(conversationId, subject, photoUrl);
     }
 
     // 3. Sync User
@@ -305,14 +311,15 @@ export class TalkjsService {
     const { athleteId, currentUserId } = payload;
 
     // 1. Find athlete
-    const athlete = await this.performerService.findById(athleteId);
+    const response = await this.performerService.findById(athleteId);
+    const athlete = response.toPublicResponse();
     if (!athlete) throw new HttpException('Athlete not found', 404);
 
     // 2. Find athlete's teams
-    const teams = await this.teamService.findByAthleteId(athlete._id);
-
+    const teamsResponse = await this.teamService.findByAthleteId(athlete._id);
+    const teams = teamsResponse.map((team) => team.toResponse());
     // 3. Build contexts list with access check
-    const contexts: Array<{ id: string; name: string; type: string; avatar?: string }> = [];
+    const contexts: Array<{ id: string; name: string; type: string; photoUrl?: string }> = [];
 
     // Check access to athlete DM
     const hasAthleteDmAccess = await this.hasAthleteChatAccess(athleteId, currentUserId);
@@ -321,7 +328,7 @@ export class TalkjsService {
         id: athlete._id.toString(),
         name: athlete.name || athlete.username,
         type: TALKJS_TARGET_TYPE.ATHLETE,
-        avatar: athlete.avatar
+        photoUrl: athlete?.avatar || ''
       });
     }
 
@@ -332,14 +339,14 @@ export class TalkjsService {
         hasAccess: this.hasTeamChatAccess(team, currentUserId)
       }))
     );
-
     teamAccessChecks
       .filter((check) => check.hasAccess)
       .forEach((check) => {
         contexts.push({
           id: check.team._id.toString(),
           name: check.team.name,
-          type: TALKJS_TARGET_TYPE.TEAM
+          type: TALKJS_TARGET_TYPE.TEAM,
+          photoUrl: check.team?.logo || ''
         });
       });
 
@@ -377,13 +384,13 @@ export class TalkjsService {
     let targetEntity: any;
     let conversationId: string;
     let subject: string;
-
+    let photoUrl: string = '';
     // Get target entity
     if (targetType === TALKJS_TARGET_TYPE.ATHLETE) {
       targetEntity = await this.performerService.findById(targetId);
       if (!targetEntity) throw new HttpException('Athlete not found', 404);
       subject = `${targetEntity.name || targetEntity.username}'s conversation`;
-
+      photoUrl = targetEntity.toPublicResponse().avatar;
       // Check subscription access for athlete DM
       await this.checkAthleteChatAccess(targetId, currentUserId);
     }
@@ -392,7 +399,8 @@ export class TalkjsService {
       targetEntity = await this.teamService.findById(targetId);
       if (!targetEntity) throw new HttpException('Team not found', 404);
       subject = `${targetEntity.name}'s conversation`;
-
+      const team = new TeamDto(targetEntity).toResponse();
+      photoUrl = team.logo;
       // Check team membership access
       await this.checkTeamChatAccess(targetEntity, currentUserId);
     }
@@ -412,7 +420,7 @@ export class TalkjsService {
         await this.teamService.updateOne({ _id: targetEntity._id }, { talkjsConversationId: conversationId });
       }
       // Create in TalkJS
-      await this.createConversation(conversationId, subject);
+      await this.createConversation(conversationId, subject, photoUrl);
     }
 
     // Join Conversation
