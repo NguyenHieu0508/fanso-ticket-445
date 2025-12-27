@@ -238,14 +238,13 @@ export class TalkjsService {
     }
 
     if (targetType === TALKJS_TARGET_TYPE.TEAM) {
-      const teamFound = await this.teamService.findById(targetId);
-      const team = new TeamDto(teamFound).toResponse();
-      if (!teamFound) throw new HttpException('Team not found', 404);
-      // targetEntity = teamFound.toResponse();
-      subject = `${teamFound.name}'s conversation`;
+      targetEntity = await this.teamService.findById(targetId);
+      const team = new TeamDto(targetEntity).toResponse();
+      if (!targetEntity) throw new HttpException('Team not found', 404);
+      subject = `${team.name}'s conversation`;
       photoUrl = team.logo;
       // Check team membership access
-      await this.checkTeamChatAccess(teamFound, currentUserId);
+      await this.checkTeamChatAccess(targetEntity, currentUserId);
     }
 
     if (targetType === TALKJS_TARGET_TYPE.FEED) {
