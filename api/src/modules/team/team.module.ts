@@ -15,13 +15,12 @@ import { SubscriptionModule } from '../subscription/subscription.module';
 import { PerformerModule } from '../performer/performer.module';
 import { MessageModule } from '../message/message.module';
 import { MailerModule } from '../mailer/mailer.module';
-import { TeamService, TeamSearchService } from './services';
-import { AdminTeamController } from './controllers/admin.team.controller';
-import { TeamController } from './controllers/team.controller';
+import { TeamService, TeamSearchService, TeamScheduleService } from './services';
 import {
-  Team, TeamRole, TeamRoleSchema, TeamSchema
+  Team, TeamRole, TeamRoleSchema, TeamSchedule, TeamScheduleSchema, TeamSchema
 } from './schemas';
 import { TeamListener } from './listeners/team.listener';
+import { AdminTeamController, TeamController, TeamScheduleController } from './controllers';
 
 @Module({
   imports: [
@@ -41,6 +40,10 @@ import { TeamListener } from './listeners/team.listener';
       {
         name: SendgridLog.name,
         schema: SendgridLogSchema
+      },
+      {
+        name: TeamSchedule.name,
+        schema: TeamScheduleSchema
       }
     ]),
     forwardRef(() => UserModule),
@@ -56,8 +59,8 @@ import { TeamListener } from './listeners/team.listener';
     forwardRef(() => FeedModule),
     forwardRef(() => ModerationModule)
   ],
-  providers: [TeamService, TeamSearchService, TeamListener],
-  controllers: [AdminTeamController, TeamController],
+  providers: [TeamService, TeamSearchService, TeamListener, TeamScheduleService],
+  controllers: [TeamController, AdminTeamController, TeamScheduleController],
   exports: [TeamService, TeamSearchService]
 })
 export class TeamModule { }

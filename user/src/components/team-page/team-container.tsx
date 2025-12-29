@@ -56,6 +56,7 @@ const BoostersBox = dynamic(
 );
 
 const TalkJSChatWidget = dynamic(() => import('@components/talkjs/TalkJSChatWidget'), { ssr: false });
+const TeamScheduleTable = dynamic(() => import('@components/team-page/schedule-box/schedule-table'), { ssr: false });
 
 type IProps = {
   team: ITeam;
@@ -164,6 +165,11 @@ function TeamContainer({ team, previousRoute }: IProps) {
           }}
         />
       )
+    },
+    {
+      key: 'schedule',
+      label: 'Schedule',
+      children: <TeamScheduleTable teamId={team._id} />
     },
     {
       key: 'about',
