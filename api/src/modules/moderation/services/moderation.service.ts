@@ -257,7 +257,47 @@ export class ModerationService implements OnModuleInit {
     );
 
     const newModeration = await this.moderationModel.findOne({ objectId: toObjectId(feedId) });
+    return {
+      moderator: user,
+      moderation: newModeration
+    };
+  }
 
+  public async updateTeamPostStatus(postId: string | Types.ObjectId, payload: UpdateModerationPayload, user: UserDto) {
+    const moderation = await this.moderationModel.findOne({ objectId: toObjectId(postId) });
+    if (!moderation) throw new NotFoundException();
+
+    // Find the team that has the content creator as a member
+    const team = await this.teamService.findOne({ memberIds: { $in: [moderation.sourceId] } });
+    if (!team) throw new ForbiddenException();
+
+    // Check if user is a coach (team owner)
+    const isCoach = team.owners?.map((o) => o.toString()).includes(user._id.toString());
+
+    // Check if user is the poster (content creator)
+    const isPoster = moderation.sourceId?.toString() === user._id.toString();
+
+    // Check if team allows poster to moderate (commentModerationAccess === 'coaches_and_poster')
+    const canPosterModerate = team.commentModerationAccess === 'coaches_and_poster';
+
+    // Allow access if user is coach OR (user is poster AND team allows poster moderation)
+    if (!isCoach && !(isPoster && canPosterModerate)) {
+      throw new ForbiddenException();
+    }
+
+    await this.updateOne(
+      { _id: moderation._id },
+      {
+        $set: {
+          ...payload,
+          moderatorId: user._id,
+          moderatorType: 'moderator',
+          updatedAt: Date.now()
+        }
+      }
+    );
+
+    const newModeration = await this.moderationModel.findOne({ objectId: toObjectId(postId) });
     return {
       moderator: user,
       moderation: newModeration

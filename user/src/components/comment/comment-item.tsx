@@ -52,7 +52,7 @@ function CommentItem({
 
   const handleModeration = async (status: string) => {
     try {
-      const resp = await moderationService.updateTeamFeedStatus(item._id, { status, notes: '' });
+      const resp = await moderationService.updateTeamCommentStatus(item._id, { status, notes: '' });
       setModerationStatus(status);
       setModerator(resp?.data?.moderator);
       message.success(status === 'approved' ? 'Comment approved' : 'Comment rejected');

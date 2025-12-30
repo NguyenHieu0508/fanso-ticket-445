@@ -38,6 +38,20 @@ export class ModerationController {
     return DataResponse.ok(data);
   }
 
+  @Put('team/comment/:commentId')
+  @HttpCode(HttpStatus.OK)
+  @Roles('performer')
+  @UseGuards(RoleGuard)
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
+  async updateTeamPostStatus(
+    @Param('commentId') commentId: string,
+    @Body() payload: UpdateModerationPayload,
+    @CurrentUser() user: UserDto
+  ) {
+    const data = await this.moderationService.updateTeamPostStatus(commentId, payload, user);
+    return DataResponse.ok(data);
+  }
+
   @Post('/sightengine/callhook')
   @HttpCode(HttpStatus.OK)
   async sightengineCallhook(
