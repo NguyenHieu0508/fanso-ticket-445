@@ -4,7 +4,7 @@ import dynamic from 'next/dynamic';
 import Image from 'next/image';
 import { FormTeam } from '@components/team-page/form-team';
 import { teamService } from '@services/team.service';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useRouter } from 'next/router';
 import styles from './tabs.module.scss';
 import ClaimAlias from '../alias/claim-alias';
@@ -12,6 +12,7 @@ import PrivacyTabs from './privacyTabs';
 
 const RosterPage = dynamic(() => import('@components/team-page/member/member-table'));
 const StripeConnectForm = dynamic(() => import('@components/stripe/connect-form'));
+const DynamicScheduleTable = dynamic(() => import('@components/team-page/schedule-box/dynamic-schedule-table'));
 
 interface IProp {
   team: ITeam;
@@ -107,6 +108,12 @@ function ManageTeamTabs({ team }: IProp) {
           key="roster"
         >
           <RosterPage team={team} />
+        </Tabs.TabPane>
+        <Tabs.TabPane
+          tab="Schedule"
+          key="schedule"
+        >
+          <DynamicScheduleTable teamId={team._id} />
         </Tabs.TabPane>
         <Tabs.TabPane
           tab="Alias"

@@ -53,27 +53,34 @@ function TeamSidebar({ team, onSelect }: IProps) {
     },
     {
       key: '5',
+      label: 'Schedule',
+      pathname: `${teamPathname}/manager/[teamId]?tab=schedule`,
+      as: `${teamAs}/manager/${team.slug}?tab=schedule`,
+      query: { ...teamQuery, tab: 'schedule' }
+    },
+    {
+      key: '6',
       label: 'Privacy',
       pathname: `${teamPathname}/manager/[id]?tab=privacy`,
       as: `${teamAs}/manager/${team.slug}?tab=privacy`,
       query: { ...teamQuery, tab: 'privacy' }
     },
     {
-      key: '6',
+      key: '7',
       label: 'Banking',
       pathname: `${teamPathname}/manager/[teamId]?tab=stripe`,
       as: `${teamAs}/manager/${team.slug}?tab=stripe`,
       query: { ...teamQuery, tab: 'stripe' }
     },
     {
-      key: '7',
+      key: '8',
       label: 'Customize',
       pathname: `${teamPathname}/manager/[teamId]?tab=update`,
       as: `${teamAs}/manager/${team.slug}?tab=update`,
       query: { ...teamQuery, tab: 'update' }
     },
     {
-      key: '8',
+      key: '9',
       label: 'About',
       pathname: `${teamPathname}/[id]?tab=about`,
       as: `${teamAs}/${team.slug}?tab=about`,
