@@ -167,6 +167,9 @@ export class Team extends Document {
   @Prop({ type: Boolean, default: true })
   allowDMs: boolean;
 
+  @Prop({ type: String, default: 'coaches' }) // coaches, coaches_and_poster
+  commentModerationAccess: string;
+
   @Prop({ type: String })
   talkjsConversationId: string;
 

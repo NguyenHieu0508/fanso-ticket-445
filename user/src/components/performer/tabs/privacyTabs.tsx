@@ -2,8 +2,8 @@ import { ITeam } from '@interfaces/team';
 import { Switch, message, Select } from 'antd';
 import { useState } from 'react';
 import { teamService } from '@services/team.service';
-import styles from './privacyTabs.module.scss';
 import { showError } from '@lib/utils';
+import styles from './privacyTabs.module.scss';
 
 interface IProp {
   team: ITeam;
@@ -64,6 +64,20 @@ export default function PrivacyTabs({ team }: IProp) {
           />
           <span className={styles.switch_label}>Allow athletes to send/receive DMs</span>
         </div>
+      </div>
+
+      <div className={styles.privacy_row}>
+        <p className={styles.label}>Who can moderate comments/see unmoderated comments</p>
+        <Select
+          defaultValue={team.commentModerationAccess || 'coaches'}
+          style={{ width: '100%', maxWidth: 400 }}
+          onChange={(val) => {
+            handleUpdate({ commentModerationAccess: val });
+          }}
+        >
+          <Select.Option value="coaches">Coaches</Select.Option>
+          <Select.Option value="coaches_and_poster">Coaches and Poster</Select.Option>
+        </Select>
       </div>
     </div>
   );

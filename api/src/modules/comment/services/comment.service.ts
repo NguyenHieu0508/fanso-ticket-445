@@ -192,7 +192,13 @@ export class CommentService {
           }
           const isCoach = teams.some((t) => t.owners?.map((o) => o.toString()).includes(user._id.toString()));
           const isFeedCreator = feed.fromSourceId.toString() === user._id.toString();
-          if (isCoach || isFeedCreator) {
+
+          // Check commentModerationAccess setting
+          // Default is 'coaches' - only coaches can moderate
+          // If 'coaches_and_poster' - both coaches and poster can moderate
+          const canPosterModerate = teams.some((t) => t.commentModerationAccess === 'coaches_and_poster');
+
+          if (isCoach || (canPosterModerate && isFeedCreator)) {
             applyModeration = false;
             canModerate = true;
           }

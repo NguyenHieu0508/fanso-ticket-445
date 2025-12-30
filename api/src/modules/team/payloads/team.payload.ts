@@ -163,6 +163,14 @@ export class UpdateTeamPayload {
   @IsBoolean()
   @ApiProperty()
   allowDMs: boolean;
+
+  @IsOptional()
+  @IsString()
+  @ApiProperty({
+    description: 'Who can moderate comments/see unmoderated comments: coaches, coaches_and_poster',
+    nullable: true
+  })
+  commentModerationAccess: string;
 }
 
 export class CreateTeamPayload extends UpdateTeamPayload {
