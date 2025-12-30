@@ -2,7 +2,6 @@ import {
   Injectable, HttpException, Inject, forwardRef, HttpStatus
 } from '@nestjs/common';
 import { HttpService } from '@nestjs/axios';
-import { createHmac } from 'crypto';
 import * as jwt from 'jsonwebtoken';
 import { lastValueFrom } from 'rxjs';
 import { Types } from 'mongoose';
@@ -49,13 +48,6 @@ export class TalkjsService {
     }
 
     return { appId, secretKey };
-  }
-
-  async generateSignature(userId: string): Promise<string> {
-    const { secretKey } = await this.getSettings();
-    return createHmac('sha256', secretKey)
-      .update(userId)
-      .digest('hex');
   }
 
   /**
@@ -272,9 +264,9 @@ export class TalkjsService {
       } else if (targetType === TALKJS_TARGET_TYPE.FEED) {
         await this.feedService.updateFeedById(targetEntity._id, { talkjsConversationId: conversationId });
       }
-      // Create in TalkJS
-      await this.createConversation(conversationId, subject, photoUrl);
     }
+    // Create or update conversation in TalkJS
+    await this.createConversation(conversationId, subject, photoUrl);
 
     // 3. Sync User
     let currentUser = await this.userService.findById(currentUserId);
@@ -418,9 +410,9 @@ export class TalkjsService {
       } else if (targetType === TALKJS_TARGET_TYPE.TEAM) {
         await this.teamService.updateOne({ _id: targetEntity._id }, { talkjsConversationId: conversationId });
       }
-      // Create in TalkJS
-      await this.createConversation(conversationId, subject, photoUrl);
     }
+    // Create or update conversation in TalkJS
+    await this.createConversation(conversationId, subject, photoUrl);
 
     // Join Conversation
     await this.addParticipant(conversationId, currentUserId);
