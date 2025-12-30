@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Chatbox } from '@talkjs/react-components';
 import '@talkjs/react-components/default.css';
 import { talkjsService } from '@services/talkjs.service';
-import { message, Spin } from 'antd';
+import { Spin } from 'antd';
 import { useSelector } from 'react-redux';
 import style from './TalkJSChatWidget.module.scss';
 
@@ -32,8 +32,6 @@ export default function TalkJSChatWidget({
         setConfig(resp);
       } catch (e) {
         setError(true);
-        const err = await e;
-        message.error(err?.message || 'Failed to initialize chat');
         onError?.();
       } finally {
         setLoading(false);

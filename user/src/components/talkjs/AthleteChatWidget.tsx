@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Chatbox } from '@talkjs/react-components';
 import '@talkjs/react-components/default.css';
 import { talkjsService } from '@services/talkjs.service';
-import { Collapse, message, Spin } from 'antd';
+import { Collapse, Spin } from 'antd';
 import { DownOutlined } from '@ant-design/icons';
 import classNames from 'classnames';
 import { IPerformer } from '@interfaces/performer';
@@ -98,8 +98,7 @@ export default function AthleteChatWidget({
 
         setConversationId(resp.conversationId);
       } catch (e) {
-        const err = await e;
-        message.error(err?.message || 'Failed to load conversation');
+        // Silently handle error - no toast for TalkJS failures
       } finally {
         setLoadingConversation(false);
       }
