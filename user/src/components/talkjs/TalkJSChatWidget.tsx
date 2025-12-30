@@ -22,7 +22,6 @@ export default function TalkJSChatWidget({
   const [config, setConfig] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
-  const currentUser = useSelector((state: any) => state.user.current);
 
   useEffect(() => {
     const init = async () => {

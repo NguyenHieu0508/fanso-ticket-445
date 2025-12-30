@@ -13,7 +13,6 @@ import { Row, Col } from 'antd';
 import dynamic from 'next/dynamic';
 import { useState } from 'react';
 
-// const TalkJSChatWidget = dynamic(() => import('@components/talkjs/TalkJSChatWidget'), { ssr: false });
 const AthleteChatWidget = dynamic(() => import('@components/talkjs/AthleteChatWidget'), { ssr: false });
 
 interface IProps {
@@ -41,13 +40,6 @@ function PostDetails({
           {chatEnabled && feed?.performer && (
             <Col xs={24} md={9} lg={8}>
               <div className="chat-container" style={{ position: 'sticky', top: '10px' }}>
-                {/* Old TalkJSChatWidget for Feed
-                <TalkJSChatWidget
-                  targetId={feed._id}
-                  targetType="feed"
-                  onError={() => setChatEnabled(false)}
-                />
-                */}
                 <AthleteChatWidget
                   performer={feed.performer}
                   onError={() => setChatEnabled(false)}

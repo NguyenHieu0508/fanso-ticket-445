@@ -59,7 +59,6 @@ const ProfileCompletionBox = dynamic(() => import('./profile-completion-box'));
 const TeamIntroductionList = dynamic(() => import('@components/team-page/introduction/team-introduction-list'));
 const PerformerBoostersBox = dynamic(() => import('./performer-boosters-box'), { ssr: false });
 const NonLoginMessage = dynamic(() => import('@components/common/non-login-message'), { ssr: false });
-const TalkJSChatWidget = dynamic(() => import('@components/talkjs/TalkJSChatWidget'), { ssr: false });
 const AthleteChatWidget = dynamic(() => import('@components/talkjs/AthleteChatWidget'), { ssr: false });
 
 type IProps = {

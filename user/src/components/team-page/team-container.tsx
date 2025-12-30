@@ -330,7 +330,7 @@ function TeamContainer({ team, previousRoute }: IProps) {
                   {team.isStripeConnected && (
                     <BoostersBox team={team} className={style.rightSection} />
                   )}
-                  {team.isStripeConnected && chatEnabled && (
+                  {chatEnabled && (
                     <div className={style.rightSection}>
                       <TalkJSChatWidget
                         targetId={team._id}
