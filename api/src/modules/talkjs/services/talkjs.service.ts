@@ -101,7 +101,7 @@ export class TalkjsService {
     const url = `${this.baseUrl}/${appId}/conversations/${conversationId}`;
     const payload = {
       subject,
-      photoUrl
+      ...(photoUrl && { photoUrl })
     };
     try {
       await lastValueFrom(this.httpService.put(url, payload, {
