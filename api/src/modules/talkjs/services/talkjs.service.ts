@@ -19,6 +19,8 @@ import { TALKJS_TARGET_TYPE } from '../constants';
 export class TalkjsService {
   private readonly baseUrl = 'https://api.talkjs.com/v1';
 
+  private settingsCache: { appId: string; secretKey: string } | null = null;
+
   constructor(
     private readonly httpService: HttpService,
     @Inject(forwardRef(() => FeedService))
@@ -36,6 +38,10 @@ export class TalkjsService {
   ) { }
 
   private async getSettings() {
+    if (this.settingsCache) {
+      return this.settingsCache;
+    }
+
     const enabled = await this.settingService.getKeyValue(SETTING_KEYS.TALKJS_ENABLED);
     const appId = await this.settingService.getKeyValue(SETTING_KEYS.TALKJS_APP_ID);
     const secretKey = await this.settingService.getKeyValue(SETTING_KEYS.TALKJS_SECRET_KEY);
@@ -47,7 +53,15 @@ export class TalkjsService {
       throw new HttpException('TalkJS config is missing', HttpStatus.INTERNAL_SERVER_ERROR);
     }
 
-    return { appId, secretKey };
+    this.settingsCache = { appId, secretKey };
+    return this.settingsCache;
+  }
+
+  /**
+   * Clear the settings cache. Call this when TalkJS settings are updated.
+   */
+  public clearSettingsCache(): void {
+    this.settingsCache = null;
   }
 
   /**

@@ -9,6 +9,7 @@ import { SettingModule } from 'src/modules/settings/setting.module';
 import { SubscriptionModule } from 'src/modules/subscription/subscription.module';
 import { TalkjsService } from './services/talkjs.service';
 import { TalkjsController } from './controllers/talkjs.controller';
+import { TalkjsSettingsListener } from './listeners/talkjs-settings.listener';
 
 @Module({
   imports: [
@@ -21,7 +22,7 @@ import { TalkjsController } from './controllers/talkjs.controller';
     forwardRef(() => SettingModule),
     forwardRef(() => SubscriptionModule)
   ],
-  providers: [TalkjsService],
+  providers: [TalkjsService, TalkjsSettingsListener],
   controllers: [TalkjsController],
   exports: [TalkjsService]
 })
