@@ -18,6 +18,20 @@ export class TalkjsService extends APIRequest {
   initAthleteConversation(payload: { targetId: string; targetType: string }) {
     return this.post('/chat/athlete/conversation', payload);
   }
+
+  /**
+   * Initialize booster chat - returns list of team contexts (teams with active subscriptions)
+   */
+  initBoosterChat() {
+    return this.post('/chat/booster/init', {});
+  }
+
+  /**
+   * Select a specific team conversation for booster chat
+   */
+  initBoosterConversation(payload: { teamId: string }) {
+    return this.post('/chat/booster/conversation', payload);
+  }
 }
 
 export const talkjsService = new TalkjsService();

@@ -66,4 +66,34 @@ export class TalkjsController {
       currentUserId: req.user._id
     });
   }
+
+  /**
+   * Initialize booster chat - returns list of team conversation contexts
+   * (teams they have active subscriptions for)
+   */
+  @Post('/booster/init')
+  @HttpCode(HttpStatus.OK)
+  @UseGuards(AuthGuard)
+  async initBoosterChat(@Request() req: any) {
+    return this.talkjsService.initBoosterChat({
+      currentUserId: req.user._id
+    });
+  }
+
+  /**
+   * Select a specific team conversation for booster chat
+   * Called after user picks from the context list
+   */
+  @Post('/booster/conversation')
+  @HttpCode(HttpStatus.OK)
+  @UseGuards(AuthGuard)
+  async initBoosterConversation(
+    @Request() req: any,
+    @Body() body: { teamId: string }
+  ) {
+    return this.talkjsService.initBoosterConversation({
+      teamId: body.teamId,
+      currentUserId: req.user._id
+    });
+  }
 }

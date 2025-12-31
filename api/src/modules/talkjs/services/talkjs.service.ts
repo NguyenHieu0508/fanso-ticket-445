@@ -411,4 +411,120 @@ export class TalkjsService {
 
     return { conversationId };
   }
+
+  /**
+   * Initialize chat for Booster on Home page
+   * Returns list of conversation contexts (teams they have active subscriptions for)
+   */
+  async initBoosterChat(payload: { currentUserId: string }) {
+    const { currentUserId } = payload;
+
+    // 1. Find all active team subscriptions for this user
+    const activeTeamSubscriptions = await this.subscriptionService.findSubscriptionList({
+      userId: currentUserId,
+      teamId: { $exists: true, $ne: null },
+      status: 'active',
+      expiredAt: { $gt: new Date() }
+    });
+
+    // 2. Get all team IDs from subscriptions
+    const teamIds = activeTeamSubscriptions
+      .map((sub: any) => sub.teamId?.toString())
+      .filter((id: string) => !!id);
+
+    if (teamIds.length === 0) {
+      // No active team subscriptions, return empty contexts
+      const { appId } = await this.getSettings();
+      let currentUser = await this.userService.findById(currentUserId);
+      if (!currentUser) {
+        currentUser = await this.performerService.findById(currentUserId) as any;
+      }
+      if (!currentUser) throw new HttpException('User not found', 404);
+
+      const token = await this.generateToken(currentUser._id.toString());
+
+      return {
+        appId,
+        userId: currentUser._id.toString(),
+        token,
+        userName: currentUser.name || currentUser.username,
+        contexts: []
+      };
+    }
+
+    // 3. Find all teams
+    const teams = await this.teamService.findByIds(teamIds);
+
+    // 4. Build contexts list
+    const contexts: Array<{ id: string; name: string; type: string; photoUrl?: string }> = [];
+    teams.forEach((team) => {
+      const teamDto = new TeamDto(team).toResponse();
+      contexts.push({
+        id: team._id.toString(),
+        name: teamDto.name,
+        type: TALKJS_TARGET_TYPE.TEAM,
+        photoUrl: teamDto.logo || ''
+      });
+    });
+
+    // 5. Sync current user
+    let currentUser = await this.userService.findById(currentUserId);
+    if (!currentUser) {
+      currentUser = await this.performerService.findById(currentUserId) as any;
+    }
+    if (!currentUser) throw new HttpException('User not found', 404);
+    await this.upsertUser(currentUser);
+
+    // 6. Generate JWT Token
+    const { appId } = await this.getSettings();
+    const token = await this.generateToken(currentUser._id.toString());
+
+    return {
+      appId,
+      userId: currentUser._id.toString(),
+      token,
+      userName: currentUser.name || currentUser.username,
+      contexts
+    };
+  }
+
+  /**
+   * Initialize a specific conversation for a booster
+   * Called after user selects a team from initBoosterChat
+   */
+  async initBoosterConversation(payload: {
+    teamId: string;
+    currentUserId: string;
+  }) {
+    const { teamId, currentUserId } = payload;
+
+    // 1. Verify booster has active subscription to this team
+    const hasSubscription = await this.subscriptionService.checkTeamSubscribed(teamId, currentUserId);
+    if (!hasSubscription) {
+      throw new HttpException('You must have an active subscription to this team to access this chat', HttpStatus.FORBIDDEN);
+    }
+
+    // 2. Get team
+    const team = await this.teamService.findById(teamId);
+    if (!team) throw new HttpException('Team not found', 404);
+
+    const teamDto = new TeamDto(team).toResponse();
+    const subject = `${teamDto.name}'s conversation`;
+    const photoUrl = teamDto.logo || '';
+
+    // 3. Manage Conversation ID
+    let conversationId = team.talkjsConversationId;
+    if (!conversationId) {
+      conversationId = new Types.ObjectId().toHexString();
+      await this.teamService.updateOne({ _id: team._id }, { talkjsConversationId: conversationId });
+    }
+
+    // 4. Create or update conversation in TalkJS
+    await this.createConversation(conversationId, subject, photoUrl);
+
+    // 5. Join Conversation
+    await this.addParticipant(conversationId, currentUserId);
+
+    return { conversationId };
+  }
 }
