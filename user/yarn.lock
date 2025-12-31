@@ -530,10 +530,10 @@
   resolved "https://registry.yarnpkg.com/@talkjs/core/-/core-1.6.0.tgz#3034d4580cffe36eaa8493d5ca7cadedcceefdd3"
   integrity sha512-MMqzHRoBlxA6iQudDZnEBnIIxXP/PEKoG0CmiCXbjKvtz3217ZuKBSXP51gnQkKsds9ljMbsTbLHWCT5swIVMw==
 
-"@talkjs/react-components@^0.0.31":
-  version "0.0.31"
-  resolved "https://registry.yarnpkg.com/@talkjs/react-components/-/react-components-0.0.31.tgz#3e222667befd79aa947bcf743e8e7fc941440c90"
-  integrity sha512-bMmwT6up0IEG2On/vzdGEbb0xeL3f1F8I55Hr+7J5DDaw9sJX6kGDUTRNWglbuYC6+qUfdfFqHTjmgXfxcGO7w==
+"@talkjs/react-components@^0.0.33":
+  version "0.0.33"
+  resolved "https://registry.yarnpkg.com/@talkjs/react-components/-/react-components-0.0.33.tgz#86d8ad206b45e2f3bc48a95e80e908370a82a199"
+  integrity sha512-yLgeI4t+McoYgJAJ8FSQCeNdBOXYIF8Of3z+mm/PUVTxjnqPDSwkznx9pZD+Fw8RRtcBVj2HqpqEU6YG5lfuQw==
 
 "@tsconfig/node10@^1.0.7":
   version "1.0.11"
