@@ -174,29 +174,6 @@ export class TalkjsService {
   }
 
   /**
-   * Check if user has access to athlete DM (self or subscribed)
-   */
-  private async checkAthleteChatAccess(athleteId: string, currentUserId: string): Promise<void> {
-    // Athlete can access their own DM
-    if (athleteId === currentUserId) return;
-
-    // Check if user is subscribed to the athlete
-    const isSubscribedToAthlete = await this.subscriptionService.checkSubscribed(athleteId, currentUserId);
-    if (isSubscribedToAthlete) return;
-
-    // Check if user is subscribed to any of the athlete's teams
-    const athleteTeams = await this.teamService.findByAthleteId(athleteId);
-    const teamSubscriptions = await Promise.all(
-      (athleteTeams || []).map((team) => this.subscriptionService.checkTeamSubscribed(team._id, currentUserId))
-    );
-    const isSubscribedToTeam = teamSubscriptions.some((sub) => !!sub);
-    if (isSubscribedToTeam) return;
-
-    // No access
-    throw new HttpException('You must be subscribed to the athlete or their team to access this chat', HttpStatus.FORBIDDEN);
-  }
-
-  /**
    * Check if user has access to athlete DM (returns boolean for filtering)
    */
   private async hasAthleteChatAccess(athleteId: string, currentUserId: string): Promise<boolean> {
@@ -397,7 +374,8 @@ export class TalkjsService {
       subject = `${targetEntity.name || targetEntity.username}'s conversation`;
       photoUrl = targetEntity.toPublicResponse().avatar;
       // Check subscription access for athlete DM
-      await this.checkAthleteChatAccess(targetId, currentUserId);
+      const hasAccess = await this.hasAthleteChatAccess(targetId, currentUserId);
+      if (!hasAccess) throw new HttpException('You must be subscribed to the athlete or their team to access this chat', HttpStatus.FORBIDDEN);
     }
 
     if (targetType === TALKJS_TARGET_TYPE.TEAM) {
