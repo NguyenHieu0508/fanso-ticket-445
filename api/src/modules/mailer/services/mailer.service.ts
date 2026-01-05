@@ -16,6 +16,7 @@ import { InjectModel } from '@nestjs/mongoose';
 import { EmailSent, SendgridLog } from 'src/modules/mailer/schemas';
 import { EmailTemplateDto, SendgridLogDto } from 'src/modules/mailer/dtos';
 import { toObjectId } from 'src/kernel/helpers/string.helper';
+import { RedisService } from '@liaoliaots/nestjs-redis';
 import { IMail } from '../interfaces';
 import { EmailTemplateModel } from '../models/email-template.model';
 import { EmailTemplateUpdatePayload } from '../payloads/email-template-update.payload';
@@ -23,6 +24,11 @@ import { EMAIL_TEMPLATE_PROVIDER } from '../providers';
 
 const TEMPLATE_DIR = join(process.env.TEMPLATE_DIR, 'emails');
 const MAILER_CHANNEL = 'MAILER_CHANNEL';
+
+// Rate limiting constants
+const RATE_LIMIT_PREFIX = 'email_rate_limit:';
+const RATE_LIMIT_MAX = 3;
+const RATE_LIMIT_WINDOW = 180; // 3 minutes in seconds
 
 @Injectable()
 export class MailerService {
@@ -33,7 +39,8 @@ export class MailerService {
     private readonly EmailTemplate: Model<EmailTemplateModel>,
     private readonly logger: DBLoggerService,
     @InjectModel(EmailSent.name) private emailSentModel: Model<EmailSent>,
-    @InjectModel(SendgridLog.name) private sendgridLogModel: Model<SendgridLog>
+    @InjectModel(SendgridLog.name) private sendgridLogModel: Model<SendgridLog>,
+    private readonly redisService: RedisService
   ) {
     this.init();
   }
@@ -42,6 +49,27 @@ export class MailerService {
     await this.queueEventService.subscribe(MAILER_CHANNEL, 'SEND_MAIL', this.process.bind(this), {
       concurrency: parseInt(process.env.MAILER_CONCURRENCY, 10) || 2
     });
+  }
+
+  /**
+   * Check if the recipient email has exceeded the rate limit.
+   * Uses Redis INCR with TTL to track email count per recipient.
+   * @param recipientEmail - The email address to check
+   * @returns true if allowed to send, false if rate limited
+   */
+  private async checkRateLimit(recipientEmail: string): Promise<boolean> {
+    const redisClient = this.redisService.getClient();
+    const key = `${RATE_LIMIT_PREFIX}${recipientEmail.toLowerCase()}`;
+
+    // Increment the counter for this email
+    const count = await redisClient.incr(key);
+
+    // Set expiry only on first email (when count becomes 1)
+    if (count === 1) {
+      await redisClient.expire(key, RATE_LIMIT_WINDOW);
+    }
+
+    return count <= RATE_LIMIT_MAX;
   }
 
   private async getTransport() {
@@ -77,10 +105,24 @@ export class MailerService {
 
   private async process({ data: eventData }: QueueEvent<IMail>) {
     try {
-      const transport = await this.getTransport();
       const { eventName } = eventData;
       if (!['send'].includes(eventName)) return;
       const { data } = eventData;
+      // Rate limit check - get recipient email(s)
+      const recipientEmails = Array.isArray(data.to) ? data.to : [data.to];
+      const rateLimitResults = await Promise.all(
+        recipientEmails.map((email) => this.checkRateLimit(email))
+      );
+      const blockedEmail = recipientEmails.find((_, index) => !rateLimitResults[index]);
+      if (blockedEmail) {
+        // this.logger.warn(
+        //   `Email rate limit exceeded for ${blockedEmail}. Max ${RATE_LIMIT_MAX} emails per ${RATE_LIMIT_WINDOW} seconds.`,
+        //   { context: 'mailer-rate-limit' }
+        // );
+        return; // Skip this email
+      }
+
+      const transport = await this.getTransport();
       let { html } = data;
       let layout = '[[BODY]]';
       let subject = '';

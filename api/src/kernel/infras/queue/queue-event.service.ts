@@ -33,7 +33,6 @@ export class QueueEventService {
     const { redisQueueConnection } = this.redisQueueParams;
     // create channel if not exist
     await redisQueueConnection.sadd(QUEUE_SUBSCRIBE_CHANNELS_SET, channel);
-
     // add topic to that channel if not exist
     const key = `${QUEUE_SUBSCRIBE_CHANNELS_TOPICS_PREFIX}${channel}`;
     await redisQueueConnection.sadd(key, topic);
@@ -70,7 +69,6 @@ export class QueueEventService {
       // https://docs.bullmq.io/bull/patterns/redis-cluster
       prefix: `{${this.shortenPrefix(name)}}`
     });
-
     this._queues[name] = queue;
     return queue;
   }
@@ -102,7 +100,6 @@ export class QueueEventService {
 
     await this.setChannelTopic(channel, topic);
     const { redisQueueConnection } = this.redisQueueParams;
-
     const workerName = `${channel}_${topic}`;
     if (!this._workers.includes(workerName)) {
       this._workers.push(workerName);
@@ -114,7 +111,6 @@ export class QueueEventService {
         prefix: `{${this.shortenPrefix(workerName)}}`
       });
       worker.run();
-
       // add placeholder
       QueueWorkerHolderSingleton.addToList(worker);
     }
