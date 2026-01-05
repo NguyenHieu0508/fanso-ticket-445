@@ -13,6 +13,7 @@ import { MailerService } from 'src/modules/mailer';
 import { VideoService } from 'src/modules/performer-assets/services';
 import { PerformerDto } from 'src/modules/performer/dtos';
 import { CommentReactionService, ReactionService } from 'src/modules/reaction/services';
+import { flattenDeep } from 'lodash';
 import { PerformerService } from '../../performer/services';
 import { UserDto } from '../../user/dtos';
 import { UserService } from '../../user/services';
@@ -271,6 +272,22 @@ export class CommentService {
           : null;
       comment.isLiked = !!liked;
       comment.isAuth = `${user._id}` === `${comment.recipientId}` || `${user._id}` === `${comment.createdBy}`;
+      if (comment.objectType === OBJECT_TYPE.FEED) {
+        const feed = await this.feedService.findById(comment.objectId);
+        const teams = await this.teamService.findByAthleteId(feed?.fromSourceId);
+        const ownerStringIds = flattenDeep(teams.map((t) => t.owners.toString()));
+        if (ownerStringIds.includes(user._id.toString()) || comment.isAuth) {
+          comment.canDelete = true;
+        }
+      } else if (comment.objectType === OBJECT_TYPE.COMMENT) {
+        const parentComment = await this.findById(comment.objectId);
+        const feed = await this.feedService.findById(parentComment.objectId);
+        const teams = await this.teamService.findByAthleteId(feed?.fromSourceId);
+        const ownerStringIds = flattenDeep(teams.map((t) => t.owners.toString()));
+        if (ownerStringIds.includes(user._id.toString()) || comment.isAuth) {
+          comment.canDelete = true;
+        }
+      }
       comment.canModerate = canModerate;
       const commentReaction = await this.commentReactionService.findOne(comment?.commentReactionId);
       if (commentReaction) {
