@@ -1,8 +1,11 @@
 import { Module, forwardRef } from '@nestjs/common';
 import { MongoDBModule } from 'src/kernel';
 import { FeedModule } from 'src/modules/feed/feed.module';
-import { ReactionController } from './controllers/reaction.controller';
-import { ReactionService } from './services/reaction.service';
+import { MongooseModule } from '@nestjs/mongoose';
+import { CommentReaction, CommentReactionSchema } from 'src/modules/reaction/schemas';
+import { ReactionController, AdminCommentReactionController, CommentReactionController } from 'src/modules/reaction/controllers';
+import { AdminCommentReactionService, CommentReactionService, ReactionService } from 'src/modules/reaction/services';
+import { CommentModule } from 'src/modules/comment/comment.module';
 import { reactionProviders } from './providers/reaction.provider';
 import { UserModule } from '../user/user.module';
 import { AuthModule } from '../auth/auth.module';
@@ -14,7 +17,12 @@ import { FollowModule } from '../follow/follow.module';
 
 @Module({
   imports: [
-
+    MongooseModule.forFeature([
+      {
+        name: CommentReaction.name,
+        schema: CommentReactionSchema
+      }
+    ]),
     MongoDBModule,
     forwardRef(() => UserModule),
     forwardRef(() => AuthModule),
@@ -22,10 +30,18 @@ import { FollowModule } from '../follow/follow.module';
     forwardRef(() => PerformerAssetsModule),
     forwardRef(() => FeedModule),
     forwardRef(() => FileModule),
-    forwardRef(() => FollowModule)
+    forwardRef(() => FollowModule),
+    forwardRef(() => CommentModule)
   ],
-  providers: [...reactionProviders, ReactionService, DeletePerformerReactionListener, DeleteAssetsListener],
-  controllers: [ReactionController],
-  exports: [ReactionService]
+  providers: [
+    ...reactionProviders,
+    ReactionService,
+    DeletePerformerReactionListener,
+    DeleteAssetsListener,
+    AdminCommentReactionService,
+    CommentReactionService
+  ],
+  controllers: [ReactionController, AdminCommentReactionController, CommentReactionController],
+  exports: [ReactionService, CommentReactionService]
 })
-export class ReactionModule {}
+export class ReactionModule { }

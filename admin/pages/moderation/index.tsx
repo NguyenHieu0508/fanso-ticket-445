@@ -39,7 +39,7 @@ export default function ContentModerationPage() {
         <div className="main-container">
           <BreadcrumbComponent
             breadcrumbs={[
-              { title: 'All Actions', href: '/action-tracking' }
+              { title: 'All Moderation', href: '/moderation' }
             ]}
           />
           <ModerationSearchFilter

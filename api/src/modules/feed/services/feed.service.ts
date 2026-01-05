@@ -9,7 +9,6 @@ import {
 import { flattenDeep, uniq, uniqBy } from 'lodash';
 import { PerformerService } from 'src/modules/performer/services';
 import { FileService } from 'src/modules/file/services';
-import { ReactionService } from 'src/modules/reaction/services/reaction.service';
 import { SubscriptionService } from 'src/modules/subscription/services/subscription.service';
 import { EVENT, STATUS } from 'src/kernel/constants';
 import { REACTION, REACTION_TYPE } from 'src/modules/reaction/constants';
@@ -26,6 +25,7 @@ import { ModerationDto } from 'src/modules/moderation/dtos/moderation.dto';
 import { ModerationService } from 'src/modules/moderation/services';
 import { TeamDto } from 'src/modules/team/dtos';
 import { BoosterGroupService } from 'src/modules/booster-group/services';
+import { ReactionService } from 'src/modules/reaction/services';
 import { FeedDto, PollDto } from '../dtos';
 import { InvalidFeedTypeException, AlreadyVotedException, PollExpiredException } from '../exceptions';
 import {

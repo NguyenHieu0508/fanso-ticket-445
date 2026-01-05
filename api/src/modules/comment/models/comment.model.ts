@@ -3,7 +3,7 @@ import { Document, Types } from 'mongoose';
 export class CommentModel extends Document {
   objectId: Types.ObjectId;
 
-  content?: string;
+  content?: String;
 
   creator?: any;
 
@@ -12,6 +12,8 @@ export class CommentModel extends Document {
   recipientId: Types.ObjectId;
 
   createdBy: Types.ObjectId;
+
+  commentReactionId: Types.ObjectId;
 
   createdAt: Date;
 

@@ -1,6 +1,6 @@
 import { Connection } from 'mongoose';
 import { MONGO_DB_PROVIDER } from 'src/kernel';
-import { ReactSchema } from '../schemas/reaction.schema';
+import { ReactSchema } from 'src/modules/reaction/schemas';
 
 export const REACT_MODEL_PROVIDER = 'REACT_MODEL_PROVIDER';
 

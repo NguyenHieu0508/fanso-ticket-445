@@ -5,8 +5,8 @@ import { QueueEvent } from 'src/kernel/infras/queue/constants';
 import { MailerService } from 'src/modules/mailer';
 import { PerformerService } from 'src/modules/performer/services';
 import { REACTION, REACTION_CHANNEL, REACTION_TYPE } from 'src/modules/reaction/constants';
-import { ReactionDto } from 'src/modules/reaction/dtos/reaction.dto';
 import { UserService } from 'src/modules/user/services';
+import { ReactionDto } from 'src/modules/reaction/dtos';
 import { GalleryService, ProductService } from '../services';
 import { VideoService } from '../services/video.service';
 

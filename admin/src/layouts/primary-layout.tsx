@@ -8,7 +8,7 @@ import {
   SkinOutlined, DollarOutlined, HeartOutlined, MenuOutlined,
   FireOutlined, MailOutlined, NotificationOutlined, AreaChartOutlined, TeamOutlined, FileUnknownOutlined,
   TrophyOutlined, BarChartOutlined, SafetyOutlined,
-  ApartmentOutlined
+  ApartmentOutlined, SmileOutlined
 } from '@ant-design/icons';
 import Header from '@components/common/layout/header';
 import { Router } from 'next/router';
@@ -308,6 +308,23 @@ function PrimaryLayout({
           id: 'action-tracking',
           name: 'All actions',
           route: '/action-tracking'
+        }
+      ]
+    },
+    {
+      id: 'comment-reaction',
+      name: 'Comment Reactions',
+      icon: <SmileOutlined />,
+      children: [
+        {
+          id: 'comment-reaction',
+          name: 'All comment actions',
+          route: '/comment-reaction'
+        },
+        {
+          id: 'create-comment-reaction',
+          name: 'Create new',
+          route: '/comment-reaction/create'
         }
       ]
     },

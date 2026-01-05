@@ -27,6 +27,10 @@ export const CommentSchema = new mongoose.Schema({
     type: mongoose.Schema.Types.ObjectId,
     index: true
   },
+  commentReactionId: {
+    type: mongoose.Schema.Types.ObjectId,
+    index: true
+  },
   createdAt: {
     type: Date,
     default: Date.now

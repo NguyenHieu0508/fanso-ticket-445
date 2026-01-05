@@ -1,4 +1,3 @@
-import { useRef } from 'react';
 import dynamic from 'next/dynamic';
 import { skeletonLoading } from '@lib/loading';
 import { ListComments } from './list-comments';
@@ -6,6 +5,8 @@ import { ListComments } from './list-comments';
 const CommentForm = dynamic(() => import('./comment-form'), { ssr: false, loading: skeletonLoading });
 
 type Props = {
+  listRef: any;
+  onSuccess: any;
   objectType: string;
   objectId: string;
   limit?: number;
@@ -14,16 +15,15 @@ type Props = {
 };
 
 function CommentWrapper({
+  listRef,
+  onSuccess,
   objectType,
   objectId,
   limit,
   offset,
   canReply
 }: Props) {
-  const listRef = useRef(null);
-  const onSuccess = (values) => {
-    listRef.current.appendNew(values);
-  };
+
   return (
     <>
       <CommentForm

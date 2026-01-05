@@ -13,13 +13,13 @@ import {
 } from 'src/modules/performer-assets/dtos';
 import { FileService } from 'src/modules/file/services';
 import { FollowService } from 'src/modules/follow/services/follow.service';
+import { ReactionDto } from 'src/modules/reaction/dtos';
 import { ReactionModel } from '../models/reaction.model';
 import { REACT_MODEL_PROVIDER } from '../providers/reaction.provider';
 import {
   ReactionCreatePayload, ReactionSearchRequestPayload
 } from '../payloads';
 import { UserDto } from '../../user/dtos';
-import { ReactionDto } from '../dtos/reaction.dto';
 import { UserService } from '../../user/services';
 import { PerformerService } from '../../performer/services';
 import { REACTION, REACTION_CHANNEL, REACTION_TYPE } from '../constants';

@@ -3,6 +3,7 @@ import PerformerAvatar from '@components/performer/common/performer-avatar';
 import { IPerformer } from '@interfaces/performer';
 import { IVideo } from '@interfaces/video';
 import { Tabs } from 'antd';
+import { useRef } from 'react';
 
 interface IProps {
   video: IVideo;
@@ -11,6 +12,10 @@ interface IProps {
 }
 
 export function VideoTabs({ video, activeKey, onTabChange }: IProps) {
+  const listRef = useRef(null);
+  const onSuccess = (values) => {
+    listRef.current.appendNew(values);
+  };
   return (
     <Tabs
       defaultActiveKey="description"
@@ -32,7 +37,7 @@ export function VideoTabs({ video, activeKey, onTabChange }: IProps) {
         tab="Comments"
         key="comment"
       >
-        <CommentWrapper objectId={video._id} objectType="video" />
+        <CommentWrapper listRef={listRef} onSuccess={onSuccess} objectId={video._id} objectType="video" />
       </Tabs.TabPane>
     </Tabs>
   );

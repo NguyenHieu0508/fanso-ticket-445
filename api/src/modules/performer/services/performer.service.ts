@@ -35,7 +35,6 @@ import {
   PERFORMER_UPDATE_STATUS_CHANNEL
 } from 'src/modules/performer/constants';
 import { REACTION, REACTION_TYPE } from 'src/modules/reaction/constants';
-import { ReactionService } from 'src/modules/reaction/services/reaction.service';
 import { SettingService } from 'src/modules/settings';
 import { SETTING_KEYS } from 'src/modules/settings/constants';
 import { Storage } from 'src/modules/storage/contants';
@@ -48,6 +47,7 @@ import { TwilioService } from 'src/modules/twilio/services/twilio.service';
 // import { BoosterGroupService } from 'src/modules/booster-group/services';
 import { BoosterGroupService } from 'src/modules/booster-group/services';
 import { TeamDto } from 'src/modules/team/dtos';
+import { ReactionService } from 'src/modules/reaction/services';
 import { PerformerDto } from '../dtos';
 import {
   EmailExistedException,
@@ -203,7 +203,7 @@ export class PerformerService {
     return this.performerModel.create(payload);
   }
 
-  public async getPerformerSupporters(username: string, query: { limit?: number; offset?: number }, user?: UserDto) {
+  public async getPerformerSupporters(username: string, query: { limit?: number; offset?: number; }, user?: UserDto) {
     const queryCond = !isObjectId(username) ? { username: username.trim() } : { _id: username };
     const performer = await this.performerModel.findOne(queryCond);
     if (!performer) throw new EntityNotFoundException();

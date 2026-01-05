@@ -6,7 +6,7 @@ export class CommentDto {
 
   objectId?: Types.ObjectId;
 
-  content?: string;
+  content?: String;
 
   createdBy?: Types.ObjectId;
 
@@ -34,6 +34,8 @@ export class CommentDto {
 
   moderation?: any;
 
+  commentReactionId?: Types.ObjectId;
+
   canModerate?: boolean;
 
   constructor(data?: Partial<CommentDto>) {
@@ -56,7 +58,8 @@ export class CommentDto {
         'totalLike',
         'canDelete',
         'moderation',
-        'canModerate'
+        'canModerate',
+        'commentReactionId'
       ])
     );
   }

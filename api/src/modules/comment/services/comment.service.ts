@@ -12,7 +12,7 @@ import { FeedService } from 'src/modules/feed/services';
 import { MailerService } from 'src/modules/mailer';
 import { VideoService } from 'src/modules/performer-assets/services';
 import { PerformerDto } from 'src/modules/performer/dtos';
-import { ReactionService } from 'src/modules/reaction/services/reaction.service';
+import { CommentReactionService, ReactionService } from 'src/modules/reaction/services';
 import { PerformerService } from '../../performer/services';
 import { UserDto } from '../../user/dtos';
 import { UserService } from '../../user/services';
@@ -43,7 +43,9 @@ export class CommentService {
     @Inject(forwardRef(() => TeamService))
     private readonly teamService: TeamService,
     @Inject(forwardRef(() => ModerationService))
-    private readonly moderationService: ModerationService
+    private readonly moderationService: ModerationService,
+    @Inject(forwardRef(() => CommentReactionService))
+    private readonly commentReactionService: CommentReactionService
   ) { }
 
   public async increaseComment(commentId, num = 1) {
@@ -87,11 +89,18 @@ export class CommentService {
     }
 
     const newComment = await this.commentModel.create(comment);
-    await this.moderationService.create({
-      objectId: newComment._id,
-      objectType: 'comment',
-      sourceId: newComment.recipientId
-    }, comment.content, false);
+    if (!newComment.commentReactionId) {
+      await this.moderationService.create({
+        objectId: newComment._id,
+        objectType: 'comment',
+        sourceId: newComment.recipientId
+      }, comment.content, false);
+    } else {
+      const commentReaction = await this.commentReactionService.findOne(comment?.commentReactionId);
+      if (commentReaction) {
+        newComment.content = commentReaction.content;
+      }
+    }
     await this.queueEventService.publish(COMMENT_CHANNEL, {
       channel: COMMENT_CHANNEL,
       eventName: EVENT.CREATED,
@@ -144,7 +153,11 @@ export class CommentService {
     return { updated: true };
   }
 
-  public async delete(id: string | Types.ObjectId, user: UserDto) {
+  public async deleteMany(query) {
+    await this.commentModel.deleteMany(query);
+  }
+
+  public async delete(id: string | Types.ObjectId, user?: UserDto) {
     const comment = await this.commentModel.findById(id);
     if (!comment) {
       throw new EntityNotFoundException();
@@ -233,7 +246,8 @@ export class CommentService {
 
     const moderatorIds = moderations.map((m) => m.moderatorId).filter((id) => id);
     const moderators = moderatorIds.length ? await this.performerService.findByIds(moderatorIds) : [];
-    comments.forEach((comment: CommentDto) => {
+    await comments.reduce(async (cb, comment: CommentDto) => {
+      await cb;
       const performer = performers.find((p) => p._id.toString() === comment.createdBy.toString());
       const userComment = users.find((u) => u._id.toString() === comment.createdBy.toString());
       const liked = reactions.find(
@@ -258,7 +272,12 @@ export class CommentService {
       comment.isLiked = !!liked;
       comment.isAuth = `${user._id}` === `${comment.recipientId}` || `${user._id}` === `${comment.createdBy}`;
       comment.canModerate = canModerate;
-    });
+      const commentReaction = await this.commentReactionService.findOne(comment?.commentReactionId);
+      if (commentReaction) {
+        comment.content = commentReaction.content;
+      }
+      return Promise.resolve();
+    }, Promise.resolve());
     return {
       data: comments,
       total

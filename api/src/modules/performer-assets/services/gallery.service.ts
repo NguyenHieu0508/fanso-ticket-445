@@ -10,7 +10,6 @@ import {
   StringHelper
 } from 'src/kernel';
 import { PerformerService } from 'src/modules/performer/services';
-import { ReactionService } from 'src/modules/reaction/services/reaction.service';
 import { merge } from 'lodash';
 import { FileService } from 'src/modules/file/services';
 import { REACTION, REACTION_TYPE } from 'src/modules/reaction/constants';
@@ -23,6 +22,7 @@ import { EVENT, STATUS } from 'src/kernel/constants';
 import { isObjectId } from 'src/kernel/helpers/string.helper';
 import * as moment from 'moment';
 import { Storage } from 'src/modules/storage/contants';
+import { ReactionService } from 'src/modules/reaction/services';
 import { GalleryUpdatePayload } from '../payloads/gallery-update.payload';
 import { GalleryDto } from '../dtos';
 import { GalleryCreatePayload, GallerySearchRequest } from '../payloads';

@@ -8,7 +8,6 @@ import {
 import { FileDto } from 'src/modules/file';
 import { FileService } from 'src/modules/file/services';
 import { PerformerService } from 'src/modules/performer/services';
-import { ReactionService } from 'src/modules/reaction/services/reaction.service';
 import { merge, uniq } from 'lodash';
 import { EVENT } from 'src/kernel/constants';
 import { REACTION_TYPE, REACTION } from 'src/modules/reaction/constants';
@@ -18,6 +17,7 @@ import { isObjectId } from 'src/kernel/helpers/string.helper';
 import { TokenTransactionService } from 'src/modules/token-transaction/services';
 import { PurchaseItemType } from 'src/modules/token-transaction/constants';
 import { Storage } from 'src/modules/storage/contants';
+import { ReactionService } from 'src/modules/reaction/services';
 import { DELETED_ASSETS_CHANNEL, PRODUCT_TYPE } from '../constants';
 import { ProductDto } from '../dtos';
 import { ProductCreatePayload, ProductUpdatePayload } from '../payloads';

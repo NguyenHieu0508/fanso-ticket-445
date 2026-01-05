@@ -1,5 +1,5 @@
 import { IFeed } from '@interfaces/feed';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import classNames from 'classnames';
 import dynamic from 'next/dynamic';
 import { skeletonLoadingBtn } from '@lib/loading';
@@ -20,6 +20,7 @@ const CommentButton = dynamic(() => import('@components/action-buttons/comment-b
 const CommentWrapper = dynamic(() => import('@components/comment/comment-wrapper'), { ssr: false });
 const UnlockContent = dynamic(() => import('@components/post/unlock-content'), { ssr: false, loading: () => <LoadingGridItems active limit={12} /> });
 const ModerationAction = dynamic(() => import('@components/team-page/moderation/actions/moderation-action'));
+const ReactionWrapper = dynamic(() => import('@components/reaction/reaction-wrapper'), { ssr: false });
 
 type Props = {
   feed: IFeed;
@@ -35,6 +36,7 @@ function FeedCard({
   const [moderation, setModeration] = useState(feed?.moderation || null);
   const { performer } = feed;
   const router = useRouter();
+  const listRef = useRef(null);
 
   useEffect(() => {
     const { status } = router.query;
@@ -50,6 +52,15 @@ function FeedCard({
     setModeration(data);
   };
 
+  const onSuccess = (values) => {
+    listRef.current.appendNew(values);
+  };
+
+  const onReaction = (res) => {
+    setOpenComment(true);
+    if (listRef.current !== null) onSuccess({ ...res.data, isAuth: true, canDelete: true });
+  };
+
   // Check if any of the performer's teams have disabled comments
   const commentsAllowed = !performer?.teams?.some((t: ITeam) => t.showComments === false);
 
@@ -63,6 +74,7 @@ function FeedCard({
         key={feed._id}
       >
         <FeedContent feed={feed} team={team} isModerationCard={isModerationCard} moderation={moderation} />
+        <ReactionWrapper objectId={feed._id} objectType="feed" onReaction={onReaction} />
         <div className="feed-bottom">
           {!isModerationCard ? (
             <>
@@ -92,7 +104,7 @@ function FeedCard({
               </div>
               {openComment && commentsAllowed && (
                 <div className="feed-comment">
-                  <CommentWrapper objectId={feed._id} objectType="feed" />
+                  <CommentWrapper listRef={listRef} onSuccess={onSuccess} objectId={feed._id} objectType="feed" />
                 </div>
               )}
             </>

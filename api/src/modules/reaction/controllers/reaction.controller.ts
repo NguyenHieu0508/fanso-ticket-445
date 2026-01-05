@@ -20,9 +20,9 @@ import { AuthGuard } from 'src/modules/auth/guards';
 import { DataResponse, PageableData } from 'src/kernel';
 import { CurrentUser } from 'src/modules/auth';
 import { AuthService } from 'src/modules/auth/services';
+import { ReactionDto } from 'src/modules/reaction/dtos';
 import { ReactionService } from '../services/reaction.service';
 import { ReactionCreatePayload, ReactionSearchRequestPayload } from '../payloads';
-import { ReactionDto } from '../dtos/reaction.dto';
 import { UserDto } from '../../user/dtos';
 
 @Injectable()
@@ -32,7 +32,7 @@ export class ReactionController {
     @Inject(forwardRef(() => AuthService))
     private readonly authService: AuthService,
     private readonly reactionService: ReactionService
-  ) {}
+  ) { }
 
   @Post()
   @HttpCode(HttpStatus.OK)
