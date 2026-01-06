@@ -25,10 +25,9 @@ import { EMAIL_TEMPLATE_PROVIDER } from '../providers';
 const TEMPLATE_DIR = join(process.env.TEMPLATE_DIR, 'emails');
 const MAILER_CHANNEL = 'MAILER_CHANNEL';
 
-// Rate limiting constants
 const RATE_LIMIT_PREFIX = 'email_rate_limit:';
-const RATE_LIMIT_MAX = 3;
-const RATE_LIMIT_WINDOW = 180; // 3 minutes in seconds
+const DEFAULT_RATE_LIMIT_MAX = 3;
+const DEFAULT_RATE_LIMIT_WINDOW = 180; // 3 minutes in seconds
 
 @Injectable()
 export class MailerService {
@@ -53,23 +52,35 @@ export class MailerService {
 
   /**
    * Check if the recipient email has exceeded the rate limit.
-   * Uses Redis INCR with TTL to track email count per recipient.
+   * Admin emails bypass rate limiting.
    * @param recipientEmail - The email address to check
    * @returns true if allowed to send, false if rate limited
    */
   private async checkRateLimit(recipientEmail: string): Promise<boolean> {
+    const adminEmail = await this.settingService.getKeyValue(SETTING_KEYS.ADMIN_EMAIL);
+    if (adminEmail && recipientEmail.toLowerCase() === adminEmail.toLowerCase()) {
+      return true;
+    }
+
+    const rateLimitMax = await this.settingService.getKeyValue(SETTING_KEYS.EMAIL_RATE_LIMIT_MAX)
+      || DEFAULT_RATE_LIMIT_MAX;
+    const rateLimitWindow = await this.settingService.getKeyValue(SETTING_KEYS.EMAIL_RATE_LIMIT_WINDOW)
+      || DEFAULT_RATE_LIMIT_WINDOW;
+
+    if (rateLimitMax === 0) {
+      return true;
+    }
+
     const redisClient = this.redisService.getClient();
     const key = `${RATE_LIMIT_PREFIX}${recipientEmail.toLowerCase()}`;
 
-    // Increment the counter for this email
     const count = await redisClient.incr(key);
 
-    // Set expiry only on first email (when count becomes 1)
     if (count === 1) {
-      await redisClient.expire(key, RATE_LIMIT_WINDOW);
+      await redisClient.expire(key, rateLimitWindow);
     }
 
-    return count <= RATE_LIMIT_MAX;
+    return count <= rateLimitMax;
   }
 
   private async getTransport() {
@@ -115,10 +126,10 @@ export class MailerService {
       );
       const blockedEmail = recipientEmails.find((_, index) => !rateLimitResults[index]);
       if (blockedEmail) {
-        // this.logger.warn(
-        //   `Email rate limit exceeded for ${blockedEmail}. Max ${RATE_LIMIT_MAX} emails per ${RATE_LIMIT_WINDOW} seconds.`,
-        //   { context: 'mailer-rate-limit' }
-        // );
+        this.logger.warn(
+          `Email rate limit exceeded for ${blockedEmail}.`,
+          { context: 'mailer-rate-limit' }
+        );
         return; // Skip this email
       }
 

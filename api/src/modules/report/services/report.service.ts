@@ -1,7 +1,6 @@
 import { Injectable, Inject, forwardRef } from '@nestjs/common';
 import { Model } from 'mongoose';
 import { PageableData, EntityNotFoundException } from 'src/kernel';
-import { uniq } from 'lodash';
 import { PerformerDto } from 'src/modules/performer/dtos';
 import { SettingService } from 'src/modules/settings';
 import { SETTING_KEYS } from 'src/modules/settings/constants';

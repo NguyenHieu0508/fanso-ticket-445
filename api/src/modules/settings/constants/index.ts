@@ -107,7 +107,9 @@ export const SETTING_KEYS = {
   ATHLETE_NO_TEAM_MESSAGE: 'athleteNoTeamMessage',
   TALKJS_APP_ID: 'talkjsAppId',
   TALKJS_SECRET_KEY: 'talkjsSecretKey',
-  TALKJS_ENABLED: 'talkjsEnabled'
+  TALKJS_ENABLED: 'talkjsEnabled',
+  EMAIL_RATE_LIMIT_MAX: 'emailRateLimitMax',
+  EMAIL_RATE_LIMIT_WINDOW: 'emailRateLimitWindow'
 };
 
 export const MENU_SECTION = {
