@@ -8,7 +8,7 @@ import {
   SkinOutlined, DollarOutlined, HeartOutlined, MenuOutlined,
   FireOutlined, MailOutlined, NotificationOutlined, AreaChartOutlined, TeamOutlined, FileUnknownOutlined,
   TrophyOutlined, BarChartOutlined, SafetyOutlined,
-  ApartmentOutlined, SmileOutlined
+  ApartmentOutlined, SmileOutlined, SnippetsOutlined
 } from '@ant-design/icons';
 import Header from '@components/common/layout/header';
 import { Router } from 'next/router';
@@ -72,6 +72,23 @@ function PrimaryLayout({
           id: 'create-sub-admin',
           name: 'Create new',
           route: '/sub-admins/create'
+        }
+      ]
+    },
+    {
+      id: 'hub-page',
+      name: 'Hub Pages',
+      icon: <SnippetsOutlined />,
+      children: [
+        {
+          id: 'hub-page',
+          name: 'All hub pages',
+          route: '/hub-page'
+        },
+        {
+          id: 'create-hub-page',
+          name: 'Create new',
+          route: '/hub-page/create'
         }
       ]
     },

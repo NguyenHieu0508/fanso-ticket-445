@@ -37,3 +37,4 @@ export * from './moderation.service';
 export * from './slug.service';
 export * from './team-schedule.service';
 export * from './comment-reaction.service';
+export * from './hub-page.service';

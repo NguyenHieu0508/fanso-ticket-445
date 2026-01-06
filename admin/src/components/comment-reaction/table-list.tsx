@@ -2,12 +2,12 @@ import { Table } from 'antd';
 import { EditOutlined, DeleteOutlined } from '@ant-design/icons';
 import { formatDate } from '@lib/date';
 import { isMobile } from 'react-device-detect';
-import { IModeration } from '@interfaces/moderation';
 import Link from 'next/link';
 import { DropdownAction } from '@components/common';
+import { ICommentReaction } from '@interfaces/index';
 
 interface IProps {
-  dataSource: IModeration[];
+  dataSource: ICommentReaction[];
   pagination: {};
   rowKey: string;
   loading: boolean;
