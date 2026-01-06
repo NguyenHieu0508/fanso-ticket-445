@@ -75,7 +75,6 @@ export class MailerService {
     const key = `${RATE_LIMIT_PREFIX}${recipientEmail.toLowerCase()}`;
 
     const count = await redisClient.incr(key);
-
     if (count === 1) {
       await redisClient.expire(key, rateLimitWindow);
     }
@@ -124,14 +123,22 @@ export class MailerService {
       const rateLimitResults = await Promise.all(
         recipientEmails.map((email) => this.checkRateLimit(email))
       );
-      const blockedEmail = recipientEmails.find((_, index) => !rateLimitResults[index]);
-      if (blockedEmail) {
+
+      // Filter out blocked recipients
+      const allowedEmails = recipientEmails.filter((_, index) => rateLimitResults[index]);
+      const blockedEmails = recipientEmails.filter((_, index) => !rateLimitResults[index]);
+      if (blockedEmails.length > 0) {
         this.logger.warn(
-          `Email rate limit exceeded for ${blockedEmail}.`,
+          `Email rate limit exceeded for: ${blockedEmails.join(', ')}.`,
           { context: 'mailer-rate-limit' }
         );
-        return; // Skip this email
       }
+
+      if (allowedEmails.length === 0) {
+        return;
+      }
+
+      data.to = allowedEmails.length === 1 ? allowedEmails[0] : allowedEmails;
 
       const transport = await this.getTransport();
       let { html } = data;
