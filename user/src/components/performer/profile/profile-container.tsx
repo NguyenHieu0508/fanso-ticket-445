@@ -215,9 +215,9 @@ function ProfileContainer({
   return (
     <div className={style['performer-profile']}>
       <div className="main-container">
-        <NonLoginMessage
+        {/* <NonLoginMessage
           message={nonLoginMessage}
-        />
+        /> */}
         {currentUser?._id?.toString() === performer?._id.toString()
           && currentUser?.stripeInfo?.status === 'rejected' && (
             <Alert

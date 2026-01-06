@@ -203,9 +203,9 @@ function TeamContainer({ team, previousRoute }: IProps) {
   return (
     <div className={style['team-container']}>
       <div className="main-container">
-        <NonLoginMessage
+        {/* <NonLoginMessage
           message={settings?.teamMessage?.replace(/{team_name}/g, team?.name || '')}
-        />
+        /> */}
         <div className={style['top-team']}>
           <Image
             loading="lazy"
