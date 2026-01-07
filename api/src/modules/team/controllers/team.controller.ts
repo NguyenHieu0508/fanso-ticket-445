@@ -84,8 +84,6 @@ export class TeamController {
     return DataResponse.ok(data);
   }
 
-
-
   @HttpCode(HttpStatus.OK)
   @Roles('performer')
   @UseGuards(RoleGuard)
@@ -203,9 +201,10 @@ export class TeamController {
   @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async addStaff(
     @Body() payload: any,
-    @Param('teamId') teamId: string
+    @Param('teamId') teamId: string,
+    @CurrentUser() manager: UserDto
   ) {
-    const data = await this.teamService.addStaffs(payload, teamId);
+    const data = await this.teamService.addStaffs(payload, teamId, manager._id);
     return DataResponse.ok(data);
   }
 

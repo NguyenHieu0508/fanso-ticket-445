@@ -564,7 +564,7 @@ export class TeamService {
 
       if (visibility === 'boosters') {
         if (!user) {
-           return { data: [], total: 0 };
+          return { data: [], total: 0 };
         }
 
         const isOwner = (team.owners || []).some((id) => id.toString() === user._id.toString());
@@ -579,7 +579,7 @@ export class TeamService {
           });
 
           if (!subscription) {
-             return { data: [], total: 0 };
+            return { data: [], total: 0 };
           }
         }
       }
@@ -615,17 +615,16 @@ export class TeamService {
           createdAt: sub.createdAt,
           subscriptionType: sub.subscriptionType
         };
-      }).filter(s => s !== null);
+      }).filter((s) => s !== null);
 
       return {
-        data:supportersWithInfo,
+        data: supportersWithInfo,
         total: subscriptions.length
       };
     } catch (e) {
       throw new HttpException(e?.message || 'Failed to get team supporters', 400);
     }
   }
-
 
   async addRoster(payload: MemberTeamPayload): Promise<Team> {
     const {
@@ -806,40 +805,213 @@ export class TeamService {
 
   public async addStaffs(
     payload: StaffsPayload[],
-    teamId: string
+    teamId: string,
+    managerId: string | ObjectId
   ) {
-    const staffs = await Promise.all(
-      payload.map(async (staff) => {
-        const data = {
-          ...staff
-        } as any;
-        const performer = await this.performerModel.findOne({ email: data.email });
-        if (!performer) {
-          throw new BadRequestException('Some athletes do not exist');
+    const team = await this.findById(teamId);
+    if (!team) {
+      throw new EntityNotFoundException('Team not found');
+    }
+
+    const existStaffIds: ObjectId[] = [];
+    const virtualStaffIds: ObjectId[] = [];
+    const existingStaffEmails: string[] = [];
+
+    const emails = payload.map((staff) => staff.email.toLowerCase());
+
+    // Find existing performers
+    const existingPerformers = await this.performerService.find({ email: { $in: emails } });
+
+    // Process existing performers
+    await Promise.all(
+      existingPerformers.map(async (performer) => {
+        const staffData = payload.find(
+          (s) => s.email.toLowerCase() === performer.email.toLowerCase()
+        );
+
+        // Check if already a staff/owner of this team
+        const isAlreadyOwner = team.owners?.some((ownerId) => ownerId.toString() === performer._id.toString());
+        if (isAlreadyOwner) {
+          throw new BadRequestException(`Staff with email ${performer.email} is already a team staff`);
         }
-        performer.teamManageIds = [...performer.teamManageIds, teamId];
-        performer.updatedAt = new Date();
-        const teamRole = await new this.TeamRoleModel({
-          teamId: new ObjectId(teamId),
-          userId: performer?._id,
-          role: data.teamRole || 'unassigned'
-        });
-        await performer.save();
-        await teamRole.save();
-        await Promise.all([
-          await this.TeamModel.updateOne(
-            { _id: teamId },
-            { $addToSet: { owners: performer._id } }
-          ),
-          await this.performerModel.updateOne(
-            { _id: performer._id },
-            { $addToSet: { schoolRoles: data.teamRole } }
-          )
-        ]);
-        return { ...new PerformerDto(performer), teamRole: teamRole?.role };
+
+        if (!performer.isVirtualPerformer) {
+          // Update performer data
+          performer.teamManageIds = [...(performer.teamManageIds || []), teamId];
+          performer.updatedAt = new Date();
+          await performer.save();
+
+          // Create team role
+          const teamRole = new this.TeamRoleModel({
+            teamId: new ObjectId(teamId),
+            userId: performer._id,
+            role: staffData.teamRole || 'unassigned'
+          });
+          await teamRole.save();
+
+          // Update team owners and performer school roles
+          await Promise.all([
+            this.TeamModel.updateOne(
+              { _id: teamId },
+              { $addToSet: { owners: performer._id } }
+            ),
+            this.performerModel.updateOne(
+              { _id: performer._id },
+              { $addToSet: { schoolRoles: staffData.teamRole } }
+            )
+          ]);
+          existingStaffEmails.push(performer.email.toLowerCase());
+          existStaffIds.push(performer._id);
+        }
       })
     );
-    return staffs;
+
+    // Create new virtual performers for emails that don't exist
+    const newStaffs = payload
+      .filter((staff) => !existingStaffEmails.includes(staff.email.toLowerCase()))
+      .map((staff) => ({
+        ...staff,
+        email: staff.email.toLowerCase(),
+        name: staff.name || [staff.firstName || '', staff.lastName || ''].join(' '),
+        isVirtualPerformer: true,
+        status: 'active',
+        educationType: team?.educationType || 'College',
+        schoolCountry: team?.schoolCountry || '',
+        schoolStateCode: team?.schoolStateCode || '',
+        schoolState: team?.schoolState || '',
+        schoolCity: team?.schoolCity || '',
+        schoolName: team?.schoolName || '',
+        sport: team?.sport || '',
+        education: team?.education || '',
+        schoolDistrict: team?.schoolDistrict || '',
+        createdAt: new Date(),
+        updatedAt: new Date()
+      }));
+
+    let insertedNewStaffs = [];
+    let virtualStaffs = [];
+
+    if (newStaffs.length > 0) {
+      // Check for existing virtual performers
+      const existVirtualPerformers = await this.performerService.find({
+        email: { $in: newStaffs.map((s) => s.email) },
+        isVirtualPerformer: true
+      });
+
+      // Filter new performers to insert
+      const filteredNewStaffs = newStaffs.filter(
+        (ns) => !existVirtualPerformers.find((evp) => evp.email === ns.email)
+      );
+
+      insertedNewStaffs = await this.performerService.insertMany(filteredNewStaffs) || [];
+      virtualStaffIds.push(
+        ...existVirtualPerformers.map((p) => p._id),
+        ...insertedNewStaffs.map((p) => p._id)
+      );
+      virtualStaffs = [...existVirtualPerformers, ...insertedNewStaffs];
+
+      // Create team roles and update team for virtual performers
+      await Promise.all(
+        [...existVirtualPerformers, ...insertedNewStaffs].map(async (performer) => {
+          const staffData = payload.find(
+            (s) => s.email.toLowerCase() === performer.email.toLowerCase()
+          );
+
+          const teamRole = new this.TeamRoleModel({
+            teamId: new ObjectId(teamId),
+            userId: performer._id,
+            role: staffData?.teamRole || 'unassigned'
+          });
+          await teamRole.save();
+
+          await Promise.all([
+            this.TeamModel.updateOne(
+              { _id: teamId },
+              { $addToSet: { owners: performer._id } }
+            ),
+            this.performerModel.updateOne(
+              { _id: performer._id },
+              {
+                $addToSet: { teamManageIds: teamId, schoolRoles: staffData?.teamRole }
+              }
+            )
+          ]);
+        })
+      );
+
+      // Handle "Other" school type
+      if (team.educationType === 'Other') {
+        const teamOtherSchool = await this.otherSchoolModel.findOne({
+          objectType: 'team',
+          objectId: team._id
+        });
+        if (teamOtherSchool) {
+          await insertedNewStaffs.reduce(async (lp, performer: PerformerDto) => {
+            await lp;
+            await this.otherSchoolModel.create({
+              objectId: performer._id,
+              objectType: 'performer',
+              displayName: teamOtherSchool.displayName
+            });
+            return Promise.resolve();
+          }, Promise.resolve());
+        }
+      }
+    }
+
+    // Get pending staffs (existing performers)
+    let pendingStaffs = [];
+    if (existingStaffEmails.length > 0) {
+      pendingStaffs = await this.performerService.find({ email: { $in: existingStaffEmails } }) || [];
+    }
+
+    // Send invite to existing performers
+    if (existStaffIds.length > 0) {
+      await this.queueEventService.publish(
+        INVITE_JOIN_TEAM_CHANNEL,
+        {
+          channel: INVITE_JOIN_TEAM_CHANNEL,
+          eventName: TEAM_EVENT.INVITE_JOIN_TEAM,
+          data: {
+            performerIds: existStaffIds,
+            managerId,
+            teamId
+          }
+        }
+      );
+    }
+
+    // Send referral to new (virtual) performers
+    if (virtualStaffIds.length > 0) {
+      await this.queueEventService.publish(
+        TEAM_REFERRAL_CHANNEL,
+        {
+          channel: TEAM_REFERRAL_CHANNEL,
+          eventName: TEAM_EVENT.TEAM_REFERRAL,
+          data: {
+            options: {
+              emailToUser: true,
+              textToUser: false,
+              emailToParent: false
+            },
+            performerIds: virtualStaffIds,
+            managerId,
+            teamId
+          }
+        }
+      );
+    }
+
+    // Return all staffs with their roles
+    const allStaffs = [...virtualStaffs, ...pendingStaffs];
+    return Promise.all(
+      allStaffs.map(async (performer) => {
+        const staffData = payload.find(
+          (s) => s.email.toLowerCase() === performer.email.toLowerCase()
+        );
+        return { ...new PerformerDto(performer), teamRole: staffData?.teamRole || 'unassigned' };
+      })
+    );
   }
 
   async checkTeamExistPerformer(teamId: string | Types.ObjectId, performerId: string | Types.ObjectId): Promise<boolean> {

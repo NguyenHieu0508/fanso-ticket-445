@@ -1586,10 +1586,8 @@ export class PerformerService {
       SettingService.getValueByKey(SETTING_KEYS.MONTHLY_SUPER_SUBSCRIPTION_DEFAULT_PRICE),
       SettingService.getValueByKey(SETTING_KEYS.YEARLY_SUBSCRIPTION_DEFAULT_PRICE)
     ]);
-
     const school = data.education ? await this.findSchoolById(data.education) : null;
     const sport = data.sport ? await this.findSportBySlug(data.sport) : null;
-
     const updateFields = {
       ...data,
       dateOfBirth: data.dateOfBirth ? new Date(data.dateOfBirth) : performer.dateOfBirth,
@@ -1605,13 +1603,28 @@ export class PerformerService {
       isViaTeam: true
     };
     if (teamId) {
-      updateFields.teamIds = [...(performer.teamIds || []), teamId];
-      await this.teamService.updateOne({ _id: teamId }, { $addToSet: { memberIds: performer._id }, $pull: { virtualMemberIds: performer._id } });
+      const team = await this.teamService.findById(teamId);
+      const isStaff = team?.owners?.some((ownerId) => ownerId.toString() === performer._id.toString());
+      if (isStaff) {
+        // Staff: already in owners, just remove from virtualMemberIds (don't add to memberIds)
+        // Also add to teamManageIds if not already there
+        updateFields.teamManageIds = new Set([...(performer.teamManageIds || []), teamId]);
+        await this.teamService.updateOne(
+          { _id: teamId },
+          { $pull: { virtualMemberIds: performer._id } }
+        );
+      } else {
+        // Roster: add to memberIds and teamIds
+        updateFields.teamIds = [...(performer.teamIds || []), teamId];
+        await this.teamService.updateOne(
+          { _id: teamId },
+          { $addToSet: { memberIds: performer._id }, $pull: { virtualMemberIds: performer._id } }
+        );
+      }
     } else {
       // If the performer registers without a team invitation, remove from virtualMemberIds.
       await this.teamService.updateMany({}, { $pull: { virtualMemberIds: performer._id } });
     }
-
     merge(performer, updateFields);
     await performer.save();
   }
