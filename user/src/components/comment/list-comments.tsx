@@ -56,7 +56,7 @@ export const ListComments = forwardRef(({
   };
 
   const loadMore = () => {
-    offsetRef.current += limit;
+    offsetRef.current += 1;
     loadComments();
   };
 
@@ -101,7 +101,6 @@ export const ListComments = forwardRef(({
   useEffect(() => {
     if (objectId) loadComments();
   }, [objectId]);
-
   return (
     <div className={classNames(
       style['cmt-list']
