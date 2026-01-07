@@ -17,22 +17,23 @@ interface IProps {
 function Header({ collapsed, onCollapseChange, currentUser }: IProps) {
   const dispatch = useDispatch();
 
+  const items = [
+    {
+      label: <Link href="/account/settings">
+        Update profile
+      </Link>,
+      key: 'settings'
+    },
+    {
+      label: <a aria-hidden onClick={() => dispatch(logout())}>
+        Log out
+      </a>,
+      key: 'SignOut'
+    },
+  ];
+
   const rightContent = (
-    <Dropdown overlay={(
-      <Menu key="user" mode="horizontal">
-        <Menu.Item key="settings">
-          <Link href="/account/settings">
-            Update profile
-          </Link>
-        </Menu.Item>
-        <Menu.Item key="SignOut">
-          <a aria-hidden onClick={() => dispatch(logout())}>
-            Log out
-          </a>
-        </Menu.Item>
-      </Menu>
-    )}
-    >
+    <Dropdown menu={{ items }}>
       <a className="ant-dropdown-link">
         <Avatar style={{ margin: '0 15px' }} src={currentUser?.avatar || '/no-avatar.jpg'} />
       </a>

@@ -14,7 +14,7 @@ interface ISiderProps {
   isMobile: boolean;
   menus: any;
   logo: string;
-  onCollapseChange : Function
+  onCollapseChange: Function;
 }
 
 function Sider({
@@ -47,7 +47,7 @@ function Sider({
             quality={70}
             priority
             sizes="(max-width: 768px) 50vw, (max-width: 2100px) 15vw"
-            src={logo}
+            src={logo || '/no-image.jpg'}
           />
         </Link>
       </div>

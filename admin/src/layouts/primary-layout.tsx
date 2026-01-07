@@ -81,7 +81,7 @@ function PrimaryLayout({
       icon: <SnippetsOutlined />,
       children: [
         {
-          id: 'hub-page',
+          id: 'hub-page-listing',
           name: 'All hub pages',
           route: '/hub-page'
         },
@@ -223,7 +223,7 @@ function PrimaryLayout({
       children: [
         {
           name: 'All Athletes',
-          id: 'athletes',
+          id: 'athletes-listing',
           route: '/athletes'
         },
         {
@@ -250,7 +250,7 @@ function PrimaryLayout({
       children: [
         {
           name: 'All Schools',
-          id: 'schools',
+          id: 'schools-listing',
           route: '/schools'
         },
         {
@@ -272,7 +272,7 @@ function PrimaryLayout({
       children: [
         {
           name: 'All Non Users',
-          id: 'non-users',
+          id: 'non-users-listing',
           route: '/non-users'
         },
         {
@@ -322,7 +322,7 @@ function PrimaryLayout({
       icon: <BarChartOutlined />,
       children: [
         {
-          id: 'action-tracking',
+          id: 'action-tracking-listing',
           name: 'All actions',
           route: '/action-tracking'
         }
@@ -334,7 +334,7 @@ function PrimaryLayout({
       icon: <SmileOutlined />,
       children: [
         {
-          id: 'comment-reaction',
+          id: 'comment-reaction-listing',
           name: 'All comment actions',
           route: '/comment-reaction'
         },
