@@ -13,7 +13,7 @@ export class CommentReactionCreatePayload {
 
   @IsNumber()
   @IsOptional()
-  order: string;
+  order: number;
 }
 
 export class CommentReactionSearchRequest extends SearchRequest {
