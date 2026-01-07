@@ -1,6 +1,6 @@
 import { pick } from 'lodash';
 
-export class HubPageDto {
+export class ProxyDto {
   slug: String;
 
   targetUrl: String;
@@ -9,7 +9,7 @@ export class HubPageDto {
 
   updatedAt: Date;
 
-  constructor(data?: Partial<HubPageDto>) {
+  constructor(data?: Partial<ProxyDto>) {
     Object.assign(
       this,
       pick(data, [

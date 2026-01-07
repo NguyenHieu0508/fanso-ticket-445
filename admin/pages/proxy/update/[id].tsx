@@ -5,26 +5,26 @@ import { message } from 'antd';
 import { BreadcrumbComponent } from '@components/common';
 import { useRouter } from 'next/router';
 import { showError } from '@lib/message';
-import { hubPageService } from '@services/index';
+import { proxyService } from '@services/index';
 import { NextPageContext } from 'next/types';
 import nextCookie from 'next-cookies';
-import { IHubPage } from '@interfaces/index';
-import { HubPageForm } from '@components/hub-page';
+import { IProxy } from '@interfaces/index';
+import { ProxyForm } from '@components/proxy';
 
 interface IProps {
-  hubPage: IHubPage;
+  proxy: IProxy;
 }
 
-function UpdateHubPage({ hubPage }: IProps) {
+function UpdateProxyPage({ proxy }: IProps) {
   const router = useRouter();
   const [submitting, setSubmitting] = useState(false);
 
   const submit = async (data) => {
     try {
       setSubmitting(true);
-      await hubPageService.update(hubPage._id, data);
+      await proxyService.update(proxy._id, data);
       message.success('Updated successfully');
-      router.push('/hub-page');
+      router.push('/proxy');
     } catch (e) {
       showError(e);
     } finally {
@@ -35,17 +35,17 @@ function UpdateHubPage({ hubPage }: IProps) {
   return (
     <>
       <Head>
-        <title>Update hub page</title>
+        <title>Update proxy</title>
       </Head>
       <BreadcrumbComponent
         breadcrumbs={[
-          { title: 'Hub Pages', href: '/hub-page' },
-          { title: hubPage.content ? hubPage.content : 'Hub page' },
+          { title: 'All Proxy', href: '/proxy' },
+          { title: proxy.slug ? proxy.slug : 'Proxy' },
           { title: 'Update' }
         ]}
       />
       <Page>
-        <HubPageForm hubPage={hubPage} onFinish={submit} submitting={submitting} />
+        <ProxyForm proxy={proxy} onFinish={submit} submitting={submitting} />
       </Page>
     </>
   );
@@ -54,14 +54,14 @@ function UpdateHubPage({ hubPage }: IProps) {
 export const getServerSideProps = async (ctx: NextPageContext) => {
   const { id } = ctx.query;
   const { token } = nextCookie(ctx);
-  const resp = await hubPageService.findById(`${id}`, {
+  const resp = await proxyService.findById(`${id}`, {
     Authorization: token || ''
   });
   return {
     props: {
-      hubPage: resp.data
+      proxy: resp.data
     }
   };
 };
 
-export default UpdateHubPage;
+export default UpdateProxyPage;

@@ -3,7 +3,7 @@ import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { Document } from 'mongoose';
 
 @Schema({ timestamps: true })
-export class HubPage extends Document {
+export class Proxy extends Document {
   @Prop({ type: String, required: true, index: true })
   slug: String;
 
@@ -23,4 +23,4 @@ export class HubPage extends Document {
   updatedAt: Date;
 }
 
-export const HubPageSchema = SchemaFactory.createForClass(HubPage);
+export const ProxySchema = SchemaFactory.createForClass(Proxy);

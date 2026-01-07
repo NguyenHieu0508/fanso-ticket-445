@@ -4,7 +4,7 @@ import { ServeStaticModule } from '@nestjs/serve-static';
 import { join } from 'path';
 import { MongooseModule } from '@nestjs/mongoose';
 import { TwilioModule } from 'src/modules/twilio/twilio.module';
-import { HubPageModule } from 'src/modules/hub-page/hub-page.module';
+import { ProxyModule } from 'src/modules/proxy/proxy.module';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { AuthModule } from './modules/auth/auth.module';
@@ -107,7 +107,7 @@ import { TalkjsModule } from './modules/talkjs/talkjs.module';
     ModerationModule,
     CustomerEngageModule,
     TalkjsModule,
-    HubPageModule
+    ProxyModule
   ],
   controllers: [AppController],
   providers: [AppService]

@@ -1,15 +1,15 @@
 import { BreadcrumbComponent } from '@components/common';
 import Page from '@components/common/layout/page';
-import HubPageTableList from '@components/hub-page/table-list';
+import ProxyTableList from '@components/proxy/table-list';
 import { showError } from '@lib/message';
 import { useClientFetch } from '@lib/request';
 import { buildUrl } from '@lib/string';
-import { hubPageService } from '@services/index';
+import { proxyService } from '@services/index';
 import { message } from 'antd';
 import Head from 'next/head';
 import { useRouter } from 'next/router';
 
-export default function HubPageList() {
+export default function ProxyList() {
   const router = useRouter();
   const {
     sort = 'desc', sortBy = 'createdAt', current = 1, pageSize = 10
@@ -17,7 +17,7 @@ export default function HubPageList() {
 
   const {
     data, error, isLoading, handleTableChange, mutate
-  } = useClientFetch(buildUrl(hubPageService.searchEndpoint(), {
+  } = useClientFetch(buildUrl(proxyService.searchEndpoint(), {
     ...router.query,
     sort,
     sortBy,
@@ -30,11 +30,11 @@ export default function HubPageList() {
   }
 
   const onDelete = async (id) => {
-    if (!window.confirm('Are you sure you want to delete this url?')) {
+    if (!window.confirm('Are you sure you want to delete this proxy?')) {
       return;
     }
     try {
-      await hubPageService.delete(id);
+      await proxyService.delete(id);
       message.success('Deleted successfully!');
       mutate();
     } catch (e) {
@@ -45,21 +45,16 @@ export default function HubPageList() {
   return (
     <>
       <Head>
-        <title>Hub Pages</title>
+        <title>Proxy</title>
       </Head>
       <BreadcrumbComponent
         breadcrumbs={[
-          { title: 'All Hub Pages' }
+          { title: 'All Proxy' }
         ]}
       />
       <Page>
-        {/* <ModerationSearchFilter
-            onSubmit={handleFilter}
-            status={status}
-          />
-          <div style={{ marginBottom: '20px' }} /> */}
         <div className="table-responsive">
-          <HubPageTableList
+          <ProxyTableList
             dataSource={data?.data || []}
             rowKey="_id"
             loading={isLoading}

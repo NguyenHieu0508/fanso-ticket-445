@@ -6,7 +6,7 @@ import {
 } from 'class-validator';
 import { SearchRequest } from 'src/kernel';
 
-export class HubPageCreatePayload {
+export class ProxyCreatePayload {
   @IsString()
   @IsNotEmpty()
   slug: string;
@@ -16,7 +16,7 @@ export class HubPageCreatePayload {
   targetUrl: string;
 }
 
-export class HubPageSearchRequest extends SearchRequest {
+export class ProxySearchRequest extends SearchRequest {
   slug?: string;
 
   targetUrl?: string;

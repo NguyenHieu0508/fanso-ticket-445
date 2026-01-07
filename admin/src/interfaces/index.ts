@@ -27,4 +27,4 @@ export * from './team';
 export * from './action-tracking';
 export * from './moderation';
 export * from './comment-reaction';
-export * from './hub-page';
+export * from './proxy';

@@ -76,19 +76,19 @@ function PrimaryLayout({
       ]
     },
     {
-      id: 'hub-page',
-      name: 'Hub Pages',
+      id: 'proxy',
+      name: 'Proxy',
       icon: <SnippetsOutlined />,
       children: [
         {
-          id: 'hub-page-listing',
-          name: 'All hub pages',
-          route: '/hub-page'
+          id: 'proxy-listing',
+          name: 'All proxy',
+          route: '/proxy'
         },
         {
-          id: 'create-hub-page',
+          id: 'create-proxy',
           name: 'Create new',
-          route: '/hub-page/create'
+          route: '/proxy/create'
         }
       ]
     },

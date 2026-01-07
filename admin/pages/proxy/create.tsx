@@ -5,19 +5,19 @@ import { message } from 'antd';
 import { BreadcrumbComponent } from '@components/common';
 import { useRouter } from 'next/router';
 import { showError } from '@lib/message';
-import { hubPageService } from '@services/index';
-import { HubPageForm } from '@components/hub-page';
+import { proxyService } from '@services/index';
+import { ProxyForm } from '@components/proxy';
 
-function CreateCommentReaction() {
+function CreateProxy() {
   const router = useRouter();
   const [submitting, setSubmitting] = useState(false);
 
   const submit = async (data) => {
     try {
       setSubmitting(true);
-      await hubPageService.create(data);
+      await proxyService.create(data);
       message.success('Created successfully');
-      router.push('/hub-page');
+      router.push('/proxy');
     } catch (e) {
       showError(e);
     } finally {
@@ -28,14 +28,14 @@ function CreateCommentReaction() {
   return (
     <>
       <Head>
-        <title>Create new hub page</title>
+        <title>Create new proxy</title>
       </Head>
-      <BreadcrumbComponent breadcrumbs={[{ title: 'Hub Pages', href: '/hub-page' }, { title: 'Create new hub page' }]} />
+      <BreadcrumbComponent breadcrumbs={[{ title: 'All Proxy', href: '/proxy' }, { title: 'Create new proxy' }]} />
       <Page>
-        <HubPageForm onFinish={submit} submitting={submitting} />
+        <ProxyForm onFinish={submit} submitting={submitting} />
       </Page>
     </>
   );
 }
 
-export default CreateCommentReaction;
+export default CreateProxy;

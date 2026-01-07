@@ -5,12 +5,12 @@ import { isMobile } from 'react-device-detect';
 import Link from 'next/link';
 import { DropdownAction } from '@components/common';
 import getConfig from 'next/config';
-import { IHubPage } from '@interfaces/index';
+import { IProxy } from '@interfaces/index';
 
 const { publicRuntimeConfig: { USER_URL } } = getConfig();
 
 interface IProps {
-  dataSource: IHubPage[];
+  dataSource: IProxy[];
   pagination: {};
   rowKey: string;
   loading: boolean;
@@ -18,7 +18,7 @@ interface IProps {
   onDelete: Function;
 }
 
-function HubPageTableList({
+function ProxyTableList({
   dataSource,
   pagination,
   rowKey,
@@ -32,10 +32,10 @@ function HubPageTableList({
       dataIndex: 'slug'
     },
     {
-      title: 'Redirect Page',
+      title: 'Reverse Proxy',
       dataIndex: 'slug',
       render(data: string) {
-        return <Link href={`${USER_URL}/hub/${data}`} target='_blank'>{`${USER_URL}/hub/${data}`}</Link>;
+        return <Link href={`${USER_URL}/${data}`} target='_blank'>{`${USER_URL}/${data}`}</Link>;
       }
     },
     {
@@ -63,10 +63,10 @@ function HubPageTableList({
                 children: (
                   <Link
                     href={{
-                      pathname: '/hub-page/update/[id]',
+                      pathname: '/proxy/update/[id]',
                       query: { id }
                     }}
-                    as={`/hub-page/update/${id}`}
+                    as={`/proxy/update/${id}`}
                   >
                     <EditOutlined />
                     {' '}
@@ -104,4 +104,4 @@ function HubPageTableList({
     />
   );
 }
-export default HubPageTableList;
+export default ProxyTableList;
