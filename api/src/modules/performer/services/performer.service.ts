@@ -1608,7 +1608,10 @@ export class PerformerService {
       if (isStaff) {
         // Staff: already in owners, just remove from virtualMemberIds (don't add to memberIds)
         // Also add to teamManageIds if not already there
-        updateFields.teamManageIds = new Set([...(performer.teamManageIds || []), teamId]);
+        const existingTeamManageIds = (performer.teamManageIds || []).map((id) => id.toString());
+        if (!existingTeamManageIds.includes(teamId.toString())) {
+          updateFields.teamManageIds = [...(performer.teamManageIds || []), teamId];
+        }
         await this.teamService.updateOne(
           { _id: teamId },
           { $pull: { virtualMemberIds: performer._id } }
