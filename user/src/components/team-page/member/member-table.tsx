@@ -562,7 +562,7 @@ export default function MemberList({ team }: Props) {
       const newStaffs = (await teamService.addStaff(team._id, staffDataPayload)).data;
       setStaffData([...staffData.slice(0, totalExistsStaff).concat(newStaffs), createEmptyRow(staffData.length - 1)]);
       setTotalExistsStaff(staffData.length - 1);
-      message.success('Added staffs to team successfully');
+      message.success('Added staff to team successfully');
     } catch (error) {
       const e = await error;
       message.error(e?.message || 'Error occurred, please try again later');
