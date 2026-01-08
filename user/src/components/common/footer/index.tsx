@@ -50,7 +50,7 @@ function Footer({
           </li>
           <li key="subscriptions" className={router.pathname === '/booster/my-subscription' ? 'active' : ''}>
             <Link href="/booster/my-subscription">
-              Manage Subscriptions
+              Cancel Subscriptions
             </Link>
           </li>
           {/* <li key="us" className={router.pathname === '/US' ? 'active' : ''}>
@@ -84,7 +84,7 @@ function Footer({
         {!user.isPerformer && (
         <li key="subscriptions" className={router.pathname === '/booster/my-subscription' ? 'active' : ''}>
           <Link href="/booster/my-subscription">
-            Manage Subscriptions
+            Cancel Subscriptions
           </Link>
         </li>
         )}
