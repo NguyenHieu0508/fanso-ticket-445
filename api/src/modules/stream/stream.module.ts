@@ -18,6 +18,7 @@ import { UserModule } from '../user/user.module';
 import { TokenTransactionModule } from '../token-transaction/token-transaction.module';
 import { FollowModule } from '../follow/follow.module';
 import { MailerModule } from '../mailer/mailer.module';
+import { TeamModule } from '../team/team.module';
 
 const agent = new https.Agent({
   rejectUnauthorized: process.env.REJECT_UNAUTHORIZED !== 'false'
@@ -43,7 +44,8 @@ const agent = new https.Agent({
     forwardRef(() => PaymentModule),
     forwardRef(() => TokenTransactionModule),
     forwardRef(() => FollowModule),
-    forwardRef(() => MailerModule)
+    forwardRef(() => MailerModule),
+    forwardRef(() => TeamModule)
   ],
   providers: [
     ...assetsProviders,
@@ -55,4 +57,4 @@ const agent = new https.Agent({
   controllers: [StreamController, AgoraController],
   exports: [StreamService]
 })
-export class StreamModule {}
+export class StreamModule { }

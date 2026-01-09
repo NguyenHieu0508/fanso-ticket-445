@@ -170,6 +170,9 @@ export class Team extends Document {
   @Prop({ type: String, default: 'coaches' }) // coaches, coaches_and_poster
   commentModerationAccess: string;
 
+  @Prop({ type: Boolean, default: true })
+  allowAthleteGoLive: boolean;
+
   @Prop({ type: String })
   talkjsConversationId: string;
 

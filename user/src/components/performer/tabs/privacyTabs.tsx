@@ -13,6 +13,7 @@ export default function PrivacyTabs({ team }: IProp) {
   const [showComments, setShowComments] = useState(team.showComments ?? true);
   // Placeholder states for UI demonstration
   const [allowDMs, setAllowDMs] = useState(team.allowDMs ?? true);
+  const [allowAthleteGoLive, setAllowAthleteGoLive] = useState(team.allowAthleteGoLive ?? true);
 
   const handleUpdate = async (field: Partial<ITeam>) => {
     try {
@@ -63,6 +64,19 @@ export default function PrivacyTabs({ team }: IProp) {
             }}
           />
           <span className={styles.switch_label}>Allow athletes to send/receive DMs</span>
+        </div>
+      </div>
+
+      <div className={styles.privacy_row}>
+        <div className={styles.switch_container}>
+          <Switch
+            checked={allowAthleteGoLive}
+            onChange={(checked) => {
+              setAllowAthleteGoLive(checked);
+              handleUpdate({ allowAthleteGoLive: checked });
+            }}
+          />
+          <span className={styles.switch_label}>Allow athlete to go live</span>
         </div>
       </div>
 

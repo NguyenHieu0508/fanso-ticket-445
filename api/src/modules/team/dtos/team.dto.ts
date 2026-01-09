@@ -120,6 +120,8 @@ export class TeamDto {
 
   allowDMs: boolean;
 
+  allowAthleteGoLive: boolean;
+
   totalFeedPendingModerate: number;
 
   createdAt: Date;
@@ -190,6 +192,7 @@ export class TeamDto {
           'boosterVisibility',
           'showComments',
           'allowDMs',
+          'allowAthleteGoLive',
           'totalFeedPendingModerate',
           'createdAt',
           'updatedAt',
@@ -248,6 +251,7 @@ export class TeamDto {
       boosterVisibility: this.boosterVisibility,
       showComments: this.showComments,
       allowDMs: this.allowDMs,
+      allowAthleteGoLive: this.allowAthleteGoLive,
       totalFeedPendingModerate: this.totalFeedPendingModerate,
       createdAt: this.createdAt,
       updatedAt: this.updatedAt

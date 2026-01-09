@@ -171,6 +171,11 @@ export class UpdateTeamPayload {
     nullable: true
   })
   commentModerationAccess: string;
+
+  @IsOptional()
+  @IsBoolean()
+  @ApiProperty({ description: 'Allow athletes to go live', nullable: true })
+  allowAthleteGoLive: boolean;
 }
 
 export class CreateTeamPayload extends UpdateTeamPayload {

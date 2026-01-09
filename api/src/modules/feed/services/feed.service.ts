@@ -272,6 +272,15 @@ export class FeedService {
     if ((performer.educationType !== 'High School' && !performer.verifiedDocument) && !checkIsCoach && !checkInvitedByCoach && (!teams.length && !performer.verifiedDocument)) {
       throw new HttpException('This creator hasn\'t verified document with Stripe yet!', 404);
     }
+
+    // Check if performer is blocked from scheduled streaming by any team
+    if (payload.type === FEED_TYPE.SCHEDULED_STREAMING) {
+      const blockedByTeam = teams.find((team) => team.allowAthleteGoLive === false);
+      if (blockedByTeam) {
+        throw new ForbiddenException(`You are not allowed to create scheduled streams. Your team "${blockedByTeam.name}" has disabled live streaming for athletes.`);
+      }
+    }
+
     const data = { ...payload } as any;
     data.slug = `post-${new Date().getTime()}`;
     const slugCheck = await this.feedModel.countDocuments({

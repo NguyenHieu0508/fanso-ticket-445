@@ -16,6 +16,7 @@ import { merge, uniq } from 'lodash';
 import { UserService } from 'src/modules/user/services';
 import { UserDto } from 'src/modules/user/dtos';
 import { TokenTransactionService } from 'src/modules/token-transaction/services';
+import { TeamService } from 'src/modules/team/services';
 import { PURCHASE_ITEM_STATUS } from 'src/modules/token-transaction/constants';
 import { ConversationDto } from 'src/modules/message/dtos';
 import { SocketUserService } from '../../socket/services/socket-user.service';
@@ -45,7 +46,9 @@ export class StreamService {
     private readonly conversationService: ConversationService,
     private readonly socketUserService: SocketUserService,
     @Inject(forwardRef(() => TokenTransactionService))
-    private readonly tokenTransactionService: TokenTransactionService
+    private readonly tokenTransactionService: TokenTransactionService,
+    @Inject(forwardRef(() => TeamService))
+    private readonly teamService: TeamService
   ) { }
 
   public async findOne(query): Promise<StreamModel> {
@@ -216,6 +219,13 @@ export class StreamService {
   }
 
   public async goLive(payload: StartStreamPayload, performer: PerformerDto) {
+    // Check if performer is blocked from going live by any team
+    const teams = await this.teamService.find({ memberIds: { $in: [performer._id] } });
+    const blockedByTeam = teams.find((team) => team.allowAthleteGoLive === false);
+    if (blockedByTeam) {
+      throw new ForbiddenException(`You are not allowed to go live. Your team "${blockedByTeam.name}" has disabled live streaming for athletes.`);
+    }
+
     const {
       price, isFree, title, description
     } = payload;

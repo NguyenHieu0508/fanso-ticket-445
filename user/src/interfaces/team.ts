@@ -133,6 +133,8 @@ export interface ITeam {
 
   allowDMs: boolean;
 
+  allowAthleteGoLive: boolean;
+
   commentModerationAccess?: string;
 
   createdAt: Date;
