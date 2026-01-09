@@ -207,8 +207,9 @@ function UserMenuDrawer({
                               })}
                             >
                               <TeamOutlined />
-                              {' '}
+
                               Edit
+                              {' '}
                               {t.name}
                             </div>
                           </Link>
