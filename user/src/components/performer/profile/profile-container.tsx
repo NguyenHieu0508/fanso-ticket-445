@@ -436,7 +436,7 @@ function ProfileContainer({
         </div>
         <div className={style['model-team']}>
           <Row gutter={[16, 16]} align="top">
-            {performer?.teams?.length > 1 && (
+            {performer?.teams?.length >= 1 && (
               <Col xs={24} md={chatEnabled ? 16 : 24}>
                 <h1 className={style.title}>Teams</h1>
                 <TeamIntroductionList teams={performer.teams} />
