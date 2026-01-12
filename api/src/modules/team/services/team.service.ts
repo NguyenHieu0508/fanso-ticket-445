@@ -602,15 +602,15 @@ export class TeamService {
 
       // Map subscriptions with user info
       const supportersWithInfo = paginatedSubscriptions.map((sub) => {
-        const user = users.find((u) => u._id.toString() === sub.userId.toString());
-        if (!user || (typeof user.isPublicSupporter !== 'undefined' && !user.isPublicSupporter)) return null;
+        const subUser = users.find((u) => u._id.toString() === sub.userId.toString());
+        if (!subUser || !subUser.isPublicSupporter) return null;
         return {
           _id: sub._id,
-          userInfo: user ? {
-            _id: user._id,
-            firstName: user.firstName,
-            lastName: user.lastName,
-            name: user.name
+          userInfo: subUser ? {
+            _id: subUser._id,
+            firstName: subUser.firstName,
+            lastName: subUser.lastName,
+            name: subUser.name
           } : null,
           createdAt: sub.createdAt,
           subscriptionType: sub.subscriptionType
