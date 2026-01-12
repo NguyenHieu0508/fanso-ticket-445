@@ -1,49 +1,57 @@
-import SeoMetaHead from '@components/common/seo-meta-head';
-import { Result, message } from 'antd';
-import { useRouter } from 'next/router';
-import nextCookie from 'next-cookies';
-import { useEffect, useState } from 'react';
 import { NextPageContext } from 'next/types';
 import { IError } from '@interfaces/setting';
-import getConfig from 'next/config';
-import { IPerformer } from '@interfaces/performer';
-import { getServerSideProps } from 'next/dist/build/templates/pages';
-
-const { publicRuntimeConfig } = getConfig();
+import { teamService } from '@services/team.service';
+import { ITeam } from '@interfaces/team';
+import { Result } from 'antd';
+import SeoMetaHead from '@components/common/seo-meta-head';
+import SchoolRootPage from '@components/school/school-root-page';
 
 type IProps = {
-  college: IPerformer;
-  previousRoute: string;
+  teams: ITeam[];
+  title: string;
   error: IError;
 };
 
-function College({
-  college, previousRoute, error
+export default function TeamsOfCollegePage({
+  teams, title, error
 }: IProps) {
+
+  if (error) {
+    return (
+      <Result
+        status={error?.statusCode as any || 404}
+        title={error?.message || 'Not found'}
+      />
+    );
+  }
+
   return (
-    <div>College</div>
+    <>
+      <SeoMetaHead pageTitle={title} />
+      <SchoolRootPage teams={teams} title={title} isCollege={true} />
+    </>
   );
 }
 
-College.noredirect = true;
+TeamsOfCollegePage.noredirect = true;
 
-// export const getServerSideProps = async (ctx: NextPageContext) => {
-//   try {
-//     const { query } = ctx;
-//     const { token } = nextCookie(ctx);
-//     const previousRoute = ctx?.req?.headers?.referer || null;
-//     return {
-//       props: {
-//         previousRoute
-//       }
-//     };
-//   } catch (e) {
-//     return {
-//       props: {
-//         error: await e
-//       }
-//     };
-//   }
-// };
-
-export default College;
+export const getServerSideProps = async (ctx: NextPageContext) => {
+  try {
+    const { query } = ctx;
+    console.log(query);
+    const resp = await teamService.findTeamsByCollegeId(query.collegeId as string);
+    console.log(resp);
+    return {
+      props: {
+        teams: resp.data.data,
+        title: resp.data.college?.displayName || resp.data.college?.fullName || query.collegeId
+      }
+    };
+  } catch (e) {
+    return {
+      props: {
+        error: await e
+      }
+    };
+  }
+};

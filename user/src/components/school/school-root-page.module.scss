@@ -1,0 +1,37 @@
+.school-root-page {
+  section {
+    margin-top: 30px;
+
+    .list {
+      display: flex;
+      justify-content: flex-start;
+      width: 100%;
+      flex-wrap: wrap;
+      gap: 15px;
+
+      @media screen and (max-width: 768px) {
+        gap: 10px;
+      }
+
+      .item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        width: calc(50% - 20px);
+
+        @media screen and (max-width: 768px) {
+          width: 100%;
+        }
+      }
+    }
+
+    .create-team {
+      text-align: end;
+      margin-top: 20px;
+
+      @media screen and (max-width: 768px) {
+        text-align: start;
+      }
+    }
+  }
+}

@@ -130,6 +130,8 @@ export class TeamDto {
 
   talkjsConversationId: string;
 
+  coaches: PerformerDto[];
+
   constructor(data: any) {
     data
       && Object.assign(
@@ -196,7 +198,8 @@ export class TeamDto {
           'totalFeedPendingModerate',
           'createdAt',
           'updatedAt',
-          'talkjsConversationId'
+          'talkjsConversationId',
+          'coaches'
         ])
       );
   }

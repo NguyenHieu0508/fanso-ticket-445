@@ -362,4 +362,22 @@ export class TeamController {
     const resp = await this.teamService.reSendInvite(teamId, memberId, user);
     return DataResponse.ok(resp);
   }
+
+  @Get('/hs/:schoolName')
+  @HttpCode(HttpStatus.OK)
+  async findTeamsByHighSchoolName(
+    @Param('schoolName') schoolName: string
+  ) {
+    const data = await this.teamService.findTeamsByHighSchoolName(schoolName);
+    return DataResponse.ok(data);
+  }
+
+  @Get('/college/:collegeId')
+  @HttpCode(HttpStatus.OK)
+  async findTeamsByCollegeId(
+    @Param('collegeId') collegeId: string
+  ) {
+    const data = await this.teamService.findTeamsByCollegeId(collegeId);
+    return DataResponse.ok(data);
+  }
 }

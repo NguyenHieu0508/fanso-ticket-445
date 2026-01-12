@@ -17,7 +17,7 @@ export interface ITeam {
 
   coachIds: string[];
 
-  member: IPerformer[];
+  members: IPerformer[];
 
   owners: string[];
 
@@ -141,4 +141,5 @@ export interface ITeam {
 
   updatedAt: Date;
 
+  coaches: IPerformer[];
 }

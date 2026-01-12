@@ -153,6 +153,14 @@ export class TeamService extends APIRequest {
   resendInviteRoster(teamId: string, rosterId: string) {
     return this.post(`/team/${teamId}/resend-invitation/${rosterId}`);
   }
+
+  findTeamsByHighSchoolName(schoolName: string) {
+    return this.get(`/team/hs/${schoolName}`);
+  }
+
+  findTeamsByCollegeId(collegeId: string) {
+    return this.get(`/team/college/${collegeId}`);
+  }
 }
 
 export const teamService = new TeamService();

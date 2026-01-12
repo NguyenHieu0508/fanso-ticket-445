@@ -24,8 +24,12 @@ import * as moment from 'moment';
 import { AddRostersPayload, StaffsPayload } from 'src/modules/performer/payloads';
 import { UserService } from 'src/modules/user/services';
 import { ObjectId } from 'mongodb';
-import { OtherSchoolModel, PerformerModel, ReferralModel } from 'src/modules/performer/models';
-import { OTHER_SCHOOL_PROVIDER, PERFORMER_MODEL_PROVIDER, REFERRAL_PROVIDER } from 'src/modules/performer/providers';
+import {
+  OtherSchoolModel, PerformerModel, ReferralModel, SchoolModel
+} from 'src/modules/performer/models';
+import {
+  OTHER_SCHOOL_PROVIDER, PERFORMER_MODEL_PROVIDER, REFERRAL_PROVIDER, SCHOOL_PROVIDER
+} from 'src/modules/performer/providers';
 import { MessageService } from 'src/modules/message/services';
 import { STATUS } from 'src/kernel/constants';
 import { PerformerDto } from 'src/modules/performer/dtos';
@@ -34,6 +38,7 @@ import { TeamInvitationService } from 'src/modules/team-invitation/services';
 import { FeedService } from 'src/modules/feed/services';
 import { EmailSent, SendgridLog } from 'src/modules/mailer/schemas';
 import { ModerationService } from 'src/modules/moderation/services';
+import { addSpacesCamelCase } from 'src/modules/team/lib/string';
 import {
   AdminHandleJoinTeamPayload,
   CreateTeamPayload, MemberTeamPayload, ResponseJoinTeamPayload, UpdateTeamPayload
@@ -74,7 +79,9 @@ export class TeamService {
     @InjectModel(EmailSent.name) private emailSentModel: Model<EmailSent>,
     @InjectModel(SendgridLog.name) private sendgridLogModel: Model<SendgridLog>,
     @Inject(forwardRef(() => ModerationService))
-    private readonly moderationService: ModerationService
+    private readonly moderationService: ModerationService,
+    @Inject(SCHOOL_PROVIDER)
+    private readonly schoolModel: Model<SchoolModel>
   ) { }
 
   public async find(query) {
@@ -551,7 +558,7 @@ export class TeamService {
     return team.memberIds.includes(userId) || team.virtualMemberIds.includes(userId);
   }
 
-  async getTeamSupporters(teamId: string, query: { limit?: number; offset?: number }, user?: UserDto) {
+  async getTeamSupporters(teamId: string, query: { limit?: number; offset?: number; }, user?: UserDto) {
     try {
       const team = await this.TeamModel.findById(teamId);
       if (!team) throw new EntityNotFoundException();
@@ -1419,5 +1426,45 @@ export class TeamService {
       );
     }
     return true;
+  }
+
+  public async popularTeams(teams): Promise<TeamDto[]> {
+    const data = teams.reduce(async (cb, t) => {
+      const results = await cb;
+      const team = new TeamDto(t);
+      const [owners, members] = await Promise.all([
+        this.performerService.findByIds(team.owners),
+        this.performerService.findByIds(team.memberIds)
+      ]);
+      team.coaches = owners;
+      team.members = members;
+      results.push(team);
+      return results;
+    }, [] as any);
+    return data;
+  }
+
+  public async findTeamsByHighSchoolName(schoolName: string): Promise<TeamDto[]> {
+    const string = addSpacesCamelCase(schoolName);
+    const teams = await this.TeamModel
+      .find({ schoolName: string })
+      .lean();
+    const data = await this.popularTeams(teams);
+
+    return data;
+  }
+
+  public async findTeamsByCollegeId(collegeId: string): Promise<any> {
+    const teams = await this.TeamModel
+      .find({ education: collegeId })
+      .lean();
+
+    const data = await this.popularTeams(teams);
+    const college = await this.schoolModel.findOne({ id: collegeId });
+
+    return {
+      data,
+      college
+    };
   }
 }
