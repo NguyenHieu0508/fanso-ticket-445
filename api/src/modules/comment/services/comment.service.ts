@@ -204,8 +204,8 @@ export class CommentService {
               total: 0
             };
           }
-          const isCoach = teams.some((t) => t.owners?.map((o) => o.toString()).includes(user._id.toString()));
-          const isFeedCreator = feed.fromSourceId.toString() === user._id.toString();
+          const isCoach = teams.some((t) => t.owners?.map((o) => o.toString()).includes(user?._id.toString()));
+          const isFeedCreator = feed.fromSourceId.toString() === user?._id.toString();
 
           // Check commentModerationAccess setting
           // Default is 'coaches' - only coaches can moderate
@@ -223,7 +223,7 @@ export class CommentService {
     if (applyModeration) {
       query.$or = [
         { _id: { $nin: hiddenCommentIds } },
-        { createdBy: user._id }
+        { createdBy: user?._id }
       ];
     }
     const sort = {
@@ -271,12 +271,12 @@ export class CommentService {
           ? new UserDto(userComment).toResponse()
           : null;
       comment.isLiked = !!liked;
-      comment.isAuth = `${user._id}` === `${comment.recipientId}` || `${user._id}` === `${comment.createdBy}`;
+      comment.isAuth = `${user?._id}` === `${comment.recipientId}` || `${user?._id}` === `${comment.createdBy}`;
       if (comment.objectType === OBJECT_TYPE.FEED) {
         const feed = await this.feedService.findById(comment.objectId);
         const teams = await this.teamService.findByAthleteId(feed?.fromSourceId);
         const ownerStringIds = flattenDeep(teams.map((t) => t.owners.toString()));
-        if (ownerStringIds.includes(user._id.toString()) || comment.isAuth) {
+        if (ownerStringIds.includes(user?._id.toString()) || comment.isAuth) {
           comment.canDelete = true;
         }
       } else if (comment.objectType === OBJECT_TYPE.COMMENT) {
@@ -284,7 +284,7 @@ export class CommentService {
         const feed = await this.feedService.findById(parentComment.objectId);
         const teams = await this.teamService.findByAthleteId(feed?.fromSourceId);
         const ownerStringIds = flattenDeep(teams.map((t) => t.owners.toString()));
-        if (ownerStringIds.includes(user._id.toString()) || comment.isAuth) {
+        if (ownerStringIds.includes(user?._id.toString()) || comment.isAuth) {
           comment.canDelete = true;
         }
       }

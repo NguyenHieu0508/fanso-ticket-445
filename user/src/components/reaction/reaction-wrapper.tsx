@@ -1,9 +1,11 @@
 import { showError } from '@lib/utils';
 import { commentReactionService } from '@services/comment-reaction.service';
 import { Button } from 'antd';
-import { useEffect, useState } from 'react';
+import { use, useEffect, useState } from 'react';
 import style from './reaction-wrapper.module.scss';
 import { commentService } from '@services/comment.service';
+import { IUser } from '@interfaces/user';
+import { useSelector } from 'react-redux';
 
 type P = {
   objectType: string;
@@ -12,6 +14,7 @@ type P = {
 };
 
 export default function ReactionWrapper({ objectType, objectId, onReaction }: P) {
+  const user: IUser = useSelector((state: any) => state.user.current);
   const [reactions, setReactions] = useState([]);
   const [loading, setLoading] = useState(false);
 
@@ -45,7 +48,7 @@ export default function ReactionWrapper({ objectType, objectId, onReaction }: P)
       <div className={style['reaction-wrapper']}>
         <strong>Reactions</strong>
         {' '}
-        {reactions.map((r) => (<Button className={style['reaction-btn']} onClick={() => onReactionClick(r)}>{r.content}</Button>))}
+        {reactions.map((r) => (<Button className={style['reaction-btn']} onClick={() => onReactionClick(r)} disabled={!user._id}>{r.content}</Button>))}
       </div> : null
   );
 }
