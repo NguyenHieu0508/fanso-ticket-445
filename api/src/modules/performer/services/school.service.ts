@@ -99,12 +99,17 @@ export class SchoolService {
     }
   }
 
-  public async findHighSchoolsByleadId(leadId: string): Promise<any> {
+  public async findHighSchoolsByLeadId(leadId: string): Promise<any> {
     try {
       const highSchools = await this.highSchoolModel.find({ leadId }).lean();
       return highSchools;
     } catch (e) {
       throw new HttpException(e?.raw?.message || e?.response || e || 'Something went wrong, please recheck again!', 400);
     }
+  }
+
+  public async getCollegeById(collegeId: string): Promise<any> {
+    const college = await this.schoolModel.findOne({ id: collegeId }).lean();
+    return college;
   }
 }

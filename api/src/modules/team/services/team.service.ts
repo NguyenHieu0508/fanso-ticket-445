@@ -1458,13 +1458,8 @@ export class TeamService {
     const teams = await this.TeamModel
       .find({ education: collegeId })
       .lean();
-
     const data = await this.popularTeams(teams);
-    const college = await this.schoolModel.findOne({ id: collegeId });
 
-    return {
-      data,
-      college
-    };
+    return data;
   }
 }

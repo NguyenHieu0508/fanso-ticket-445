@@ -5,8 +5,12 @@ export class SchoolService extends APIRequest {
     return this.get(`/school/districts/${code}`, headers);
   }
 
-  findHighSchoolsByleadId(leadId: string, headers?: { [key: string]: string; }) {
+  findHighSchoolsByLeadId(leadId: string, headers?: { [key: string]: string; }) {
     return this.get(`/school/districts/high-schools/${leadId}`, headers);
+  }
+
+  getCollegeById(id: string) {
+    return this.get(`/school/college/${id}`);
   }
 }
 

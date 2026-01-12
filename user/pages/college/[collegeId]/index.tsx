@@ -5,6 +5,7 @@ import { ITeam } from '@interfaces/team';
 import { Result } from 'antd';
 import SeoMetaHead from '@components/common/seo-meta-head';
 import SchoolRootPage from '@components/school/school-root-page';
+import { schoolService } from '@services/school.service';
 
 type IProps = {
   teams: ITeam[];
@@ -38,13 +39,13 @@ TeamsOfCollegePage.noredirect = true;
 export const getServerSideProps = async (ctx: NextPageContext) => {
   try {
     const { query } = ctx;
-    console.log(query);
     const resp = await teamService.findTeamsByCollegeId(query.collegeId as string);
-    console.log(resp);
+    const collegeResp = await schoolService.getCollegeById(query.collegeId as string);
+
     return {
       props: {
-        teams: resp.data.data,
-        title: resp.data.college?.displayName || resp.data.college?.fullName || query.collegeId
+        teams: resp.data,
+        title: collegeResp.data?.displayName || collegeResp.data?.fullName || query.collegeId
       }
     };
   } catch (e) {

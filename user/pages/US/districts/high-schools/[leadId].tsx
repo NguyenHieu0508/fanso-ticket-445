@@ -42,7 +42,7 @@ export const getServerSideProps = async (ctx: NextPageContext) => {
   try {
     const { token } = nextCookie(ctx);
     const { leadId } = ctx.query;
-    const resp = await schoolService.findHighSchoolsByleadId(`${leadId}`, { Authorization: token || '' });
+    const resp = await schoolService.findHighSchoolsByLeadId(`${leadId}`, { Authorization: token || '' });
     return {
       props: {
         highSchools: resp?.data || []

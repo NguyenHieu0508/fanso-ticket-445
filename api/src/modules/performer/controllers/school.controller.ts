@@ -49,7 +49,16 @@ export class SchoolController {
   async findSchoolsByleadId(
     @Param('leadId') leadId: string
   ) {
-    const data = await this.schoolService.findHighSchoolsByleadId(leadId);
+    const data = await this.schoolService.findHighSchoolsByLeadId(leadId);
+    return DataResponse.ok(data);
+  }
+
+  @Get('/college/:collegeId')
+  @HttpCode(HttpStatus.OK)
+  async getCollegeByCollegeId(
+    @Param('collegeId') collegeId: string
+  ) {
+    const data = await this.schoolService.getCollegeById(collegeId);
     return DataResponse.ok(data);
   }
 }
