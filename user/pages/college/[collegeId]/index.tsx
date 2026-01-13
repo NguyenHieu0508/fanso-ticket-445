@@ -39,8 +39,10 @@ TeamsOfCollegePage.noredirect = true;
 export const getServerSideProps = async (ctx: NextPageContext) => {
   try {
     const { query } = ctx;
-    const resp = await teamService.findTeamsByCollegeId(query.collegeId as string);
-    const collegeResp = await schoolService.getCollegeById(query.collegeId as string);
+    const [resp, collegeResp] = await Promise.all([
+      teamService.findTeamsByCollegeId(query.collegeId as string),
+      schoolService.getCollegeById(query.collegeId as string)
+    ]);
 
     return {
       props: {

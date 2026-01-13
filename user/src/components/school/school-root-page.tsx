@@ -3,6 +3,7 @@ import style from './school-root-page.module.scss';
 import Link from 'next/link';
 import { getPerformerLinkProps, getTeamLinkProps } from '@lib/index';
 import { flattenDeep, uniqBy } from 'lodash';
+import { Image } from 'antd';
 
 type P = {
   teams: ITeam[];
@@ -24,10 +25,21 @@ export default function SchoolRootPage({ teams, title, isCollege = false }: P) {
 
   const coaches = uniqBy(flattenDeep(teams.map((t) => t.coaches || [])), '_id');
   const performers = uniqBy(flattenDeep(teams.map((t) => t.members || [])), '_id');
+  const firstLogo = teams.find((t) => t.logo)?.logo?.url;
 
   return (
     <div className="main-container">
       <div className={style['school-root-page']}>
+        {firstLogo && <section className={style['logo-section']}>
+          <Image
+            fallback="/no-avatar.jpg"
+            loading="lazy"
+            src={firstLogo}
+            alt="team-logo"
+            preview={false}
+            sizes="(max-width: 768px) 20vw, (max-width: 2100px) 15vw"
+          />
+        </section>}
         <section className={style['team-section']}>
           <h1 className={style.title}>Teams</h1>
           <div className={style.list}>

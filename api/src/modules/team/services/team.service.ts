@@ -1432,12 +1432,19 @@ export class TeamService {
     const data = teams.reduce(async (cb, t) => {
       const results = await cb;
       const team = new TeamDto(t);
-      const [owners, members] = await Promise.all([
+      const [owners, members, logo] = await Promise.all([
         this.performerService.findByIds(team.owners),
-        this.performerService.findByIds(team.memberIds)
+        this.performerService.findByIds(team.memberIds),
+        this.fileService.findById(team?.logoId)
       ]);
       team.coaches = owners;
       team.members = members;
+      if (logo) {
+        team.logo = {
+          url: logo.getUrl(),
+          mimeType: logo.mimeType
+        };
+      }
       results.push(team);
       return results;
     }, [] as any);
