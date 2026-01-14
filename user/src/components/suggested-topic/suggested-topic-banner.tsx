@@ -66,7 +66,7 @@ export function SuggestedTopicBanner({ className = '' }: SuggestedTopicBannerPro
         <p className={styles['prompt-text']}>{topic.prompt}</p>
 
         <div className={styles['banner-actions']}>
-          <Link href="/athlete/my-post">
+          <Link href="/athlete/my-post/create">
             <button type="button" className={`${styles['action-btn']} ${styles.primary}`}>
               Create Post
             </button>
