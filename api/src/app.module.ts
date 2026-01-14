@@ -46,6 +46,7 @@ import { SlugModule } from './modules/slug/slug.module';
 import { ModerationModule } from './modules/moderation/moderation.module';
 import { CustomerEngageModule } from './modules/customer-engage/customer-engage.module';
 import { TalkjsModule } from './modules/talkjs/talkjs.module';
+import { SuggestedTopicModule } from './modules/suggested-topic/suggested-topic.module';
 
 @Module({
   imports: [
@@ -107,7 +108,8 @@ import { TalkjsModule } from './modules/talkjs/talkjs.module';
     ModerationModule,
     CustomerEngageModule,
     TalkjsModule,
-    ProxyModule
+    ProxyModule,
+    SuggestedTopicModule
   ],
   controllers: [AppController],
   providers: [AppService]

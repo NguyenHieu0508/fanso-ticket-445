@@ -1229,6 +1229,9 @@ export class PerformerService {
       query.is_women = req.gender === 'women';
       query.is_nongendered = req.gender === 'nongendered';
     }
+    if (req.sport) {
+      query.sport = { $regex: req.sport, $options: 'i' };
+    }
     let sort = {
       sport: 1
     } as any;
