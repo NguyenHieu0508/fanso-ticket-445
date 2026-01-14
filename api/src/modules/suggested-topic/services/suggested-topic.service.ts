@@ -63,7 +63,11 @@ export class SuggestedTopicService {
       throw new EntityNotFoundException();
     }
     const dto = new SuggestedTopicDto(topic);
-    dto.sports = topic.sportsIds as any;
+    // After population, sportsIds contains full sport objects
+    // Extract the populated sports and restore sportsIds as string array
+    const populatedSports = topic.sportsIds as any[];
+    dto.sports = populatedSports;
+    dto.sportsIds = populatedSports.map((s) => s._id?.toString() || s.toString());
     return dto;
   }
 
@@ -102,7 +106,9 @@ export class SuggestedTopicService {
 
     const topics = data.map((topic) => {
       const dto = new SuggestedTopicDto(topic);
-      dto.sports = topic.sportsIds as any;
+      const populatedSports = topic.sportsIds as any[];
+      dto.sports = populatedSports;
+      dto.sportsIds = populatedSports.map((s) => s._id?.toString() || s.toString());
       return dto;
     });
 
