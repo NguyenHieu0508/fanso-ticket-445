@@ -34,24 +34,52 @@ export class SuggestedTopicSelectionService {
     const eligibleTopics = this.filterEligibleTopics(activeTopics, performer, teamInfo);
     if (!eligibleTopics.length) return null;
 
-    // 4. Filter by maxFrequency
+    // 4. Check if athlete already saw a topic TODAY - if so, show the same one
+    const todayStart = this.getStartOfDay(new Date());
+    const topicViewedToday = await this.viewService.getTopicViewedSince(
+      eligibleTopics.map((t) => t._id),
+      performer._id.toString(),
+      todayStart
+    );
+
+    if (topicViewedToday) {
+      // Return the same topic they saw today (sticky behavior)
+      const existingTopic = eligibleTopics.find(
+        (t) => t._id.toString() === topicViewedToday.toString()
+      );
+      if (existingTopic) {
+        const prompt = this.substituteVariables(existingTopic.prompt, teamInfo);
+        return {
+          prompt,
+          topicId: existingTopic._id.toString()
+        };
+      }
+    }
+
+    // 5. Filter by maxFrequency (only for new topic selection)
     const availableTopics = await this.filterByFrequency(eligibleTopics, performer._id.toString());
     if (!availableTopics.length) return null;
 
-    // 5. Select topic for today (deterministic based on date + performer)
+    // 6. Select topic for today (deterministic based on date + performer)
     const selectedTopic = this.selectTopicForToday(availableTopics, performer._id.toString());
     if (!selectedTopic) return null;
 
-    // 6. Record view
+    // 7. Record view (only for newly selected topic)
     await this.viewService.recordView(selectedTopic._id, performer._id);
 
-    // 7. Substitute variables and return
+    // 8. Substitute variables and return
     const prompt = this.substituteVariables(selectedTopic.prompt, teamInfo);
 
     return {
       prompt,
       topicId: selectedTopic._id.toString()
     };
+  }
+
+  private getStartOfDay(date: Date): Date {
+    const start = new Date(date);
+    start.setHours(0, 0, 0, 0);
+    return start;
   }
 
   private async getAthleteTeamInfo(performer: PerformerDto): Promise<any> {

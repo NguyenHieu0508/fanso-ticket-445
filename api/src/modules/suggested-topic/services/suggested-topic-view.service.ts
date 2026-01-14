@@ -63,4 +63,22 @@ export class SuggestedTopicViewService {
 
     return view?.viewedAt || null;
   }
+
+  /**
+   * Find which topic (from a list) was viewed since a given date.
+   * Returns the topicId if found, null otherwise.
+   */
+  public async getTopicViewedSince(
+    topicIds: (string | Types.ObjectId)[],
+    performerId: string,
+    since: Date
+  ): Promise<Types.ObjectId | null> {
+    const view = await this.viewModel.findOne({
+      topicId: { $in: topicIds.map((id) => new Types.ObjectId(id.toString())) },
+      performerId: new Types.ObjectId(performerId),
+      viewedAt: { $gte: since }
+    }).sort({ viewedAt: -1 });
+
+    return view?.topicId || null;
+  }
 }
