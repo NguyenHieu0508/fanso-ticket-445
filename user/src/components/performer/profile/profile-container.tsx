@@ -60,6 +60,7 @@ const TeamIntroductionList = dynamic(() => import('@components/team-page/introdu
 const PerformerBoostersBox = dynamic(() => import('./performer-boosters-box'), { ssr: false });
 const NonLoginMessage = dynamic(() => import('@components/common/non-login-message'), { ssr: false });
 const AthleteChatWidget = dynamic(() => import('@components/talkjs/AthleteChatWidget'), { ssr: false });
+const SuggestedTopicBanner = dynamic(() => import('@components/suggested-topic/suggested-topic-banner'), { ssr: false });
 
 type IProps = {
   performer: IPerformer;
@@ -351,7 +352,10 @@ function ProfileContainer({
             </>
           )}
           {currentUser?._id?.toString() === performer?._id?.toString() && (
-            <ProfileCompletionBox performer={currentUser} />
+            <>
+              <ProfileCompletionBox performer={currentUser} />
+              <SuggestedTopicBanner />
+            </>
           )}
           {performer.supportText && (
             <p

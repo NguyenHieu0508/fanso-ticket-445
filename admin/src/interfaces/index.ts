@@ -28,3 +28,4 @@ export * from './action-tracking';
 export * from './moderation';
 export * from './comment-reaction';
 export * from './proxy';
+export * from './suggested-topic';

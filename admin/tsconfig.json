@@ -30,40 +30,18 @@
     "jsx": "preserve",
     "baseUrl": "./",
     "paths": {
-      "@layouts/*": [
-        "./src/layouts/*"
-      ],
-      "@components/*": [
-        "./src/components/*"
-      ],
-      "@lib/*": [
-        "./src/lib/*"
-      ],
-      "@redux/*": [
-        "./src/redux/*"
-      ],
-      "@services/*": [
-        "./src/services/*"
-      ],
-      "@interfaces/*": [
-        "./src/interfaces/*"
-      ],
-      "src/*": [
-        "./src/*"
-      ],
-      "public/*": [
-        "public/*"
-      ]
+      "@layouts/*": ["./src/layouts/*"],
+      "@components/*": ["./src/components/*"],
+      "@lib/*": ["./src/lib/*"],
+      "@redux/*": ["./src/redux/*"],
+      "@services/*": ["./src/services/*"],
+      "@interfaces/*": ["./src/interfaces/*"],
+      "src/*": ["./src/*"],
+      "@hooks/*": ["./src/hooks/*"],
+      "public/*": ["public/*"]
     },
     "incremental": true
   },
-  "exclude": [
-    "node_modules"
-  ],
-  "include": [
-    "next-env.d.ts",
-    "**/*.ts",
-    "**/*.tsx",
-    "./src/**/*"
-  ]
+  "exclude": ["node_modules"],
+  "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", "./src/**/*"]
 }

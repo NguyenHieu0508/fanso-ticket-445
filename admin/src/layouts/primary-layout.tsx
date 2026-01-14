@@ -373,6 +373,23 @@ function PrimaryLayout({
       ]
     },
     {
+      id: 'topic',
+      name: 'Topic for posts',
+      icon: <NotificationOutlined />,
+      children: [
+        {
+          id: 'topic-listing',
+          name: 'All topics',
+          route: '/suggested-topics'
+        },
+        {
+          id: 'create-topic',
+          name: 'Create new',
+          route: '/suggested-topics/create'
+        }
+      ]
+    },
+    {
       id: 'moderation',
       name: 'Content moderation',
       icon: <SafetyOutlined />,

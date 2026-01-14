@@ -1,0 +1,79 @@
+.suggested-topic-form {
+  max-width: 800px;
+
+  .form-section {
+    margin-bottom: 24px;
+    padding: 16px;
+    background: #fafafa;
+    border-radius: 8px;
+    border: 1px solid #e8e8e8;
+  }
+
+  .form-section-title {
+    font-weight: 600;
+    margin-bottom: 16px;
+    color: #333;
+  }
+
+  .sports-select-wrapper {
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+
+    .gender-select {
+      width: 150px;
+      flex-shrink: 0;
+    }
+
+    .sports-select {
+      flex: 1;
+    }
+  }
+
+  .prompt-textarea {
+    min-height: 100px;
+  }
+
+  .variables-hint {
+    margin-top: 8px;
+    color: #888;
+    font-size: 12px;
+
+    code {
+      background: #f0f0f0;
+      padding: 2px 6px;
+      border-radius: 4px;
+      margin: 0 4px;
+    }
+  }
+}
+
+.suggested-topic-table {
+  .prompt-cell {
+    max-width: 300px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .sports-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+
+  .action-buttons {
+    display: flex;
+    gap: 8px;
+  }
+
+  .status-badge {
+    &.active {
+      color: #52c41a;
+    }
+
+    &.inactive {
+      color: #ff4d4f;
+    }
+  }
+}
