@@ -286,6 +286,9 @@ export class StripeService {
       // Get team details
       const team = await this.teamService.findById(teamId);
       if (!team) throw new HttpException('Team not found', 404);
+      if (!team.stripeAccountId) {
+        throw new HttpException('Team has not connected to Stripe', 422);
+      }
       // Ensure a Stripe Product exists for the team
       const product = await this.createStripeTeamProduct(teamId, transaction.type);
       // Retrieve or create Stripe Customer for the user
@@ -340,7 +343,11 @@ export class StripeService {
       if (!performer.verifiedDocument) {
         throw new HttpException('This creator hasn\'t verified document with Stripe yet!', 404);
       }
-      const connectAccount = await this.stripeConnectAccountModel.findOne({ sourceId: transaction.performerId, type: 'performer_account' });
+      const connectAccount = await this.stripeConnectAccountModel.findOne({
+        sourceId: transaction.performerId,
+        type: 'performer_account',
+        status: { $ne: 'closed' }
+      });
 
       if (!connectAccount) throw new HttpException('This creator hasn\'t connected with Stripe yet!', 404);
       const stripe = this.getCredentials();

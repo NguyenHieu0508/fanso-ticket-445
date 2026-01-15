@@ -396,7 +396,9 @@ function ProfileContainer({
           <div className={style.boxContainer}>
             {!hasTeam && performer.educationType !== 'High School'
               && performer.stripeConnected
-              && !performer.isSubscribed && (
+              && !performer.isSubscribed
+              && performer.stripeAccountId
+              && (
                 <div className={style.supportContainer}>
                   <SupportBox performer={performer} />
                 </div>
