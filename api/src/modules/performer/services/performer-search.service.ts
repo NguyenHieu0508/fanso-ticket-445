@@ -77,10 +77,10 @@ export class PerformerSearchService {
     }
     ['hair', 'pubicHair', 'ethnicity', 'country', 'bodyType', 'gender', 'status',
       'height', 'weight', 'eyes', 'butt', 'sexualOrientation'].forEach((f) => {
-      if (req[f]) {
-        query[f] = req[f];
-      }
-    });
+        if (req[f]) {
+          query[f] = req[f];
+        }
+      });
     if (req.verifiedDocument) {
       query.verifiedDocument = req.verifiedDocument === 'true';
     }
@@ -157,7 +157,7 @@ export class PerformerSearchService {
     const [schools, sports, stripeAccounts, otherSchools] = await Promise.all([
       await this.performerService.findSchoolsByIds(schoolIds),
       await this.performerService.findSportsBySlugs(teamIds),
-      await this.stripeService.getConnectByQuery({ sourceId: ids }),
+      await this.stripeService.getConnectByQuery({ sourceId: ids, status: { $ne: 'closed' } }),
       this.otherSchoolModel.find({ objectId: ids })
     ]);
     const performers = data.map((d) => new PerformerDto(d).toResponse(true, true));
@@ -213,10 +213,10 @@ export class PerformerSearchService {
     }
     ['hair', 'pubicHair', 'ethnicity', 'country', 'bodyType', 'gender',
       'height', 'weight', 'eyes', 'butt', 'sexualOrientation', 'sport', 'education'].forEach((f) => {
-      if (req[f]) {
-        query[f] = req[f];
-      }
-    });
+        if (req[f]) {
+          query[f] = req[f];
+        }
+      });
 
     if (req.fromAge && req.toAge) {
       query.dateOfBirth = {

@@ -492,8 +492,8 @@ export class StripeService {
   }
 
   public async getConnectAccount(sourceId?: Types.ObjectId, type?: string, teamId?: string | Types.ObjectId) {
-    if (type === 'team_account') return this.stripeConnectAccountModel.findOne({ type: 'team_account', teamId });
-    return this.stripeConnectAccountModel.findOne({ sourceId, type: 'performer_account' });
+    if (type === 'team_account') return this.stripeConnectAccountModel.findOne({ type: 'team_account', teamId, status: { $ne: 'closed' } });
+    return this.stripeConnectAccountModel.findOne({ sourceId, type: 'performer_account', status: { $ne: 'closed' } });
   }
 
   public async getAccountPublicInfo(sourceId?: Types.ObjectId, type?: string, teamId?: string | Types.ObjectId) {
@@ -503,11 +503,11 @@ export class StripeService {
   }
 
   public async getConnectAccountByAccountId(accountId: Types.ObjectId) {
-    return this.stripeConnectAccountModel.findOne({ accountId });
+    return this.stripeConnectAccountModel.findOne({ accountId, status: { $ne: 'closed' } });
   }
 
   public async getAccountsPublicInfo(stripeAccountIds?: string[] | Types.ObjectId[]) {
-    const accounts = await this.stripeConnectAccountModel.find({ accountId: { $in: stripeAccountIds } });
+    const accounts = await this.stripeConnectAccountModel.find({ accountId: { $in: stripeAccountIds }, status: { $ne: 'closed' } });
     return accounts.map((account) => new StripeDto(account).toResponse(false));
   }
 
@@ -701,7 +701,7 @@ export class StripeService {
   public async getBalanceConnectAccount(accountId) {
     try {
       const stripe = this.getCredentials();
-      const stripeConnectAccount = await this.stripeConnectAccountModel.findOne({ accountId });
+      const stripeConnectAccount = await this.stripeConnectAccountModel.findOne({ accountId, status: { $ne: 'closed' } });
       if (!stripeConnectAccount) {
         throw new NotFoundException('Account was not found');
       }
@@ -768,6 +768,7 @@ export class StripeService {
   public async retrieveConnectAccount(user: PerformerDto, req: ConnectAccountPayload) {
     try {
       const query = {
+        status: { $ne: 'closed' }
       } as any;
 
       if (req.teamId && req.teamId !== 'undefined') {
@@ -821,7 +822,8 @@ export class StripeService {
   public async getExpressLoginLink(user: UserDto, req: ConnectAccountPayload) {
     try {
       const query = {
-        sourceId: user._id
+        sourceId: user._id,
+        status: { $ne: 'closed' }
       } as any;
       // if (req.teamId && req.teamId !== 'undefined') {
       //   query.teamId = req.teamId;
@@ -843,7 +845,7 @@ export class StripeService {
   public async createPayout(request: PayoutRequestDto) {
     try {
       const stripe = this.getCredentials();
-      const connectAccount = await this.stripeConnectAccountModel.findOne({ sourceId: request.sourceId, type: 'performer_account' });
+      const connectAccount = await this.stripeConnectAccountModel.findOne({ sourceId: request.sourceId, type: 'performer_account', status: { $ne: 'closed' } });
       if (!connectAccount) throw new HttpException('This creator hasn\'t connected with Stripe yet!', 404);
       const account = await stripe.accounts.retrieve(connectAccount.accountId);
       if (!account || !account.payouts_enabled) throw new HttpException('Could not payout to this account, please check then try again later', 404);
