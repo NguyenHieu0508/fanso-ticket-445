@@ -92,9 +92,16 @@ export class SuggestedTopicSelectionService {
       level: performer.educationType || 'any'
     };
 
-    // Get first team
-    if (performer.teamIds?.length) {
-      const team = await this.teamService.findById(performer.teamIds[0]);
+    // Get first team (from teamIds or teamManageIds)
+    let teamId: string | null = null;
+    if (performer.teamIds?.length > 0) {
+      [teamId] = performer.teamIds;
+    } else if (performer.teamManageIds?.length > 0) {
+      [teamId] = performer.teamManageIds;
+    }
+
+    if (teamId) {
+      const team = await this.teamService.findById(teamId);
       if (team) {
         teamInfo.team = team.name || '';
         teamInfo.school = team.schoolName || '';
@@ -103,6 +110,7 @@ export class SuggestedTopicSelectionService {
         // Get sport details
         if (team.sport) {
           const sport = await this.performerService.findSportBySlug(team.sport);
+
           if (sport) {
             teamInfo.sport = sport.sport || '';
             teamInfo.gender = sport.gender || '';
@@ -110,7 +118,6 @@ export class SuggestedTopicSelectionService {
         }
       }
     }
-
     // Fallback to performer's education
     if (!teamInfo.school && performer.education) {
       const school = await this.performerService.findSchoolById(performer.education);
@@ -118,7 +125,6 @@ export class SuggestedTopicSelectionService {
         teamInfo.school = school.displayName || '';
       }
     }
-
     return teamInfo;
   }
 
