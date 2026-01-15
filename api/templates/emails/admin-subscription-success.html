@@ -1,9 +1,11 @@
 <p>Hi there,</p>
 {{% if teamName %}}
-<p>{{userName}} renewed {{teamName}} for ${{totalPrice}}.</p>
-{{% elsif performerName %}}
-<p>{{userName}} renewed {{performerName}} for ${{totalPrice}}.</p>
-{{% else %}}
+<p>{{userName}} subscribed {{teamName}} for ${{totalPrice}}.</p>
+{{% end if %}}
+{{% if performerName %}}
+<p>{{userName}} subscribed {{performerName}} for ${{totalPrice}}.</p>
+{{% end if %}}
+{{% if not teamName and not performerName %}}
 <p>You have a new success payment on your site.</p>
 {{% end if %}}
 <p>Transaction ID: <b>{{transactionId}}</b></p>

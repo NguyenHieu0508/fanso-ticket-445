@@ -15,7 +15,7 @@ export class PaymentProductModel {
 
   performerId?: Types.ObjectId;
 
-  teamId? : Types.ObjectId;
+  teamId?: Types.ObjectId;
 
   quantity: number;
 }
@@ -44,7 +44,7 @@ export class PaymentTransactionModel extends Document {
 
   originalPrice: number;
 
-  tax : number;
+  tax: number;
 
   products: PaymentProductModel[];
 
@@ -55,6 +55,8 @@ export class PaymentTransactionModel extends Document {
   stripeClientSecret: string;
 
   status: string;
+
+  isRenewal: boolean;
 
   createdAt: Date;
 

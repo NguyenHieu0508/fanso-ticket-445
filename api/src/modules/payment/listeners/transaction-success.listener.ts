@@ -44,6 +44,7 @@ export class TransactionMailerListener {
     const performer = await this.performerService.findById(transaction.performerId);
     const user = await this.userService.findById(transaction.sourceId);
     const team = [PAYMENT_TYPE.MONTHLY_SUBSCRIPTION_TEAM, PAYMENT_TYPE.YEARLY_SUBSCRIPTION_TEAM].includes(transaction.type) ? await this.teamService.findById(transaction.targetId) : null;
+    const isRenewal = transaction?.isRenewal || false;
 
     if (!user || !performer) {
       return;
@@ -78,11 +79,22 @@ export class TransactionMailerListener {
     }
     // mail to admin
     if (adminEmail) {
-      await this.mailService.send({
-        subject: 'New payment success',
+      isRenewal ? await this.mailService.send({
+        subject: 'Renewal subscription success',
         to: adminEmail,
         data: {
-          performerName: performer?.name || performer?.username || `${performer?.firstName} ${performer?.lastName}`,
+          performerName: performer?.name || performer?.username || `${performer?.firstName} ${performer?.lastName}` || null,
+          userName: user?.name || user?.username || `${user?.firstName} ${user?.lastName}`,
+          teamName: team?.name || null,
+          totalPrice: transaction.totalPrice || 0,
+          transactionId: transaction._id.toString().slice(16, 24).toUpperCase()
+        },
+        template: 'admin-renewal-subscription-success'
+      }) : await this.mailService.send({
+        subject: 'New subscription success',
+        to: adminEmail,
+        data: {
+          performerName: performer?.name || performer?.username || `${performer?.firstName} ${performer?.lastName}` || null,
           userName: user?.name || user?.username || `${user?.firstName} ${user?.lastName}`,
           teamName: team?.name || null,
           totalPrice: transaction.totalPrice || 0,
