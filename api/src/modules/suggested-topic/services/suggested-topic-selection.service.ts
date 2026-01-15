@@ -1,15 +1,20 @@
 import { Injectable, Inject, forwardRef } from '@nestjs/common';
+import { capitalize } from 'lodash';
 import { PerformerDto } from 'src/modules/performer/dtos';
 import { TeamService } from 'src/modules/team/services';
 import { PerformerService } from 'src/modules/performer/services';
 import { SuggestedTopicService } from './suggested-topic.service';
 import { SuggestedTopicViewService } from './suggested-topic-view.service';
 import { SuggestedTopicModel } from '../models';
-
-interface TopicResult {
-  prompt: string;
-  topicId: string;
-}
+import { TopicResult, TeamInfo, Season } from '../interfaces';
+import {
+  getStartOfDay,
+  getCurrentSeason,
+  getSeasonStartDate,
+  getDayOfYear,
+  hashString,
+  substituteVariables
+} from '../utils';
 
 @Injectable()
 export class SuggestedTopicSelectionService {
@@ -22,149 +27,165 @@ export class SuggestedTopicSelectionService {
     private readonly performerService: PerformerService
   ) { }
 
+  /**
+   * Get a suggested topic for an athlete
+   * Only works for athletes who have a team
+   */
   public async getTopicForAthlete(performer: PerformerDto): Promise<TopicResult | null> {
-    // 1. Get athlete's first team info
-    const teamInfo = await this.getAthleteTeamInfo(performer);
-
-    // 2. Find active topics
-    const activeTopics = await this.suggestedTopicService.findActiveTopics();
-    if (!activeTopics.length) return null;
-
-    // 3. Filter by level, role, sport
-    const eligibleTopics = this.filterEligibleTopics(activeTopics, performer, teamInfo);
-    if (!eligibleTopics.length) return null;
-
-    // 4. Check if athlete already saw a topic TODAY - if so, show the same one
-    const todayStart = this.getStartOfDay(new Date());
-    const topicViewedToday = await this.viewService.getTopicViewedSince(
-      eligibleTopics.map((t) => t._id),
-      performer._id.toString(),
-      todayStart
-    );
-
-    if (topicViewedToday) {
-      // Return the same topic they saw today (sticky behavior)
-      const existingTopic = eligibleTopics.find(
-        (t) => t._id.toString() === topicViewedToday.toString()
-      );
-      if (existingTopic) {
-        const prompt = this.substituteVariables(existingTopic.prompt, teamInfo);
-        return {
-          prompt,
-          topicId: existingTopic._id.toString()
-        };
-      }
+    // 1. Check if athlete has a team - if not, don't show topic
+    const teamId = this.getFirstTeamId(performer);
+    if (!teamId) {
+      return null;
     }
 
-    // 5. Filter by maxFrequency (only for new topic selection)
-    const availableTopics = await this.filterByFrequency(eligibleTopics, performer._id.toString());
-    if (!availableTopics.length) return null;
+    // 2. Get team info
+    const teamInfo = await this.getTeamInfo(teamId);
+    if (!teamInfo) {
+      return null;
+    }
 
-    // 6. Select topic for today (deterministic based on date + performer)
-    const selectedTopic = this.selectTopicForToday(availableTopics, performer._id.toString());
-    if (!selectedTopic) return null;
+    // 3. Determine performer's role
+    const role = this.getPerformerRole(performer);
+    const level = teamInfo.level || 'any';
 
-    // 7. Record view (only for newly selected topic)
+    // 4. Query topics matching performer's criteria
+    const eligibleTopics = await this.suggestedTopicService.findTopicsByCriteria({
+      level,
+      role,
+      sportSlug: teamInfo.sportSlug
+    });
+
+    if (!eligibleTopics.length) {
+      return null;
+    }
+
+    // 5. Check for sticky behavior (same topic for today)
+    const stickyTopic = await this.getStickyTopicForToday(eligibleTopics, performer, teamInfo);
+    if (stickyTopic) {
+      return stickyTopic;
+    }
+
+    // 6. Filter by frequency and select new topic
+    const selectedTopic = await this.selectNewTopic(eligibleTopics, performer);
+    if (!selectedTopic) {
+      return null;
+    }
+
+    // 7. Record view and return
     await this.viewService.recordView(selectedTopic._id, performer._id);
 
-    // 8. Substitute variables and return
-    const prompt = this.substituteVariables(selectedTopic.prompt, teamInfo);
-
     return {
-      prompt,
+      prompt: substituteVariables(selectedTopic.prompt, teamInfo),
       topicId: selectedTopic._id.toString()
     };
   }
 
-  private getStartOfDay(date: Date): Date {
-    const start = new Date(date);
-    start.setHours(0, 0, 0, 0);
-    return start;
+  /**
+   * Get first team ID from performer (teamIds first, then teamManageIds)
+   */
+  private getFirstTeamId(performer: PerformerDto): string | null {
+    if (performer.teamIds?.length > 0) {
+      return performer.teamIds[0];
+    }
+    if (performer.teamManageIds?.length > 0) {
+      return performer.teamManageIds[0];
+    }
+    return null;
   }
 
-  private async getAthleteTeamInfo(performer: PerformerDto): Promise<any> {
-    const teamInfo = {
-      school: '',
-      team: '',
+  /**
+   * Determine if performer is athlete or coach
+   */
+  private getPerformerRole(performer: PerformerDto): 'athlete' | 'coach' {
+    const isCoach = (performer.teamManageIds?.length ?? 0) > 0;
+    return isCoach ? 'coach' : 'athlete';
+  }
+
+  /**
+   * Get team info by team ID - all info comes from team, no fallbacks
+   */
+  private async getTeamInfo(teamId: string): Promise<TeamInfo | null> {
+    const team = await this.teamService.findById(teamId);
+    if (!team) {
+      return null;
+    }
+
+    const teamInfo: TeamInfo = {
+      school: team.schoolName || capitalize(team?.education) || '',
+      team: team.name || '',
       gender: '',
       sport: '',
-      sportSlug: '',
-      level: performer.educationType || 'any'
+      sportSlug: team.sport || '',
+      level: team.educationType || 'any'
     };
 
-    // Get first team (from teamIds or teamManageIds)
-    let teamId: string | null = null;
-    if (performer.teamIds?.length > 0) {
-      [teamId] = performer.teamIds;
-    } else if (performer.teamManageIds?.length > 0) {
-      [teamId] = performer.teamManageIds;
-    }
-
-    if (teamId) {
-      const team = await this.teamService.findById(teamId);
-      if (team) {
-        teamInfo.team = team.name || '';
-        teamInfo.school = team.schoolName || '';
-        teamInfo.sportSlug = team.sport || '';
-
-        // Get sport details
-        if (team.sport) {
-          const sport = await this.performerService.findSportBySlug(team.sport);
-
-          if (sport) {
-            teamInfo.sport = sport.sport || '';
-            teamInfo.gender = sport.gender || '';
-          }
-        }
+    // Get sport details from team's sport
+    if (team.sport) {
+      const sport = await this.performerService.findSportBySlug(team.sport);
+      if (sport) {
+        teamInfo.sport = sport.sport || '';
+        teamInfo.gender = sport.gender || '';
       }
     }
-    // Fallback to performer's education
-    if (!teamInfo.school && performer.education) {
-      const school = await this.performerService.findSchoolById(performer.education);
-      if (school) {
-        teamInfo.school = school.displayName || '';
-      }
-    }
+
     return teamInfo;
   }
 
-  private filterEligibleTopics(
+  /**
+   * Check if athlete already saw a topic today - if so, return the same one
+   */
+  private async getStickyTopicForToday(
     topics: SuggestedTopicModel[],
     performer: PerformerDto,
-    teamInfo: any
-  ): SuggestedTopicModel[] {
-    return topics.filter((topic) => {
-      // Check level
-      if (topic.level !== 'any') {
-        const performerLevel = teamInfo.level?.toLowerCase();
-        if (topic.level === 'hs' && performerLevel !== 'highschool' && performerLevel !== 'hs') {
-          return false;
-        }
-        if (topic.level === 'college' && performerLevel !== 'college') {
-          return false;
-        }
-      }
+    teamInfo: TeamInfo
+  ): Promise<TopicResult | null> {
+    const todayStart = getStartOfDay(new Date());
+    const topicViewedToday = await this.viewService.getTopicViewedSince(
+      topics.map((t) => t._id),
+      performer._id.toString(),
+      todayStart
+    );
 
-      // Check role
-      if (topic.role !== 'any') {
-        const isCoach = performer.teamManageIds?.length > 0;
-        if (topic.role === 'coach' && !isCoach) return false;
-        if (topic.role === 'athlete' && isCoach) return false;
-      }
+    if (!topicViewedToday) {
+      return null;
+    }
 
-      // Check sport (if sportsIds is not empty)
-      if (topic.sportsIds?.length > 0 && teamInfo.sportSlug) {
-        const matchesSport = (topic.sportsIds as any[]).some((s) => {
-          const sportSlug = s.slug || s;
-          return sportSlug === teamInfo.sportSlug;
-        });
-        if (!matchesSport) return false;
-      }
+    const existingTopic = topics.find(
+      (t) => t._id.toString() === topicViewedToday.toString()
+    );
 
-      return true;
-    });
+    if (!existingTopic) {
+      return null;
+    }
+
+    return {
+      prompt: substituteVariables(existingTopic.prompt, teamInfo),
+      topicId: existingTopic._id.toString()
+    };
   }
 
+  /**
+   * Filter by frequency and select a new topic
+   */
+  private async selectNewTopic(
+    topics: SuggestedTopicModel[],
+    performer: PerformerDto
+  ): Promise<SuggestedTopicModel | null> {
+    const performerId = performer._id.toString();
+
+    // Filter by frequency
+    const availableTopics = await this.filterByFrequency(topics, performerId);
+    if (!availableTopics.length) {
+      return null;
+    }
+
+    // Select topic deterministically
+    return this.selectTopicForToday(availableTopics, performerId);
+  }
+
+  /**
+   * Filter topics by their frequency settings
+   */
   private async filterByFrequency(
     topics: SuggestedTopicModel[],
     performerId: string
@@ -182,16 +203,40 @@ export class SuggestedTopicSelectionService {
       .map((result) => result.topic);
   }
 
+  /**
+   * Check if a topic can be shown based on frequency rules
+   */
   private async canShowTopic(
     topic: SuggestedTopicModel,
     performerId: string,
     now: Date
   ): Promise<boolean> {
     const lastViewed = await this.viewService.getLastViewedAt(topic._id, performerId);
-    if (!lastViewed) return true;
+    if (!lastViewed) {
+      return true;
+    }
 
-    const frequency = topic.maxFrequency;
+    const { frequency } = this.parseFrequency(topic.maxFrequency);
+    return this.checkFrequencyRule(frequency, lastViewed, now);
+  }
 
+  /**
+   * Parse frequency string
+   */
+  private parseFrequency(maxFrequency: string): { frequency: string; season?: Season } {
+    if (maxFrequency.startsWith('season:')) {
+      return {
+        frequency: 'season',
+        season: maxFrequency.split(':')[1] as Season
+      };
+    }
+    return { frequency: maxFrequency };
+  }
+
+  /**
+   * Check if topic can be shown based on frequency rule
+   */
+  private checkFrequencyRule(frequency: string, lastViewed: Date, now: Date): boolean {
     switch (frequency) {
       case 'weekly': {
         const weekAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
@@ -208,81 +253,47 @@ export class SuggestedTopicSelectionService {
       case 'once_ever': {
         return false; // Already viewed
       }
-      default: {
-        // Handle season:spring, season:summer, etc.
-        if (frequency.startsWith('season:')) {
-          const season = frequency.split(':')[1];
-          const currentSeason = this.getCurrentSeason(now);
-          if (currentSeason !== season) return true; // Different season, can show
-          // Same season, check if viewed this season
-          const seasonStart = this.getSeasonStartDate(season, now.getFullYear());
-          return lastViewed < seasonStart;
-        }
-        return true;
+      case 'season': {
+        return this.checkSeasonRule(lastViewed, now);
       }
-    }
-  }
-
-  private getCurrentSeason(date: Date): string {
-    const month = date.getMonth();
-    if (month >= 2 && month <= 4) return 'spring';
-    if (month >= 5 && month <= 7) return 'summer';
-    if (month >= 8 && month <= 10) return 'fall';
-    return 'winter';
-  }
-
-  private getSeasonStartDate(season: string, year: number): Date {
-    switch (season) {
-      case 'spring':
-        return new Date(year, 2, 1); // March 1
-      case 'summer':
-        return new Date(year, 5, 1); // June 1
-      case 'fall':
-        return new Date(year, 8, 1); // September 1
-      case 'winter':
-        return new Date(year, 11, 1); // December 1
       default:
-        return new Date(year, 0, 1);
+        return true;
     }
   }
 
-  private selectTopicForToday(topics: SuggestedTopicModel[], performerId: string): SuggestedTopicModel | null {
-    if (!topics.length) return null;
+  /**
+   * Check season-based frequency rule
+   */
+  private checkSeasonRule(lastViewed: Date, now: Date): boolean {
+    const currentSeason = getCurrentSeason(now);
+    const lastViewedSeason = getCurrentSeason(lastViewed);
 
-    // Deterministic selection based on date + performerId
+    // Different season, can show
+    if (currentSeason !== lastViewedSeason) {
+      return true;
+    }
+
+    // Same season, check if viewed this season
+    const seasonStart = getSeasonStartDate(currentSeason, now.getFullYear());
+    return lastViewed < seasonStart;
+  }
+
+  /**
+   * Deterministically select a topic for today
+   */
+  private selectTopicForToday(
+    topics: SuggestedTopicModel[],
+    performerId: string
+  ): SuggestedTopicModel | null {
+    if (!topics.length) {
+      return null;
+    }
+
     const today = new Date();
-    const dayOfYear = this.getDayOfYear(today);
-
-    // Simple hash from performerId
-    const hash = this.hashString(performerId);
-
+    const dayOfYear = getDayOfYear(today);
+    const hash = hashString(performerId);
     const index = (dayOfYear + hash) % topics.length;
+
     return topics[index];
-  }
-
-  private hashString(str: string): number {
-    let hash = 0;
-    for (let i = 0; i < str.length; i += 1) {
-      // eslint-disable-next-line no-bitwise
-      hash = ((hash << 5) - hash) + str.charCodeAt(i);
-      // eslint-disable-next-line no-bitwise
-      hash &= hash; // Convert to 32bit integer
-    }
-    return Math.abs(hash);
-  }
-
-  private getDayOfYear(date: Date): number {
-    const start = new Date(date.getFullYear(), 0, 0);
-    const diff = date.getTime() - start.getTime();
-    const oneDay = 1000 * 60 * 60 * 24;
-    return Math.floor(diff / oneDay);
-  }
-
-  private substituteVariables(prompt: string, teamInfo: any): string {
-    return prompt
-      .replace(/\$school/g, teamInfo.school || 'your school')
-      .replace(/\$team/g, teamInfo.team || 'your team')
-      .replace(/\$gender/g, teamInfo.gender || '')
-      .replace(/\$sport/g, teamInfo.sport || 'your sport');
   }
 }

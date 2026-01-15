@@ -4,6 +4,8 @@ import { EntityNotFoundException, PageableData } from 'src/kernel';
 import { SUGGESTED_TOPIC_PROVIDER } from '../providers';
 import { SuggestedTopicModel } from '../models';
 import { SuggestedTopicDto } from '../dtos';
+import { TopicCriteria } from '../interfaces';
+import { normalizeLevel } from '../utils';
 import {
   CreateSuggestedTopicPayload,
   UpdateSuggestedTopicPayload,
@@ -17,6 +19,9 @@ export class SuggestedTopicService {
     private readonly suggestedTopicModel: Model<SuggestedTopicModel>
   ) { }
 
+  /**
+   * Create a new suggested topic
+   */
   public async create(payload: CreateSuggestedTopicPayload): Promise<SuggestedTopicDto> {
     const data = {
       ...payload,
@@ -28,6 +33,9 @@ export class SuggestedTopicService {
     return new SuggestedTopicDto(topic);
   }
 
+  /**
+   * Update an existing suggested topic
+   */
   public async update(id: string, payload: UpdateSuggestedTopicPayload): Promise<SuggestedTopicDto> {
     const topic = await this.suggestedTopicModel.findById(id);
     if (!topic) {
@@ -48,6 +56,9 @@ export class SuggestedTopicService {
     return new SuggestedTopicDto(updated);
   }
 
+  /**
+   * Delete a suggested topic
+   */
   public async delete(id: string): Promise<boolean> {
     const topic = await this.suggestedTopicModel.findById(id);
     if (!topic) {
@@ -57,21 +68,71 @@ export class SuggestedTopicService {
     return true;
   }
 
+  /**
+   * Find a suggested topic by ID
+   */
   public async findById(id: string): Promise<SuggestedTopicDto> {
     const topic = await this.suggestedTopicModel.findById(id).populate('sportsIds');
     if (!topic) {
       throw new EntityNotFoundException();
     }
-    const dto = new SuggestedTopicDto(topic);
-    // After population, sportsIds contains full sport objects
-    // Extract the populated sports and restore sportsIds as string array
-    const populatedSports = topic.sportsIds as any[];
-    dto.sports = populatedSports;
-    dto.sportsIds = populatedSports.map((s) => s._id?.toString() || s.toString());
-    return dto;
+    return this.mapToDto(topic);
   }
 
+  /**
+   * Search suggested topics with filters
+   */
   public async search(query: SearchSuggestedTopicPayload): Promise<PageableData<SuggestedTopicDto>> {
+    const filter = this.buildSearchFilter(query);
+    const sort: { [key: string]: SortOrder } = {
+      [query.sortBy || 'createdAt']: (query.sort || -1) as SortOrder
+    };
+
+    const [data, total] = await Promise.all([
+      this.suggestedTopicModel
+        .find(filter)
+        .populate('sportsIds')
+        .sort(sort)
+        .limit(query.limit || 10)
+        .skip(query.offset || 0),
+      this.suggestedTopicModel.countDocuments(filter)
+    ]);
+
+    return {
+      data: data.map((topic) => this.mapToDto(topic)),
+      total
+    };
+  }
+
+  /**
+   * Find all active topics
+   */
+  public async findActiveTopics(): Promise<SuggestedTopicModel[]> {
+    return this.suggestedTopicModel.find({ active: true }).populate('sportsIds');
+  }
+
+  /**
+   * Find active topics matching specific criteria (level, role, sport)
+   */
+  public async findTopicsByCriteria(criteria: TopicCriteria): Promise<SuggestedTopicModel[]> {
+    const { level, role, sportSlug } = criteria;
+    const normalizedLevel = normalizeLevel(level);
+
+    const query = this.buildCriteriaQuery(normalizedLevel, role);
+    const topics = await this.suggestedTopicModel.find(query).populate('sportsIds');
+
+    // Filter by sport in memory (after population)
+    if (sportSlug) {
+      return this.filterBySport(topics, sportSlug);
+    }
+
+    return topics;
+  }
+
+  /**
+   * Build search filter from query params
+   */
+  private buildSearchFilter(query: SearchSuggestedTopicPayload): Record<string, any> {
     const filter: any = {};
 
     if (query.q) {
@@ -90,35 +151,59 @@ export class SuggestedTopicService {
       filter.active = query.active;
     }
 
-    const sort: { [key: string]: SortOrder } = {
-      [query.sortBy || 'createdAt']: (query.sort || -1) as SortOrder
+    return filter;
+  }
+
+  /**
+   * Build MongoDB query for criteria-based search
+   */
+  private buildCriteriaQuery(normalizedLevel: string, role: 'athlete' | 'coach'): Record<string, any> {
+    const levelCondition = {
+      $or: [
+        { level: 'any' },
+        { level: normalizedLevel }
+      ]
     };
 
-    const [data, total] = await Promise.all([
-      this.suggestedTopicModel
-        .find(filter)
-        .populate('sportsIds')
-        .sort(sort)
-        .limit(query.limit || 10)
-        .skip(query.offset || 0),
-      this.suggestedTopicModel.countDocuments(filter)
-    ]);
-
-    const topics = data.map((topic) => {
-      const dto = new SuggestedTopicDto(topic);
-      const populatedSports = topic.sportsIds as any[];
-      dto.sports = populatedSports;
-      dto.sportsIds = populatedSports.map((s) => s._id?.toString() || s.toString());
-      return dto;
-    });
+    const roleCondition = {
+      $or: [
+        { role: 'any' },
+        { role }
+      ]
+    };
 
     return {
-      data: topics,
-      total
+      active: true,
+      $and: [levelCondition, roleCondition]
     };
   }
 
-  public async findActiveTopics(): Promise<SuggestedTopicModel[]> {
-    return this.suggestedTopicModel.find({ active: true }).populate('sportsIds');
+  /**
+   * Filter topics by sport slug
+   */
+  private filterBySport(topics: SuggestedTopicModel[], sportSlug: string): SuggestedTopicModel[] {
+    return topics.filter((topic) => {
+      // If topic has no sportsIds restriction, it matches all sports
+      if (!topic.sportsIds?.length) {
+        return true;
+      }
+
+      // Check if sportSlug matches any of the topic's sports
+      return (topic.sportsIds as any[]).some((s) => {
+        const slug = s.slug || s;
+        return slug === sportSlug;
+      });
+    });
+  }
+
+  /**
+   * Map model to DTO with populated sports
+   */
+  private mapToDto(topic: SuggestedTopicModel): SuggestedTopicDto {
+    const dto = new SuggestedTopicDto(topic);
+    const populatedSports = topic.sportsIds as any[];
+    dto.sports = populatedSports;
+    dto.sportsIds = populatedSports.map((s) => s._id?.toString() || s.toString());
+    return dto;
   }
 }
