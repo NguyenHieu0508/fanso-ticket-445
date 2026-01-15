@@ -53,7 +53,9 @@ function UserActionsGroup({
       )}
       >
         <FollowButton performer={performer} />
-        {(!!performer?.stripeConnected && performer?.stripeInfo?.chargesEnabled) && <TipPerformerButton classes={classNames(style['btn-action'], style['btn-border'])} performer={performer} hideText />}
+        {(!!performer?.stripeConnected && performer?.stripeInfo?.chargesEnabled) && performer.stripeAccountId &&
+          <TipPerformerButton classes={classNames(style['btn-action'], style['btn-border'])} performer={performer} hideText />
+        }
         {!performer?.teams?.some((t: any) => t.allowDMs === false) && (
           <Button
             // disabled={!user._id || user.isPerformer}

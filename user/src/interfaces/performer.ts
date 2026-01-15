@@ -45,6 +45,7 @@ export interface IPerformer {
   score: number;
   bankingInformation: IBanking;
   stripeAccount: any;
+  stripeAccountId: string;
   paypalSetting: any;
   blockCountries: IBlockCountries;
   createdBy: string;

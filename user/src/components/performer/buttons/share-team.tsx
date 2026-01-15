@@ -5,8 +5,7 @@ import {
   FacebookShareButton,
   TwitterShareButton
 } from 'react-share';
-import { ShareIcon } from 'src/icons';
-import { Popover, Button } from 'antd';
+import { Button } from 'antd';
 import Image from 'next/image';
 import { useTheme } from 'next-themes';
 import getConfig from 'next/config';
@@ -16,7 +15,7 @@ import {
 } from '@ant-design/icons';
 import Router from 'next/router';
 import dynamic from 'next/dynamic';
-import { getPerformerLinkProps, getTeamLinkProps } from '@lib/common';
+import { getTeamLinkProps } from '@lib/common';
 import style from './share-button.module.scss';
 
 const TipPerformerButton = dynamic(() => import('../tip/tip-btn'));
@@ -28,7 +27,7 @@ type IProps = {
 };
 
 function SocialShareTeam({ team }: IProps) {
-  const { pathname, query, as } = getTeamLinkProps(team);
+  const { as } = getTeamLinkProps(team);
 
   const currentUser = useSelector((state: any) => state.user.current) as IUser;
   const title = stripTags(team?.name);
@@ -55,7 +54,9 @@ function SocialShareTeam({ team }: IProps) {
 
   return (
     <div className={style['team-btn-container']}>
-      {(team.isStripeConnected && !team.isTeamMember && team?.stripeInfo?.chargesEnabled) && <TipPerformerButton team={team} hideText destinationType="team" />}
+      {(team.isStripeConnected && !team.isTeamMember && team?.stripeInfo?.chargesEnabled) && team.stripeAccountId &&
+        <TipPerformerButton team={team} hideText destinationType="team" />
+      }
       {currentUser?._id && currentUser?._id.toString() === team?.creatorId?.toString() && (
         <Button className="normal" onClick={() => Router.push(`${as}/manager/${team.slug}`)}>
           <DollarOutlined />

@@ -992,7 +992,10 @@ export class StripeService {
       const paymentGateway = SettingService.getValueByKey(SETTING_KEYS.PAYMENT_GATEWAY);
       if (!paymentGateway || paymentGateway !== 'stripe') throw new MissingConfigPaymentException();
       const performer = await this.performerService.findById(performerId);
-      if (!performer) throw new NotFoundException('Creator was not found');
+      if (!performer) throw new NotFoundException('Athlete was not found');
+      if (!performer.stripeAccountId) {
+        throw new HttpException('Athlete has not connected to Stripe', 422);
+      }
       const performerDto = new PerformerDto(performer);
       const customer = await this.retrieveCustomer(user);
       if (!customer) throw new NotFoundException('Customer was not found');
@@ -1114,6 +1117,9 @@ export class StripeService {
       if (!paymentGateway || paymentGateway !== 'stripe') throw new MissingConfigPaymentException();
       const team = await this.teamService.findById(teamId);
       if (!team) throw new NotFoundException('Team was not found');
+      if (!team.stripeAccountId) {
+        throw new HttpException('Team has not connected to Stripe', 422);
+      }
       const customer = await this.retrieveCustomer(user);
       if (!customer) throw new NotFoundException('Customer was not found');
 
