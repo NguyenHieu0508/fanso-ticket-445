@@ -286,8 +286,9 @@ export class StripeService {
       // Get team details
       const team = await this.teamService.findById(teamId);
       if (!team) throw new HttpException('Team not found', 404);
-      if (!team.stripeAccountId) {
-        throw new HttpException('Team has not connected to Stripe', 422);
+      const connectAccount = await this.stripeConnectAccountModel.findOne({ teamId: team._id, status: { $ne: 'closed' } });
+      if (!connectAccount) {
+        throw new HttpException('This team hasn\'t connected with Stripe yet!', 422);
       }
       // Ensure a Stripe Product exists for the team
       const product = await this.createStripeTeamProduct(teamId, transaction.type);
@@ -325,7 +326,7 @@ export class StripeService {
           }
         ],
         transfer_data: {
-          destination: team.stripeAccountId,
+          destination: connectAccount.accountId,
           amount_percent: 100 - commission * 100 - stripeFeeCommissionPercent// % percentage,
         }
       });
@@ -1002,8 +1003,9 @@ export class StripeService {
       if (!paymentGateway || paymentGateway !== 'stripe') throw new MissingConfigPaymentException();
       const performer = await this.performerService.findById(performerId);
       if (!performer) throw new NotFoundException('Athlete was not found');
-      if (!performer.stripeAccountId) {
-        throw new HttpException('Athlete has not connected to Stripe', 422);
+      const connectAccount = await this.stripeConnectAccountModel.findOne({ sourceId: performer._id, status: { $ne: 'closed' } });
+      if (!connectAccount) {
+        throw new HttpException('This athlete hasn\'t connected with Stripe yet!', 422);
       }
       const performerDto = new PerformerDto(performer);
       const customer = await this.retrieveCustomer(user);
@@ -1057,7 +1059,7 @@ export class StripeService {
         const stripeFeeCommission = Math.round(stripeFee * (1 - commission));
 
         stripeCheckoutPayload.payment_intent_data.transfer_data = {
-          destination: performer.stripeAccountId,
+          destination: connectAccount.accountId,
           amount: Math.round(amount * 100 - amount * 100 * commission - stripeFeeCommission)
         };
         // stripeCheckoutPayload.payment_intent_data.application_fee_amount = Math.round(amount * 100 - amount * 100 * commission);
@@ -1081,7 +1083,7 @@ export class StripeService {
         const stripeFeeCommission = Math.round(stripeFee * (1 - commission));
 
         stripeCheckoutPayload.payment_intent_data.transfer_data = {
-          destination: performer.stripeAccountId,
+          destination: connectAccount.accountId,
           amount: Math.round(productInfo.price * 100 - productInfo.price * 100 * commission) * (refInfo?.quantity || 1) - stripeFeeCommission
         };
         // stripeCheckoutPayload.payment_intent_data.application_fee_amount = Math.round(productInfo.price * 100 - productInfo.price * 100 * commission) * (refInfo?.quantity || 1);
@@ -1126,8 +1128,9 @@ export class StripeService {
       if (!paymentGateway || paymentGateway !== 'stripe') throw new MissingConfigPaymentException();
       const team = await this.teamService.findById(teamId);
       if (!team) throw new NotFoundException('Team was not found');
-      if (!team.stripeAccountId) {
-        throw new HttpException('Team has not connected to Stripe', 422);
+      const connectAccount = await this.stripeConnectAccountModel.findOne({ teamId: team._id, status: { $ne: 'closed' } });
+      if (!connectAccount) {
+        throw new HttpException('This team hasn\'t connected with Stripe yet!', 422);
       }
       const customer = await this.retrieveCustomer(user);
       if (!customer) throw new NotFoundException('Customer was not found');
@@ -1179,7 +1182,7 @@ export class StripeService {
         const stripeFeeCommission = Math.round(stripeFee * (1 - commission));
 
         stripeCheckoutPayload.payment_intent_data.transfer_data = {
-          destination: team.stripeAccountId,
+          destination: connectAccount.accountId,
           amount: Math.round(amount * 100 - amount * 100 * commission - stripeFeeCommission)
         };
         // stripeCheckoutPayload.payment_intent_data.application_fee_amount = Math.round(amount * 100 - amount * 100 * commission);

@@ -59,8 +59,6 @@ export interface ITeam {
 
   isStripeConnected: boolean;
 
-  stripeAccountId: string;
-
   creatorId: string;
 
   potwContent: string;
