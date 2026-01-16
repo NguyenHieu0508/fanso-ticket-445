@@ -887,7 +887,7 @@ export class FileService {
   public async getStreamToDownload(key: string) {
     try {
       const decoded = jwt.verify(key, process.env.TOKEN_SECRET);
-      const file = await this.fileModel.findById(decoded.fileId);
+      const file = await this.fileModel.findById(decoded);
       if (!file) throw new EntityNotFoundException();
       let filePath;
       const { publicDir } = getConfig('file');

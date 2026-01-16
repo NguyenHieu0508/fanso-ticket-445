@@ -52,6 +52,7 @@
     "csv-parse": "^5.5.6",
     "csv-parser": "^3.2.0",
     "dotenv": "^16.0.3",
+    "firebase-admin": "^13.6.0",
     "fluent-ffmpeg": "^2.1.2",
     "google-auth-library": "^8.7.0",
     "ioredis": "^5.4.1",

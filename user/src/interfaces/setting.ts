@@ -28,4 +28,12 @@ export interface ISettings {
   twilioSmsEnabled: boolean;
   isGridFeedDesktop: boolean;
   isGridFeedMobile: boolean;
+  // Push notification settings
+  pushNotificationEnabled: boolean;
+  firebaseApiKey: string;
+  firebaseAuthDomain: string;
+  firebaseProjectId: string;
+  firebaseMessagingSenderId: string;
+  firebaseAppId: string;
+  firebaseVapidKey: string;
 }

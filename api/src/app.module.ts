@@ -47,6 +47,7 @@ import { ModerationModule } from './modules/moderation/moderation.module';
 import { CustomerEngageModule } from './modules/customer-engage/customer-engage.module';
 import { TalkjsModule } from './modules/talkjs/talkjs.module';
 import { SuggestedTopicModule } from './modules/suggested-topic/suggested-topic.module';
+import { PushNotificationModule } from './modules/push-notification/push-notification.module';
 
 @Module({
   imports: [
@@ -109,7 +110,8 @@ import { SuggestedTopicModule } from './modules/suggested-topic/suggested-topic.
     CustomerEngageModule,
     TalkjsModule,
     ProxyModule,
-    SuggestedTopicModule
+    SuggestedTopicModule,
+    PushNotificationModule
   ],
   controllers: [AppController],
   providers: [AppService]

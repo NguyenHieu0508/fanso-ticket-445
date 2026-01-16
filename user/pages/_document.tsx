@@ -18,6 +18,14 @@ function CustomDocument({ favicon }: P) {
         <meta httpEquiv="X-UA-Compatible" content="IE=edge,chrome=1" />
         <meta charSet="utf-8" />
         <meta content="text/html; charset=UTF-8" name="Content-Type" />
+        {/* PWA Configuration */}
+        <link rel="manifest" href="/manifest.json" />
+        <meta name="theme-color" content="#005aa0" />
+        {/* iOS PWA Support */}
+        <meta name="apple-mobile-web-app-capable" content="yes" />
+        <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+        <meta name="apple-mobile-web-app-title" content="Booster" />
+        <link rel="apple-touch-icon" href="/icons/icon-192.png" />
       </Head>
       <body>
         <Main />
