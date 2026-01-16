@@ -39,14 +39,13 @@ TeamsOfCollegePage.noredirect = true;
 export const getServerSideProps = async (ctx: NextPageContext) => {
   try {
     const { query } = ctx;
-    const [resp, collegeResp] = await Promise.all([
-      teamService.findTeamsByCollegeId(query.collegeId as string),
-      schoolService.getCollegeById(query.collegeId as string)
-    ]);
+
+    const collegeResp = await schoolService.getCollegeById(query.collegeId as string);
+    const teamResp = await teamService.findTeamsByCollegeId(collegeResp.data?.id);
 
     return {
       props: {
-        teams: resp.data,
+        teams: teamResp.data,
         title: collegeResp.data?.displayName || collegeResp.data?.fullName || query.collegeId
       }
     };

@@ -14,6 +14,7 @@ import { OtherSchoolPayload } from 'src/modules/performer/payloads';
 import {
   OTHER_SCHOOL_PROVIDER, PERFORMER_MODEL_PROVIDER, SCHOOL_DISTRICT_PROVIDER, SCHOOL_PROVIDER
 } from 'src/modules/performer/providers';
+import { addSpacesCamelCase } from 'src/modules/team/lib/string';
 import { Team } from 'src/modules/team/schemas';
 
 @Injectable()
@@ -109,7 +110,14 @@ export class SchoolService {
   }
 
   public async getCollegeById(collegeId: string): Promise<any> {
-    const college = await this.schoolModel.findOne({ id: collegeId }).lean();
+    /*
+      - Can search by 3 fields: id, displayName, fullName
+      - nameString is a string splitter (CamelCase), eg: AbileneChristian -> AbileneChristian
+    */
+    const nameString = addSpacesCamelCase(collegeId);
+    const college = await this.schoolModel
+      .findOne({ $or: [{ id: collegeId }, { displayName: nameString }, { fullName: nameString }] })
+      .lean();
     return college;
   }
 }
