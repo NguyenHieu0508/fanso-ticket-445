@@ -73,10 +73,6 @@ export const PaymentTransactionSchema = new Schema({
   couponInfo: {
     type: Schema.Types.Mixed
   },
-  isRenewal: {
-    type: Boolean,
-    default: false
-  },
   createdAt: { type: Date, default: Date.now },
   updatedAt: { type: Date, default: Date.now }
 });

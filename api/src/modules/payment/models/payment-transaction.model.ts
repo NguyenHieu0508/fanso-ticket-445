@@ -56,8 +56,6 @@ export class PaymentTransactionModel extends Document {
 
   status: string;
 
-  isRenewal: boolean;
-
   createdAt: Date;
 
   updatedAt: Date;

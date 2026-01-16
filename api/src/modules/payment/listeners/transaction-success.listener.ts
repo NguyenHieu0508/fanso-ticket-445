@@ -44,7 +44,6 @@ export class TransactionMailerListener {
     const performer = await this.performerService.findById(transaction.performerId);
     const user = await this.userService.findById(transaction.sourceId);
     const team = [PAYMENT_TYPE.MONTHLY_SUBSCRIPTION_TEAM, PAYMENT_TYPE.YEARLY_SUBSCRIPTION_TEAM].includes(transaction.type) ? await this.teamService.findById(transaction.targetId) : null;
-    const isRenewal = transaction?.isRenewal || false;
 
     if (!user || !performer) {
       return;
@@ -79,29 +78,41 @@ export class TransactionMailerListener {
     }
     // mail to admin
     if (adminEmail) {
-      isRenewal ? await this.mailService.send({
-        subject: 'Renewal subscription success',
-        to: adminEmail,
-        data: {
-          performerName: performer?.name || performer?.username || `${performer?.firstName} ${performer?.lastName}` || null,
-          userName: user?.name || user?.username || `${user?.firstName} ${user?.lastName}`,
-          teamName: team?.name || null,
-          totalPrice: transaction.totalPrice || 0,
-          transactionId: transaction._id.toString().slice(16, 24).toUpperCase()
-        },
-        template: 'admin-renewal-subscription-success'
-      }) : await this.mailService.send({
-        subject: 'New subscription success',
-        to: adminEmail,
-        data: {
-          performerName: performer?.name || performer?.username || `${performer?.firstName} ${performer?.lastName}` || null,
-          userName: user?.name || user?.username || `${user?.firstName} ${user?.lastName}`,
-          teamName: team?.name || null,
-          totalPrice: transaction.totalPrice || 0,
-          transactionId: transaction._id.toString().slice(16, 24).toUpperCase()
-        },
-        template: 'admin-subscription-success'
-      });
+      if ([PAYMENT_TYPE.MONTHLY_SUBSCRIPTION,
+      PAYMENT_TYPE.MONTHLY_SUPER_SUBSCRIPTION,
+      PAYMENT_TYPE.YEARLY_SUBSCRIPTION,
+      PAYMENT_TYPE.MONTHLY_SUBSCRIPTION_TEAM,
+      PAYMENT_TYPE.YEARLY_SUBSCRIPTION_TEAM].includes(transaction.type)) {
+        let subscriptionType: 'month' | 'year' = 'month';
+        switch (transaction.type) {
+          case PAYMENT_TYPE.MONTHLY_SUBSCRIPTION:
+          case PAYMENT_TYPE.MONTHLY_SUBSCRIPTION_TEAM:
+          case PAYMENT_TYPE.MONTHLY_SUPER_SUBSCRIPTION:
+            subscriptionType = 'month';
+            break;
+          case PAYMENT_TYPE.YEARLY_SUBSCRIPTION:
+          case PAYMENT_TYPE.YEARLY_SUBSCRIPTION_TEAM:
+            subscriptionType = 'year';
+            break;
+          default: subscriptionType = 'month';
+        }
+
+        // Team name or performer name
+        const targetName = team ? team.name : performer?.name || (performer?.firstName && performer?.lastName && `${performer.firstName} ${performer.lastName}`) || performer?.username || null;
+
+        await this.mailService.send({
+          subject: 'New subscription success',
+          to: adminEmail,
+          data: {
+            subscriptionType,
+            userName: user?.name || (user?.firstName && user?.lastName && `${user.firstName} ${user.lastName}`) || user.username,
+            targetName,
+            totalPrice: transaction.totalPrice || 0,
+            transactionId: transaction._id.toString().slice(16, 24).toUpperCase()
+          },
+          template: 'admin-subscription-success'
+        });
+      }
     }
     // mail to user
     if (user.email) {

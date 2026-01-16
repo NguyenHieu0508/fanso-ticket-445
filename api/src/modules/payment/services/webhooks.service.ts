@@ -190,8 +190,7 @@ export class WebhooksPaymentService {
       products,
       couponInfo,
       status: PAYMENT_STATUS.SUCCESS,
-      paymentResponseInfo,
-      isRenewal: true
+      paymentResponseInfo
     });
   }
 

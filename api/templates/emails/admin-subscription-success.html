@@ -1,11 +1,8 @@
 <p>Hi there,</p>
-{{% if teamName %}}
-<p>{{userName}} subscribed {{teamName}} for ${{totalPrice}}.</p>
+{{% if subscriptionType == 'month' %}}
+<p>{{userName}} purchased a monthly subscription to {{targetName}} for ${{totalPrice}}/month.</p>
 {{% end if %}}
-{{% if performerName %}}
-<p>{{userName}} subscribed {{performerName}} for ${{totalPrice}}.</p>
-{{% end if %}}
-{{% if not teamName and not performerName %}}
-<p>You have a new success payment on your site.</p>
+{{% if subscriptionType == 'year' %}}
+<p>{{userName}} purchased an annual subscription to {{targetName}} for ${{totalPrice}}/year.</p>
 {{% end if %}}
 <p>Transaction ID: <b>{{transactionId}}</b></p>
