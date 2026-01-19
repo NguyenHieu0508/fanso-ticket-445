@@ -26,7 +26,7 @@ export class ModerationController {
 
   @Put('team/feed/:feedId')
   @HttpCode(HttpStatus.OK)
-  @Roles('performer')
+  @Roles('performer', 'admin', 'sub-admin')
   @UseGuards(RoleGuard)
   @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async updateTeamFeedStatus(

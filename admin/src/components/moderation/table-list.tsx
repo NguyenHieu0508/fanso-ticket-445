@@ -1,8 +1,8 @@
-import { Table, Tag, Avatar } from 'antd';
+import { Table, Tag, Avatar, Tooltip } from 'antd';
 import { formatDate } from '@lib/date';
-import { isMobile } from 'react-device-detect';
 import { IModeration } from '@interfaces/moderation';
 import Link from 'next/link';
+import { uniq } from 'lodash';
 
 interface IProps {
   dataSource: IModeration[];
@@ -107,9 +107,27 @@ function ModerationTableList({
       }
     },
     {
+      title: 'Rejection reason',
+      render(record) {
+        const reasonsFileRejection = record?.metadata?.files?.flatMap((item) => item.summary.reject_reason.map((reason) => reason.text)) || [];
+        const profanityText = record?.metadata?.text?.profanity?.matches?.length ? 'Profanity' : null;
+        const reasonsRejection = profanityText ? uniq([...reasonsFileRejection, profanityText]) : uniq(reasonsFileRejection);
+        const fullText = reasonsRejection.join(', ');
+        const maxLength = 30;
+        const displayText = fullText.length > maxLength ? `${fullText.substring(0, maxLength)}...` : fullText;
+
+        return record.status === 'rejected' && record.moderatorType === 'auto-moderator' ?
+          <Tooltip key={record._id} title={fullText}>
+            <span key={record._id}>
+              {displayText}
+            </span>
+          </Tooltip>
+          : <div />;
+      }
+    },
+    {
       title: 'Updated At',
       dataIndex: 'updatedAt',
-      sorter: true,
       render(date: Date) {
         return <span>{formatDate(date)}</span>;
       }
@@ -119,9 +137,10 @@ function ModerationTableList({
     <Table
       dataSource={dataSource}
       columns={columns}
-      pagination={{
-        ...pagination, showSizeChanger: false, position: ['bottomCenter'], simple: isMobile
-      }}
+      // pagination={{
+      //   ...pagination, showSizeChanger: false, position: ['bottomCenter'], simple: isMobile
+      // }}
+      pagination={false}
       rowKey={rowKey}
       loading={loading}
       onChange={onChange.bind(this)}

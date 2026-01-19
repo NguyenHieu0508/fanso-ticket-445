@@ -10,6 +10,7 @@ export default function Page({
   return (
     <div
       className={style.content_inner}
+      id="content_inner"
     >
       {children}
     </div>

@@ -6,34 +6,38 @@ export class FeedSearchRequest extends SearchRequest {
   @ApiProperty()
   @IsString()
   @IsOptional()
-    performerId: string;
+  performerId: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-    teamId: string;
+  teamId: string;
 
   @ApiProperty()
   @IsOptional()
-    performerIds: string[];
-
-  @ApiProperty()
-  @IsString()
-  @IsOptional()
-    type: string;
+  performerIds: string[];
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-    isHome: string;
+  type: string;
+
+  @ApiProperty()
+  @IsString()
+  @IsOptional()
+  isHome: string;
 
   @ApiProperty()
   @IsOptional()
   @IsString()
-    fromDate: string;
+  fromDate: string;
 
   @ApiProperty()
   @IsOptional()
   @IsString()
-    toDate: string;
+  toDate: string;
+
+  @ApiProperty()
+  @IsOptional()
+  objectIds: string[];
 }

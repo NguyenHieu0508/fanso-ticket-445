@@ -114,7 +114,7 @@ export class FormUploadVideo extends PureComponent<IProps> {
       >
         {['teaser', 'video'].includes(previewType) && (
           <VideoPlayer
-            {...{
+            options={{
               autoplay: true,
               controls: true,
               playsinline: true,

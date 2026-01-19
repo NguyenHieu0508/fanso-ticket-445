@@ -91,7 +91,7 @@ export default class UploadList extends PureComponent<IProps> {
           destroyOnClose
         >
           <VideoPlayer
-            {...{
+            options={{
               autoplay: true,
               controls: true,
               playsinline: true,

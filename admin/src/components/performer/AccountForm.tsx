@@ -1126,7 +1126,7 @@ export function AccountForm({ performer, onFinish, submiting, categories, bodyIn
           centered
         >
           <VideoPlayer
-            {...{
+            options={{
               autoplay: true,
               controls: true,
               playsinline: true,

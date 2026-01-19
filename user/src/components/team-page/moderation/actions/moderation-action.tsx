@@ -31,6 +31,8 @@ export default function ModerationAction({
   const [notes, setNotes] = useState('');
   const router = useRouter();
 
+  console.log(feed.moderation);
+
   const handleModeration = async (status: 'approved' | 'rejected') => {
     try {
       setSubmitting(true);
@@ -159,11 +161,11 @@ export default function ModerationAction({
                 </div>
                 {user._id !== feed.fromSourceId
                   && (
-                  <Button onClick={() => handleMessage()}>
-                    Message
-                    {' '}
-                    {feed.performer?.name || feed.performer.username}
-                  </Button>
+                    <Button onClick={() => handleMessage()}>
+                      Message
+                      {' '}
+                      {feed.performer?.name || feed.performer.username}
+                    </Button>
                   )}
               </div>
             </div>

@@ -74,7 +74,7 @@ function FeedCard({
         key={feed._id}
       >
         <FeedContent feed={feed} team={team} isModerationCard={isModerationCard} moderation={moderation} />
-        <ReactionWrapper objectId={feed._id} objectType="feed" onReaction={onReaction} />
+        {!isModerationCard && <ReactionWrapper objectId={feed._id} objectType="feed" onReaction={onReaction} />}
         <div className="feed-bottom">
           {!isModerationCard ? (
             <>

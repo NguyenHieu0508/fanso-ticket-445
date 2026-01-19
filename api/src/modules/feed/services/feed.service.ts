@@ -26,6 +26,7 @@ import { ModerationService } from 'src/modules/moderation/services';
 import { TeamDto } from 'src/modules/team/dtos';
 import { BoosterGroupService } from 'src/modules/booster-group/services';
 import { ReactionService } from 'src/modules/reaction/services';
+import { UserService } from 'src/modules/user/services';
 import { FeedDto, PollDto } from '../dtos';
 import { InvalidFeedTypeException, AlreadyVotedException, PollExpiredException } from '../exceptions';
 import {
@@ -71,7 +72,8 @@ export class FeedService {
     private readonly blockService: BlockService,
     @Inject(forwardRef(() => ModerationService))
     private readonly moderationService: ModerationService,
-    private readonly boosterGroupService: BoosterGroupService
+    private readonly boosterGroupService: BoosterGroupService,
+    private readonly userService: UserService
   ) {
   }
 
@@ -152,7 +154,10 @@ export class FeedService {
       teamId: { $in: teamIds }
     }) : [];
     const moderatorIds = moderations.map((m) => m.moderatorId);
-    const moderators = await this.performerService.findByIds(moderatorIds);
+    const [performerModerates, adminModerates] = await Promise.all([
+      this.performerService.findByIds(moderatorIds),
+      this.userService.findByIds(moderatorIds)
+    ]);
 
     const data = await feeds.reduce(async (cb, f) => {
       const results = await cb;
@@ -231,10 +236,12 @@ export class FeedService {
 
       const moderation = moderations.find((m) => m?.objectId?.toString() === feed._id.toString());
       if (moderation) {
-        const moderator = moderators.find((m) => m?._id?.toString() === moderation?.moderatorId?.toString());
+        // Get admin when admin moderation
+        const performerModerate = performerModerates.find((m) => m?._id?.toString() === moderation?.moderatorId?.toString());
+        const adminModerate = adminModerates.find((m) => m?._id?.toString() === moderation?.moderatorId?.toString());
         feed.moderation = {
           ...new ModerationDto(moderation),
-          moderator
+          moderator: performerModerate || adminModerate
         };
       }
       results.push(feed);
@@ -495,6 +502,10 @@ export class FeedService {
       sort = {
         [req.sortBy]: req.sort
       };
+    }
+
+    if (req?.objectIds?.length) {
+      query._id = { $in: req.objectIds };
     }
 
     const [data, total] = await Promise.all([

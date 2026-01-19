@@ -15,6 +15,7 @@ import { PerformerDto } from 'src/modules/performer/dtos';
 import { PerformerService } from 'src/modules/performer/services';
 import { TeamService } from 'src/modules/team/services';
 import { UserDto } from 'src/modules/user/dtos';
+import { UserService } from 'src/modules/user/services';
 
 @Injectable()
 export class ModerationService implements OnModuleInit {
@@ -24,7 +25,8 @@ export class ModerationService implements OnModuleInit {
     private readonly teamService: TeamService,
     @Inject(forwardRef(() => SightengineService))
     private readonly sightengineService: SightengineService,
-    private readonly performerService: PerformerService
+    private readonly performerService: PerformerService,
+    private readonly userService: UserService
   ) { }
 
   static notModeratedCache = [];
@@ -165,7 +167,7 @@ export class ModerationService implements OnModuleInit {
     await this.syncCache();
   }
 
-  public async search(req: ModerationSearchRequest, isAdmin = false): Promise<PageableData<ModerationDto>> {
+  public async search(req: ModerationSearchRequest): Promise<PageableData<ModerationDto>> {
     const query = {} as any;
 
     if (req.status) {
@@ -192,32 +194,30 @@ export class ModerationService implements OnModuleInit {
       this.moderationModel.countDocuments(query)
     ]);
 
-    if (isAdmin) {
-      const sourceIds = uniq(data.map((d) => d.sourceId));
-      const moderatorIds = uniq(data.map((d) => d.moderatorId));
-      const [sources, moderators] = await Promise.all([
-        sourceIds.length ? this.performerService.findByIds(sourceIds) : [],
-        moderatorIds.length ? this.performerService.findByIds(moderatorIds) : []
-      ]);
-      const moderations = data.map((v) => new ModerationDto(v));
-      moderations.forEach((moderation: ModerationDto) => {
-        const sourceInfo = sources.find((s) => s?._id?.toString() === moderation?.sourceId?.toString());
-        // eslint-disable-next-line no-param-reassign
-        moderation.sourceInfo = new PerformerDto(sourceInfo).toResponse(true, true);
+    const sourceIds = uniq(data.map((d) => d.sourceId));
+    const moderatorIds = uniq(data.map((d) => d.moderatorId));
+    const [sources, performerModerates, adminModerates] = await Promise.all([
+      sourceIds.length ? this.performerService.findByIds(sourceIds) : [],
+      moderatorIds.length ? this.performerService.findByIds(moderatorIds) : [],
+      moderatorIds.length ? this.userService.findByIds(moderatorIds) : []
+    ]);
+    const moderations = data.map((v) => new ModerationDto(v));
+    moderations.forEach((moderation: ModerationDto) => {
+      const sourceInfo = sources.find((s) => s?._id?.toString() === moderation?.sourceId?.toString());
+      // eslint-disable-next-line no-param-reassign
+      moderation.sourceInfo = new PerformerDto(sourceInfo).toResponse(true, true);
 
-        const moderatorInfo = moderators.find((m) => m?._id?.toString() === moderation?.moderatorId?.toString());
-        // eslint-disable-next-line no-param-reassign
-        moderation.moderatorInfo = new PerformerDto(moderatorInfo).toResponse(true, true);
-      });
+      const performerModerate = performerModerates.find((p) => p?._id?.toString() === moderation?.moderatorId?.toString());
+      // Get admin when admin moderation
+      const adminModerate = adminModerates.find((u) => u?._id?.toString() === moderation?.moderatorId?.toString());
 
-      return {
-        data: moderations,
-        total
-      };
-    }
+      const moderatorInfo = performerModerate ? new PerformerDto(performerModerate).toResponse(true, true) : new UserDto(adminModerate).toResponse(true);
+      // eslint-disable-next-line no-param-reassign
+      moderation.moderatorInfo = moderatorInfo;
+    });
 
     return {
-      data,
+      data: moderations,
       total
     };
   }
@@ -232,6 +232,29 @@ export class ModerationService implements OnModuleInit {
 
   public async findOne(query) {
     return this.moderationModel.findOne(query);
+  }
+
+  public async updateStatus(moderationId: string | Types.ObjectId, payload: UpdateModerationPayload, user: UserDto) {
+    const moderation = await this.moderationModel.findOne({ _id: toObjectId(moderationId) });
+    if (!moderation) throw new NotFoundException();
+
+    await this.updateOne(
+      { _id: moderation._id },
+      {
+        $set: {
+          ...payload,
+          moderatorId: user._id,
+          moderatorType: 'moderator',
+          updatedAt: Date.now()
+        }
+      }
+    );
+
+    const newModeration = await this.moderationModel.findOne({ _id: moderation._id });
+    return {
+      moderator: user,
+      moderation: newModeration
+    };
   }
 
   public async updateTeamFeedStatus(feedId: string | Types.ObjectId, payload: UpdateModerationPayload, user: UserDto) {

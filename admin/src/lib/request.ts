@@ -180,14 +180,16 @@ export function useClientFetch<D = any>(
   );
 
   const handleTableChange = (pag, filters, sorter) => {
+    // console.log({ pag });
+    // console.log({ sorter });
     router.replace({
       pathname: router.pathname,
       query: {
         ...router.query,
         current: pag.current,
         pageSize: pag.pageSize,
-        sortBy: sorter.field || 'updatedAt',
-        sort: sorter.order === 'ascend' ? 'asc' : 'desc'
+        sortBy: sorter?.field || 'updatedAt',
+        sort: sorter?.order === 'ascend' ? 'asc' : 'desc'
       }
     });
   };

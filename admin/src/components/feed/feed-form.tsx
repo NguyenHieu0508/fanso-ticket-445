@@ -640,7 +640,7 @@ function FormFeed({ feed, onDelete }: IProps) {
           destroyOnClose
         >
           <VideoPlayer
-            {...{
+            options={{
               autoplay: true,
               controls: true,
               playsinline: true,

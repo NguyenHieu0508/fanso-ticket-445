@@ -1,7 +1,7 @@
 import { APIRequest } from './api-request';
 
 export class FeedService extends APIRequest {
-  search(query?: { [key: string]: any }) {
+  search(query?: { [key: string]: any; }) {
     return this.get(
       this.buildUrl('/admin/feeds', query)
     );
@@ -15,7 +15,7 @@ export class FeedService extends APIRequest {
     return this.del(`/admin/feeds/${id}`);
   }
 
-  findById(id: string, headers?: { [key: string]: string }) {
+  findById(id: string, headers?: { [key: string]: string; }) {
     return this.get(`/admin/feeds/${id}`, headers);
   }
 

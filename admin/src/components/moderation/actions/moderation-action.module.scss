@@ -1,0 +1,89 @@
+.moderation-wrapper {
+  font-size: 12px;
+
+  :global {
+    .ant-divider {
+      margin: 10px 0;
+    }
+  }
+
+  &.grid-card {
+    font-size: 11px;
+    line-height: normal;
+
+    :global {
+      .ant-divider {
+        margin: 2px 0;
+      }
+    }
+
+    .moderation-action-wrapper {
+      margin-top: 5px;
+      display: block;
+    }
+  }
+
+  .moderation-auto-info {
+    .status {
+      .approved {
+        color: var(--colorSuccess);
+      }
+
+      .rejected {
+        color: var(--colorError);
+      }
+    }
+  }
+
+  .moderation-action-wrapper {
+    margin-top: 10px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+
+    @media screen and (max-width: 550px) {
+      display: block;
+    }
+
+    div {
+      flex: 1;
+    }
+
+    .moderation-actions {
+      .status {
+        font-size: 12px;
+        text-align: center;
+      }
+
+      .bottom {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+
+        .actions {
+          display: flex;
+          align-items: center;
+          justify-content: space-evenly;
+
+          .approve-btn {
+            color: var(--colorSuccess);
+            border-color: var(--colorSuccess);
+
+            &:hover {
+              color: var(--colorSuccess);
+              border-color: var(--colorSuccess);
+            }
+
+            &:disabled {
+              cursor: not-allowed;
+              border-color: #d9d9d9;
+              color: rgba(0, 0, 0, 0.25);
+              background: rgba(0, 0, 0, 0.04);
+              box-shadow: none;
+            }
+          }
+        }
+      }
+    }
+  }
+}

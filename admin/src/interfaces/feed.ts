@@ -1,3 +1,4 @@
+import { IModeration } from '@interfaces/moderation';
 import { IPerformer } from './performer';
 import { ISearch } from './utils';
 
@@ -27,7 +28,7 @@ export interface IFeed {
     thumbnail: {
         _id: string;
         url: string;
-        thumbnails: string[]
+        thumbnails: string[];
     };
     teaser: {
         _id: string;
@@ -35,7 +36,7 @@ export interface IFeed {
         name: string;
         percent: number;
         size: number;
-        thumbnails: string[]
+        thumbnails: string[];
     };
     isSchedule: boolean;
     scheduleAt: Date;
@@ -43,6 +44,7 @@ export interface IFeed {
     teaserId: string;
     thumbnailId: string;
     streamingScheduled: Date;
+    moderation: IModeration;
 }
 
 export interface IFeedSearch extends ISearch {

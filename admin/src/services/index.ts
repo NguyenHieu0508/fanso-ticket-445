@@ -22,3 +22,4 @@ export * from './moderation.service';
 export * from './email-sent.service';
 export * from './comment-reaction.service';
 export * from './proxy.service';
+export * from './file.service';
