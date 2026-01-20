@@ -1,4 +1,6 @@
-import { Inject, Injectable, Logger } from '@nestjs/common';
+import {
+  Inject, Injectable, HttpException, HttpStatus
+} from '@nestjs/common';
 import { Model } from 'mongoose';
 import * as admin from 'firebase-admin';
 import { SettingService } from 'src/modules/settings/services';
@@ -8,8 +10,6 @@ import { PushNotificationPayload, FIREBASE_SETTING_KEYS } from '../constants';
 
 @Injectable()
 export class PushNotificationService {
-  private readonly logger = new Logger(PushNotificationService.name);
-
   private firebaseApp: admin.app.App | null = null;
 
   private isInitialized = false;
@@ -25,7 +25,6 @@ export class PushNotificationService {
 
     const isEnabled = SettingService.getValueByKey(FIREBASE_SETTING_KEYS.PUSH_NOTIFICATION_ENABLED);
     if (!isEnabled) {
-      this.logger.log('Push notifications are disabled in settings');
       return;
     }
 
@@ -40,22 +39,18 @@ export class PushNotificationService {
     );
 
     if (!projectId || !clientEmail || !privateKey) {
-      this.logger.warn('Firebase credentials not configured. Push notifications will be disabled.');
-      return;
+      throw new HttpException(
+        'Firebase credentials not configured',
+        HttpStatus.SERVICE_UNAVAILABLE
+      );
     }
 
     // Handle different private key formats
-    // 1. Replace literal \n strings with actual newlines
-    // 2. Handle double-escaped \\n
-    // 3. Handle JSON escaped keys
-    privateKey = privateKey
-      .replace(/\\\\n/g, '\n') // \\n -> \n
-      .replace(/\\n/g, '\n'); // \n -> actual newline
+    privateKey = privateKey.replace(/\\\\n/g, '\n').replace(/\\n/g, '\n');
 
     try {
       if (admin.apps.length > 0) {
         [this.firebaseApp] = admin.apps;
-        this.logger.log('Using existing Firebase Admin instance');
         this.isInitialized = true;
         return;
       }
@@ -68,9 +63,11 @@ export class PushNotificationService {
         })
       });
       this.isInitialized = true;
-      this.logger.log('Firebase Admin SDK initialized successfully');
     } catch (error) {
-      this.logger.error('Failed to initialize Firebase Admin SDK:', error);
+      throw new HttpException(
+        'Failed to initialize Firebase Admin SDK',
+        HttpStatus.INTERNAL_SERVER_ERROR
+      );
     }
   }
 
@@ -82,7 +79,6 @@ export class PushNotificationService {
     token: string,
     platform: 'web' | 'ios-pwa' | 'android' = 'web'
   ): Promise<DeviceTokenModel> {
-    // Upsert: update if exists, create if not
     const deviceToken = await this.deviceTokenModel.findOneAndUpdate(
       { token },
       {
@@ -99,7 +95,6 @@ export class PushNotificationService {
       { upsert: true, new: true }
     );
 
-    this.logger.debug(`Token registered for user ${userId}, platform: ${platform}`);
     return deviceToken;
   }
 
@@ -116,9 +111,7 @@ export class PushNotificationService {
    */
   async removeInvalidTokens(tokens: string[]): Promise<void> {
     if (tokens.length === 0) return;
-
     await this.deviceTokenModel.deleteMany({ token: { $in: tokens } });
-    this.logger.debug(`Removed ${tokens.length} invalid tokens`);
   }
 
   /**
@@ -133,14 +126,11 @@ export class PushNotificationService {
    * Send notification to a single user (all their devices)
    */
   async sendToUser(userId: string, payload: PushNotificationPayload): Promise<void> {
-    // Check if enabled before sending
     const isEnabled = SettingService.getValueByKey(FIREBASE_SETTING_KEYS.PUSH_NOTIFICATION_ENABLED);
     if (!isEnabled) {
-      this.logger.debug('Push notifications are disabled');
       return;
     }
 
-    // Try to initialize if not already done
     if (!this.isInitialized) {
       await this.initializeFirebase();
     }
@@ -148,7 +138,6 @@ export class PushNotificationService {
     const tokens = await this.getTokensByUserId(userId);
 
     if (tokens.length === 0) {
-      this.logger.debug(`No tokens found for user ${userId}`);
       return;
     }
 
@@ -159,14 +148,11 @@ export class PushNotificationService {
    * Send notification to multiple users
    */
   async sendToUsers(userIds: string[], payload: PushNotificationPayload): Promise<void> {
-    // Check if enabled before sending
     const isEnabled = SettingService.getValueByKey(FIREBASE_SETTING_KEYS.PUSH_NOTIFICATION_ENABLED);
     if (!isEnabled) {
-      this.logger.debug('Push notifications are disabled');
       return;
     }
 
-    // Try to initialize if not already done
     if (!this.isInitialized) {
       await this.initializeFirebase();
     }
@@ -179,7 +165,6 @@ export class PushNotificationService {
     const tokenStrings = tokens.map((t) => t.token);
 
     if (tokenStrings.length === 0) {
-      this.logger.debug(`No tokens found for users: ${userIds.join(', ')}`);
       return;
     }
 
@@ -191,8 +176,7 @@ export class PushNotificationService {
    */
   private async sendToTokens(tokens: string[], payload: PushNotificationPayload): Promise<void> {
     if (!this.firebaseApp) {
-      this.logger.warn('Firebase not initialized. Cannot send push notifications.');
-      return;
+      throw new HttpException('Firebase not initialized', HttpStatus.SERVICE_UNAVAILABLE);
     }
 
     if (tokens.length === 0) return;
@@ -219,16 +203,11 @@ export class PushNotificationService {
     try {
       const response = await admin.messaging().sendEachForMulticast(message);
 
-      this.logger.log(
-        `Push notification sent: ${response.successCount} success, ${response.failureCount} failures`
-      );
-
       // Collect invalid tokens for cleanup
       const invalidTokens: string[] = [];
       response.responses.forEach((res, idx) => {
         if (!res.success && res.error) {
           const errorCode = res.error.code;
-          // Token is invalid or expired
           if (
             errorCode === 'messaging/invalid-registration-token' ||
             errorCode === 'messaging/registration-token-not-registered'
@@ -243,7 +222,7 @@ export class PushNotificationService {
         await this.removeInvalidTokens(invalidTokens);
       }
     } catch (error) {
-      this.logger.error('Failed to send push notification:', error);
+      throw new HttpException('Failed to send push notification', HttpStatus.INTERNAL_SERVER_ERROR);
     }
   }
 }

@@ -1,4 +1,4 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { QueueEventService } from 'src/kernel';
 import { QueueEvent } from 'src/kernel/infras/queue/constants';
 import {
@@ -13,26 +13,23 @@ const PUSH_NOTIFICATION_TOPIC = 'PUSH_NOTIFICATION_TOPIC';
 
 @Injectable()
 export class PushNotificationListener {
-  private readonly logger = new Logger(PushNotificationListener.name);
-
   constructor(
     private readonly queueEventService: QueueEventService,
     private readonly pushNotificationService: PushNotificationService
   ) {
-    // Subscribe to push notification events
     this.queueEventService.subscribe(
       PUSH_NOTIFICATION_CHANNEL,
       PUSH_NOTIFICATION_TOPIC,
       this.handlePushNotificationEvent.bind(this)
     );
-
-    this.logger.log('Push notification listener initialized');
   }
 
   /**
-     * Handle push notification events from the queue
-     */
-  private async handlePushNotificationEvent({ data: event }: QueueEvent<Record<string, any>>): Promise<void> {
+   * Handle push notification events from the queue
+   */
+  private async handlePushNotificationEvent({
+    data: event
+  }: QueueEvent<Record<string, any>>): Promise<void> {
     try {
       switch (event.eventName) {
         case PUSH_NOTIFICATION_EVENT.SEND: {
@@ -48,10 +45,10 @@ export class PushNotificationListener {
         }
 
         default:
-          this.logger.warn(`Unknown push notification event: ${event.eventName}`);
+          break;
       }
     } catch (error) {
-      this.logger.error(`Error handling push notification event: ${error.message}`, error.stack);
+      // Silently handle errors - push notifications should not break the queue
     }
   }
 }
