@@ -1,8 +1,4 @@
-import {
-  Inject,
-  Injectable,
-  Logger
-} from '@nestjs/common';
+import { Inject, Injectable, Logger } from '@nestjs/common';
 import { Model } from 'mongoose';
 import * as admin from 'firebase-admin';
 import { SettingService } from 'src/modules/settings/services';
@@ -22,8 +18,7 @@ export class PushNotificationService {
     @Inject(DEVICE_TOKEN_MODEL_PROVIDER)
     private readonly deviceTokenModel: Model<DeviceTokenModel>,
     private readonly settingService: SettingService
-  ) {
-  }
+  ) { }
 
   private async initializeFirebase() {
     if (this.isInitialized) return;
@@ -34,9 +29,15 @@ export class PushNotificationService {
       return;
     }
 
-    const projectId = await this.settingService.getKeyValue(FIREBASE_SETTING_KEYS.FIREBASE_PROJECT_ID);
-    const clientEmail = await this.settingService.getKeyValue(FIREBASE_SETTING_KEYS.FIREBASE_CLIENT_EMAIL);
-    let privateKey = await this.settingService.getKeyValue(FIREBASE_SETTING_KEYS.FIREBASE_PRIVATE_KEY);
+    const projectId = await this.settingService.getKeyValue(
+      FIREBASE_SETTING_KEYS.FIREBASE_PROJECT_ID
+    );
+    const clientEmail = await this.settingService.getKeyValue(
+      FIREBASE_SETTING_KEYS.FIREBASE_CLIENT_EMAIL
+    );
+    let privateKey = await this.settingService.getKeyValue(
+      FIREBASE_SETTING_KEYS.FIREBASE_PRIVATE_KEY
+    );
 
     if (!projectId || !clientEmail || !privateKey) {
       this.logger.warn('Firebase credentials not configured. Push notifications will be disabled.');
@@ -74,8 +75,8 @@ export class PushNotificationService {
   }
 
   /**
-     * Register or update a device token for a user
-     */
+   * Register or update a device token for a user
+   */
   async registerToken(
     userId: string,
     token: string,
@@ -83,14 +84,14 @@ export class PushNotificationService {
   ): Promise<DeviceTokenModel> {
     // Upsert: update if exists, create if not
     const deviceToken = await this.deviceTokenModel.findOneAndUpdate(
-      { userId, token },
+      { token },
       {
         $set: {
+          userId,
           platform,
           lastUsedAt: new Date()
         },
         $setOnInsert: {
-          userId,
           token,
           createdAt: new Date()
         }
@@ -103,19 +104,16 @@ export class PushNotificationService {
   }
 
   /**
-     * Get all tokens for a user
-     */
+   * Get all tokens for a user
+   */
   async getTokensByUserId(userId: string): Promise<string[]> {
-    const tokens = await this.deviceTokenModel
-      .find({ userId })
-      .select('token')
-      .lean();
+    const tokens = await this.deviceTokenModel.find({ userId }).select('token').lean();
     return tokens.map((t) => t.token);
   }
 
   /**
-     * Remove invalid tokens (called when Firebase rejects them)
-     */
+   * Remove invalid tokens (called when Firebase rejects them)
+   */
   async removeInvalidTokens(tokens: string[]): Promise<void> {
     if (tokens.length === 0) return;
 
@@ -124,8 +122,16 @@ export class PushNotificationService {
   }
 
   /**
-     * Send notification to a single user (all their devices)
-     */
+   * Delete a specific token for a user (e.g. on logout)
+   */
+  async deleteToken(userId: string, token: string): Promise<boolean> {
+    const result = await this.deviceTokenModel.deleteOne({ userId, token });
+    return result.deletedCount > 0;
+  }
+
+  /**
+   * Send notification to a single user (all their devices)
+   */
   async sendToUser(userId: string, payload: PushNotificationPayload): Promise<void> {
     // Check if enabled before sending
     const isEnabled = SettingService.getValueByKey(FIREBASE_SETTING_KEYS.PUSH_NOTIFICATION_ENABLED);
@@ -150,8 +156,8 @@ export class PushNotificationService {
   }
 
   /**
-     * Send notification to multiple users
-     */
+   * Send notification to multiple users
+   */
   async sendToUsers(userIds: string[], payload: PushNotificationPayload): Promise<void> {
     // Check if enabled before sending
     const isEnabled = SettingService.getValueByKey(FIREBASE_SETTING_KEYS.PUSH_NOTIFICATION_ENABLED);
@@ -181,8 +187,8 @@ export class PushNotificationService {
   }
 
   /**
-     * Send notification to specific tokens
-     */
+   * Send notification to specific tokens
+   */
   private async sendToTokens(tokens: string[], payload: PushNotificationPayload): Promise<void> {
     if (!this.firebaseApp) {
       this.logger.warn('Firebase not initialized. Cannot send push notifications.');
@@ -224,8 +230,8 @@ export class PushNotificationService {
           const errorCode = res.error.code;
           // Token is invalid or expired
           if (
-            errorCode === 'messaging/invalid-registration-token'
-            || errorCode === 'messaging/registration-token-not-registered'
+            errorCode === 'messaging/invalid-registration-token' ||
+            errorCode === 'messaging/registration-token-not-registered'
           ) {
             invalidTokens.push(tokens[idx]);
           }

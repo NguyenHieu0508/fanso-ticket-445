@@ -1,8 +1,5 @@
 import {
-  IsNotEmpty,
-  IsString,
-  IsOptional,
-  IsIn
+  IsNotEmpty, IsString, IsOptional, IsIn
 } from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
 
@@ -32,4 +29,11 @@ export class SendTestNotificationDto {
   @IsOptional()
   @IsString()
   body?: string;
+}
+
+export class DeleteDeviceTokenDto {
+  @ApiProperty({ description: 'FCM device token' })
+  @IsNotEmpty()
+  @IsString()
+  token: string;
 }
