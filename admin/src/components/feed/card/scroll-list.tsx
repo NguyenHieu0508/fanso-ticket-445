@@ -12,7 +12,7 @@ interface IProps {
 }
 
 function ScrollListFeed({
-  query,
+  query = { objectIds: [] }
 }: IProps) {
   const [fetching, setFetching] = useState(true);
   const [items, setItems] = useState<IFeed[]>([]);
@@ -27,7 +27,7 @@ function ScrollListFeed({
         return map;
       }, {});
       const sortedData = query.objectIds.map(id => dataMap[id]).filter(Boolean);
-      setItems(sortedData);
+      setItems(query.objectIds.length ? sortedData : resp.data.data);
     } catch (e) {
       showError(e);
     } finally {

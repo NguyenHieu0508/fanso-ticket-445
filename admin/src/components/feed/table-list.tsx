@@ -188,11 +188,12 @@ export function TableListFeed(props: IProps) {
       columns={columns}
       rowKey={rowKey}
       loading={loading}
-      pagination={{
-        ...pagination,
-        position: ['bottomCenter'],
-        simple: isMobile
-      }}
+      // pagination={{
+      //   ...pagination,
+      //   position: ['bottomCenter'],
+      //   simple: isMobile
+      // }}
+      pagination={false}
       onChange={onChange.bind(this)}
     />
   );

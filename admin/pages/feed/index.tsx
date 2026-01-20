@@ -1,5 +1,5 @@
 import Head from 'next/head';
-import { message } from 'antd';
+import { message, Pagination } from 'antd';
 import Page from '@components/common/layout/page';
 import { feedService } from '@services/feed.service';
 import { SearchFilter } from '@components/common/search-filter';
@@ -9,6 +9,11 @@ import { showError } from '@lib/message';
 import { useRouter } from 'next/router';
 import { useClientFetch } from '@lib/request';
 import { buildUrl } from '@lib/string';
+import { useState } from 'react';
+import ChangeContentView from '@components/common/change-content-view';
+import ScrollListFeed from '@components/feed/card/scroll-list';
+import { isNumber } from 'lodash';
+import { isMobile } from 'react-device-detect';
 
 const types = [
   { key: '', text: 'All Posts' },
@@ -19,6 +24,7 @@ const types = [
 ];
 
 function Feeds() {
+  const [isGrid, setGrid] = useState(false);
   const router = useRouter();
   const {
     sort = 'desc', sortBy = 'updatedAt', current = 1, pageSize = 10
@@ -51,6 +57,22 @@ function Feeds() {
     showError(error);
   }
 
+
+  const onChange = (_page, _pageSize) => {
+    handleTableChange({
+      total: data?.total || 0,
+      current: isNumber(_page) ? _page : Number(current),
+      pageSize: isNumber(_pageSize) ? _pageSize : Number(pageSize)
+    });
+    // Scroll to top
+    const targetElement = document.querySelector('#content_inner');
+    if (targetElement) {
+      targetElement.scrollIntoView({ behavior: 'smooth' });
+    }
+  };
+
+  const objectIds = data?.data?.map((d) => d?._id);
+
   return (
     <>
       <Head>
@@ -67,8 +89,9 @@ function Feeds() {
           defaultType={`${router?.query?.type || ''}`}
         />
         <div style={{ marginBottom: '20px' }} />
+        <ChangeContentView mutate={mutate} isGridProp={isGrid} handleViewGrid={(val) => setGrid(val)} />
         <div className="table-responsive">
-          <TableListFeed
+          {!isGrid ? <TableListFeed
             dataSource={data?.data || []}
             rowKey="_id"
             loading={isLoading}
@@ -79,6 +102,15 @@ function Feeds() {
             }}
             onChange={handleTableChange}
             deleteFeed={handleDelete}
+          /> : <ScrollListFeed query={{ objectIds }} />}
+          <Pagination
+            total={data?.total || 0}
+            current={Number(current)}
+            pageSize={Number(pageSize)}
+            onChange={onChange}
+            simple={isMobile}
+            showSizeChanger={false}
+            style={{ justifyContent: 'center', marginTop: 20 }}
           />
         </div>
       </Page>
