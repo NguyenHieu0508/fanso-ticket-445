@@ -112,12 +112,27 @@ function ModerationTableList({
         const reasonsFileRejection = record?.metadata?.files?.flatMap((item) => item.summary.reject_reason.map((reason) => reason.text)) || [];
         const profanityText = record?.metadata?.text?.profanity?.matches?.length ? 'Profanity' : null;
         const reasonsRejection = profanityText ? uniq([...reasonsFileRejection, profanityText]) : uniq(reasonsFileRejection);
+        const total = record?.metadata?.files?.reduce((sum, item) => sum + item.summary.reject_prob, 0);
+        const average = record?.metadata?.files?.length > 0 ? total / (record?.metadata?.files?.length || 0) : 0;
+        const avgPercent = `${(average * 100).toFixed(2)}%`;
+
         const fullText = reasonsRejection.join(', ');
         const maxLength = 30;
         const displayText = fullText.length > maxLength ? `${fullText.substring(0, maxLength)}...` : fullText;
 
         return record.status === 'rejected' && record.moderatorType === 'auto-moderator' ?
-          <Tooltip key={record._id} title={fullText}>
+          <Tooltip key={record._id} title={<>
+            <div>
+              {fullText}
+            </div>
+            {record?.metadata?.files?.length > 0 && (
+              <div>
+                Confidence score:
+                {' '}
+                {avgPercent}
+              </div>
+            )}
+          </>}>
             <span key={record._id}>
               {displayText}
             </span>

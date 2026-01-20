@@ -37,7 +37,7 @@ export default function ContentModerationPage() {
     showError(error);
   }
 
-  const feedIds = data?.data?.map((d) => d.objectId) || [];
+  const objectIds = data?.data?.map((d) => d.objectId) || [];
 
   const onChange = (_page, _pageSize) => {
     // Scroll to top
@@ -81,11 +81,7 @@ export default function ContentModerationPage() {
                 pageSize: Number(pageSize)
               }}
               onChange={onChange}
-            /> : <ScrollListFeed
-              query={{
-                objectIds: feedIds
-              }}
-            />}
+            /> : <ScrollListFeed query={{ objectIds }} />}
             <Pagination
               total={data?.total || 0}
               current={Number(current)}
