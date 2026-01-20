@@ -28,9 +28,9 @@ export default function ModerationAction({
     try {
       setSubmitting(true);
       const resp = await moderationService.adminUpdateStatus(moderation._id, { status, notes });
-      setModerationState(resp.data.moderation);
-      callBackModeration(resp.data.moderation);
-      setModerator(resp.data.moderator);
+      setModerationState(resp.data.data);
+      callBackModeration(resp.data.data);
+      setModerator(resp.data.data.moderator);
       if (status === 'approved') {
         message.success('Approved successfully!');
       } else {
@@ -112,7 +112,9 @@ export default function ModerationAction({
           <div className={style['moderation-actions']}>
             {moderator && moderationState.status !== 'pending' && (
               <div className={style.status}>
-                {moderationState.status === 'approved' ? 'Approved' : 'Rejected'}
+                {moderationState.status === 'approved' ?
+                  <span className={style.approved}>Approved</span> :
+                  <span className={style.rejected}>Rejected</span>}
                 {' '}
                 by
                 {' '}

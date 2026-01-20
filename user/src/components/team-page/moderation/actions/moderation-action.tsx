@@ -31,15 +31,13 @@ export default function ModerationAction({
   const [notes, setNotes] = useState('');
   const router = useRouter();
 
-  console.log(feed.moderation);
-
   const handleModeration = async (status: 'approved' | 'rejected') => {
     try {
       setSubmitting(true);
       const resp = await moderationService.updateTeamFeedStatus(feed._id, { status, notes });
-      setModeration(resp.data.moderation);
-      callBackModeration(resp.data.moderation);
-      setModerator(resp.data.moderator);
+      setModeration(resp.data.data);
+      callBackModeration(resp.data.data);
+      setModerator(resp.data.data.moderator);
       if (status === 'approved') {
         message.success('Approved successfully!');
       } else {
@@ -130,7 +128,9 @@ export default function ModerationAction({
             <div className={style['moderation-actions']}>
               {moderator && moderation.status !== 'pending' && (
                 <div className={style.status}>
-                  {moderation.status === 'approved' ? 'Approved' : 'Rejected'}
+                  {moderation.status === 'approved' ?
+                    <span className={style.approved}>Approved</span> :
+                    <span className={style.rejected}>Rejected</span>}
                   {' '}
                   by
                   {' '}

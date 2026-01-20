@@ -53,6 +53,14 @@
       .status {
         font-size: 12px;
         text-align: center;
+
+        .approved {
+          color: var(--colorSuccess);
+        }
+
+        .rejected {
+          color: var(--colorError);
+        }
       }
 
       .bottom {

@@ -235,7 +235,7 @@ export class ModerationService implements OnModuleInit {
   }
 
   public async updateStatus(moderationId: string | Types.ObjectId, payload: UpdateModerationPayload, user: UserDto) {
-    const moderation = await this.moderationModel.findOne({ _id: toObjectId(moderationId) });
+    const moderation = await this.moderationModel.findOne({ _id: toObjectId(moderationId) }).lean();
     if (!moderation) throw new NotFoundException();
 
     await this.updateOne(
@@ -250,15 +250,17 @@ export class ModerationService implements OnModuleInit {
       }
     );
 
-    const newModeration = await this.moderationModel.findOne({ _id: moderation._id });
+    const newModeration = await this.moderationModel.findOne({ _id: moderation._id }).lean();
     return {
-      moderator: user,
-      moderation: newModeration
+      data: {
+        ...new ModerationDto(newModeration),
+        moderator: user
+      }
     };
   }
 
   public async updateTeamFeedStatus(feedId: string | Types.ObjectId, payload: UpdateModerationPayload, user: UserDto) {
-    const moderation = await this.moderationModel.findOne({ objectId: toObjectId(feedId) });
+    const moderation = await this.moderationModel.findOne({ objectId: toObjectId(feedId) }).lean();
     if (!moderation) throw new NotFoundException();
 
     const team = await this.teamService.findOne({ owners: { $in: user._id } });
@@ -279,10 +281,12 @@ export class ModerationService implements OnModuleInit {
       }
     );
 
-    const newModeration = await this.moderationModel.findOne({ objectId: toObjectId(feedId) });
+    const newModeration = await this.moderationModel.findOne({ objectId: toObjectId(feedId) }).lean();
     return {
-      moderator: user,
-      moderation: newModeration
+      data: {
+        ...new ModerationDto(newModeration),
+        moderator: user
+      }
     };
   }
 
