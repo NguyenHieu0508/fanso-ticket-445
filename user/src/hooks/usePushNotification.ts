@@ -5,9 +5,10 @@ import {
   requestNotificationPermission,
   onForegroundMessage,
   isPushNotificationSupported,
-  isIOSSafari
+  isIOSSafari,
+  getPlatform
 } from '@lib/firebase';
-import { authService } from '@services/index';
+import { pushNotificationService } from '@services/index';
 
 interface PushNotificationConfig {
   apiKey: string;
@@ -33,7 +34,9 @@ interface UsePushNotificationReturn {
  * - Silent Recovery: Auto-register SW when permission is granted but worker is missing
  * - Hard Block: Detect when permission is denied and provide guidance
  */
-export function usePushNotification(config: PushNotificationConfig | null): UsePushNotificationReturn {
+export function usePushNotification(
+  config: PushNotificationConfig | null
+): UsePushNotificationReturn {
   const [isSupported, setIsSupported] = useState(false);
   const [isIOSSafariNotPWA, setIsIOSSafariNotPWA] = useState(false);
   const [permission, setPermission] = useState<'default' | 'denied' | 'granted'>('default');
@@ -66,26 +69,15 @@ export function usePushNotification(config: PushNotificationConfig | null): UseP
 
     // Only run silent recovery if permission is already granted
     if (Notification.permission !== 'granted') return;
-
     const handleSub = async () => {
       setIsRecovering(true);
       try {
-        const registrations = await navigator.serviceWorker.getRegistrations();
-        const hasFCMWorker = registrations.some((reg) => reg.active?.scriptURL.includes('firebase-messaging-sw.js'));
-
-        if (!hasFCMWorker) {
-          const token = await requestNotificationPermission(config.vapidKey);
-          if (token) {
-            await authService.post(
-              '/push-notification/register',
-              { token, platform: isIOSSafari() ? 'ios-pwa' : 'web' }
-            );
-          }
+        const token = await requestNotificationPermission(config.vapidKey);
+        if (token) {
+          await pushNotificationService.registerToken(token, getPlatform());
         }
       } catch (error) {
         // Silent recovery should not show errors to user
-        // eslint-disable-next-line no-console
-        console.error('[PushNotification] Silent recovery failed:', error);
       } finally {
         setIsRecovering(false);
       }
@@ -126,11 +118,12 @@ export function usePushNotification(config: PushNotificationConfig | null): UseP
     }
 
     if (isIOSSafariNotPWA) {
-      message.info('To receive notifications on iOS, please add this app to your Home Screen first');
+      message.info(
+        'To receive notifications on iOS, please add this app to your Home Screen first'
+      );
       return false;
     }
 
-    // Case 2: Hard Block - Don't attempt if already denied
     if (Notification.permission === 'denied') {
       return false;
     }
@@ -146,21 +139,15 @@ export function usePushNotification(config: PushNotificationConfig | null): UseP
       }
 
       // Register token with backend
-      const response = await authService.post(
-        '/push-notification/register',
-        { token, platform: isIOSSafari() ? 'ios-pwa' : 'web' }
-      );
+      const response = await pushNotificationService.registerToken(token, getPlatform());
 
       if (response.data?.success) {
         setPermission('granted');
         message.success('Notifications enabled!');
-        return true;
       }
 
       return false;
     } catch (error) {
-      // eslint-disable-next-line no-console
-      console.error('Failed to register push notification:', error);
       message.error('Failed to enable notifications');
       return false;
     } finally {

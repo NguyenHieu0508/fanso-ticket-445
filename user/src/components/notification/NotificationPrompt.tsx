@@ -1,11 +1,12 @@
 import { useState, useEffect } from 'react';
 import {
-  Button, Modal, Typography, Space, Alert
+  Button, Modal, Typography, Space, Alert, message
 } from 'antd';
 import {
   BellOutlined, AppleOutlined, StopOutlined, SettingOutlined
 } from '@ant-design/icons';
 import { settingService } from '@services/setting.service';
+import { useSelector } from 'react-redux';
 import usePushNotification from '../../hooks/usePushNotification';
 
 const { Text, Title, Paragraph } = Typography;
@@ -39,12 +40,9 @@ export function NotificationPrompt({ onComplete = () => { } }: NotificationPromp
   const [config, setConfig] = useState<FirebaseConfig | null>(null);
   const [isEnabled, setIsEnabled] = useState(false);
   const {
-    isSupported,
-    isIOSSafariNotPWA,
-    permission,
-    isLoading,
-    requestPermission
+    isSupported, isIOSSafariNotPWA, permission, isLoading, requestPermission
   } = usePushNotification(config);
+  const authUser = useSelector((state: any) => state?.user?.current);
   // Fetch Firebase config from settings service
   useEffect(() => {
     const fetchConfig = async () => {
@@ -68,8 +66,7 @@ export function NotificationPrompt({ onComplete = () => { } }: NotificationPromp
           });
         }
       } catch (error) {
-        // eslint-disable-next-line no-console
-        console.error('Failed to fetch push notification config:', error);
+        message.error('Something went wrong!');
       }
     };
 
@@ -87,15 +84,7 @@ export function NotificationPrompt({ onComplete = () => { } }: NotificationPromp
       onComplete();
     }
   };
-
-  // Don't show anything if not enabled or not supported
-  if (!isEnabled || !isSupported) {
-    return null;
-  }
-
-  // Don't show if already granted
   if (permission === 'granted') {
-    // handleEnableClick();
     return null;
   }
 
@@ -130,7 +119,7 @@ export function NotificationPrompt({ onComplete = () => { } }: NotificationPromp
       />
     );
   }
-
+  if (!authUser?.name && authUser?.name !== 'wender') return null;
   // Default: Show enable prompt for 'default' permission state
   return (
     <>
@@ -147,12 +136,7 @@ export function NotificationPrompt({ onComplete = () => { } }: NotificationPromp
         <Space>
           <BellOutlined style={{ fontSize: 20, color: 'white' }} />
           <Text style={{ color: 'white' }}>Enable notifications to stay updated</Text>
-          <Button
-            type="primary"
-            size="small"
-            loading={isLoading}
-            onClick={handleEnableClick}
-          >
+          <Button type="primary" size="small" loading={isLoading} onClick={handleEnableClick}>
             Enable
           </Button>
         </Space>
@@ -176,7 +160,8 @@ export function NotificationPrompt({ onComplete = () => { } }: NotificationPromp
               Add to Home Screen
             </Title>
             <Paragraph>
-              To receive push notifications on iOS, you need to install this app to your Home Screen:
+              To receive push notifications on iOS, you need to install this app to your Home
+              Screen:
             </Paragraph>
             <div style={{ textAlign: 'left', padding: '0 20px' }}>
               <Paragraph>
@@ -184,6 +169,7 @@ export function NotificationPrompt({ onComplete = () => { } }: NotificationPromp
                 {' '}
                 Tap the Share button
               </Paragraph>
+              {' '}
               <Paragraph>
                 <Text strong>2.</Text>
                 {' '}
@@ -194,16 +180,18 @@ export function NotificationPrompt({ onComplete = () => { } }: NotificationPromp
                 {' '}
                 Open the app from your Home Screen
               </Paragraph>
+              {' '}
               <Paragraph>
+                {' '}
                 <Text strong>4.</Text>
                 {' '}
                 Enable notifications when prompted
               </Paragraph>
+              {' '}
             </div>
           </div>
         </Modal>
       )}
-
     </>
   );
 }

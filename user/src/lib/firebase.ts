@@ -1,6 +1,7 @@
+import { pushNotificationService } from '@services/push-notification.service';
 import { initializeApp, getApps, FirebaseApp } from 'firebase/app';
 import {
-  getMessaging, getToken, onMessage, Messaging
+  getMessaging, getToken, onMessage, Messaging, deleteToken
 } from 'firebase/messaging';
 
 let firebaseApp: FirebaseApp | null = null;
@@ -23,7 +24,6 @@ export function initializeFirebase(config: FirebaseConfig): FirebaseApp | null {
   if (typeof window === 'undefined') return null;
 
   if (!config.apiKey || !config.projectId) {
-    console.warn('Firebase config not provided');
     return null;
   }
 
@@ -46,7 +46,6 @@ export function initializeFirebase(config: FirebaseConfig): FirebaseApp | null {
 
     return firebaseApp;
   } catch (error) {
-    console.error('Failed to initialize Firebase:', error);
     return null;
   }
 }
@@ -62,7 +61,6 @@ export function getFirebaseMessaging(): Messaging | null {
     try {
       messaging = getMessaging(firebaseApp);
     } catch (error) {
-      console.error('Failed to get Firebase Messaging:', error);
       return null;
     }
   }
@@ -79,19 +77,16 @@ export async function requestNotificationPermission(vapidKey: string): Promise<s
   try {
     const permission = await Notification.requestPermission();
     if (permission !== 'granted') {
-      console.log('Notification permission denied');
       return null;
     }
 
     const fcmMessaging = getFirebaseMessaging();
     if (!fcmMessaging) {
-      console.error('Firebase Messaging not initialized');
       return null;
     }
 
     // Register service worker with config params
     if (!storedConfig) {
-      console.error('Firebase config not stored');
       return null;
     }
 
@@ -114,7 +109,6 @@ export async function requestNotificationPermission(vapidKey: string): Promise<s
 
     return token;
   } catch (error) {
-    console.error('Failed to get FCM token:', error);
     return null;
   }
 }
@@ -127,7 +121,6 @@ export function onForegroundMessage(callback: (payload: any) => void): (() => vo
   if (!fcmMessaging) return null;
 
   return onMessage(fcmMessaging, (payload) => {
-    console.log('Foreground message received:', payload);
     callback(payload);
   });
 }
@@ -163,4 +156,33 @@ export function isIOSSafari(): boolean {
   const isStandalone = (window.navigator as any).standalone === true;
 
   return isIOS && !isStandalone;
+}
+
+/**
+ * Check if running on Android
+ */
+export function isAndroid(): boolean {
+  if (typeof window === 'undefined') return false;
+  return /Android/i.test(navigator.userAgent);
+}
+
+/**
+ * Get platform type for push notification registration
+ */
+export function getPlatform(): 'web' | 'ios-pwa' | 'android' {
+  if (isIOSPWA()) return 'ios-pwa';
+  if (isAndroid()) return 'android';
+  return 'web';
+}
+
+export async function removeToken() {
+  if (typeof window !== 'undefined' && 'serviceWorker' in navigator) {
+    const currentToken = await getToken(messaging, {
+      vapidKey: storedConfig.vapidKey
+    });
+    if (currentToken) {
+      await deleteToken(messaging).catch((err) => console.log('remove token err', err));
+      await pushNotificationService.deleteToken(currentToken);
+    }
+  }
 }

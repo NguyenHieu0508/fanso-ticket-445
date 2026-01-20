@@ -22,20 +22,19 @@ const firebaseConfig = {
 if (firebaseConfig.apiKey && firebaseConfig.projectId) {
   try {
     firebase.initializeApp(firebaseConfig);
-    console.log('Firebase initialized in service worker');
 
     firebase.messaging();
   } catch (error) {
-    console.error('Failed to initialize Firebase in service worker:', error);
+    // eslint-disable-next-line no-console
+    console.error('Failed to initialize Firebase:', error);
   }
 } else {
-  console.log('Firebase config not provided in URL params');
+  // eslint-disable-next-line no-console
+  console.error('Firebase config is not available');
 }
 
 // Handle notification click
 self.addEventListener('notificationclick', (event) => {
-  console.log('[SW] Notification clicked');
-
   event.notification.close();
 
   const urlToOpen = event.notification.data?.link || '/home';
