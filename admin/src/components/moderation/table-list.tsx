@@ -125,7 +125,7 @@ function ModerationTableList({
             <div>
               {fullText}
             </div>
-            {record?.metadata?.files?.length > 0 && (
+            {reasonsFileRejection.length > 0 && (
               <div>
                 Confidence score:
                 {' '}

@@ -230,7 +230,10 @@ export class SightengineService {
           if (response.data.summary.action === 'reject' || !!isHaveRejected) {
             status = 'rejected';
           } else {
-            status = isModerateManually ? 'pending' : (moderation?.textStatus as string || 'approved');
+            status = (moderation?.textStatus as string || 'approved');
+          }
+          if (isModerateManually) {
+            status = 'pending';
           }
           await this.moderationService.updateOne(
             { _id: moderation._id },
@@ -274,7 +277,10 @@ export class SightengineService {
       if (payload.summary.action === 'reject') {
         status = 'rejected';
       } else {
-        status = isModerateManually ? 'pending' : (moderation?.textStatus as string || 'approved');
+        status = (moderation?.textStatus as string || 'approved');
+      }
+      if (isModerateManually) {
+        status = 'pending';
       }
       await this.moderationService.updateOne(
         { _id: moderation._id },
