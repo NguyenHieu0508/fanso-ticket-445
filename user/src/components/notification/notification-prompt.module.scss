@@ -1,0 +1,178 @@
+.notificationPrompt {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: linear-gradient(135deg, #005aa0 0%, #003d6d 100%);
+  color: white;
+  padding: 12px 16px;
+  padding-right: 40px;
+  border-radius: 8px;
+  margin-bottom: 16px;
+  max-width: 1080px;
+  margin-left: auto;
+  margin-right: auto;
+
+  :global(.ant-typography) {
+    color: white;
+  }
+
+  .bellIcon {
+    font-size: 20px;
+    color: white;
+  }
+
+  @media (max-width: 1080px) {
+    border-radius: 0px;
+  }
+
+  .closeBtn {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    background: transparent;
+    border: none;
+    color: white;
+    cursor: pointer;
+    padding: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0.8;
+    transition: opacity 0.2s ease;
+
+    &:hover {
+      opacity: 1;
+    }
+  }
+
+  .promptContent {
+    display: flex;
+    align-items: center;
+  }
+
+  .dontAskBtn {
+    background: rgba(255, 255, 255, 0.15);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    border-radius: 16px;
+    color: white;
+    cursor: pointer;
+    font-size: 12px;
+    padding: 6px 14px;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+    margin-right: 20px;
+
+    &:hover {
+      background: rgba(255, 255, 255, 0.25);
+      border-color: rgba(255, 255, 255, 0.5);
+    }
+  }
+}
+
+@keyframes fadeOut {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  to {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+}
+
+.fadeOut {
+  animation: fadeOut 0.3s ease forwards;
+  pointer-events: none;
+}
+
+.blockedAlertWrapper {
+  position: relative;
+  max-width: 1080px;
+  margin: 0 auto 16px;
+
+  .alertCloseBtn {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    z-index: 1;
+    background: transparent;
+    border: none;
+    color: #faad14;
+    cursor: pointer;
+    padding: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0.8;
+    transition: opacity 0.2s ease;
+
+    &:hover {
+      opacity: 1;
+    }
+  }
+}
+
+.blockedAlert {
+  margin: 0 !important;
+  padding-right: 32px;
+
+  @media (max-width: 768px) {
+    :global(.ant-alert-message) {
+      font-size: 12px;
+    }
+
+    :global(.ant-alert-description) {
+      font-size: 12px;
+    }
+  }
+
+  .blockedDescription {
+    margin-bottom: 8px;
+  }
+
+  .blockedList {
+    margin: 0;
+    padding-left: 20px;
+  }
+
+  .alertDontAskBtn {
+    display: block;
+    margin-top: 12px;
+    margin-left: auto;
+    background: rgba(250, 173, 20, 0.1);
+    border: 1px solid rgba(250, 173, 20, 0.3);
+    border-radius: 16px;
+    color: #faad14;
+    cursor: pointer;
+    font-size: 12px;
+    padding: 6px 14px;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+
+    &:hover {
+      background: rgba(250, 173, 20, 0.2);
+      border-color: rgba(250, 173, 20, 0.5);
+    }
+  }
+}
+
+.iosModalContent {
+  text-align: center;
+  padding: 20px 0;
+
+  .appleIcon {
+    font-size: 48px;
+    color: #000;
+  }
+
+  .modalTitle {
+    margin-top: 16px;
+  }
+
+  .instructionsList {
+    text-align: left;
+    padding: 0 20px;
+  }
+}
