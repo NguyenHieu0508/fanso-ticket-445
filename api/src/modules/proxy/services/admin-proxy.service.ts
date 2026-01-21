@@ -112,7 +112,7 @@ export class AdminProxyService {
     } catch (error) {
       // If an error occurs, delete the newly created file to avoid damaging Nginx
       if (fs.existsSync(filePath)) fs.unlinkSync(filePath);
-      this.logger?.error?.(error, { context: 'admin-proxy.service' });
+      this.logger.error(error, { context: 'admin-proxy.service' });
       throw new BadRequestException('An error occurred while creating a dynamic proxy!');
     }
   }
@@ -162,7 +162,7 @@ export class AdminProxyService {
       await execAsync('sudo service nginx reload');
       return { success: true };
     } catch (error) {
-      return this.logger?.error?.(error, { context: 'admin-proxy.service' });
+      return this.logger.error(error, { context: 'admin-proxy.service' });
     }
   }
 }
