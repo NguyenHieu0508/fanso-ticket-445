@@ -89,7 +89,7 @@ export class SightengineService {
       });
       return response.data;
     } catch (error) {
-      this.logger?.error?.(error.response.data, { context: 'sightengine.service' });
+      this.logger.error(error.response.data, { context: 'sightengine.service' });
       return error.response.data;
     }
   }
@@ -105,7 +105,7 @@ export class SightengineService {
       });
       return response.data;
     } catch (error) {
-      this.logger?.error?.(error.response.data, { context: 'sightengine.service' });
+      this.logger.error(error.response.data, { context: 'sightengine.service' });
       if (error.response.data.error.type === 'usage_limit') {
         return {
           isUsageLimit: true
@@ -174,7 +174,7 @@ export class SightengineService {
                 }
               });
             } catch (error) {
-              this.logger?.error?.(error.response.data, { context: 'sightengine.service' });
+              this.logger.error(error.response.data, { context: 'sightengine.service' });
             }
             data.append('media_id', authenticated.media.id);
           }
@@ -215,7 +215,7 @@ export class SightengineService {
         data,
         headers: data.getHeaders()
       });
-      if (file.type.includes('photo')) {
+      if (file.type === 'feed-photo') {
         const feed = await this.feedService.findOneByQuery({ fileIds: file._id });
         if (feed) {
           const moderation = await this.moderationService.findOne({ objectId: feed._id });
@@ -244,7 +244,7 @@ export class SightengineService {
       }
       return response.data;
     } catch (error) {
-      this.logger?.error?.(error.response.data, { context: 'sightengine.service' });
+      this.logger.error(error.response.data, { context: 'sightengine.service' });
       return error.response.data;
     }
   }
