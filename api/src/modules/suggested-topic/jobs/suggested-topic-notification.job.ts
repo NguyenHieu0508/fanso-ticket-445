@@ -1,4 +1,4 @@
-import { Injectable, Inject, forwardRef, OnModuleInit } from '@nestjs/common';
+import { Injectable, Inject, forwardRef, OnModuleInit, Logger } from '@nestjs/common';
 import { Model, Types } from 'mongoose';
 import { Job } from 'bullmq';
 import { QueueService } from 'src/kernel';
@@ -13,12 +13,6 @@ import {
   SUGGESTED_TOPIC_PROCESS_USER_JOB
 } from 'src/modules/suggested-topic/constants';
 import { SuggestedTopicSelectionService } from 'src/modules/suggested-topic/services';
-
-/**
- * Delay before job execution (in milliseconds)
- * Set to 20 seconds for testing
- */
-const JOB_DELAY_MS = 20 * 1000; // 20 seconds
 
 /**
  * Batch size for fetching performers (cursor pagination)
@@ -38,6 +32,8 @@ const RATE_LIMIT_DURATION = 1000;
 
 @Injectable()
 export class SuggestedTopicNotificationJob implements OnModuleInit {
+  private readonly logger = new Logger(SuggestedTopicNotificationJob.name);
+
   constructor(
     @Inject(forwardRef(() => PERFORMER_MODEL_PROVIDER))
     private readonly performerModel: Model<PerformerModel>,
@@ -80,12 +76,14 @@ export class SuggestedTopicNotificationJob implements OnModuleInit {
 
   /**
    * Manually trigger the notification job
-   * Job will execute after JOB_DELAY_MS (20 seconds)
+   * Job will execute immediately (no delay)
    * @returns jobId
    */
   public async triggerNotificationJob(): Promise<string> {
     const jobId = `manual-${Date.now()}`;
     const triggeredAt = new Date().toISOString();
+
+    this.logger.log(`[TRIGGER] Job triggered at ${triggeredAt}, jobId: ${jobId}`);
 
     await this.queueService.add(
       SUGGESTED_TOPIC_NOTIFICATION_QUEUE,
@@ -94,7 +92,6 @@ export class SuggestedTopicNotificationJob implements OnModuleInit {
         data: { triggeredAt, manual: true },
         jobOptions: {
           jobId,
-          delay: JOB_DELAY_MS, // Delay 20 seconds
           removeOnComplete: true,
           removeOnFail: {
             age: 3600,
@@ -112,12 +109,18 @@ export class SuggestedTopicNotificationJob implements OnModuleInit {
    * and creates individual jobs for each performer
    */
   private async handleDispatcherJob() {
+    const startTime = Date.now();
+    this.logger.log(`[DISPATCHER] Started at ${new Date().toISOString()}`);
+
     try {
       let lastId: Types.ObjectId | null = null;
       let hasMore = true;
+      let totalProcessed = 0;
+      let batchCount = 0;
 
       // Cursor-based pagination loop
       while (hasMore) {
+        const batchStartTime = Date.now();
         const query: any = {
           $or: [
             { teamIds: { $exists: true, $not: { $size: 0 } } },
@@ -143,6 +146,7 @@ export class SuggestedTopicNotificationJob implements OnModuleInit {
         if (!performers.length) {
           hasMore = false;
         } else {
+          batchCount += 1;
           // Add individual jobs to the user processing queue
           // eslint-disable-next-line no-await-in-loop
           await this.queueService.addBulk(
@@ -160,6 +164,12 @@ export class SuggestedTopicNotificationJob implements OnModuleInit {
             }))
           );
 
+          totalProcessed += performers.length;
+          const batchTime = Date.now() - batchStartTime;
+          this.logger.log(
+            `[DISPATCHER] Batch ${batchCount}: ${performers.length} jobs queued in ${batchTime}ms`
+          );
+
           lastId = performers[performers.length - 1]._id;
 
           // If we got less than BATCH_SIZE, we've reached the end
@@ -168,7 +178,14 @@ export class SuggestedTopicNotificationJob implements OnModuleInit {
           }
         }
       }
+
+      const totalTime = Date.now() - startTime;
+      this.logger.log(
+        `[DISPATCHER] Completed: ${totalProcessed} jobs in ${batchCount} batches, total time: ${totalTime}ms`
+      );
     } catch (error) {
+      const totalTime = Date.now() - startTime;
+      this.logger.error(`[DISPATCHER] Failed after ${totalTime}ms: ${error.message}`);
       this.dbLogger.error(error.stack || error, {
         context: 'suggested-topic-notification.job:dispatcher'
       });
@@ -180,6 +197,7 @@ export class SuggestedTopicNotificationJob implements OnModuleInit {
    * Process individual user job: Get topic for performer and send push notification
    */
   private async handleProcessUserJob(job: Job) {
+    const startTime = Date.now();
     try {
       const { performerId } = job.data;
 
@@ -191,6 +209,7 @@ export class SuggestedTopicNotificationJob implements OnModuleInit {
       const performer = await this.performerModel.findById(performerId).lean();
 
       if (!performer) {
+        this.logger.warn(`[USER] Performer not found: ${performerId}`);
         return;
       }
 
@@ -201,6 +220,7 @@ export class SuggestedTopicNotificationJob implements OnModuleInit {
       const topicResult = await this.selectionService.getTopicForAthlete(performerDto);
 
       if (!topicResult) {
+        this.logger.log(`[USER] No topic for: ${performerId} (${Date.now() - startTime}ms)`);
         return;
       }
 
@@ -214,7 +234,14 @@ export class SuggestedTopicNotificationJob implements OnModuleInit {
           topicId: topicResult.topicId
         }
       });
+
+      const totalTime = Date.now() - startTime;
+      this.logger.log(`[USER] ✅ SUCCESS: Sent to ${performerId} in ${totalTime}ms`);
     } catch (error) {
+      const totalTime = Date.now() - startTime;
+      this.logger.error(
+        `[USER] Failed ${job.data?.performerId} after ${totalTime}ms: ${error.message}`
+      );
       this.dbLogger.error(error.stack || error, {
         context: 'suggested-topic-notification.job:processUser',
         performerId: job.data?.performerId
