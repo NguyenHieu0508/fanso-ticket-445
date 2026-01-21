@@ -3,6 +3,8 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
   background: linear-gradient(135deg, #005aa0 0%, #003d6d 100%);
   color: white;
   padding: 12px 16px;
@@ -24,6 +26,35 @@
 
   @media (max-width: 1080px) {
     border-radius: 0px;
+  }
+
+  @media (max-width: 576px) {
+    .promptContent {
+      flex: 1;
+
+      :global(.ant-space) {
+        flex-wrap: wrap;
+        row-gap: 4px;
+      }
+    }
+
+    .dontAskBtn {
+      flex-basis: 100%;
+      text-align: center;
+      margin-right: 0;
+      margin-top: 4px;
+      background: transparent;
+      border: none;
+      padding: 0;
+      font-size: 11px;
+      opacity: 0.8;
+
+      &:hover {
+        opacity: 1;
+        background: transparent;
+        border: none;
+      }
+    }
   }
 
   .closeBtn {
