@@ -96,17 +96,16 @@ const settings = [
 module.exports.up = async function up(next) {
   // eslint-disable-next-line no-console
   console.log('Migrate Sightengine settings');
-  // eslint-disable-next-line no-restricted-syntax
-  for (const setting of settings) {
-    // eslint-disable-next-line no-await-in-loop
+  await settings.reduce(async (lp, setting, index) => {
+    await lp;
     const checkKey = await DB.collection(COLLECTION.SETTING).findOne({
       key: setting.key
     });
     if (!checkKey) {
-      // eslint-disable-next-line no-await-in-loop
       await DB.collection(COLLECTION.SETTING).insertOne({
         ...setting,
         type: setting.type || 'text',
+        ordering: index,
         createdAt: new Date(),
         updatedAt: new Date()
       });
@@ -116,7 +115,7 @@ module.exports.up = async function up(next) {
       // eslint-disable-next-line no-console
       console.log(`Setting: ${setting.key} exists`);
     }
-  }
+  }, Promise.resolve());
   // eslint-disable-next-line no-console
   console.log('Migrate Sightengine settings done');
   next();

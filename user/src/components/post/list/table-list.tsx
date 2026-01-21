@@ -7,6 +7,7 @@ import {
   Button,
   Table, Tag, Tooltip
 } from 'antd';
+import { uniq } from 'lodash';
 import Link from 'next/link';
 import { isMobile } from 'react-device-detect';
 import { IFeed } from 'src/interfaces';
@@ -95,7 +96,7 @@ function FeedList({
       )
     },
     {
-      title: 'Moderation Status',
+      title: 'Moderation',
       key: 'moderation',
       render: (record: any) => {
         switch (record?.moderation?.status) {
@@ -107,6 +108,41 @@ function FeedList({
             return <Tag color="orange">Pending</Tag>;
           default: return <Tag color="blue">{record?.moderation?.status}</Tag>;
         }
+      }
+    },
+    {
+      title: 'Rejection reason',
+      render(record) {
+        const moderation = record?.moderation;
+        const reasonsFileRejection = moderation.metadata?.files?.flatMap((item) => item.summary.reject_reason.map((reason) => reason.text)) || [];
+        const profanityText = moderation.metadata?.text?.profanity?.matches?.length ? 'Profanity' : null;
+        const reasonsRejection = profanityText ? uniq([...reasonsFileRejection, profanityText]) : uniq(reasonsFileRejection);
+        const total = moderation.metadata?.files?.reduce((sum, item) => sum + item.summary.reject_prob, 0);
+        const average = moderation.metadata?.files?.length > 0 ? total / (moderation.metadata?.files?.length || 0) : 0;
+        const avgPercent = `${(average * 100).toFixed(2)}%`;
+
+        const fullText = reasonsRejection.join(', ');
+        const maxLength = 30;
+        const displayText = fullText.length > maxLength ? `${fullText.substring(0, maxLength)}...` : fullText;
+
+        return moderation.status === 'rejected' && moderation.moderatorType === 'auto-moderator' ?
+          <Tooltip key={moderation._id} title={<>
+            <div>
+              {fullText}
+            </div>
+            {moderation.metadata?.files?.length > 0 && (
+              <div>
+                Confidence score:
+                {' '}
+                {avgPercent}
+              </div>
+            )}
+          </>}>
+            <span key={moderation._id}>
+              {displayText}
+            </span>
+          </Tooltip>
+          : <div />;
       }
     },
     {

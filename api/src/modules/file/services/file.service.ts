@@ -27,6 +27,7 @@ import { S3ObjectCannelACL, Storage } from 'src/modules/storage/contants';
 import { S3Service, S3StorageService } from 'src/modules/storage/services';
 import { SightengineService } from 'src/modules/moderation/services';
 import { UserDto } from 'src/modules/user/dtos';
+import { PerformerDto } from 'src/modules/performer/dtos';
 import { FileDto } from '../dtos';
 import { IFileUploadOptions } from '../lib';
 import { IMulterUploadedFile } from '../lib/multer/multer.utils';
@@ -420,7 +421,7 @@ export class FileService {
     let newAbsolutePath = fileData.absolutePath;
     let newPath = fileData.path;
     let { metadata = {}, server } = fileData;
-    const user = event.data.user as UserDto || null;
+    const performer = event.data.performer as PerformerDto || null;
     if (existsSync(fileData.absolutePath)) {
       videoPath = fileData.absolutePath;
     } else if (existsSync(join(publicDir, fileData.path))) {
@@ -502,7 +503,7 @@ export class FileService {
       }
       // remove old file
       existsSync(videoPath) && unlinkSync(videoPath);
-      const fileCheck = await this.sightengineService.sightengineCheckFile({ ...fileData, absolutePath: newAbsolutePath } as FileDto, user?.sport);
+      const fileCheck = await this.sightengineService.sightengineCheckFile({ ...fileData, absolutePath: newAbsolutePath } as FileDto, performer);
       await this.fileModel.updateOne(
         { _id: fileData._id },
         {
@@ -698,7 +699,7 @@ export class FileService {
         height: number;
       };
     },
-    user?: UserDto
+    performer?: PerformerDto
   ) {
     // add queue and convert file to mp4 and generate thumbnail
     const file = await this.fileModel.findOne({ _id: fileId });
@@ -713,7 +714,7 @@ export class FileService {
         data: {
           file: new FileDto(file),
           options,
-          user
+          performer
         }
       }
     );
@@ -732,7 +733,7 @@ export class FileService {
     let thumbnailPath = '';
     let { absolutePath } = fileData;
     let photoPath = join(publicDir, fileData.path);
-    const user = event.data.user as UserDto || null;
+    const performer = event.data.performer as PerformerDto || null;
 
     if (existsSync(fileData.absolutePath)) {
       photoPath = fileData.absolutePath;
@@ -804,7 +805,7 @@ export class FileService {
         photoPath = toPosixPath(photoPath.replace(publicDir, ''));
         server = Storage.DiskStorage;
       }
-      const fileCheck = await this.sightengineService.sightengineCheckFile({ ...fileData, absolutePath } as FileDto, user?.sport);
+      const fileCheck = await this.sightengineService.sightengineCheckFile({ ...fileData, absolutePath } as FileDto, performer);
       await this.fileModel.updateOne(
         { _id: fileData._id },
         {
