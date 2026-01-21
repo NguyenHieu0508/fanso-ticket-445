@@ -2,11 +2,7 @@ import { Injectable, Inject } from '@nestjs/common';
 
 import { createHash } from 'crypto';
 
-import {
-  DefaultJobOptions,
-  Job,
-  Queue, Worker
-} from 'bullmq';
+import { DefaultJobOptions, Job, Queue, Worker, JobsOptions } from 'bullmq';
 
 import {
   CORE_QUEUE_MESSAGE_REDIS_CONNECTION,
@@ -38,7 +34,8 @@ export class QueueService {
   private _activeUniqueJobs: string[] = [];
 
   constructor(
-    @Inject(CORE_QUEUE_MESSAGE_REDIS_CONNECTION) private readonly redisQueueParams: IRedisQueueParams
+    @Inject(CORE_QUEUE_MESSAGE_REDIS_CONNECTION)
+    private readonly redisQueueParams: IRedisQueueParams
   ) { }
 
   // public createInstance(name: string, config?: any) {
@@ -129,7 +126,7 @@ export class QueueService {
    * @param jobName
    * @param options
    */
-  public async add(queueName: string, jobName: string, options?: IQueueJobOptions) {
+  public async  add(queueName: string, jobName: string, options?: IQueueJobOptions) {
     if (!this._queues[queueName]) {
       this._queues[queueName] = this.createQueue(queueName, options?.jobOptions);
     }
@@ -149,6 +146,28 @@ export class QueueService {
     await this._queues[queueName].add(jobName, options?.data, options?.jobOptions || {});
     this.addActiveQueueJob(queueName, jobName, options);
     this.addActiveUniqueJobName(queueName, jobName, options);
+  }
+
+  /**
+   * Add multiple jobs to the queue at once
+   * @param queueName
+   * @param jobs
+   */
+  public async addBulk(
+    queueName: string,
+    jobs: { name: string; data?: any; opts?: JobsOptions }[]
+  ) {
+    if (!this._queues[queueName]) {
+      this._queues[queueName] = this.createQueue(queueName);
+    }
+
+    await this._queues[queueName].addBulk(
+      jobs.map((j) => ({
+        name: j.name,
+        data: j.data || {},
+        opts: j.opts
+      }))
+    );
   }
 
   /**
