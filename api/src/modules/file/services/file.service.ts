@@ -28,6 +28,8 @@ import { S3Service, S3StorageService } from 'src/modules/storage/services';
 import { SightengineService } from 'src/modules/moderation/services';
 import { UserDto } from 'src/modules/user/dtos';
 import { PerformerDto } from 'src/modules/performer/dtos';
+import { MODERATION_EVENT, UPDATE_MODERATION_STATUS_CHANNEL } from 'src/modules/moderation/constants';
+import { EVENT } from 'src/kernel/constants';
 import { FileDto } from '../dtos';
 import { IFileUploadOptions } from '../lib';
 import { IMulterUploadedFile } from '../lib/multer/multer.utils';
@@ -824,6 +826,18 @@ export class FileService {
               }
             ],
             moderation: fileCheck || {}
+          }
+        }
+      );
+      // Update moderation photo file
+      await this.queueEventService.publish(
+        UPDATE_MODERATION_STATUS_CHANNEL,
+        {
+          channel: UPDATE_MODERATION_STATUS_CHANNEL,
+          eventName: EVENT.UPDATED,
+          data: {
+            file: { ...fileData, moderation: fileCheck || {} },
+            performer
           }
         }
       );

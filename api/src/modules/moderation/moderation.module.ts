@@ -7,6 +7,7 @@ import { FileModule } from 'src/modules/file/file.module';
 import { ModerationService, SightengineService } from 'src/modules/moderation/services';
 import { PerformerModule } from 'src/modules/performer/performer.module';
 import { UserModule } from 'src/modules/user/user.module';
+import { ModerationListener } from 'src/modules/moderation/listeners';
 import { Moderation, ModerationSchema } from './schemas/moderation.schema';
 import { AdminModerationController, ModerationController } from './controllers';
 
@@ -25,7 +26,7 @@ import { AdminModerationController, ModerationController } from './controllers';
     forwardRef(() => PerformerModule),
     forwardRef(() => UserModule)
   ],
-  providers: [ModerationService, SightengineService],
+  providers: [ModerationService, SightengineService, ModerationListener],
   controllers: [ModerationController, AdminModerationController],
   exports: [ModerationService, SightengineService]
 })
