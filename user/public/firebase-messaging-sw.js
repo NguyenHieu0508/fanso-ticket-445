@@ -33,10 +33,39 @@ if (firebaseConfig.apiKey && firebaseConfig.projectId) {
   console.error('Firebase config is not available');
 }
 
+// Handle push event for data-only messages
+self.addEventListener('push', (event) => {
+  if (!event.data) return;
+
+  try {
+    const payload = event.data.json();
+
+    // For data-only messages, we need to show notification manually
+    // FCM sends data in payload.data for data-only messages
+    const data = payload.data || {};
+    const title = data.title || 'New Notification';
+    const body = data.body || '';
+    const link = data.link || '/home';
+
+    const notificationOptions = {
+      body,
+      icon: '/icons/icon-192.png',
+      badge: '/icons/icon-192.png',
+      data: { link, ...data },
+      tag: `notification-${Date.now()}`,
+      requireInteraction: false
+    };
+
+    event.waitUntil(self.registration.showNotification(title, notificationOptions));
+  } catch (error) {
+    // eslint-disable-next-line no-console
+    console.error('Error handling push event:', error);
+  }
+});
+
 // Handle notification click
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
-
   const urlToOpen = event.notification.data?.link || '/home';
 
   event.waitUntil(

@@ -87,24 +87,39 @@ export function usePushNotification(
   }, [config, isSupported]);
 
   // Listen for foreground messages
-  useEffect(() => {
-    if (!config || permission !== 'granted') return;
+  // useEffect(() => {
+  //   if (!config || permission !== 'granted') return;
 
-    const unsubscribe = onForegroundMessage((payload) => {
-      // Show notification using antd message or native notification
-      if (payload.notification) {
-        message.info({
-          content: payload.notification.body,
-          duration: 5
-        });
-      }
-    });
+  //   const unsubscribe = onForegroundMessage((payload) => {
+  //     // For data-only messages, data is in payload.data
+  //     const data = payload.data || {};
+  //     const title = data.title || 'New Notification';
+  //     const body = data.body || '';
+  //     const link = data.link || '/home';
 
-    // eslint-disable-next-line consistent-return
-    return () => {
-      if (unsubscribe) unsubscribe();
-    };
-  }, [config, permission]);
+  //     // Show native push notification for foreground messages
+  //     if (Notification.permission === 'granted') {
+  //       const notification = new Notification(title, {
+  //         body,
+  //         icon: '/icons/icon-192.png',
+  //         badge: '/icons/icon-192.png',
+  //         data: { link, ...data }
+  //       });
+
+  //       // Handle notification click
+  //       notification.onclick = () => {
+  //         window.focus();
+  //         window.location.href = link;
+  //         notification.close();
+  //       };
+  //     }
+  //   });
+
+  //   // eslint-disable-next-line consistent-return
+  //   return () => {
+  //     if (unsubscribe) unsubscribe();
+  //   };
+  // }, [config, permission]);
 
   const requestPermission = useCallback(async (): Promise<boolean> => {
     if (!config || !config.vapidKey) {

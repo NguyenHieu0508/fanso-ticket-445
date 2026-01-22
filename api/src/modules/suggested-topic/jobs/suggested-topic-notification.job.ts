@@ -101,6 +101,32 @@ export class SuggestedTopicNotificationJob implements OnModuleInit {
   }
 
   /**
+   * Manually trigger the notification job
+   * @returns jobId
+   */
+  public async triggerNotificationJob(): Promise<string> {
+    const jobId = `manual-${Date.now()}`;
+
+    await this.queueService.add(
+      SUGGESTED_TOPIC_NOTIFICATION_QUEUE,
+      SUGGESTED_TOPIC_NOTIFICATION_JOB,
+      {
+        data: { triggeredAt: new Date().toISOString(), manual: true },
+        jobOptions: {
+          jobId,
+          removeOnComplete: true,
+          removeOnFail: {
+            age: 3600,
+            count: 10
+          }
+        }
+      }
+    );
+
+    return jobId;
+  }
+
+  /**
    * Dispatcher job: Uses cursor to fetch performers in batches
    * and creates individual jobs for each performer
    */

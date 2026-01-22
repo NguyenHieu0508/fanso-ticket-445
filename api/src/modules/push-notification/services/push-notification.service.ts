@@ -179,21 +179,20 @@ export class PushNotificationService {
 
     if (tokens.length === 0) return;
 
+    // Use data-only message so service worker can handle notification display manually
+    // This allows full control over notification behavior in both foreground and background
     const message: admin.messaging.MulticastMessage = {
       tokens,
-      notification: {
-        title: payload.title,
-        body: payload.body,
-        ...(payload.imageUrl && { imageUrl: payload.imageUrl })
+      data: {
+        title: payload.title || '',
+        body: payload.body || '',
+        link: payload.link || '/',
+        ...(payload.imageUrl && { imageUrl: payload.imageUrl }),
+        ...(payload.data || {})
       },
-      data: payload.data || {},
       webpush: {
         fcmOptions: {
           link: payload.link || '/'
-        },
-        notification: {
-          icon: '/icons/icon-192.png',
-          badge: '/icons/icon-192.png'
         }
       }
     };
