@@ -1,4 +1,4 @@
-import { Inject, Injectable, HttpException, HttpStatus, Logger } from '@nestjs/common';
+import { Inject, Injectable, HttpException, HttpStatus } from '@nestjs/common';
 import { Model } from 'mongoose';
 import * as admin from 'firebase-admin';
 import { SettingService } from 'src/modules/settings/services';
@@ -8,8 +8,6 @@ import { PushNotificationPayload, FIREBASE_SETTING_KEYS } from '../constants';
 
 @Injectable()
 export class PushNotificationService {
-  private readonly logger = new Logger(PushNotificationService.name);
-
   private firebaseApp: admin.app.App | null = null;
 
   private isInitialized = false;
@@ -205,10 +203,8 @@ export class PushNotificationService {
 
       // Collect invalid tokens for cleanup
       const invalidTokens: string[] = [];
-      let failedCount = 0;
       response.responses.forEach((res, idx) => {
         if (!res.success && res.error) {
-          failedCount += 1;
           const errorCode = res.error.code;
           if (
             errorCode === 'messaging/invalid-registration-token' ||
@@ -219,18 +215,11 @@ export class PushNotificationService {
         }
       });
 
-      const successCount = response.successCount;
-      this.logger.log(
-        `[FCM] ✅ Sent: ${successCount}/${tokens.length} success, ${failedCount} failed, ${invalidTokens.length} invalid tokens`
-      );
-
       // Auto-cleanup invalid tokens
       if (invalidTokens.length > 0) {
         await this.removeInvalidTokens(invalidTokens);
-        this.logger.log(`[FCM] 🗑️ Removed ${invalidTokens.length} invalid tokens`);
       }
     } catch (error) {
-      this.logger.error(`[FCM] ❌ Failed to send: ${error.message}`);
       throw new HttpException('Failed to send push notification', HttpStatus.INTERNAL_SERVER_ERROR);
     }
   }

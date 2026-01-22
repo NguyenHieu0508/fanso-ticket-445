@@ -73,6 +73,7 @@ export abstract class APIRequest {
     const verb = (method || 'get').toUpperCase();
     const updatedHeader = {
       'Content-Type': 'application/json',
+      'ngrok-skip-browser-warning': 'true',
       // TODO - check me
       Authorization: cookie.get(TOKEN) || null,
       ...(headers || {})
