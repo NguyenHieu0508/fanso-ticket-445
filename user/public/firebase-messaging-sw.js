@@ -79,9 +79,10 @@ self.addEventListener('notificationclick', (event) => {
           return;
         }
       }
-      // If no window is open, open a new one
       if (clients.openWindow) {
-        clients.openWindow(urlToOpen);
+        const rootUrl = new URL('/home', self.location.origin).href;
+        const urlWithRedirect = `${rootUrl}?redirect_to=${urlToOpen}`;
+        clients.openWindow(urlWithRedirect);
       }
     })
   );
