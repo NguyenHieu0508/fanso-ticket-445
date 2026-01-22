@@ -27,6 +27,7 @@ import { TeamDto } from 'src/modules/team/dtos';
 import { BoosterGroupService } from 'src/modules/booster-group/services';
 import { ReactionService } from 'src/modules/reaction/services';
 import { UserService } from 'src/modules/user/services';
+import { UPDATE_MODERATION_STATUS_AFTER_CREATE_FEED_CHANNEL } from 'src/modules/moderation/constants';
 import { FeedDto, PollDto } from '../dtos';
 import { InvalidFeedTypeException, AlreadyVotedException, PollExpiredException } from '../exceptions';
 import {
@@ -302,14 +303,28 @@ export class FeedService {
       fromSourceId
     } as any);
     if (feed.fileIds && feed.fileIds.length) {
-      await Promise.all(feed.fileIds.map((fileId) => this.fileService.addRef((fileId as any), {
-        itemId: feed._id,
-        itemType: REF_TYPE.FEED
-      })));
-      // Content Moderation when have file
-      await this.moderationService.create({
-        objectId: feed._id, objectType: 'feed', sourceId: fromSourceId, status: 'pending'
-      }, payload.text, true);
+      await Promise.all([
+        feed.fileIds.map((fileId) => this.fileService.addRef((fileId as any), {
+          itemId: feed._id,
+          itemType: REF_TYPE.FEED
+        })),
+        // Content Moderation when have file
+        await this.moderationService.create({
+          objectId: feed._id, objectType: 'feed', sourceId: fromSourceId, status: 'pending'
+        }, payload.text, true)
+      ]);
+      // Update moderation photo file
+      await this.queueEventService.publish(
+        UPDATE_MODERATION_STATUS_AFTER_CREATE_FEED_CHANNEL,
+        {
+          channel: UPDATE_MODERATION_STATUS_AFTER_CREATE_FEED_CHANNEL,
+          eventName: EVENT.UPDATED,
+          data: {
+            fileIds: feed.fileIds,
+            performer
+          }
+        }
+      );
     } else {
       // Content Moderation when not have file
       await this.moderationService.create({ objectId: feed._id, objectType: 'feed', sourceId: fromSourceId }, payload.text, false);

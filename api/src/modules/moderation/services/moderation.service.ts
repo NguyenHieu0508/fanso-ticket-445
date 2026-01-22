@@ -66,11 +66,14 @@ export class ModerationService implements OnModuleInit {
     }));
     let status = 'pending';
     if (autoCheckText) {
-      if (autoCheckText?.profanity?.matches.find((p) => p.intensity === 'high')) {
+      if (autoCheckText?.profanity?.matches?.length) {
         status = 'rejected';
-      } else if (!autoCheckText?.profanity?.matches?.length && !isModerateManually) {
+      } else {
         status = 'approved';
       }
+    }
+    if (isModerateManually) {
+      status = 'pending';
     }
     await this.updateOne(
       { objectId: moderation.objectId },
@@ -79,7 +82,9 @@ export class ModerationService implements OnModuleInit {
           moderatorType: autoCheckText ? 'auto-moderator' : 'moderator',
           status,
           textStatus: status,
-          $push: { 'metadata.text': autoCheckText || {} },
+          metadata: {
+            text: autoCheckText || {}
+          },
           updatedAt: Date.now()
         }
       }
@@ -110,8 +115,11 @@ export class ModerationService implements OnModuleInit {
       status = 'pending';
     } else if (isHaveRejected) {
       status = 'rejected';
-    } else if (!isModerateManually) {
+    } else {
       status = 'approved';
+    }
+    if (isModerateManually) {
+      status = 'pending';
     }
     await this.updateOne(
       { objectId: moderation.objectId },
@@ -144,11 +152,14 @@ export class ModerationService implements OnModuleInit {
     const autoCheckText = await this.sightengineService.sightengineCheckText(text);
     let _status = 'pending';
     if (autoCheckText) {
-      if (autoCheckText?.profanity?.matches.find((p) => p.intensity === 'high')) {
+      if (autoCheckText?.profanity?.matches?.length) {
         _status = 'rejected';
-      } else if (!autoCheckText?.profanity?.matches?.length && !isModerateManually) {
+      } else {
         _status = 'approved';
       }
+    }
+    if (isModerateManually) {
+      _status = 'pending';
     }
     /*
       - save moderation of temporary text to textStatus

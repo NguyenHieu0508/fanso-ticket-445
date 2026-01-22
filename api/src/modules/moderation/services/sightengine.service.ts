@@ -215,33 +215,7 @@ export class SightengineService {
         data,
         headers: data.getHeaders()
       });
-      if (file.type === 'feed-photo') {
-        const feed = await this.feedService.findOneByQuery({ fileIds: file._id });
-        if (feed) {
-          const moderation = await this.moderationService.findOne({ objectId: feed._id });
 
-          const isModerateManually = !!(await this.teamService.findOne({
-            _id: { $in: [...performer.teamIds, ...performer.teamManageIds] },
-            manualModerationAllPosts: true
-          }));
-
-          const isHaveRejected = moderation?.metadata?.files?.find((f) => f.summary.action === 'reject');
-          let status = 'pending';
-          if (response.data.summary.action === 'reject' || !!isHaveRejected) {
-            status = 'rejected';
-          } else {
-            status = isModerateManually ? 'pending' : (moderation?.textStatus as string || 'approved');
-          }
-          await this.moderationService.updateOne(
-            { _id: moderation._id },
-            {
-              status,
-              $push: { 'metadata.files': { ...response.data, fileId: toObjectId(file._id) } },
-              updatedAt: Date.now()
-            }
-          );
-        }
-      }
       return response.data;
     } catch (error) {
       this.logger.error(error.response.data, { context: 'sightengine.service' });
@@ -249,6 +223,7 @@ export class SightengineService {
     }
   }
 
+  // Receive video moderation data via webhook.
   public async callHook(payload: any) {
     if (payload.data.status !== 'finished') return false;
     const file = await this.fileService.findOne({ 'moderation.media.id': payload.media.id });
@@ -274,7 +249,10 @@ export class SightengineService {
       if (payload.summary.action === 'reject') {
         status = 'rejected';
       } else {
-        status = isModerateManually ? 'pending' : (moderation?.textStatus as string || 'approved');
+        status = (moderation?.textStatus as string || 'approved');
+      }
+      if (isModerateManually) {
+        status = 'pending';
       }
       await this.moderationService.updateOne(
         { _id: moderation._id },

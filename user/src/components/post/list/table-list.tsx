@@ -130,7 +130,7 @@ function FeedList({
             <div>
               {fullText}
             </div>
-            {moderation.metadata?.files?.length > 0 && (
+            {reasonsFileRejection.length > 0 && (
               <div>
                 Confidence score:
                 {' '}
