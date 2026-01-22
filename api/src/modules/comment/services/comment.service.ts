@@ -95,7 +95,7 @@ export class CommentService {
         objectId: newComment._id,
         objectType: 'comment',
         sourceId: newComment.recipientId
-      }, comment.content, false);
+      }, comment.content);
     } else {
       const commentReaction = await this.commentReactionService.findOne(comment?.commentReactionId);
       if (commentReaction) {

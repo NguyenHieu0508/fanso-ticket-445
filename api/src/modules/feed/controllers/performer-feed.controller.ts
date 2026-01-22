@@ -135,10 +135,9 @@ export class PerformerFeedController {
   )
   @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async uploadImage(
-    @FileUploaded() file: FileDto,
-    @Body() payload: { performerId: string; }
+    @FileUploaded() file: FileDto
   ): Promise<any> {
-    await this.feedFileService.validatePhoto(file, payload?.performerId);
+    await this.feedFileService.validatePhoto(file);
     return DataResponse.ok({
       success: true,
       ...file.toResponse(),
@@ -159,10 +158,9 @@ export class PerformerFeedController {
   )
   @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async uploadVideo(
-    @FileUploaded() file: FileDto,
-    @Body() payload: { performerId: string; }
+    @FileUploaded() file: FileDto
   ): Promise<any> {
-    await this.feedFileService.validateVideo(file, payload?.performerId);
+    await this.feedFileService.validateVideo(file);
     return DataResponse.ok({
       success: true,
       ...file.toResponse(),

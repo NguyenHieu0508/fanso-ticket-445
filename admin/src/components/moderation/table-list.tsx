@@ -94,6 +94,7 @@ function ModerationTableList({
       title: 'Status',
       dataIndex: 'status',
       render(status) {
+        if (!status) return <Tag color="orange">Pending</Tag>;
         switch (status) {
           case 'approved':
             return <Tag color="green">Approved</Tag>;
@@ -109,12 +110,11 @@ function ModerationTableList({
     {
       title: 'Rejection reason',
       render(record) {
-        const reasonsFileRejection = record?.metadata?.files?.flatMap((item) => item.summary.reject_reason.map((reason) => reason.text)) || [];
-        const profanityText = record?.metadata?.text?.profanity?.matches?.length ? 'Profanity' : null;
-        const reasonsRejection = profanityText ? uniq([...reasonsFileRejection, profanityText]) : uniq(reasonsFileRejection);
-        const total = record?.metadata?.files?.reduce((sum, item) => sum + item.summary.reject_prob, 0);
-        const average = record?.metadata?.files?.length > 0 ? total / (record?.metadata?.files?.length || 0) : 0;
-        const avgPercent = `${(average * 100).toFixed(2)}%`;
+        const reasonsFileRejection = record.metadata?.files?.flatMap((item) => item?.summary?.reject_reason.map((reason) => reason.text)) || [];
+        const profanityText = record.metadata.text?.profanity?.matches?.length ? 'Profanity' : null;
+        const reasonsRejection = profanityText ? uniq([...reasonsFileRejection, profanityText]).filter(Boolean) : uniq(reasonsFileRejection).filter(Boolean);
+        const total = record.metadata.files?.reduce((max, item) => Math.max(max, item?.summary?.reject_prob || 0), 0);
+        const avgPercent = `${(total * 100).toFixed(2)}%`;
 
         const fullText = reasonsRejection.join(', ');
         const maxLength = 30;

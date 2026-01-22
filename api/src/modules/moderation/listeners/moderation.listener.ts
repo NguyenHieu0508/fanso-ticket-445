@@ -3,115 +3,64 @@ import { QueueEventService } from 'src/kernel';
 import { EVENT } from 'src/kernel/constants';
 import { toObjectId } from 'src/kernel/helpers/string.helper';
 import { QueueEvent } from 'src/kernel/infras/queue/constants';
-import { FeedService } from 'src/modules/feed/services';
-import { FileService } from 'src/modules/file/services';
-import { UPDATE_MODERATION_STATUS_AFTER_CREATE_FEED_CHANNEL, UPDATE_MODERATION_STATUS_CHANNEL } from 'src/modules/moderation/constants';
+import { FeedDto } from 'src/modules/feed/dtos';
+import { UPDATE_MODERATION_FEED_CHANNEL } from 'src/modules/moderation/constants';
 import { ModerationService } from 'src/modules/moderation/services';
-import { TeamService } from 'src/modules/team/services';
 
 const MODERATION_CHANNEL = 'MODERATION_CHANNEL';
-const MODERATION_STATUS_AFTER_CREATE_FEED = 'MODERATION_STATUS_AFTER_CREATE_FEED';
 
 @Injectable()
 export class ModerationListener {
   constructor(
     private readonly queueEventService: QueueEventService,
-    private readonly moderationService: ModerationService,
-    private readonly teamService: TeamService,
-    private readonly feedService: FeedService,
-    private readonly fileService: FileService
+    private readonly moderationService: ModerationService
   ) {
     this.queueEventService.subscribe(
-      UPDATE_MODERATION_STATUS_CHANNEL,
+      UPDATE_MODERATION_FEED_CHANNEL,
       MODERATION_CHANNEL,
-      this.handleModeration.bind(this)
-    );
-    this.queueEventService.subscribe(
-      UPDATE_MODERATION_STATUS_AFTER_CREATE_FEED_CHANNEL,
-      MODERATION_STATUS_AFTER_CREATE_FEED,
-      this.handleModerationAfterCreateFeed.bind(this)
+      this.handleModerationFeed.bind(this)
     );
   }
 
-  public async handleModeration({ data: event }: QueueEvent<Record<string, any>>) {
+  public async handleModerationFeed({ data: event }: QueueEvent<Record<string, any>>) {
     if (![EVENT.UPDATED].includes(event.eventName)) {
       return;
     }
-    const { file, performer } = event.data;
-    if (!file._id || !performer._id) return;
-    // Update moderation status for photo feed
-    if (file.type === 'feed-photo') {
-      const feed = await this.feedService.findOneByQuery({ fileIds: file._id });
-      if (feed) {
-        const moderation = await this.moderationService.findOne({ objectId: feed._id });
+    const { performer, payload } = event.data;
+    const feedData: FeedDto = event.data.feed;
+    if (!feedData._id || !performer._id) return;
+    const payloadFileIds = [...payload.fileIds, payload.teaserId, payload.thumbnailId].filter(Boolean);
+    const objectId = toObjectId(feedData._id);
+    const moderation = await this.moderationService.findOne({ objectId });
 
-        const isModerateManually = !!(await this.teamService.findOne({
-          _id: { $in: [...performer.teamIds, ...performer.teamManageIds] },
-          manualModerationAllPosts: true
-        }));
+    if (!moderation) {
+      await this.moderationService.create({
+        objectId, objectType: 'feed', sourceId: toObjectId(performer._id)
+      }, payload.text);
+    } else {
+      let _status = moderation.status;
+      let _textMetadata = moderation.metadata.text;
 
-        const isHaveRejected = moderation?.metadata?.files?.find((f) => f.summary.action === 'reject');
-        let status = 'pending';
-        if (file.moderation.summary.action === 'reject' || !!isHaveRejected) {
-          status = 'rejected';
-        } else {
-          status = (moderation?.textStatus as string || 'approved');
-        }
-        if (isModerateManually) {
-          status = 'pending';
-        }
-        await this.moderationService.updateOne(
-          { _id: moderation._id },
-          {
-            status,
-            $push: { 'metadata.files': { ...file.moderation, fileId: toObjectId(file._id) } },
-            updatedAt: Date.now()
-          }
-        );
+      // If text change
+      if (payload.text !== feedData.text) {
+        const { status, textMetadata } = await this.moderationService.getModerationText(payload.text, payload.sourceId);
+        _status = status;
+        _textMetadata = textMetadata;
       }
-    }
-  }
 
-  public async handleModerationAfterCreateFeed({ data: event }: QueueEvent<Record<string, any>>) {
-    if (![EVENT.UPDATED].includes(event.eventName)) {
-      return;
-    }
-    const { fileIds, performer } = event.data;
-    await fileIds.reduce(async (cb, fileId) => {
-      await cb;
-      const file = await this.fileService.findById(fileId);
-      if (!file._id || !performer._id) return;
-      // Update moderation status for photo feed
-      if (file.type === 'feed-photo') {
-        const feed = await this.feedService.findOneByQuery({ fileIds: file._id });
-        if (feed) {
-          const moderation = await this.moderationService.findOne({ objectId: feed._id });
-
-          const isModerateManually = !!(await this.teamService.findOne({
-            _id: { $in: [...performer.teamIds, ...performer.teamManageIds] },
-            manualModerationAllPosts: true
-          }));
-
-          const isHaveRejected = moderation?.metadata?.files?.find((f) => f.summary.action === 'reject');
-          let status = 'pending';
-          if (file.moderation.summary.action === 'reject' || !!isHaveRejected) {
-            status = 'rejected';
-          } else {
-            status = (moderation?.textStatus as string || 'approved');
+      await this.moderationService.updateOne(
+        { _id: moderation._id },
+        {
+          $set: {
+            status: _status,
+            'metadata.text': _textMetadata
           }
-          if (isModerateManually) {
-            status = 'pending';
-          }
-          await this.moderationService.updateOne(
-            { _id: moderation._id },
-            {
-              status,
-              $push: { 'metadata.files': { ...file.moderation, fileId: toObjectId(file._id) } },
-              updatedAt: Date.now()
-            }
-          );
-        }
-      }
-    }, Promise.resolve());
+        },
+        !payloadFileIds.length
+      );
+    }
+    // Get it back because creating a new moderation
+    const _moderation = await this.moderationService.findOne({ objectId });
+    payloadFileIds.length && await this.moderationService.moderationFiles(payloadFileIds, performer, _moderation, feedData.type);
   }
 }

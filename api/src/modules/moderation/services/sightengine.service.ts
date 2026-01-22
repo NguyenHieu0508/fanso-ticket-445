@@ -6,13 +6,11 @@ import { DBLoggerService } from 'src/modules/logger';
 import { FileService } from 'src/modules/file/services';
 import { ModerationService } from 'src/modules/moderation/services/moderation.service';
 import { FileDto } from 'src/modules/file';
-import { FeedService } from 'src/modules/feed/services';
-import { toObjectId } from 'src/kernel/helpers/string.helper';
 import { SettingService } from 'src/modules/settings';
 import { SETTING_KEYS } from 'src/modules/settings/constants';
 import { PerformerService } from 'src/modules/performer/services';
-import { TeamService } from 'src/modules/team/services';
 import { PerformerDto } from 'src/modules/performer/dtos';
+import { TeamService } from 'src/modules/team/services';
 
 const axios = require('axios');
 const FormData = require('form-data');
@@ -26,10 +24,10 @@ export class SightengineService {
     private readonly fileService: FileService,
     @Inject(forwardRef(() => ModerationService))
     private readonly moderationService: ModerationService,
-    private readonly feedService: FeedService,
+    @Inject(forwardRef(() => PerformerService))
+    private readonly performerService: PerformerService,
     @Inject(forwardRef(() => TeamService))
-    private readonly teamService: TeamService,
-    private readonly performerService: PerformerService
+    private readonly teamService: TeamService
   ) { }
 
   private getSettings() {
@@ -225,31 +223,31 @@ export class SightengineService {
 
   // Receive video moderation data via webhook.
   public async callHook(payload: any) {
-    if (payload.data.status !== 'finished') return false;
-    const file = await this.fileService.findOne({ 'moderation.media.id': payload.media.id });
-    if (!file) return false;
-    await this.fileService.updateOne(
-      { _id: file._id },
-      {
-        $set: {
-          moderation: payload,
-          updatedAt: Date.now()
-        }
-      }
-    );
-    const feed = await this.feedService.findOneByQuery({ fileIds: file._id });
-    if (feed) {
-      const moderation = await this.moderationService.findOne({ objectId: feed._id });
+    try {
+      if (payload.data.status !== 'finished') return false;
+      const file = await this.fileService.findOne({ 'moderation.media.id': payload.media.id });
+      const moderation = await this.moderationService.findOne({ 'metadata.files.fileId': file._id });
       const performer = await this.performerService.findById(moderation.sourceId);
+      if (!file || !moderation || !performer) return false;
+      await this.fileService.updateOne(
+        { _id: file._id },
+        {
+          $set: {
+            moderation: payload,
+            updatedAt: Date.now()
+          }
+        }
+      );
       const isModerateManually = !!(await this.teamService.findOne({
         _id: { $in: [...performer.teamIds, ...performer.teamManageIds] },
         manualModerationAllPosts: true
       }));
       let status = 'pending';
-      if (payload.summary.action === 'reject') {
+      const isHaveRejected = moderation.metadata?.files?.find((f) => f?.summary?.action === 'reject');
+      if (payload.summary.action === 'reject' || !!isHaveRejected) {
         status = 'rejected';
       } else {
-        status = (moderation?.textStatus as string || 'approved');
+        status = moderation?.metadata?.text?.status as string || 'approved';
       }
       if (isModerateManually) {
         status = 'pending';
@@ -257,11 +255,15 @@ export class SightengineService {
       await this.moderationService.updateOne(
         { _id: moderation._id },
         {
-          status,
-          $push: { 'metadata.files': { ...payload, fileId: toObjectId(file._id) } },
-          updatedAt: Date.now()
+          $set: {
+            status,
+            updatedAt: Date.now()
+          },
+          $addToSet: { 'metadata.files': { fileId: file._id, ...payload } }
         }
       );
+    } catch (error) {
+      this.logger.error(error.response.data, { context: 'sightengine.service' });
     }
     return true;
   }

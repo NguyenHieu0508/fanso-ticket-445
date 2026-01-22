@@ -25,11 +25,6 @@ import { toPosixPath } from 'src/kernel/helpers/string.helper';
 import { QueueEvent } from 'src/kernel/infras/queue/constants';
 import { S3ObjectCannelACL, Storage } from 'src/modules/storage/contants';
 import { S3Service, S3StorageService } from 'src/modules/storage/services';
-import { SightengineService } from 'src/modules/moderation/services';
-import { UserDto } from 'src/modules/user/dtos';
-import { PerformerDto } from 'src/modules/performer/dtos';
-import { MODERATION_EVENT, UPDATE_MODERATION_STATUS_CHANNEL } from 'src/modules/moderation/constants';
-import { EVENT } from 'src/kernel/constants';
 import { FileDto } from '../dtos';
 import { IFileUploadOptions } from '../lib';
 import { IMulterUploadedFile } from '../lib/multer/multer.utils';
@@ -60,9 +55,7 @@ export class FileService {
     private readonly videoService: VideoFileService,
     private readonly audioFileService: AudioFileService,
     private readonly queueEventService: QueueEventService,
-    private readonly config: ConfigService,
-    @Inject(forwardRef(() => SightengineService))
-    private readonly sightengineService: SightengineService
+    private readonly config: ConfigService
   ) {
     this.queueEventService.subscribe(
       VIDEO_QUEUE_CHANNEL,
@@ -388,8 +381,7 @@ export class FileService {
       publishChannel?: string;
       size?: string; // 500x500
       count?: number; // num of thumbnails
-    },
-    user?: UserDto
+    }
   ) {
     // add queue and convert file to mp4 and generate thumbnail
     const file = await this.fileModel.findOne({ _id: fileId });
@@ -403,8 +395,7 @@ export class FileService {
         eventName: 'processVideo',
         data: {
           file: new FileDto(file),
-          options,
-          user
+          options
         }
       }
     );
@@ -423,7 +414,6 @@ export class FileService {
     let newAbsolutePath = fileData.absolutePath;
     let newPath = fileData.path;
     let { metadata = {}, server } = fileData;
-    const performer = event.data.performer as PerformerDto || null;
     if (existsSync(fileData.absolutePath)) {
       videoPath = fileData.absolutePath;
     } else if (existsSync(join(publicDir, fileData.path))) {
@@ -505,7 +495,6 @@ export class FileService {
       }
       // remove old file
       existsSync(videoPath) && unlinkSync(videoPath);
-      const fileCheck = await this.sightengineService.sightengineCheckFile({ ...fileData, absolutePath: newAbsolutePath } as FileDto, performer);
       await this.fileModel.updateOne(
         { _id: fileData._id },
         {
@@ -518,8 +507,7 @@ export class FileService {
             metadata,
             server,
             width,
-            height,
-            moderation: fileCheck || {}
+            height
           }
         }
       );
@@ -700,8 +688,7 @@ export class FileService {
         width: number;
         height: number;
       };
-    },
-    performer?: PerformerDto
+    }
   ) {
     // add queue and convert file to mp4 and generate thumbnail
     const file = await this.fileModel.findOne({ _id: fileId });
@@ -715,8 +702,7 @@ export class FileService {
         eventName: 'processPhoto',
         data: {
           file: new FileDto(file),
-          options,
-          performer
+          options
         }
       }
     );
@@ -735,7 +721,6 @@ export class FileService {
     let thumbnailPath = '';
     let { absolutePath } = fileData;
     let photoPath = join(publicDir, fileData.path);
-    const performer = event.data.performer as PerformerDto || null;
 
     if (existsSync(fileData.absolutePath)) {
       photoPath = fileData.absolutePath;
@@ -807,7 +792,6 @@ export class FileService {
         photoPath = toPosixPath(photoPath.replace(publicDir, ''));
         server = Storage.DiskStorage;
       }
-      const fileCheck = await this.sightengineService.sightengineCheckFile({ ...fileData, absolutePath } as FileDto, performer);
       await this.fileModel.updateOne(
         { _id: fileData._id },
         {
@@ -824,20 +808,7 @@ export class FileService {
                 path: thumbnailPath,
                 absolutePath: thumbnailAbsolutePath
               }
-            ],
-            moderation: fileCheck || {}
-          }
-        }
-      );
-      // Update moderation photo file
-      await this.queueEventService.publish(
-        UPDATE_MODERATION_STATUS_CHANNEL,
-        {
-          channel: UPDATE_MODERATION_STATUS_CHANNEL,
-          eventName: EVENT.UPDATED,
-          data: {
-            file: { ...fileData, moderation: fileCheck || {} },
-            performer
+            ]
           }
         }
       );

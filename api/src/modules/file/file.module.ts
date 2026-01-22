@@ -1,6 +1,5 @@
 import { Module, forwardRef } from '@nestjs/common';
 import { MongoDBModule } from 'src/kernel';
-import { ModerationModule } from 'src/modules/moderation/moderation.module';
 import { AuthModule } from '../auth/auth.module';
 import { StorageModule } from '../storage/storage.module';
 
@@ -14,8 +13,7 @@ import {
   imports: [
     MongoDBModule,
     forwardRef(() => AuthModule),
-    forwardRef(() => StorageModule),
-    forwardRef(() => ModerationModule)
+    forwardRef(() => StorageModule)
   ],
   providers: [
     ...fileProviders,

@@ -43,13 +43,11 @@ export default function ModerationAction({
     }
   };
 
-  const reasonsFileRejection = moderationState?.metadata?.files?.flatMap((item) => item.summary.reject_reason.map((reason) => reason.text)) || [];
-  const profanityText = moderationState?.metadata?.text?.profanity?.matches?.length ? 'Profanity' : null;
-  const reasonsRejection = profanityText ? uniq([...reasonsFileRejection, profanityText]) : uniq(reasonsFileRejection);
-
-  const total = moderationState?.metadata?.files?.reduce((sum, item) => sum + item.summary.reject_prob, 0);
-  const average = moderationState?.metadata?.files?.length > 0 ? total / (moderationState?.metadata?.files?.length || 0) : 0;
-  const avgPercent = `${(average * 100).toFixed(2)}%`;
+  const reasonsFileRejection = moderationState.metadata?.files?.flatMap((item) => item?.summary?.reject_reason.map((reason) => reason.text)) || [];
+  const profanityText = moderationState.metadata.text?.profanity?.matches?.length ? 'Profanity' : null;
+  const reasonsRejection = profanityText ? uniq([...reasonsFileRejection, profanityText]).filter(Boolean) : uniq(reasonsFileRejection).filter(Boolean);
+  const total = moderationState.metadata.files?.reduce((max, item) => Math.max(max, item?.summary?.reject_prob || 0), 0);
+  const avgPercent = `${(total * 100).toFixed(2)}%`;
 
   if (!moderationState) return null;
 

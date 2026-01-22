@@ -16,7 +16,7 @@ import { PurchaseItemType, PURCHASE_ITEM_STATUS, PURCHASE_ITEM_TARTGET_TYPE } fr
 import { REF_TYPE } from 'src/modules/file/constants';
 import { PaymentSearchService, PaymentService } from 'src/modules/payment/services';
 import { UserDto } from 'src/modules/user/dtos';
-import { isObjectId, toObjectId } from 'src/kernel/helpers/string.helper';
+import { isArraysDifferent, isObjectId, toObjectId } from 'src/kernel/helpers/string.helper';
 import * as moment from 'moment';
 import { FollowService } from 'src/modules/follow/services/follow.service';
 import { BlockService } from 'src/modules/block/services';
@@ -27,7 +27,7 @@ import { TeamDto } from 'src/modules/team/dtos';
 import { BoosterGroupService } from 'src/modules/booster-group/services';
 import { ReactionService } from 'src/modules/reaction/services';
 import { UserService } from 'src/modules/user/services';
-import { UPDATE_MODERATION_STATUS_AFTER_CREATE_FEED_CHANNEL } from 'src/modules/moderation/constants';
+import { UPDATE_MODERATION_FEED_CHANNEL } from 'src/modules/moderation/constants';
 import { FeedDto, PollDto } from '../dtos';
 import { InvalidFeedTypeException, AlreadyVotedException, PollExpiredException } from '../exceptions';
 import {
@@ -74,6 +74,7 @@ export class FeedService {
     @Inject(forwardRef(() => ModerationService))
     private readonly moderationService: ModerationService,
     private readonly boosterGroupService: BoosterGroupService,
+    @Inject(forwardRef(() => UserService))
     private readonly userService: UserService
   ) {
   }
@@ -303,32 +304,24 @@ export class FeedService {
       fromSourceId
     } as any);
     if (feed.fileIds && feed.fileIds.length) {
-      await Promise.all([
-        feed.fileIds.map((fileId) => this.fileService.addRef((fileId as any), {
-          itemId: feed._id,
-          itemType: REF_TYPE.FEED
-        })),
-        // Content Moderation when have file
-        await this.moderationService.create({
-          objectId: feed._id, objectType: 'feed', sourceId: fromSourceId, status: 'pending'
-        }, payload.text, true)
-      ]);
-      // Update moderation photo file
-      await this.queueEventService.publish(
-        UPDATE_MODERATION_STATUS_AFTER_CREATE_FEED_CHANNEL,
-        {
-          channel: UPDATE_MODERATION_STATUS_AFTER_CREATE_FEED_CHANNEL,
-          eventName: EVENT.UPDATED,
-          data: {
-            fileIds: feed.fileIds,
-            performer
-          }
-        }
-      );
-    } else {
-      // Content Moderation when not have file
-      await this.moderationService.create({ objectId: feed._id, objectType: 'feed', sourceId: fromSourceId }, payload.text, false);
+      await feed.fileIds.map((fileId) => this.fileService.addRef((fileId as any), {
+        itemId: feed._id,
+        itemType: REF_TYPE.FEED
+      }));
     }
+
+    await this.queueEventService.publish(
+      UPDATE_MODERATION_FEED_CHANNEL,
+      {
+        channel: UPDATE_MODERATION_FEED_CHANNEL,
+        eventName: EVENT.UPDATED,
+        data: {
+          feed,
+          performer,
+          payload
+        }
+      }
+    );
     feed.teaserId && await this.fileService.addRef((feed.teaserId as any), {
       itemId: feed._id,
       itemType: REF_TYPE.FEED
@@ -384,7 +377,6 @@ export class FeedService {
       }
     }
     const oldStatus = feed.status;
-    if (payload.text !== feed.text) await this.moderationService.checkText(feed._id, feed.fromSourceId, payload.text);
     await this.feedModel.updateOne({ _id: id }, data);
     const newFeed = await this.feedModel.findById(id);
     if (payload.fileIds && payload.fileIds.length) {
@@ -400,26 +392,70 @@ export class FeedService {
         deleteIds.map((_id) => this.moderationService.updateOne(
           { objectId: feed._id },
           {
-            status: 'pending',
-            $pull: { 'metadata.files': { fileId: toObjectId(_id) } },
-            updatedAt: Date.now()
-          }
+            $set: { updatedAt: Date.now() },
+            $pull: { 'metadata.files': { fileId: toObjectId(_id) } }
+          },
+          false
         ))
       ]);
-      /*
-       - If the user deletes some photos, it will search the remaining photos to see if any of them are rejected.
-       - If the photo is rejected, the status will still be rejected.
-      */
-      if (payload.fileIds.length !== fileIds.length) {
-        await this.moderationService.checkStatusWhenFileChanges(feed._id, feed.fromSourceId, payload.fileIds);
-      }
+    }
+
+    const fileIds = [...feed.fileIds, feed.teaserId, feed.thumbnailId].filter(Boolean).map((f) => f.toString());
+    const payloadFileIds = [...payload.fileIds, payload.teaserId, payload.thumbnailId].filter(Boolean);
+    const isFileChange = isArraysDifferent(payloadFileIds, fileIds);
+    const isTextChange = payload.text !== feed.text;
+
+    // If file or text change -> set status = pending
+    if (isTextChange || isFileChange) {
+      await this.moderationService.updateOne(
+        { objectId: feed._id },
+        {
+          $set: {
+            status: 'pending',
+            updatedAt: Date.now()
+          }
+        }
+      );
     }
     if ((feed.thumbnailId && `${feed.thumbnailId}` !== `${data.thumbnailId}`) || (feed.thumbnailId && !data.thumbnailId)) {
       await this.fileService.remove(feed.thumbnailId);
+      await this.moderationService.updateOne(
+        { objectId: feed._id },
+        {
+          $set: {
+            status: 'pending',
+            updatedAt: Date.now()
+          },
+          $pull: { 'metadata.files': { fileId: toObjectId(feed.thumbnailId) } }
+        }
+      );
     }
     if ((feed.teaserId && `${feed.teaserId}` !== `${data.teaserId}`) || (feed.teaserId && !data.teaserId)) {
       await this.fileService.remove(feed.teaserId);
+      await this.moderationService.updateOne(
+        { objectId: feed._id },
+        {
+          $set: {
+            status: 'pending',
+            updatedAt: Date.now()
+          },
+          $pull: { 'metadata.files': { fileId: toObjectId(feed.teaserId) } }
+        }
+      );
     }
+    const performer = await this.performerService.findById(feed.fromSourceId);
+    await this.queueEventService.publish(
+      UPDATE_MODERATION_FEED_CHANNEL,
+      {
+        channel: UPDATE_MODERATION_FEED_CHANNEL,
+        eventName: EVENT.UPDATED,
+        data: {
+          feed,
+          performer,
+          payload
+        }
+      }
+    );
     if (newFeed.type === FEED_TYPE.SCHEDULED_STREAMING) {
       await this.scheduledStreamNotificationModel.updateOne({
         feedId: newFeed._id

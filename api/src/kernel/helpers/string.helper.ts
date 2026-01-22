@@ -394,3 +394,9 @@ export const deepTrim = (value) => {
   }
   return value;
 };
+
+export const isArraysDifferent = (a, b) => {
+  if (a.length !== b.length) return true;
+  const setA = new Set(a);
+  return b.some(id => !setA.has(id));
+};

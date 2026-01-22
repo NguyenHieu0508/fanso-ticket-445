@@ -1,7 +1,8 @@
 import {
   Avatar,
   PaginationProps,
-  Table, Tag
+  Table, Tag,
+  Tooltip
 } from 'antd';
 import {
   EditOutlined, DeleteOutlined, FileImageOutlined, VideoCameraOutlined, AudioOutlined
@@ -10,6 +11,7 @@ import { formatDate } from '@lib/date';
 import Link from 'next/link';
 import { DropdownAction } from '@components/common/dropdown-action';
 import { isMobile } from 'react-device-detect';
+import { uniq } from 'lodash';
 
 interface IProps {
   dataSource: any;
@@ -107,18 +109,56 @@ export function TableListFeed(props: IProps) {
       }
     },
     {
-      title: 'Moderation Status',
+      title: 'Moderation status',
       key: 'moderation',
       render: (record: any) => {
-        switch (record?.moderation?.status) {
+        const moderation = record?.moderation;
+        if (!moderation) return <Tag color="orange">Pending</Tag>;
+        switch (moderation.status) {
           case 'approved':
             return <Tag color="green">Approved</Tag>;
           case 'rejected':
             return <Tag color="red">Rejected</Tag>;
           case 'pending':
             return <Tag color="orange">Pending</Tag>;
-          default: return <Tag color="blue">{record?.moderation?.status}</Tag>;
+          default: return <Tag color="blue">{moderation.status}</Tag>;
         }
+      }
+    },
+    {
+      title: 'Rejection reason',
+      render(record) {
+        const moderation = record?.moderation;
+        if (!moderation) return <div />;
+        const reasonsFileRejection = moderation.metadata?.files?.flatMap((item) => item?.summary?.reject_reason.map((reason) => reason.text)) || [];
+        const profanityText = moderation.metadata.text?.profanity?.matches?.length ? 'Profanity' : null;
+        const reasonsRejection = profanityText ? uniq([...reasonsFileRejection, profanityText]).filter(Boolean) : uniq(reasonsFileRejection).filter(Boolean);
+        const total = moderation.metadata.files?.reduce((max, item) => Math.max(max, item?.summary?.reject_prob || 0), 0);
+        const avgPercent = `${(total * 100).toFixed(2)}%`;
+        console.log(moderation.metadata.files);
+
+        const fullText = reasonsRejection.join(', ');
+        const maxLength = 30;
+        const displayText = fullText.length > maxLength ? `${fullText.substring(0, maxLength)}...` : fullText;
+
+        return moderation.status === 'rejected' && moderation.moderatorType === 'auto-moderator' ?
+          <Tooltip key={moderation._id} title={<>
+            <div>
+              {fullText}
+            </div>
+            {reasonsFileRejection.length > 0 && (
+              <div>
+                Confidence score:
+                {' '}
+                {avgPercent}
+              </div>
+            )}
+          </>}>
+            <span key={moderation._id}>
+              {displayText}
+            </span>
+          </Tooltip>
+          : <div />;
       }
     },
     {
