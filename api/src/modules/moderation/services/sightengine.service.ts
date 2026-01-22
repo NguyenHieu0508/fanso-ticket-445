@@ -196,11 +196,11 @@ export class SightengineService {
           }
           break;
         default:
-          if (file.type.includes('photo')) {
+          if (file.mimeType.toLowerCase().includes('image')) {
             url = 'https://api.sightengine.com/1.0/check-workflow.json';
             data.append('workflow', workflowDefaultPhotoFeed);
           }
-          if (file.type.includes('video')) {
+          if (file.mimeType.toLowerCase().includes('video')) {
             data.append('callback_url', new URL('moderation/sightengine/callhook', getConfig('app').baseUrl).href);
             url = 'https://api.sightengine.com/1.0/video/check-workflow.json';
             data.append('workflow', workflowDefaultVideoFeed);

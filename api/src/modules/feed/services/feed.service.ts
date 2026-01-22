@@ -16,7 +16,7 @@ import { PurchaseItemType, PURCHASE_ITEM_STATUS, PURCHASE_ITEM_TARTGET_TYPE } fr
 import { REF_TYPE } from 'src/modules/file/constants';
 import { PaymentSearchService, PaymentService } from 'src/modules/payment/services';
 import { UserDto } from 'src/modules/user/dtos';
-import { isArraysDifferent, isObjectId, toObjectId } from 'src/kernel/helpers/string.helper';
+import { isObjectId, toObjectId } from 'src/kernel/helpers/string.helper';
 import * as moment from 'moment';
 import { FollowService } from 'src/modules/follow/services/follow.service';
 import { BlockService } from 'src/modules/block/services';
@@ -27,7 +27,7 @@ import { TeamDto } from 'src/modules/team/dtos';
 import { BoosterGroupService } from 'src/modules/booster-group/services';
 import { ReactionService } from 'src/modules/reaction/services';
 import { UserService } from 'src/modules/user/services';
-import { UPDATE_MODERATION_FEED_CHANNEL } from 'src/modules/moderation/constants';
+import { MODERATION_FEED_CHANNEL } from 'src/modules/moderation/constants';
 import { FeedDto, PollDto } from '../dtos';
 import { InvalidFeedTypeException, AlreadyVotedException, PollExpiredException } from '../exceptions';
 import {
@@ -311,9 +311,9 @@ export class FeedService {
     }
 
     await this.queueEventService.publish(
-      UPDATE_MODERATION_FEED_CHANNEL,
+      MODERATION_FEED_CHANNEL,
       {
-        channel: UPDATE_MODERATION_FEED_CHANNEL,
+        channel: MODERATION_FEED_CHANNEL,
         eventName: EVENT.UPDATED,
         data: {
           feed,
@@ -379,17 +379,36 @@ export class FeedService {
     const oldStatus = feed.status;
     await this.feedModel.updateOne({ _id: id }, data);
     const newFeed = await this.feedModel.findById(id);
-    if (payload.fileIds && payload.fileIds.length) {
-      const fileIds = feed.fileIds.map((_id) => _id.toString());
-      const newFileIds = payload.fileIds.filter((_id) => !fileIds.includes(_id));
-      const deleteIds = feed.fileIds.filter((_id) => !payload.fileIds.includes(_id.toString()));
-      await Promise.all(newFileIds.map((fileId) => this.fileService.addRef((fileId as any), {
-        itemId: feed._id,
-        itemType: REF_TYPE.FEED
-      })));
+    // Find new files to add references to
+    const fileIds = feed.fileIds.map((_id) => _id.toString());
+    const newFileIds = payload.fileIds.filter((_id) => !fileIds.includes(_id));
+    if (newFileIds.length) {
       await Promise.all([
-        deleteIds.map((_id) => this.fileService.remove(_id)),
-        deleteIds.map((_id) => this.moderationService.updateOne(
+        newFileIds.map((fileId) => this.fileService.addRef((fileId as any), {
+          itemId: feed._id,
+          itemType: REF_TYPE.FEED
+        })),
+        // Temporarily disabled, awaiting new file moderation
+        this.moderationService.updateOne(
+          { objectId: feed._id },
+          {
+            $set: {
+              status: 'pending',
+              updatedAt: Date.now()
+            }
+          }
+        )
+      ]);
+    }
+    // Find files that are no longer in use and remove them, including teaser and thumbnail
+    const currentFileIds = [...feed.fileIds, feed.teaserId, feed.thumbnailId].filter(Boolean).map((f) => f.toString());
+    const payloadFileIds = [...payload.fileIds, payload.teaserId, payload.thumbnailId].filter(Boolean);
+    const payloadFileIdsSet = new Set(payloadFileIds);
+    const removedFileIds = currentFileIds.filter((_id) => !payloadFileIdsSet.has(_id));
+    if (removedFileIds.length) {
+      await Promise.all([
+        removedFileIds.map((_id) => this.fileService.remove(_id)),
+        removedFileIds.map((_id) => this.moderationService.updateOne(
           { objectId: feed._id },
           {
             $set: { updatedAt: Date.now() },
@@ -400,54 +419,11 @@ export class FeedService {
       ]);
     }
 
-    const fileIds = [...feed.fileIds, feed.teaserId, feed.thumbnailId].filter(Boolean).map((f) => f.toString());
-    const payloadFileIds = [...payload.fileIds, payload.teaserId, payload.thumbnailId].filter(Boolean);
-    const isFileChange = isArraysDifferent(payloadFileIds, fileIds);
-    const isTextChange = payload.text !== feed.text;
-
-    // If file or text change -> set status = pending
-    if (isTextChange || isFileChange) {
-      await this.moderationService.updateOne(
-        { objectId: feed._id },
-        {
-          $set: {
-            status: 'pending',
-            updatedAt: Date.now()
-          }
-        }
-      );
-    }
-    if ((feed.thumbnailId && `${feed.thumbnailId}` !== `${data.thumbnailId}`) || (feed.thumbnailId && !data.thumbnailId)) {
-      await this.fileService.remove(feed.thumbnailId);
-      await this.moderationService.updateOne(
-        { objectId: feed._id },
-        {
-          $set: {
-            status: 'pending',
-            updatedAt: Date.now()
-          },
-          $pull: { 'metadata.files': { fileId: toObjectId(feed.thumbnailId) } }
-        }
-      );
-    }
-    if ((feed.teaserId && `${feed.teaserId}` !== `${data.teaserId}`) || (feed.teaserId && !data.teaserId)) {
-      await this.fileService.remove(feed.teaserId);
-      await this.moderationService.updateOne(
-        { objectId: feed._id },
-        {
-          $set: {
-            status: 'pending',
-            updatedAt: Date.now()
-          },
-          $pull: { 'metadata.files': { fileId: toObjectId(feed.teaserId) } }
-        }
-      );
-    }
     const performer = await this.performerService.findById(feed.fromSourceId);
     await this.queueEventService.publish(
-      UPDATE_MODERATION_FEED_CHANNEL,
+      MODERATION_FEED_CHANNEL,
       {
-        channel: UPDATE_MODERATION_FEED_CHANNEL,
+        channel: MODERATION_FEED_CHANNEL,
         eventName: EVENT.UPDATED,
         data: {
           feed,

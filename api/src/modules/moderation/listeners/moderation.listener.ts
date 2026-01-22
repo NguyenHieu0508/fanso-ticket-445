@@ -4,7 +4,7 @@ import { EVENT } from 'src/kernel/constants';
 import { toObjectId } from 'src/kernel/helpers/string.helper';
 import { QueueEvent } from 'src/kernel/infras/queue/constants';
 import { FeedDto } from 'src/modules/feed/dtos';
-import { UPDATE_MODERATION_FEED_CHANNEL } from 'src/modules/moderation/constants';
+import { MODERATION_FEED_CHANNEL } from 'src/modules/moderation/constants';
 import { ModerationService } from 'src/modules/moderation/services';
 
 const MODERATION_CHANNEL = 'MODERATION_CHANNEL';
@@ -16,7 +16,7 @@ export class ModerationListener {
     private readonly moderationService: ModerationService
   ) {
     this.queueEventService.subscribe(
-      UPDATE_MODERATION_FEED_CHANNEL,
+      MODERATION_FEED_CHANNEL,
       MODERATION_CHANNEL,
       this.handleModerationFeed.bind(this)
     );
@@ -38,14 +38,17 @@ export class ModerationListener {
         objectId, objectType: 'feed', sourceId: toObjectId(performer._id)
       }, payload.text);
     } else {
-      let _status = moderation.status;
-      let _textMetadata = moderation.metadata.text;
+      let _status = 'pending' as String;
+      let _textMetadata = { status: _status };
 
       // If text change
       if (payload.text !== feedData.text) {
         const { status, textMetadata } = await this.moderationService.getModerationText(payload.text, payload.sourceId);
         _status = status;
         _textMetadata = textMetadata;
+      } else {
+        _status = moderation.status;
+        _textMetadata = moderation.metadata.text;
       }
 
       await this.moderationService.updateOne(
@@ -55,12 +58,11 @@ export class ModerationListener {
             status: _status,
             'metadata.text': _textMetadata
           }
-        },
-        !payloadFileIds.length
+        }
       );
     }
     // Get it back because creating a new moderation
     const _moderation = await this.moderationService.findOne({ objectId });
-    payloadFileIds.length && await this.moderationService.moderationFiles(payloadFileIds, performer, _moderation, feedData.type);
+    payloadFileIds.length && await this.moderationService.autoModerationFiles(payloadFileIds, performer, _moderation._id);
   }
 }

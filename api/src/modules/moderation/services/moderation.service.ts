@@ -286,30 +286,42 @@ export class ModerationService implements OnModuleInit {
     return resp;
   }
 
-  public async moderationFiles(fileIds: string[] | Types.ObjectId[], performer: PerformerDto, moderation: ModerationDto, type: string) {
+  public async autoModerationFiles(fileIds: string[] | Types.ObjectId[], performer: PerformerDto, moderationId: string | Types.ObjectId) {
     let status = 'pending';
+    let type = 'image';
     await fileIds.reduce(async (cb, fileId) => {
       await cb;
       const file = await this.fileService.findById(fileId);
+
       const fileCheck = file.moderation
         ? file.moderation
         : await this.sightengineService.sightengineCheckFile(file as FileDto, performer);
+      const moderation = await this.findOne({ _id: moderationId });
+      if (!fileCheck || !moderation) return;
 
-      const isHaveRejected = moderation.metadata?.files?.find((f) => f?.summary?.action === 'reject');
-      if (file.mimeType.toLocaleLowerCase().includes('image')) {
-        if (fileCheck?.summary?.action === 'reject' || !!isHaveRejected) {
+      if (file.mimeType.toLowerCase().includes('image')) {
+        const isHaveRejected = moderation.metadata?.files?.find((f) => f?.summary?.action === 'reject');
+        if (fileCheck.summary.action === 'reject' || !!isHaveRejected) {
           status = 'rejected';
         } else {
           // get text status
           status = moderation?.metadata?.text?.status as string || 'approved';
         }
+      } else {
+        type = 'video';
       }
 
+      const isFailure = fileCheck.status !== 'success';
       await Promise.all([
         await this.updateOne(
           { _id: moderation._id },
-          { $addToSet: { 'metadata.files': { fileId: file._id, ...fileCheck } } },
-          false
+          {
+            $set: {
+              status: isFailure ? 'pending' : status
+            },
+            $addToSet: { 'metadata.files': { fileId: file._id, ...fileCheck } }
+          },
+          !!isFailure
         ),
         await this.fileService.updateOne(
           { _id: file._id },
@@ -323,18 +335,17 @@ export class ModerationService implements OnModuleInit {
       ]);
       Promise.resolve();
     }, Promise.resolve());
-
-    const isModerateManually = !!(await this.teamService.findOne({
-      _id: { $in: [...performer.teamIds, ...performer.teamManageIds] },
-      manualModerationAllPosts: true
-    }));
-    if (isModerateManually) {
-      status = 'pending';
-    }
     // Type video will update the status on the webhook.
-    if (type !== 'video') {
+    if (type === 'image') {
+      const isModerateManually = !!(await this.teamService.findOne({
+        _id: { $in: [...performer.teamIds, ...performer.teamManageIds] },
+        manualModerationAllPosts: true
+      }));
+      if (isModerateManually) {
+        status = 'pending';
+      }
       await this.updateOne(
-        { _id: moderation._id },
+        { _id: moderationId },
         { $set: { status, updatedAt: Date.now() } }
       );
     }
