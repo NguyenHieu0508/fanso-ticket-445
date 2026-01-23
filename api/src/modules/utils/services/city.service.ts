@@ -13,6 +13,8 @@ export class CityService {
 
   static usCitiesCache = [];
 
+  static usCitiesCacheByState: Record<string, USCities[]> = {};
+
   onModuleInit() {
     this.syncUSCitiesCache();
   }
@@ -26,17 +28,24 @@ export class CityService {
     const resp = await this.usCitesModel.find()
       .sort({ population_proper: -1 })
       .lean();
+    const newCache: Record<string, USCities[]> = {};
+
+    resp.forEach((city) => {
+      if (!newCache[city.state_id]) {
+        newCache[city.state_id] = [];
+      }
+      newCache[city.state_id].push(city);
+    });
+
+    CityService.usCitiesCacheByState = newCache;
     CityService.usCitiesCache = resp;
   }
 
   public async getUSCitiesByState(state: string) {
-    if (CityService.usCitiesCache.length) {
-      return CityService.usCitiesCache.filter((c) => c?.state_id === state) || [];
+    if (!CityService.usCitiesCache.length) {
+      await this.syncUSCitiesCache();
     }
-    const resp = await this.usCitesModel.find()
-      .sort({ population_proper: -1 })
-      .lean();
-    CityService.usCitiesCache = resp;
-    return resp.filter((c) => c?.state_id === state) || [];
+    const result = CityService.usCitiesCacheByState[state] || [];
+    return result;
   }
 }
