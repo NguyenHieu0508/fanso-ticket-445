@@ -36,27 +36,16 @@ export class ModerationListener {
     if (!moderation) {
       await this.moderationService.create({
         objectId, objectType: 'feed', sourceId: toObjectId(performer._id)
-      }, payload.text);
-    } else {
-      let _status = 'pending' as String;
-      let _textMetadata = { status: _status };
-
-      // If text change
-      if (payload.text !== feedData.text) {
-        const { status, textMetadata } = await this.moderationService.getModerationText(payload.text, payload.sourceId);
-        _status = status;
-        _textMetadata = textMetadata;
-      } else {
-        _status = moderation.status;
-        _textMetadata = moderation.metadata.text;
-      }
-
+      }, payload.text, !!payloadFileIds.length);
+    } else if (payload.text !== feedData.text) {
+      // If update feed and text change, then moderation text again
+      const { status, textMetadata } = await this.moderationService.getModerationText(payload.text, payload.sourceId);
       await this.moderationService.updateOne(
         { _id: moderation._id },
         {
           $set: {
-            status: _status,
-            'metadata.text': _textMetadata
+            status,
+            'metadata.text': textMetadata
           }
         }
       );

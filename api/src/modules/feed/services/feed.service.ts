@@ -379,30 +379,32 @@ export class FeedService {
     const oldStatus = feed.status;
     await this.feedModel.updateOne({ _id: id }, data);
     const newFeed = await this.feedModel.findById(id);
-    // Find new files to add references to
-    const fileIds = feed.fileIds.map((_id) => _id.toString());
-    const newFileIds = payload.fileIds.filter((_id) => !fileIds.includes(_id));
-    if (newFileIds.length) {
-      await Promise.all([
-        newFileIds.map((fileId) => this.fileService.addRef((fileId as any), {
-          itemId: feed._id,
-          itemType: REF_TYPE.FEED
-        })),
-        // Temporarily disabled, awaiting new file moderation
-        this.moderationService.updateOne(
-          { objectId: feed._id },
-          {
-            $set: {
-              status: 'pending',
-              updatedAt: Date.now()
-            }
-          }
-        )
-      ]);
-    }
-    // Find files that are no longer in use and remove them, including teaser and thumbnail
     const currentFileIds = [...feed.fileIds, feed.teaserId, feed.thumbnailId].filter(Boolean).map((f) => f.toString());
     const payloadFileIds = [...payload.fileIds, payload.teaserId, payload.thumbnailId].filter(Boolean);
+    // Find new files to add references to
+    const newFileIds = payloadFileIds.filter((_id) => !currentFileIds.includes(_id));
+    if (newFileIds.length) {
+      await newFileIds.map((fileId) => this.fileService.addRef((fileId as any), {
+        itemId: feed._id,
+        itemType: REF_TYPE.FEED
+      }));
+    }
+
+    // If a file is added or the text changes, set the status to 'pending'
+    if (newFileIds.length || (payload.text !== feed.text)) {
+      // Temporarily disabled, awaiting new file moderation
+      await this.moderationService.updateOne(
+        { objectId: feed._id },
+        {
+          $set: {
+            status: 'pending',
+            updatedAt: Date.now()
+          }
+        }
+      );
+    }
+
+    // Find files that are no longer in use and remove them, including teaser and thumbnail
     const payloadFileIdsSet = new Set(payloadFileIds);
     const removedFileIds = currentFileIds.filter((_id) => !payloadFileIdsSet.has(_id));
     if (removedFileIds.length) {

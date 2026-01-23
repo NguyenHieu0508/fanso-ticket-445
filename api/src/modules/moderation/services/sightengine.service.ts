@@ -223,48 +223,44 @@ export class SightengineService {
 
   // Receive video moderation data via webhook.
   public async callHook(payload: any) {
-    try {
-      if (payload.data.status !== 'finished') return false;
-      const file = await this.fileService.findOne({ 'moderation.media.id': payload.media.id });
-      const moderation = await this.moderationService.findOne({ 'metadata.files.fileId': file._id });
-      const performer = await this.performerService.findById(moderation.sourceId);
-      if (!file || !moderation || !performer) return false;
-      await this.fileService.updateOne(
-        { _id: file._id },
-        {
-          $set: {
-            moderation: payload,
-            updatedAt: Date.now()
-          }
+    if (payload.data.status !== 'finished') return false;
+    const file = await this.fileService.findOne({ 'moderation.media.id': payload.media.id });
+    const moderation = await this.moderationService.findOne({ 'metadata.files.fileId': file._id });
+    const performer = await this.performerService.findById(moderation.sourceId);
+    if (!file || !moderation || !performer) return false;
+    await this.fileService.updateOne(
+      { _id: file._id },
+      {
+        $set: {
+          moderation: payload,
+          updatedAt: Date.now()
         }
-      );
-      const isModerateManually = !!(await this.teamService.findOne({
-        _id: { $in: [...performer.teamIds, ...performer.teamManageIds] },
-        manualModerationAllPosts: true
-      }));
-      let status = 'pending';
-      const isHaveRejected = moderation.metadata?.files?.find((f) => f?.summary?.action === 'reject');
-      if (payload.summary.action === 'reject' || !!isHaveRejected) {
-        status = 'rejected';
-      } else {
-        status = moderation?.metadata?.text?.status as string || 'approved';
       }
-      if (isModerateManually) {
-        status = 'pending';
-      }
-      await this.moderationService.updateOne(
-        { _id: moderation._id },
-        {
-          $set: {
-            status,
-            updatedAt: Date.now()
-          },
-          $addToSet: { 'metadata.files': { fileId: file._id, ...payload } }
-        }
-      );
-    } catch (error) {
-      this.logger.error(error.response.data, { context: 'sightengine.service' });
+    );
+    const isModerateManually = !!(await this.teamService.findOne({
+      _id: { $in: [...performer.teamIds, ...performer.teamManageIds] },
+      manualModerationAllPosts: true
+    }));
+    let status = 'pending';
+    const isHaveRejected = moderation.metadata?.files?.find((f) => f?.summary?.action === 'reject');
+    if (payload.summary.action === 'reject' || !!isHaveRejected) {
+      status = 'rejected';
+    } else {
+      status = moderation?.metadata?.text?.status as string || 'approved';
     }
+    if (isModerateManually) {
+      status = 'pending';
+    }
+    await this.moderationService.updateOne(
+      { _id: moderation._id },
+      {
+        $set: {
+          status,
+          updatedAt: Date.now()
+        },
+        $addToSet: { 'metadata.files': { fileId: file._id, ...payload } }
+      }
+    );
     return true;
   }
 }

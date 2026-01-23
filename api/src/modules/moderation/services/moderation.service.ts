@@ -94,13 +94,13 @@ export class ModerationService implements OnModuleInit {
     objectId: Types.ObjectId,
     objectType: string,
     sourceId: Types.ObjectId;
-  }, text?: string) {
+  }, text?: string, isHaveFile = false) {
     const { moderatorType, status, textMetadata } = await this.getModerationText(text, payload.sourceId);
 
     const data = {
       ...payload,
       moderatorType,
-      status,
+      status: isHaveFile ? 'pending' : status,
       metadata: {
         text: textMetadata,
         files: {}
@@ -292,12 +292,13 @@ export class ModerationService implements OnModuleInit {
     await fileIds.reduce(async (cb, fileId) => {
       await cb;
       const file = await this.fileService.findById(fileId);
+      const moderation = await this.findOne({ _id: moderationId });
+      if (!file || !moderation) return;
 
       const fileCheck = file.moderation
         ? file.moderation
         : await this.sightengineService.sightengineCheckFile(file as FileDto, performer);
-      const moderation = await this.findOne({ _id: moderationId });
-      if (!fileCheck || !moderation) return;
+      if (!fileCheck) return;
 
       if (file.mimeType.toLowerCase().includes('image')) {
         const isHaveRejected = moderation.metadata?.files?.find((f) => f?.summary?.action === 'reject');
@@ -311,17 +312,11 @@ export class ModerationService implements OnModuleInit {
         type = 'video';
       }
 
-      const isFailure = fileCheck.status !== 'success';
       await Promise.all([
         await this.updateOne(
           { _id: moderation._id },
-          {
-            $set: {
-              status: isFailure ? 'pending' : status
-            },
-            $addToSet: { 'metadata.files': { fileId: file._id, ...fileCheck } }
-          },
-          !!isFailure
+          { $addToSet: { 'metadata.files': { fileId: file._id, ...fileCheck } } },
+          false
         ),
         await this.fileService.updateOne(
           { _id: file._id },
