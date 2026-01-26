@@ -226,7 +226,7 @@ export function FeedForm({
       return;
     }
 
-    if ((fileIds.length + fileList.length) > 12) {
+    if (fileList.length > 12) {
       message.error('You can upload maximum 12 files.');
       return;
     }

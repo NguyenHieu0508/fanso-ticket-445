@@ -295,9 +295,16 @@ export class ModerationService implements OnModuleInit {
       const moderation = await this.findOne({ _id: moderationId });
       if (!file || !moderation) return;
 
-      const fileCheck = file.moderation
-        ? file.moderation
-        : await this.sightengineService.sightengineCheckFile(file as FileDto, performer);
+      let fileCheck = null;
+      if (file.moderation) {
+        if (file.moderation.status !== 'success') {
+          fileCheck = await this.sightengineService.sightengineCheckFile(file as FileDto, performer);
+        } else {
+          fileCheck = file.moderation;
+        }
+      } else {
+        fileCheck = await this.sightengineService.sightengineCheckFile(file as FileDto, performer);
+      }
       if (!fileCheck) return;
 
       if (file.mimeType.toLowerCase().includes('image')) {
@@ -312,14 +319,20 @@ export class ModerationService implements OnModuleInit {
         type = 'video';
       }
 
-      if (fileCheck.status === 'failure') {
+      if (fileCheck.status !== 'success') {
         status = 'pending';
       }
 
+      // Delete the old object before saving the new object to avoid duplicate fileId
+      await this.updateOne(
+        { _id: moderation._id },
+        { $pull: { 'metadata.files': { fileId: file._id } } },
+        false
+      );
       await Promise.all([
         await this.updateOne(
           { _id: moderation._id },
-          { $addToSet: { 'metadata.files': { fileId: file._id, ...fileCheck } } },
+          { $push: { 'metadata.files': { fileId: file._id, ...fileCheck } } },
           false
         ),
         await this.fileService.updateOne(

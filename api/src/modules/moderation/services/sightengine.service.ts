@@ -251,6 +251,12 @@ export class SightengineService {
     if (isModerateManually) {
       status = 'pending';
     }
+    // Delete the old object before saving the new object to avoid duplicate fileId
+    await this.moderationService.updateOne(
+      { _id: moderation._id },
+      { $pull: { 'metadata.files': { fileId: file._id } } },
+      false
+    );
     await this.moderationService.updateOne(
       { _id: moderation._id },
       {
@@ -258,7 +264,7 @@ export class SightengineService {
           status,
           updatedAt: Date.now()
         },
-        $addToSet: { 'metadata.files': { fileId: file._id, ...payload } }
+        $push: { 'metadata.files': { fileId: file._id, ...payload } }
       }
     );
     return true;

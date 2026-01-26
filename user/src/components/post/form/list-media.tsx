@@ -23,6 +23,7 @@ export function UploadList({
 }: IProps) {
   const [isShowPreview, setIsShowPreview] = useState(false);
   const [previewUrl, setPreviewUrl] = useState('');
+  console.log(files);
 
   return (
     <div className={classNames(
@@ -50,14 +51,6 @@ export function UploadList({
                 </div>
               ) : <img alt="img" src="/no-image.jpg" width="100%" />}
           </div>
-          {/* <div className={style['f-upload-name']}>
-            <Tooltip title={file.name}>{file.name}</Tooltip>
-          </div>
-          <div className={style['f-upload-size']}>
-            {(file.size / (1024 * 1024)).toFixed(2)}
-            {' '}
-            MB
-          </div> */}
           {file.status !== 'uploading'
             && (
               <span className={style['f-remove']}>
@@ -69,7 +62,7 @@ export function UploadList({
           {file.percent && <Progress percent={Math.round(file.percent)} />}
         </div>
       ))}
-      {(type === 'photo' || (type === 'video' && !files.length)) && (
+      {((type === 'photo' && files.length < 12) || (type === 'video' && !files.length)) && (
         <div className={style['add-more']}>
           <Upload
             customRequest={() => false}
