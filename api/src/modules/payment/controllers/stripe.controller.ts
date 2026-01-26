@@ -85,6 +85,8 @@ export class StripeController {
 
   @Get('accounts/all')
   @HttpCode(HttpStatus.OK)
+  @UseGuards(RoleGuard)
+  @Roles('admin')
   async getAllAccount() {
     const resp = await this.stripeService.retrieveAllConnectAccount();
     return DataResponse.ok(resp);

@@ -40,6 +40,9 @@ async function bootstrap() {
     const document = SwaggerModule.createDocument(app, options);
     SwaggerModule.setup('apidocs', app, document);
   }
+  // Preserve raw body for Stripe webhook signature verification
+  app.use('/payment/stripe/callhook', bodyParser.raw({ type: 'application/json', limit: '5mb' }));
+  // Standard JSON parsing for all other routes
   app.use(bodyParser.json({ limit: '5mb' }));
   app.use(bodyParser.urlencoded({ limit: '5mb', extended: true }));
 

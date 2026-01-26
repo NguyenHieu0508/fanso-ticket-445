@@ -585,6 +585,7 @@ export class StripeService {
   public async createIndividualConnectAccount(user: PerformerDto, payload: ConnectAccountPayload) {
     let createdStripeAccountId: string | null = null;
     let createdDbRecordId: any = null;
+    let lockAcquired = false;
 
     try {
       const { type, teamId } = payload;
@@ -612,6 +613,59 @@ export class StripeService {
         // Account already exists and is not pending, throw error
         throw new HttpException('Stripe account already exists. Please use the reconnect option if you need to update your account.', 400);
       }
+
+      // Acquire distributed lock using MongoDB atomic operation to prevent race conditions
+      // This prevents duplicate account creation when multiple requests arrive simultaneously
+      const lockQuery = type === 'team'
+        ? { teamId, type: 'team_account', status: 'creating' }
+        : { sourceId: user._id, type: 'performer_account', status: 'creating' };
+
+      const lockResult = await this.stripeConnectAccountModel.findOneAndUpdate(
+        {
+          ...(type === 'team' ? { teamId } : { sourceId: user._id }),
+          type: type === 'team' ? 'team_account' : 'performer_account'
+        },
+        {
+          $setOnInsert: {
+            ...lockQuery,
+            accountId: 'pending', // Placeholder until Stripe account is created
+            source: 'performer',
+            sourceId: user._id,
+            business_type: 'individual',
+            createdAt: new Date()
+          }
+        },
+        { upsert: true, new: true, rawResult: true }
+      );
+
+      // Check if we acquired the lock (we inserted) or if another request already exists
+      if (!lockResult.lastErrorObject?.upserted) {
+        // Another request is already creating an account or account exists
+        const existingRecord = await this.stripeConnectAccountModel.findOne({
+          ...(type === 'team' ? { teamId } : { sourceId: user._id }),
+          type: type === 'team' ? 'team_account' : 'performer_account',
+          status: { $ne: 'closed' }
+        });
+
+        if (existingRecord && existingRecord.status === 'creating') {
+          throw new HttpException('Account creation is already in progress. Please wait a moment and try again.', 409);
+        }
+        if (existingRecord) {
+          // Return new account link for existing account
+          const stripe = this.getCredentials();
+          const accountLinks = await stripe.accountLinks.create({
+            account: existingRecord.accountId,
+            refresh_url: type === 'team' ? `${process.env.USER_URL}/team/manager/${teamId}` : `${process.env.USER_URL}/banking`,
+            return_url: type === 'team' ? `${process.env.USER_URL}/team/manager/${teamId}` : `${process.env.USER_URL}/banking`,
+            type: 'account_onboarding',
+            collection_options: { fields: 'eventually_due' }
+          });
+          return accountLinks;
+        }
+      }
+
+      lockAcquired = true;
+      createdDbRecordId = lockResult.value?._id;
 
       const stripe = this.getCredentials();
       const team = type === 'team' ? await this.teamService.findById(teamId) : null;
@@ -673,23 +727,26 @@ export class StripeService {
         }
       });
 
-      // Save account to database immediately (Phase 2 fix)
-      const stripeConnectAccount = await this.stripeConnectAccountModel.create({
-        accountId: account.id,
-        source: 'performer',
-        sourceId: user._id,
-        type,
-        business_type: 'individual',
-        teamId: type === 'team' ? teamId : null,
-        payoutsEnabled: false,
-        chargesEnabled: false,
-        detailsSubmitted: false,
-        status: 'pending_setup',
-        metaData: account,
-        createdAt: new Date(),
-        updatedAt: new Date()
-      });
-      createdDbRecordId = stripeConnectAccount._id;
+      // Update the lock record with actual Stripe account data (replaces 'creating' status)
+      await this.stripeConnectAccountModel.updateOne(
+        { _id: createdDbRecordId },
+        {
+          $set: {
+            accountId: account.id,
+            source: 'performer',
+            sourceId: user._id,
+            type,
+            business_type: 'individual',
+            teamId: type === 'team' ? teamId : null,
+            payoutsEnabled: false,
+            chargesEnabled: false,
+            detailsSubmitted: false,
+            status: 'pending_setup',
+            metaData: account,
+            updatedAt: new Date()
+          }
+        }
+      );
 
       // Update performer/team with account ID and status
       if (type === 'team') {
@@ -745,7 +802,9 @@ export class StripeService {
           console.error('Failed to delete Stripe account during rollback:', createdStripeAccountId, deleteError);
         }
       }
-      if (createdDbRecordId) {
+
+      // Always clean up the lock/DB record if we acquired the lock
+      if (lockAcquired && createdDbRecordId) {
         try {
           await this.stripeConnectAccountModel.deleteOne({ _id: createdDbRecordId });
         } catch (deleteError) {
@@ -779,6 +838,7 @@ export class StripeService {
   public async createBusinessConnectAccount(user: PerformerDto, payload: ConnectAccountPayload) {
     let createdStripeAccountId: string | null = null;
     let createdDbRecordId: any = null;
+    let lockAcquired = false;
 
     try {
       const { type, teamId } = payload;
@@ -806,6 +866,59 @@ export class StripeService {
         // Account already exists and is not pending, throw error
         throw new HttpException('Stripe account already exists. Please use the reconnect option if you need to update your account.', 400);
       }
+
+      // Acquire distributed lock using MongoDB atomic operation to prevent race conditions
+      // This prevents duplicate account creation when multiple requests arrive simultaneously
+      const lockQuery = type === 'team'
+        ? { teamId, type: 'team_account', status: 'creating' }
+        : { sourceId: user._id, type: 'performer_account', status: 'creating' };
+
+      const lockResult = await this.stripeConnectAccountModel.findOneAndUpdate(
+        {
+          ...(type === 'team' ? { teamId } : { sourceId: user._id }),
+          type: type === 'team' ? 'team_account' : 'performer_account'
+        },
+        {
+          $setOnInsert: {
+            ...lockQuery,
+            accountId: 'pending', // Placeholder until Stripe account is created
+            source: 'performer',
+            sourceId: user._id,
+            business_type: 'company',
+            createdAt: new Date()
+          }
+        },
+        { upsert: true, new: true, rawResult: true }
+      );
+
+      // Check if we acquired the lock (we inserted) or if another request already exists
+      if (!lockResult.lastErrorObject?.upserted) {
+        // Another request is already creating an account or account exists
+        const existingRecord = await this.stripeConnectAccountModel.findOne({
+          ...(type === 'team' ? { teamId } : { sourceId: user._id }),
+          type: type === 'team' ? 'team_account' : 'performer_account',
+          status: { $ne: 'closed' }
+        });
+
+        if (existingRecord && existingRecord.status === 'creating') {
+          throw new HttpException('Account creation is already in progress. Please wait a moment and try again.', 409);
+        }
+        if (existingRecord) {
+          // Return new account link for existing account
+          const stripe = this.getCredentials();
+          const accountLinks = await stripe.accountLinks.create({
+            account: existingRecord.accountId,
+            refresh_url: type === 'team' ? `${process.env.USER_URL}/team/manager/${teamId}` : `${process.env.USER_URL}/banking`,
+            return_url: type === 'team' ? `${process.env.USER_URL}/team/manager/${teamId}` : `${process.env.USER_URL}/banking`,
+            type: 'account_onboarding',
+            collection_options: { fields: 'eventually_due' }
+          });
+          return accountLinks;
+        }
+      }
+
+      lockAcquired = true;
+      createdDbRecordId = lockResult.value?._id;
 
       const stripe = this.getCredentials();
       const team = type === 'team' ? await this.teamService.findById(teamId) : null;
@@ -862,23 +975,26 @@ export class StripeService {
         }
       });
 
-      // Save account to database immediately (Phase 2 fix)
-      const stripeConnectAccount = await this.stripeConnectAccountModel.create({
-        accountId: account.id,
-        source: 'performer',
-        sourceId: user._id,
-        type,
-        business_type: 'company',
-        teamId: type === 'team' ? teamId : null,
-        payoutsEnabled: false,
-        chargesEnabled: false,
-        detailsSubmitted: false,
-        status: 'pending_setup',
-        metaData: account,
-        createdAt: new Date(),
-        updatedAt: new Date()
-      });
-      createdDbRecordId = stripeConnectAccount._id;
+      // Update the lock record with actual Stripe account data (replaces 'creating' status)
+      await this.stripeConnectAccountModel.updateOne(
+        { _id: createdDbRecordId },
+        {
+          $set: {
+            accountId: account.id,
+            source: 'performer',
+            sourceId: user._id,
+            type,
+            business_type: 'company',
+            teamId: type === 'team' ? teamId : null,
+            payoutsEnabled: false,
+            chargesEnabled: false,
+            detailsSubmitted: false,
+            status: 'pending_setup',
+            metaData: account,
+            updatedAt: new Date()
+          }
+        }
+      );
 
       // Update performer/team with account ID and status
       if (type === 'team') {
@@ -934,7 +1050,9 @@ export class StripeService {
           console.error('Failed to delete Stripe account during rollback:', createdStripeAccountId, deleteError);
         }
       }
-      if (createdDbRecordId) {
+
+      // Always clean up the lock/DB record if we acquired the lock
+      if (lockAcquired && createdDbRecordId) {
         try {
           await this.stripeConnectAccountModel.deleteOne({ _id: createdDbRecordId });
         } catch (deleteError) {

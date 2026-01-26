@@ -33,6 +33,7 @@ import { PERFORMER_UPDATE_STATUS_CHANNEL, VERIFY_DOCUMENT_STATUS_CHANNEL } from 
 import { PerformerDto } from 'src/modules/performer/dtos';
 import { TeamService } from 'src/modules/team/services';
 import { getTeamLinkProps } from 'src/kernel/helpers/link.helper';
+import Stripe from 'stripe';
 import { PaymentTransactionModel, StripeConnectAccountModel } from '../models';
 import { PAYMENT_TRANSACTION_MODEL_PROVIDER, STRIPE_CONNECT_ACCOUNT_MODEL_PROVIDER, STRIPE_WEBHOOK_LOG_MODEL_PROVIDER } from '../providers';
 import {
@@ -74,6 +75,40 @@ export class WebhooksPaymentService {
     private readonly stripeConnectAccountModel: Model<StripeConnectAccountModel>
 
   ) { }
+
+  /**
+   * Verify Stripe webhook signature and parse the event
+   * @param rawBody - Raw request body as Buffer
+   * @param signature - Stripe-Signature header value
+   * @returns Parsed Stripe event if valid, null if verification fails
+   */
+  public verifyWebhookSignature(rawBody: Buffer, signature: string): Stripe.Event | null {
+    const endpointSecret = SettingService.getValueByKey(SETTING_KEYS.STRIPE_ENDPOINT_SECRET);
+
+    // If no endpoint secret is configured, log warning and skip verification in development
+    if (!endpointSecret) {
+      if (process.env.NODE_ENV === 'development') {
+        console.warn('Stripe webhook endpoint secret not configured. Skipping signature verification in development mode.');
+        try {
+          return JSON.parse(rawBody.toString()) as Stripe.Event;
+        } catch {
+          return null;
+        }
+      }
+      console.error('Stripe webhook endpoint secret not configured. Rejecting webhook.');
+      return null;
+    }
+
+    try {
+      const secretKey = SettingService.getValueByKey(SETTING_KEYS.STRIPE_SECRET_KEY);
+      const stripe = new Stripe(secretKey, { apiVersion: '2024-06-20' });
+      const event = stripe.webhooks.constructEvent(rawBody, signature, endpointSecret);
+      return event;
+    } catch (err) {
+      console.error('Stripe webhook signature verification failed:', err.message);
+      return null;
+    }
+  }
 
   public async ccbillSinglePaymentSuccessWebhook(payload: Record<string, any>) {
     const transactionId = payload['X-transactionId'] || payload.transactionId;

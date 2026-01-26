@@ -9,8 +9,11 @@ import {
   Body,
   Query,
   ForbiddenException,
-  UseGuards
+  UseGuards,
+  Headers,
+  Req
 } from '@nestjs/common';
+import { Request } from 'express';
 import { DataResponse } from 'src/kernel';
 import { IpAddress } from 'src/modules/utils/decorators';
 import { isValidCCBillIP } from 'src/modules/utils/services/utils.service';
@@ -68,11 +71,21 @@ export class PaymentWebhookController {
 
   @Post('/stripe/callhook')
   @HttpCode(HttpStatus.OK)
-  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async stripePaymentCallhook(
-    @Body() payload: Record<string, string>
+    @Req() req: Request,
+    @Headers('stripe-signature') signature: string
   ): Promise<DataResponse<any>> {
-    const { type } = payload; // event type
+    // Get raw body - configured in main.ts to use bodyParser.raw for this route
+    const rawBody = req.body as Buffer;
+
+    // Verify webhook signature
+    const event = this.webhooksPaymentService.verifyWebhookSignature(rawBody, signature);
+    if (!event) {
+      throw new ForbiddenException('Invalid webhook signature');
+    }
+
+    const payload = event as Record<string, any>;
+    const { type } = payload;
 
     let info;
     if (type.includes('account')) {
