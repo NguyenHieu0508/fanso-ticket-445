@@ -23,7 +23,6 @@ export function UploadList({
 }: IProps) {
   const [isShowPreview, setIsShowPreview] = useState(false);
   const [previewUrl, setPreviewUrl] = useState('');
-  console.log(files);
 
   return (
     <div className={classNames(

@@ -309,7 +309,7 @@ export class ModerationService implements OnModuleInit {
 
       if (file.mimeType.toLowerCase().includes('image')) {
         const isHaveRejected = moderation.metadata?.files?.find((f) => f?.summary?.action === 'reject');
-        if (fileCheck.summary.action === 'reject' || !!isHaveRejected) {
+        if (fileCheck?.summary?.action === 'reject' || !!isHaveRejected) {
           status = 'rejected';
         } else {
           // get text status

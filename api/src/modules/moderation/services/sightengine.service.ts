@@ -228,26 +228,19 @@ export class SightengineService {
     const moderation = await this.moderationService.findOne({ 'metadata.files.fileId': file._id });
     const performer = await this.performerService.findById(moderation.sourceId);
     if (!file || !moderation || !performer) return false;
-    await this.fileService.updateOne(
-      { _id: file._id },
-      {
-        $set: {
-          moderation: payload,
-          updatedAt: Date.now()
-        }
-      }
-    );
+
     const isModerateManually = !!(await this.teamService.findOne({
       _id: { $in: [...performer.teamIds, ...performer.teamManageIds] },
       manualModerationAllPosts: true
     }));
     let status = 'pending';
-    const isHaveRejected = moderation.metadata?.files?.find((f) => f?.summary?.action === 'reject');
+    const isHaveRejected = moderation?.metadata?.files?.find((f) => f?.summary?.action === 'reject');
     if (payload.summary.action === 'reject' || !!isHaveRejected) {
       status = 'rejected';
     } else {
       status = moderation?.metadata?.text?.status as string || 'approved';
     }
+    // const isUnprocessedFiles = !!moderation?.metadata?.files?.find((f) => f?.status === 'failure');
     if (isModerateManually) {
       status = 'pending';
     }
@@ -257,16 +250,27 @@ export class SightengineService {
       { $pull: { 'metadata.files': { fileId: file._id } } },
       false
     );
-    await this.moderationService.updateOne(
-      { _id: moderation._id },
-      {
-        $set: {
-          status,
-          updatedAt: Date.now()
-        },
-        $push: { 'metadata.files': { fileId: file._id, ...payload } }
-      }
-    );
+    await Promise.all([
+      await this.moderationService.updateOne(
+        { _id: moderation._id },
+        {
+          $set: {
+            status,
+            updatedAt: Date.now()
+          },
+          $push: { 'metadata.files': { fileId: file._id, ...payload } }
+        }
+      ),
+      await this.fileService.updateOne(
+        { _id: file._id },
+        {
+          $set: {
+            moderation: payload,
+            updatedAt: Date.now()
+          }
+        }
+      )
+    ]);
     return true;
   }
 }
