@@ -312,6 +312,10 @@ export class ModerationService implements OnModuleInit {
         type = 'video';
       }
 
+      if (fileCheck.status === 'failure') {
+        status = 'pending';
+      }
+
       await Promise.all([
         await this.updateOne(
           { _id: moderation._id },
