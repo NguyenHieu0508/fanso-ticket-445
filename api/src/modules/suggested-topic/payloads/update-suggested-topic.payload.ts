@@ -9,19 +9,19 @@ import {
 export class UpdateSuggestedTopicPayload {
   @IsString()
   @IsOptional()
-  prompt?: string;
+    prompt?: string;
 
   @IsArray()
   @IsOptional()
-  sportsIds?: string[];
+    sportsIds?: string[];
 
   @IsEnum(['any', 'hs', 'college'])
   @IsOptional()
-  level?: string;
+    level?: string;
 
   @IsEnum(['any', 'athlete', 'coach'])
   @IsOptional()
-  role?: string;
+    role?: string;
 
   @IsEnum([
     'weekly',
@@ -34,9 +34,9 @@ export class UpdateSuggestedTopicPayload {
     'once_ever'
   ])
   @IsOptional()
-  maxFrequency?: string;
+    maxFrequency?: string;
 
   @IsBoolean()
   @IsOptional()
-  active?: boolean;
+    active?: boolean;
 }

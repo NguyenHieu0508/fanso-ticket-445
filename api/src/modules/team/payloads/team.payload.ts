@@ -162,7 +162,7 @@ export class UpdateTeamPayload {
   @IsOptional()
   @IsBoolean()
   @ApiProperty()
-allowDMs: boolean;
+    allowDMs: boolean;
 
   @IsOptional()
   @IsString()

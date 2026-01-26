@@ -1,4 +1,6 @@
-import { Injectable, Inject, forwardRef, OnModuleInit } from '@nestjs/common';
+import {
+  Injectable, Inject, forwardRef, OnModuleInit
+} from '@nestjs/common';
 import { Model, Types } from 'mongoose';
 import { Job } from 'bullmq';
 import { QueueService } from 'src/kernel';

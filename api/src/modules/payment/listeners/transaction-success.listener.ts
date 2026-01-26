@@ -79,10 +79,10 @@ export class TransactionMailerListener {
     // mail to admin
     if (adminEmail) {
       if ([PAYMENT_TYPE.MONTHLY_SUBSCRIPTION,
-      PAYMENT_TYPE.MONTHLY_SUPER_SUBSCRIPTION,
-      PAYMENT_TYPE.YEARLY_SUBSCRIPTION,
-      PAYMENT_TYPE.MONTHLY_SUBSCRIPTION_TEAM,
-      PAYMENT_TYPE.YEARLY_SUBSCRIPTION_TEAM].includes(transaction.type)) {
+        PAYMENT_TYPE.MONTHLY_SUPER_SUBSCRIPTION,
+        PAYMENT_TYPE.YEARLY_SUBSCRIPTION,
+        PAYMENT_TYPE.MONTHLY_SUBSCRIPTION_TEAM,
+        PAYMENT_TYPE.YEARLY_SUBSCRIPTION_TEAM].includes(transaction.type)) {
         let subscriptionType: 'month' | 'year' = 'month';
         switch (transaction.type) {
           case PAYMENT_TYPE.MONTHLY_SUBSCRIPTION:

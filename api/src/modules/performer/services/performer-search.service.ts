@@ -77,10 +77,10 @@ export class PerformerSearchService {
     }
     ['hair', 'pubicHair', 'ethnicity', 'country', 'bodyType', 'gender', 'status',
       'height', 'weight', 'eyes', 'butt', 'sexualOrientation'].forEach((f) => {
-        if (req[f]) {
-          query[f] = req[f];
-        }
-      });
+      if (req[f]) {
+        query[f] = req[f];
+      }
+    });
     if (req.verifiedDocument) {
       query.verifiedDocument = req.verifiedDocument === 'true';
     }
@@ -213,10 +213,10 @@ export class PerformerSearchService {
     }
     ['hair', 'pubicHair', 'ethnicity', 'country', 'bodyType', 'gender',
       'height', 'weight', 'eyes', 'butt', 'sexualOrientation', 'sport', 'education'].forEach((f) => {
-        if (req[f]) {
-          query[f] = req[f];
-        }
-      });
+      if (req[f]) {
+        query[f] = req[f];
+      }
+    });
 
     if (req.fromAge && req.toAge) {
       query.dateOfBirth = {

@@ -10,14 +10,14 @@ import { Transform } from 'class-transformer';
 export class SearchSuggestedTopicPayload extends SearchRequest {
   @IsEnum(['any', 'hs', 'college'])
   @IsOptional()
-  level?: string;
+    level?: string;
 
   @IsEnum(['any', 'athlete', 'coach'])
   @IsOptional()
-  role?: string;
+    role?: string;
 
   @IsBoolean()
   @IsOptional()
   @Transform(({ value }) => value === 'true' || value === true)
-  active?: boolean;
+    active?: boolean;
 }

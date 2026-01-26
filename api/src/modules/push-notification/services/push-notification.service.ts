@@ -1,4 +1,6 @@
-import { Inject, Injectable, HttpException, HttpStatus } from '@nestjs/common';
+import {
+  Inject, Injectable, HttpException, HttpStatus
+} from '@nestjs/common';
 import { Model } from 'mongoose';
 import * as admin from 'firebase-admin';
 import { SettingService } from 'src/modules/settings/services';
@@ -206,8 +208,8 @@ export class PushNotificationService {
         if (!res.success && res.error) {
           const errorCode = res.error.code;
           if (
-            errorCode === 'messaging/invalid-registration-token' ||
-            errorCode === 'messaging/registration-token-not-registered'
+            errorCode === 'messaging/invalid-registration-token'
+            || errorCode === 'messaging/registration-token-not-registered'
           ) {
             invalidTokens.push(tokens[idx]);
           }

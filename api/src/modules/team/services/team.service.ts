@@ -610,7 +610,7 @@ export class TeamService {
 
       // Map subscriptions with user info
       const supportersWithInfo = paginatedSubscriptions.map((sub) => {
-const subscriber = users.find((u) => u._id.toString() === sub.userId.toString());
+        const subscriber = users.find((u) => u._id.toString() === sub.userId.toString());
         if (!subscriber || (typeof subscriber.isPublicSupporter !== 'undefined' && !subscriber.isPublicSupporter)) return null;
         return {
           _id: sub._id,
