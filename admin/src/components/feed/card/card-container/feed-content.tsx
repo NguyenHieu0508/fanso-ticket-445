@@ -6,9 +6,9 @@ import dynamic from 'next/dynamic';
 import { TickIcon } from 'src/icons';
 import { useSelector } from 'react-redux';
 import { IModeration } from '@interfaces/moderation';
-import style from './feed-content.module.scss';
 import ImageWithFallback from '@components/common/base/image-fallback';
 import ViewMediaPopupContainer from 'src/context/view-media-popup/view-media-popup-container';
+import style from './feed-content.module.scss';
 
 const FeedSlider = dynamic(() => import('../card-container/post-slider'));
 

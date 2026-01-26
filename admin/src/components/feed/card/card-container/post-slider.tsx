@@ -5,8 +5,8 @@ import { isMobile } from 'react-device-detect';
 import classNames from 'classnames';
 import { LeftOutlined, RightOutlined } from '@ant-design/icons';
 import { useViewPopup } from 'src/context/view-media-popup/view-media-popup-container';
-import style from './post-slider.module.scss';
 import { VideoPlayer } from '@components/common';
+import style from './post-slider.module.scss';
 
 const ImageWithFallback = dynamic(() => import('@components/common/base/image-fallback'), { ssr: false });
 const VideoStatusPlayer = dynamic(() => import('@components/common/video-player-with-file-status'), { ssr: false });
