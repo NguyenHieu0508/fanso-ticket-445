@@ -64,6 +64,8 @@ export default function ModerationAction({
   const reasonsRejection = profanityText ? uniq([...reasonsFileRejection, profanityText]).filter(Boolean) : uniq(reasonsFileRejection).filter(Boolean);
   const total = moderation.metadata.files?.reduce((max, item) => Math.max(max, item?.summary?.reject_prob || 0), 0);
   const avgPercent = `${(total * 100).toFixed(2)}%`;
+  const isFileRejected = !!moderation.metadata?.files?.find((f) => f?.summary?.action === 'reject');
+  const isTextRejected = !!moderation.metadata?.text?.profanity?.matches?.length;
 
   return (
     <div className={classNames({
@@ -72,39 +74,35 @@ export default function ModerationAction({
     })}
     >
       <div className={style['moderation-auto-info']}>
-        {moderation?.moderatorType === 'auto-moderator'
-          && (
+        <>
+          <Divider />
+          <div className={style.status}>
+            <div>
+              Moderation status: <span className={style[`${moderation.status}`]}>{moderation.status}</span>
+            </div>
+            AI Moderator:
+            {' '}
+            {(isFileRejected || isTextRejected)
+              ? <span className={style.rejected}>Rejected</span>
+              : <span className={style.approved}>Approved</span>}
+          </div>
+          {(isFileRejected || isTextRejected) && (
             <>
-              {moderation.status !== 'pending' && (
-                <>
-                  <Divider />
-                  <div className={style.status}>
-                    AI Moderator:
-                    {' '}
-                    {moderation.status === 'approved'
-                      ? <span className={style.approved}>Approved</span>
-                      : <span className={style.rejected}>Rejected</span>}
-                  </div>
-                </>
-              )}
-              {moderation.status === 'rejected' && moderation?.moderatorType === 'auto-moderator' && (
-                <>
-                  <div>
-                    Rejection reason:
-                    {' '}
-                    {reasonsRejection.join(', ')}
-                  </div>
-                  {moderation?.metadata?.files?.length > 0 && (
-                    <div>
-                      Confidence score:
-                      {' '}
-                      {avgPercent}
-                    </div>
-                  )}
-                </>
+              <div>
+                Rejection reason:
+                {' '}
+                {reasonsRejection.join(', ')}
+              </div>
+              {moderation?.metadata?.files?.length > 0 && (
+                <div>
+                  Confidence score:
+                  {' '}
+                  {avgPercent}
+                </div>
               )}
             </>
           )}
+        </>
       </div>
       {team?.owners?.includes(user._id) && (
         <>
@@ -138,7 +136,7 @@ export default function ModerationAction({
                   {moment(moderation.updatedAt).format('MMM D, YYYY h:mma')}
                 </div>
               )}
-              {moderation?.moderatorType === 'auto-moderator' && moderation.status !== 'pending' && <div>Manual override:</div>}
+              {moderation?.moderatorType === 'auto-moderator' && <div>Manual override:</div>}
               <div className={style.bottom}>
                 <div className={style.actions}>
                   <Button

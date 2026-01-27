@@ -135,7 +135,6 @@ export function TableListFeed(props: IProps) {
         const reasonsRejection = profanityText ? uniq([...reasonsFileRejection, profanityText]).filter(Boolean) : uniq(reasonsFileRejection).filter(Boolean);
         const total = moderation.metadata.files?.reduce((max, item) => Math.max(max, item?.summary?.reject_prob || 0), 0);
         const avgPercent = `${(total * 100).toFixed(2)}%`;
-        console.log(moderation.metadata.files);
 
         const fullText = reasonsRejection.join(', ');
         const maxLength = 30;

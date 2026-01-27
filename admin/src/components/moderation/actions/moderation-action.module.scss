@@ -25,6 +25,14 @@
 
   .moderation-auto-info {
     .status {
+      span {
+        text-transform: capitalize;
+      }
+
+      .pending {
+        color: var(--colorOrange);
+      }
+
       .approved {
         color: var(--colorSuccess);
       }

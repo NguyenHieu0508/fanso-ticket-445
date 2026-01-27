@@ -111,7 +111,7 @@ export class CommentService {
         objectId: newComment._id,
         objectType: 'comment',
         sourceId: newComment.recipientId
-      }, comment.content);
+      }, user, comment.content);
       moderation = res;
     } else {
       const commentReaction = await this.commentReactionService.findOne(comment?.commentReactionId);

@@ -318,7 +318,8 @@ export class FeedService {
         data: {
           feed,
           performer,
-          payload
+          payload,
+          user
         }
       }
     );
@@ -430,7 +431,8 @@ export class FeedService {
         data: {
           feed,
           performer,
-          payload
+          payload,
+          user
         }
       }
     );

@@ -58,14 +58,7 @@ export class ModerationService implements OnModuleInit {
     return resp;
   }
 
-  public async getModerationText(text: string, performerId: string | Types.ObjectId) {
-    const performer = await this.performerService.findById(performerId);
-
-    const isModerateManually = performer ? !!(await this.teamService.findOne({
-      _id: { $in: [...performer.teamIds, ...performer.teamManageIds] },
-      manualModerationAllPosts: true
-    })) : false;
-
+  public async getModerationText(text: string) {
     const autoCheckText = text ? await this.sightengineService.sightengineCheckText(text) : null;
     let status = 'pending';
     if (autoCheckText) {
@@ -74,9 +67,6 @@ export class ModerationService implements OnModuleInit {
       } else {
         status = 'approved';
       }
-    }
-    if (isModerateManually) {
-      status = 'pending';
     }
 
     return {
@@ -93,9 +83,9 @@ export class ModerationService implements OnModuleInit {
   public async create(payload: {
     objectId: Types.ObjectId,
     objectType: string,
-    sourceId: Types.ObjectId;
-  }, text?: string, isHaveFile = false) {
-    const { moderatorType, status, textMetadata } = await this.getModerationText(text, payload.sourceId);
+    sourceId: Types.ObjectId,
+  }, user: UserDto, text?: string, isHaveFile = false) {
+    const { moderatorType, status, textMetadata } = await this.getModerationText(text);
 
     const data = {
       ...payload,
@@ -104,8 +94,30 @@ export class ModerationService implements OnModuleInit {
       metadata: {
         text: textMetadata,
         files: {}
-      }
-    };
+      },
+      createdAt: new Date(),
+      updatedAt: new Date()
+    } as any;
+
+    const performer = await this.performerService.findById(payload.sourceId);
+    const isModerateManually = performer ? !!(await this.teamService.findOne({
+      _id: { $in: [...performer.teamIds, ...performer.teamManageIds] },
+      manualModerationAllPosts: true
+    })) : false;
+
+    if (isModerateManually) {
+      data.status = 'pending';
+    }
+
+    // If it was created by admin or staff, the status will always be "approved"
+    const isAdmin = user?.roles?.some((r: string) => r === 'admin' || r === 'sub-admin');
+    const isStaff = await this.teamService.checkIsTeamStaff(toObjectId(user._id));
+    if (isAdmin || isStaff) {
+      data.moderatorType = 'moderator';
+      data.moderatorId = toObjectId(user._id);
+      data.status = 'approved';
+    }
+
     const res = await this.moderationModel.create(data);
     await this.syncCache();
     return new ModerationDto(res);
@@ -287,7 +299,7 @@ export class ModerationService implements OnModuleInit {
     return resp;
   }
 
-  public async autoModerationFiles(fileIds: string[] | Types.ObjectId[], performer: PerformerDto, moderationId: string | Types.ObjectId) {
+  public async autoModerationFiles(user: UserDto, fileIds: string[] | Types.ObjectId[], performer: PerformerDto, moderationId: string | Types.ObjectId) {
     let status = 'pending';
     let type = 'image';
     await fileIds.reduce(async (cb, fileId) => {
@@ -348,7 +360,7 @@ export class ModerationService implements OnModuleInit {
       ]);
       Promise.resolve();
     }, Promise.resolve());
-    // Type video will update the status on the webhook.
+    // Type video will update the status on the webhook
     if (type === 'image') {
       const isModerateManually = !!(await this.teamService.findOne({
         _id: { $in: [...performer.teamIds, ...performer.teamManageIds] },
@@ -356,6 +368,12 @@ export class ModerationService implements OnModuleInit {
       }));
       if (isModerateManually) {
         status = 'pending';
+      }
+      // If it was created by admin or staff, the status will always be "approved"
+      const isAdmin = user?.roles?.some((r: string) => r === 'admin' || r === 'sub-admin');
+      const isStaff = await this.teamService.checkIsTeamStaff(toObjectId(user._id));
+      if (isAdmin || isStaff) {
+        status = 'approved';
       }
       await this.updateOne(
         { _id: moderationId },

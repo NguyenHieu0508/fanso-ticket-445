@@ -11,6 +11,7 @@ import { SETTING_KEYS } from 'src/modules/settings/constants';
 import { PerformerService } from 'src/modules/performer/services';
 import { PerformerDto } from 'src/modules/performer/dtos';
 import { TeamService } from 'src/modules/team/services';
+import { UserService } from 'src/modules/user/services';
 
 const axios = require('axios');
 const FormData = require('form-data');
@@ -27,7 +28,9 @@ export class SightengineService {
     @Inject(forwardRef(() => PerformerService))
     private readonly performerService: PerformerService,
     @Inject(forwardRef(() => TeamService))
-    private readonly teamService: TeamService
+    private readonly teamService: TeamService,
+    @Inject(forwardRef(() => UserService))
+    private readonly userService: UserService
   ) { }
 
   private getSettings() {
@@ -244,6 +247,15 @@ export class SightengineService {
     if (isModerateManually) {
       status = 'pending';
     }
+
+    // If it was created by admin or staff, the status will always be "approved"
+    const user = await this.userService.findById(moderation?.moderatorId);
+    const isAdmin = user?.roles?.some((r: string) => r === 'admin' || r === 'sub-admin');
+    const isStaff = await this.teamService.checkIsTeamStaff(moderation?.moderatorId);
+    if (isAdmin || isStaff) {
+      status = 'approved';
+    }
+
     // Delete the old object before saving the new object to avoid duplicate fileId
     await this.moderationService.updateOne(
       { _id: moderation._id },
