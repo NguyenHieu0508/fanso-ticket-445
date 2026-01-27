@@ -1,93 +1,99 @@
-/* eslint-disable no-nested-ternary */
-import { PureComponent } from 'react';
-import { DeleteOutlined, PlusOutlined, PlayCircleOutlined } from '@ant-design/icons';
+import { DeleteOutlined, PlayCircleOutlined, PlusOutlined } from '@ant-design/icons';
 import {
-  Progress, Button, Upload, Tooltip, Image, Modal
+  Button, Image, Modal,
+  Progress, Upload
 } from 'antd';
-import { VideoPlayer } from '@components/common';
+import { useState } from 'react';
+import classNames from 'classnames';
 import style from './list-media.module.scss';
+import { VideoPlayer } from '@components/common';
 
 interface IProps {
   remove: Function;
   files: any[];
   onAddMore: Function;
   uploading: boolean;
-  type?: string;
+  type: string;
 }
-export default class UploadList extends PureComponent<IProps> {
-  state = {
-    openPreviewModal: false,
-    previewVideoUrl: ''
-  };
 
-  beforeUpload(file, fileList) {
-    const { onAddMore: handleAddMore } = this.props;
-    handleAddMore(file, fileList);
-  }
+export default function UploadList({
+  remove, files, onAddMore, uploading, type
+}: IProps) {
+  const [isShowPreview, setIsShowPreview] = useState(false);
+  const [previewUrl, setPreviewUrl] = useState('');
 
-  render() {
-    const {
-      files, remove: handleRemove, uploading, type
-    } = this.props;
-    const { openPreviewModal, previewVideoUrl } = this.state;
-    return (
-      <div className={style['f-upload-list']}>
-        {files && files.map((file) => (
-          <div className={style['f-upload-item']} key={file._id || file.uid}>
-            <div className={style['f-upload-thumb']}>
-              {(file.type.includes('feed-photo') || file.type.includes('image'))
-                ? <a><Image alt="img" src={file?.url || file?.thumbnail} width="100%" /></a>
-                : file.type.includes('video') ? (
-                  <a aria-hidden onClick={() => this.setState({ openPreviewModal: true, previewVideoUrl: file?.url })}>
-                    <span className={style['f-thumb-vid']}>
-                      <PlayCircleOutlined />
-                    </span>
-                  </a>
-                ) : <a href={file.url} target="_blank" rel="noreferrer"><img alt="img" src="/placeholder-image.jpg" width="100%" /></a>}
-            </div>
-            <div className={style['f-upload-name']}>
-              <Tooltip title={file.name}>{file.name}</Tooltip>
-            </div>
-            <div className={style['f-upload-size']}>
-              {(file.size / (1024 * 1024)).toFixed(2)}
-              {' '}
-              MB
-            </div>
-            {file.status !== 'uploading'
-              && (
-                <span className={style['f-remove']}>
-                  <Button type="primary" onClick={handleRemove.bind(this, file)}>
-                    <DeleteOutlined />
-                  </Button>
-                </span>
-              )}
-            {file.percent && <Progress percent={Math.round(file.percent)} />}
+  return (
+    <div className={classNames(
+      style['f-upload-list']
+    )}
+    >
+      {files && files.map((file) => (
+        <div className={style['f-upload-item']} key={file._id || file.uid}>
+          <div className={style['f-upload-thumb']}>
+            {/* eslint-disable-next-line no-nested-ternary */}
+            {(file.type.includes('feed-photo') || file.type.includes('image'))
+              ? <Image alt="img" src={file?.url || file?.thumbnail} width="100%" />
+              : file.type.includes('video') ? (
+                <div
+                  style={{ backgroundImage: `url(${file?.thumbnail})` }}
+                  className={style['f-thumb-vid']}
+                  aria-hidden
+                  onClick={() => {
+                    if (!file?.url) return;
+                    setIsShowPreview(true);
+                    setPreviewUrl(file?.url);
+                  }}
+                >
+                  <PlayCircleOutlined />
+                </div>
+              ) : <img alt="img" src="/no-image.jpg" width="100%" />}
           </div>
-        ))}
-        {(type === 'photo' || (type === 'video' && !files.length)) && (
-          <div className={style['add-more']}>
-            <Upload
-              customRequest={() => true}
-              accept={type === 'video' ? 'video/*' : 'image/*'}
-              beforeUpload={this.beforeUpload.bind(this)}
-              multiple={type === 'photo'}
-              showUploadList={false}
-              disabled={uploading}
-              listType="picture"
-            >
-              <PlusOutlined />
-              {' '}
-              {type === 'photo' ? 'photos' : type === 'video' ? 'video' : 'files'}
-            </Upload>
+          {/* <div className={style['f-upload-name']}>
+            <Tooltip title={file.name}>{file.name}</Tooltip>
           </div>
-        )}
-
+          <div className={style['f-upload-size']}>
+            {(file.size / (1024 * 1024)).toFixed(2)}
+            {' '}
+            MB
+          </div> */}
+          {file.status !== 'uploading'
+            && (
+              <span className={style['f-remove']}>
+                <Button type="primary" onClick={() => remove(file)}>
+                  <DeleteOutlined />
+                </Button>
+              </span>
+            )}
+          {file.percent && <Progress percent={Math.round(file.percent)} />}
+        </div>
+      ))}
+      {((type === 'photo' && files.length < 12) || (type === 'video' && !files.length)) && (
+        <div className={style['add-more']}>
+          <Upload
+            customRequest={() => false}
+            accept={type === 'video' ? 'video/*' : 'image/*'}
+            beforeUpload={onAddMore.bind(this)}
+            multiple={type === 'photo'}
+            showUploadList={false}
+            disabled={uploading}
+            listType="picture"
+          >
+            <PlusOutlined />
+            {' '}
+            Add
+            {' '}
+            {/* eslint-disable-next-line no-nested-ternary */}
+            {type === 'photo' ? 'photos' : type === 'video' ? 'video' : 'files'}
+          </Upload>
+        </div>
+      )}
+      {isShowPreview && (
         <Modal
           width={767}
           footer={null}
-          onOk={() => this.setState({ openPreviewModal: false })}
-          onCancel={() => this.setState({ openPreviewModal: false })}
-          visible={openPreviewModal}
+          onOk={() => setIsShowPreview(false)}
+          onCancel={() => setIsShowPreview(false)}
+          open={isShowPreview}
           destroyOnClose
         >
           <VideoPlayer
@@ -98,14 +104,14 @@ export default class UploadList extends PureComponent<IProps> {
               fluid: true,
               sources: [
                 {
-                  src: previewVideoUrl,
+                  src: previewUrl,
                   type: 'video/mp4'
                 }
               ]
             }}
           />
         </Modal>
-      </div>
-    );
-  }
+      )}
+    </div>
+  );
 }

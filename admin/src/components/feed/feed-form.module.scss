@@ -156,3 +156,10 @@
     margin: 0 10px;
   }
 }
+
+
+[data-theme="dark"] .feed-form {
+  .feed-input {
+    color: var(--colorBlack);
+  }
+}

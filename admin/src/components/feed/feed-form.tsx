@@ -183,26 +183,46 @@ function FormFeed({ feed, onDelete }: IProps) {
     setFileIds(fileIds.filter((id) => id !== file?._id));
   };
 
-  const beforeUploadFiles = async (file, listFile) => {
-    const { publicRuntimeConfig: config } = getConfig();
-    if (file.type.includes('image')) {
-      const valid = (file.size / 1024 / 1024) < (config.MAX_SIZE_IMAGE || 5);
-      if (!valid) {
-        message.error(`Image ${file.name} must be smaller than ${config.MAX_SIZE_IMAGE || 5}MB!`);
-        return false;
-      }
-    }
-    if (file.type.includes('video')) {
-      const valid = (file.size / 1024 / 1024) < (config.MAX_SIZE_TEASER || 200);
-      if (!valid) {
-        message.error(`Video ${file.name} must be smaller than ${config.MAX_SIZE_TEASER || 200}MB!`);
-        return false;
-      }
-    }
+  const handleLoadPreviewVideo = (file) => {
+    const video = document.createElement('video');
+    const blobUrl = URL.createObjectURL(file);
+    video.src = blobUrl;
+    file.url = blobUrl;
+    // Load video in Safari / IE11
+    video.muted = true;
+    video.playsInline = true;
+
+    video.addEventListener('loadeddata', () => {
+      setTimeout(() => {
+        video.currentTime = 0;
+      }, 1000);
+    });
+
+    video.addEventListener('seeked', () => {
+      const canvas = document.createElement('canvas');
+      const context = canvas.getContext('2d');
+      canvas.width = 120;
+      canvas.height = 180;
+      context.drawImage(video, 0, 0, canvas.width, canvas.height);
+      // eslint-disable-next-line no-param-reassign
+      file.thumbnail = canvas.toDataURL();
+      forceUpdate();
+    });
+  };
+
+  const beforeUploadFiles = (file, listFile) => {
     if (listFile.indexOf(file) === (listFile.length - 1)) {
+      listFile.forEach((f) => {
+        if (f.type.includes('image')) {
+          f.thumbnail = URL.createObjectURL(f);
+        }
+        if (f.type.includes('video')) {
+          handleLoadPreviewVideo(file);
+        }
+        return f;
+      });
       setFileList([...fileList, ...listFile]);
     }
-    return true;
   };
 
   const beforeUploadThumbnail = async (file) => {
@@ -255,6 +275,10 @@ function FormFeed({ feed, onDelete }: IProps) {
       }
       if (['video', 'photo', 'audio'].includes(type) && !fileList.length) {
         message.error(`Please add ${type} file`);
+        return;
+      }
+      if (fileList.length > 12) {
+        message.error('You can upload maximum 12 files.');
         return;
       }
       setUploading(true);
@@ -341,6 +365,15 @@ function FormFeed({ feed, onDelete }: IProps) {
     }
   };
 
+  const handleSelectType = (value) => {
+    setType(value);
+    if (value !== feed?.type) {
+      setFileList([]);
+    } else {
+      setFileList(feed?.files || []);
+    }
+  };
+
   return (
     <div className={style['feed-form']}>
       <Form
@@ -368,7 +401,7 @@ function FormFeed({ feed, onDelete }: IProps) {
           />
         </Form.Item>
         <Form.Item name="type" label="Select post type" rules={[{ required: true }]}>
-          <Select onChange={(val) => setType(val)}>
+          <Select onChange={(val) => handleSelectType(val)}>
             <Select.Option value="text">Text</Select.Option>
             <Select.Option value="video">Video</Select.Option>
             <Select.Option value="photo">Photos</Select.Option>
