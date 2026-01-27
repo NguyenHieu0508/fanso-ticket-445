@@ -37,6 +37,7 @@ import TeamSidebar from '@components/common/team-sidebar';
 import style from './team-container.module.scss';
 import PlayerOfTheWeek from './player-of-week';
 import TeamCompletionBox from './team-completion-box';
+import { uniq } from 'lodash';
 
 const ShareButtons = dynamic(
   () => import('@components/performer/buttons/share-team')
@@ -87,7 +88,7 @@ function TeamContainer({ team, previousRoute }: IProps) {
   const [balances, setBalances] = useState(null as any);
   const [activeTab, setActiveTab] = useState('feed') as any;
   const [filters, setFilters] = useState({
-    performerIds: team?.memberIds || [],
+    performerIds: uniq([...team?.memberIds, ...team?.owners]) || [],
     teamId: team?._id
   });
   const [chatEnabled, setChatEnabled] = useState(true);
