@@ -70,7 +70,12 @@ export class CommentService {
         comment.recipientId = resp.fromSourceId;
         link = `${process.env.USER_URL}/post/${comment.objectId}`;
         // Check if any team has disabled comments
-        const teams = await this.teamService.find({ memberIds: { $in: [resp.fromSourceId] } });
+        const teams = await this.teamService.find({
+          $or: [
+            { memberIds: { $in: [resp.fromSourceId] } },
+            { owners: { $in: [resp.fromSourceId] } }
+          ]
+        });
         if (teams.some((t) => t.showComments === false)) {
           throw new ForbiddenException('Comments are turned off for this post.');
         }
@@ -79,7 +84,7 @@ export class CommentService {
         // Check commentModerationAccess setting
         // Default is 'coaches' - only coaches can moderate
         // If 'coaches_and_poster' - both coaches and poster can moderate
-        const canPosterModerate = teams.some((t) => t.commentModerationAccess === 'coaches_and_poster');
+        const canPosterModerate = teams.every((t) => t.commentModerationAccess === 'coaches_and_poster');
         if (isCoach || (canPosterModerate && isFeedCreator)) {
           canModerate = true;
         }
@@ -219,7 +224,12 @@ export class CommentService {
       if (req.objectType === OBJECT_TYPE.FEED) {
         const feed = await this.feedService.findById(req.objectId);
         if (feed) {
-          const teams = await this.teamService.find({ memberIds: { $in: [feed.fromSourceId] } });
+          const teams = await this.teamService.find({
+            $or: [
+              { memberIds: { $in: [feed.fromSourceId] } },
+              { owners: { $in: [feed.fromSourceId] } }
+            ]
+          });
           if (teams.some((t) => t.showComments === false)) {
             return {
               data: [],
@@ -231,7 +241,7 @@ export class CommentService {
           // Check commentModerationAccess setting
           // Default is 'coaches' - only coaches can moderate
           // If 'coaches_and_poster' - both coaches and poster can moderate
-          const canPosterModerate = teams.some((t) => t.commentModerationAccess === 'coaches_and_poster');
+          const canPosterModerate = teams.every((t) => t.commentModerationAccess === 'coaches_and_poster');
 
           if (isCoach || (canPosterModerate && isFeedCreator)) {
             applyModeration = false;
