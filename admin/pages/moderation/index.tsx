@@ -18,15 +18,15 @@ import ChangeContentView from '@components/common/change-content-view';
 export default function ContentModerationPage() {
   const router = useRouter();
   const {
-    sort = 'desc', sortBy = 'updatedAt', current = 1, pageSize = 10
+    status = 'rejected', sort = 'desc', sortBy = 'updatedAt', current = 1, pageSize = 10
   } = router.query;
-  const status = router.query.status as string;
   const [isGrid, setGrid] = useState(false);
 
   const {
     data, error, isLoading, handleFilter, handleTableChange, mutate
   } = useClientFetch(buildUrl(moderationService.searchEndpoint(), {
     ...router.query,
+    status,
     sort,
     sortBy,
     limit: pageSize,
@@ -66,7 +66,7 @@ export default function ContentModerationPage() {
           />
           <ModerationSearchFilter
             onSubmit={handleFilter}
-            status={status}
+            status={status as string}
           />
           <div style={{ marginBottom: '20px' }} />
           <ChangeContentView mutate={mutate} isGridProp={isGrid} handleViewGrid={(val) => setGrid(val)} />

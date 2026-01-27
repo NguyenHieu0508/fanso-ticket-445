@@ -50,6 +50,8 @@ function ModerationTableList({
                 <Tag color="#1da3f1">Feed</Tag>
               </Link>
             );
+          case 'comment':
+            return <Tag color="#46b545">Comment</Tag>;
           default:
             return <Tag color="default">{record.objectType}</Tag>;
         }
