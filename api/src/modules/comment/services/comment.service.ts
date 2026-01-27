@@ -61,6 +61,8 @@ export class CommentService {
 
     let resp;
     let link = '#';
+    let canModerate = false;
+    let moderation = null;
     switch (comment.objectType) {
       case OBJECT_TYPE.FEED: {
         // eslint-disable-next-line no-case-declarations
@@ -71,6 +73,15 @@ export class CommentService {
         const teams = await this.teamService.find({ memberIds: { $in: [resp.fromSourceId] } });
         if (teams.some((t) => t.showComments === false)) {
           throw new ForbiddenException('Comments are turned off for this post.');
+        }
+        const isCoach = teams.some((t) => t.owners?.map((o) => o.toString()).includes(user?._id.toString()));
+        const isFeedCreator = resp.fromSourceId.toString() === user?._id.toString();
+        // Check commentModerationAccess setting
+        // Default is 'coaches' - only coaches can moderate
+        // If 'coaches_and_poster' - both coaches and poster can moderate
+        const canPosterModerate = teams.some((t) => t.commentModerationAccess === 'coaches_and_poster');
+        if (isCoach || (canPosterModerate && isFeedCreator)) {
+          canModerate = true;
         }
         break;
       }
@@ -91,17 +102,19 @@ export class CommentService {
 
     const newComment = await this.commentModel.create(comment);
     if (!newComment.commentReactionId) {
-      await this.moderationService.create({
+      const res = await this.moderationService.create({
         objectId: newComment._id,
         objectType: 'comment',
         sourceId: newComment.recipientId
       }, comment.content);
+      moderation = res;
     } else {
       const commentReaction = await this.commentReactionService.findOne(comment?.commentReactionId);
       if (commentReaction) {
         newComment.content = commentReaction.content;
       }
     }
+
     await this.queueEventService.publish(COMMENT_CHANNEL, {
       channel: COMMENT_CHANNEL,
       eventName: EVENT.CREATED,
@@ -129,6 +142,11 @@ export class CommentService {
     // eslint-disable-next-line no-nested-ternary
     returnData.creator = (userInfo && new UserDto(userInfo).toResponse())
       || (performerInfo && new PerformerDto(performerInfo).toResponse());
+    if (canModerate && moderation) {
+      returnData.moderation = moderation;
+      returnData.canModerate = canModerate;
+    }
+
     return returnData;
   }
 
@@ -165,6 +183,10 @@ export class CommentService {
     }
     if (!user.isPerformer && comment.createdBy.toString() !== user._id.toString()) {
       throw new ForbiddenException();
+    }
+    const moderation = await this.moderationService.findOne({ objectId: comment._id, objectType: 'comment' });
+    if (moderation) {
+      await this.moderationService.deleteOne(moderation._id);
     }
     await this.commentModel.deleteOne({ _id: id });
     await this.queueEventService.publish(COMMENT_CHANNEL, {
@@ -206,7 +228,6 @@ export class CommentService {
           }
           const isCoach = teams.some((t) => t.owners?.map((o) => o.toString()).includes(user?._id.toString()));
           const isFeedCreator = feed.fromSourceId.toString() === user?._id.toString();
-
           // Check commentModerationAccess setting
           // Default is 'coaches' - only coaches can moderate
           // If 'coaches_and_poster' - both coaches and poster can moderate

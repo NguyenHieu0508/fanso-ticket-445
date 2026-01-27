@@ -57,14 +57,13 @@ export default function ModerationAction({
       toId: feed.performer._id || ''
     }
   });
+  if (!moderation) return null;
 
   const reasonsFileRejection = moderation.metadata?.files?.flatMap((item) => item?.summary?.reject_reason.map((reason) => reason.text)) || [];
   const profanityText = moderation.metadata.text?.profanity?.matches?.length ? 'Profanity' : null;
   const reasonsRejection = profanityText ? uniq([...reasonsFileRejection, profanityText]).filter(Boolean) : uniq(reasonsFileRejection).filter(Boolean);
   const total = moderation.metadata.files?.reduce((max, item) => Math.max(max, item?.summary?.reject_prob || 0), 0);
   const avgPercent = `${(total * 100).toFixed(2)}%`;
-
-  if (!moderation) return null;
 
   return (
     <div className={classNames({
@@ -126,9 +125,9 @@ export default function ModerationAction({
             <div className={style['moderation-actions']}>
               {moderator && moderation.status !== 'pending' && (
                 <div className={style.status}>
-                  {moderation.status === 'approved' ?
-                    <span className={style.approved}>Approved</span> :
-                    <span className={style.rejected}>Rejected</span>}
+                  {moderation.status === 'approved'
+                    ? <span className={style.approved}>Approved</span>
+                    : <span className={style.rejected}>Rejected</span>}
                   {' '}
                   by
                   {' '}

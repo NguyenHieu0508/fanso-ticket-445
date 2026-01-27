@@ -106,8 +106,9 @@ export class ModerationService implements OnModuleInit {
         files: {}
       }
     };
-    await this.moderationModel.create(data);
+    const res = await this.moderationModel.create(data);
     await this.syncCache();
+    return new ModerationDto(res);
   }
 
   public async search(req: ModerationSearchRequest): Promise<PageableData<ModerationDto>> {
