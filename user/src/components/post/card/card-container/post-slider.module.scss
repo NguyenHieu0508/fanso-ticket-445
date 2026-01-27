@@ -7,14 +7,18 @@
   width: 100%;
   flex-wrap: nowrap;
   align-items: center;
-  & > div {
+
+  &>div {
     width: 100%;
+    flex: 0 0 100%;
   }
+
   img {
     width: 100%;
     height: auto;
     cursor: pointer;
     object-fit: contain;
+    max-height: 450px;
   }
 
   .slide-top {
