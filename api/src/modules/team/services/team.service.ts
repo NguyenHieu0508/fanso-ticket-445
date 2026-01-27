@@ -1469,4 +1469,12 @@ export class TeamService {
 
     return data;
   }
+
+  public async checkStaffExistInAnyTeam(ownerId: string | ObjectId) {
+    const exists = await this.TeamModel
+      .exists({ owners: { $in: [ownerId] } })
+      .lean();
+
+    return !!exists;
+  }
 }
