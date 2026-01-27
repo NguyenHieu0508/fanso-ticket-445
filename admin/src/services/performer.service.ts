@@ -117,6 +117,10 @@ export class PerformerService extends APIRequest {
     return '/admin/other-school';
   }
 
+  deleteOtherSchool(id: string) {
+    return this.del(`/admin/other-school/${id}`);
+  }
+
   handleStatus(id: string, payload: any) {
     return this.put(`/admin/other-school/${id}`, payload);
   }

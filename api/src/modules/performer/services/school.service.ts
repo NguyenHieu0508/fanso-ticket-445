@@ -120,4 +120,16 @@ export class SchoolService {
       .lean();
     return college;
   }
+
+  public async deleteById(id: string): Promise<any> {
+    try {
+      const res = await this.otherSchoolModel.findByIdAndDelete(id);
+      if (!res) throw new EntityNotFoundException();
+
+      return { success: true };
+    } catch (e) {
+      throw new HttpException(e?.raw?.message || e?.response || e || 'Something went wrong, please recheck again!', 400);
+    }
+  }
 }
+
