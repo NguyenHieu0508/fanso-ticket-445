@@ -132,6 +132,8 @@ export class TeamDto {
 
   coaches: PerformerDto[];
 
+  commentModerationAccess: string;
+
   constructor(data: any) {
     data
       && Object.assign(
@@ -199,7 +201,8 @@ export class TeamDto {
           'createdAt',
           'updatedAt',
           'talkjsConversationId',
-          'coaches'
+          'coaches',
+          'commentModerationAccess'
         ])
       );
   }
@@ -257,7 +260,8 @@ export class TeamDto {
       allowAthleteGoLive: this.allowAthleteGoLive,
       totalFeedPendingModerate: this.totalFeedPendingModerate,
       createdAt: this.createdAt,
-      updatedAt: this.updatedAt
+      updatedAt: this.updatedAt,
+      commentModerationAccess: this.commentModerationAccess
     };
 
     const privateInfo = {}; // Add any private fields if needed
