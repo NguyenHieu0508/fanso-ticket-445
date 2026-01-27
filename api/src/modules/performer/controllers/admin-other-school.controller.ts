@@ -10,7 +10,8 @@ import {
   Param,
   UseGuards,
   Put,
-  Body
+  Body,
+  Delete
 } from '@nestjs/common';
 import { DataResponse, PageableData, SearchRequest } from 'src/kernel';
 import { Roles } from 'src/modules/auth';
@@ -46,6 +47,18 @@ export class AdminOtherSchoolController {
     @Body() payload: OtherSchoolPayload
   ): Promise<DataResponse<any>> {
     const data = await this.schoolService.updateStatus(id, payload);
+    return DataResponse.ok(data);
+  }
+
+  @Delete('/:id')
+  @HttpCode(HttpStatus.OK)
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
+  @UseGuards(RoleGuard)
+  @Roles('admin', 'sub-admin')
+  async delete(
+    @Param('id') id: string
+  ): Promise<DataResponse<any>> {
+    const data = await this.schoolService.deleteById(id);
     return DataResponse.ok(data);
   }
 }

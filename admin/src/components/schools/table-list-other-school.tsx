@@ -7,6 +7,7 @@ import {
   Avatar, message, PaginationProps, Table, Tag
 } from 'antd';
 import { isMobile } from 'react-device-detect';
+import { DeleteOutlined } from '@ant-design/icons';
 
 interface IProps {
   dataSource: any;
@@ -23,6 +24,19 @@ export function TableListOtherSchool({
     try {
       await performerService.handleStatus(id, { status });
       message.success('Status update successful');
+      mutate();
+    } catch (e) {
+      showError(e);
+    }
+  };
+
+  const handleDelete = async (id: string) => {
+    if (!window.confirm('Are you sure to remove this school?')) {
+      return;
+    }
+    try {
+      await performerService.deleteOtherSchool(id);
+      message.success('Delete successful');
       mutate();
     } catch (e) {
       showError(e);
@@ -87,12 +101,18 @@ export function TableListOtherSchool({
                 key: 'approve',
                 name: 'approve',
                 children: <a aria-hidden onClick={() => handleStatus(record._id, 'approved')}>Approve</a>
+              },
+              {
+                key: 'delete',
+                name: 'Delete',
+                children: (
+                  <a aria-hidden onClick={() => handleDelete(record._id)}>
+                    <DeleteOutlined />
+                    {' '}
+                    Delete
+                  </a>
+                )
               }
-              // {
-              //   key: 'reject',
-              //   name: 'reject',
-              //   children: <a aria-hidden onClick={() => handleStatus(record._id, 'rejected')}>Reject</a>
-              // }
             ]}
           />
         );
