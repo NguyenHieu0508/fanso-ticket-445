@@ -377,12 +377,11 @@ export function FormTeam({
             <WYSIWYG content={_description.current} onChange={(html) => { _description.current = html; }} />
           </Form.Item>
         </Col>
-        <Col md={24} xs={24}>
+        {/* <Col md={24} xs={24}>
           <Form.Item name="potwContent" label="POTW Content">
             <Input.TextArea rows={3} />
           </Form.Item>
-        </Col>
-
+        </Col> */}
         <Col xs={24} md={24}>
           <h4>Update Support Banner</h4>
           <div
