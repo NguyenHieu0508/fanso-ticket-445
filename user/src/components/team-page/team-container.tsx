@@ -34,10 +34,10 @@ import { teamService } from '@services/team.service';
 import ScrollListFeed from '@components/post/list/scroll-list';
 import ScrollListPerformers from '@components/performer/list/scroll-list';
 import TeamSidebar from '@components/common/team-sidebar';
+import { uniq } from 'lodash';
 import style from './team-container.module.scss';
 import PlayerOfTheWeek from './player-of-week';
 import TeamCompletionBox from './team-completion-box';
-import { uniq } from 'lodash';
 
 const ShareButtons = dynamic(
   () => import('@components/performer/buttons/share-team')
@@ -200,7 +200,7 @@ function TeamContainer({ team, previousRoute }: IProps) {
       setActiveTab(tab);
     }
   }, [router.query.tab]);
-
+  console.log(team);
   return (
     <div className={style['team-container']}>
       <div className="main-container">
@@ -311,7 +311,7 @@ function TeamContainer({ team, previousRoute }: IProps) {
                     {/* eslint-disable-next-line jsx-a11y/control-has-associated-label */}
                     <a
                       href={`https://www.tiktok.com/${team.tiktok.charAt(0) === '@' ? team.tiktok : `@${team.tiktok}`
-                        }`}
+                      }`}
                       target="_blank"
                       rel="noopener noreferrer"
                     >

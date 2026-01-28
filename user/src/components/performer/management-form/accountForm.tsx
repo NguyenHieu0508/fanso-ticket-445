@@ -8,7 +8,7 @@ import {
   Button, Checkbox, Col,
   Divider,
   Form, Input, message, Modal,
-  Popover, Progress, Radio, RadioChangeEvent, Row, Select, Space, Switch, Upload
+  Popover, Progress, Radio, RadioChangeEvent, Row, Select, Space, Switch, Upload, Alert
 } from 'antd';
 import getConfig from 'next/config';
 import { useEffect, useRef, useState } from 'react';
@@ -292,6 +292,20 @@ export function PerformerAccountForm({
       className={style['account-form']}
       form={formRef}
     >
+      {(!user.avatar || !user.cover) && (
+        <Alert
+          type="info"
+          showIcon
+          style={{ marginBottom: 20 }}
+          message={(
+            <div>
+              {!user.avatar && !user.cover && 'Please customize your page'}
+              {user.avatar && !user.cover && 'Please upload a banner image'}
+              {!user.avatar && user.cover && 'Please upload a profile photo'}
+            </div>
+          )}
+        />
+      )}
       <div
         className={style['top-profile']}
         style={{
@@ -749,7 +763,7 @@ export function PerformerAccountForm({
             <Select>
               <Select.Option value="public">Show to everyone (public)</Select.Option>
               <Select.Option value="boosters">Only show to boosters</Select.Option>
-              <Select.Option value="hidden">Don't show</Select.Option>
+              <Select.Option value="hidden">Don&apos;t show</Select.Option>
             </Select>
           </Form.Item>
         </Col>

@@ -4,7 +4,7 @@ import { Button, Spin, Typography } from 'antd';
 import Link from 'next/link';
 import { ITeam } from '@interfaces/team';
 import classNames from 'classnames';
-import { getPerformerLinkProps, getTeamLinkProps } from '@lib/common';
+import { getTeamLinkProps } from '@lib/common';
 import styles from './team-container.module.scss';
 
 const { Text } = Typography;
@@ -123,13 +123,16 @@ function TeamCompletionBox({ team }: Props) {
             }}
             as={`${as}/manager/${team.slug || team._id}?tab=update`}
           >
-            Customize
+            {(!team.logo && !team.poster) || (team.logo && team.poster) ? 'Customize' : ''}
+            {team.logo && !team.poster ? 'Upload a header image' : ''}
+            {!team.logo && team.poster ? 'Upload a logo' : ''}
           </Link>
-          {' '}
-          your page
+          {((!team.logo && !team.poster) || (team.logo && team.poster)) && ' your page'}
           <br />
           <Text className={styles['sub-text']}>
-            Add logos and other branding for
+            {!team.logo && !team.poster && 'Add logos and header image for'}
+            {team.logo && !team.poster && 'Add a header image for'}
+            {!team.logo && team.poster && 'Add a logo for'}
             {' '}
             {team.name || '{$teamname}'}
             .

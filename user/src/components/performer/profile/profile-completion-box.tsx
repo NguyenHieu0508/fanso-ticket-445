@@ -40,19 +40,28 @@ function ProfileCompletionBox({ performer }: Props) {
     setLoading(false);
   }, [performer]);
   if (loading) return <div className="text-center"><Spin /></div>;
-
   const stepsConfig = () => {
     const completeSteps = [
       {
         key: 'editedProfile',
         title: (
           <>
-            <Link href="/athlete/account">Customize</Link>
-            {' '}
-            your page
+            <Link href="/athlete/account">
+              {(!performer.avatar && !performer.cover) || (performer.avatar && performer.cover) ? 'Customize' : ''}
+              {performer.avatar && !performer.cover ? 'Upload a banner image' : ''}
+              {!performer.avatar && performer.cover ? 'Upload a profile photo' : ''}
+            </Link>
+            {((!performer.avatar && !performer.cover) || (performer.avatar && performer.cover)) && ' your page'}
           </>
         ),
-        description: 'Add your profile photo, bio and banner image.',
+        description: (
+          <>
+            {!performer.avatar && !performer.cover && 'Add your profile photo, bio and banner image.'}
+            {performer.avatar && !performer.cover && 'Add a banner image for your page.'}
+            {!performer.avatar && performer.cover && 'Add a profile photo for your page.'}
+            {performer.avatar && performer.cover && !performer.bio && 'Add your bio to complete your profile.'}
+          </>
+        ),
         show: true
       },
       {
@@ -161,7 +170,6 @@ function ProfileCompletionBox({ performer }: Props) {
         </div>
       );
     });
-
   if (completeTeamSteps.length === profileCompletionSteps) {
     return (
       <SharingControlsEmail
@@ -170,7 +178,7 @@ function ProfileCompletionBox({ performer }: Props) {
     );
   }
 
-  if (!visible && completeTeamSteps.length < profileCompletionSteps) {
+  if (visible && completeTeamSteps.length < profileCompletionSteps) {
     return (
       <div className={styles['performer-completion-box']}>
         {(completeTeamSteps.length > 0 && visible) && <Button className={styles.hideButton} onClick={() => setVisible(false)}>Hide</Button>}

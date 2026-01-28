@@ -2,7 +2,8 @@ import {
   Form, Input, Button, message, Progress,
   Col,
   Row,
-  InputNumber
+  InputNumber,
+  Alert
 } from 'antd';
 
 import {
@@ -66,6 +67,22 @@ export function FormTeam({
       }}
     >
       <Row>
+        <Col xs={24} md={24}>
+          {(!logoUrl || !posterUrl) && (
+            <Alert
+              type="info"
+              showIcon
+              style={{ marginBottom: 20 }}
+              message={(
+                <div>
+                  {!logoUrl && !posterUrl && 'Please customize your page'}
+                  {logoUrl && !posterUrl && 'Please upload a header image'}
+                  {!logoUrl && posterUrl && 'Please upload a logo'}
+                </div>
+              )}
+            />
+          )}
+        </Col>
         <Col xs={24} md={24}>
           <div
             className={style['top-profile']}
