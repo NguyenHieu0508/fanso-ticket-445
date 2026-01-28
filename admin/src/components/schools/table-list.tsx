@@ -1,3 +1,4 @@
+import { formatDate } from '@lib/date';
 import { PaginationProps, Table } from 'antd';
 import { isMobile } from 'react-device-detect';
 
@@ -37,6 +38,21 @@ export function TableListSchool(props: IProps) {
     {
       title: 'Country',
       dataIndex: 'country'
+    }, {
+      title: 'Created At',
+      dataIndex: 'createdAt',
+      sorter: true,
+      render(date: Date) {
+        return <span>{date ? formatDate(date) : '-'}</span>;
+      }
+    },
+    {
+      title: 'Updated On',
+      dataIndex: 'updatedAt',
+      sorter: true,
+      render(date: Date) {
+        return <span>{date ? formatDate(date) : '-'}</span>;
+      }
     }
   ];
   const {
