@@ -177,8 +177,8 @@ function ProfileCompletionBox({ performer }: Props) {
       />
     );
   }
-
-  if (visible && completeTeamSteps.length < profileCompletionSteps) {
+  // client request to hide this box
+  if (!visible && completeTeamSteps.length < profileCompletionSteps) {
     return (
       <div className={styles['performer-completion-box']}>
         {(completeTeamSteps.length > 0 && visible) && <Button className={styles.hideButton} onClick={() => setVisible(false)}>Hide</Button>}
