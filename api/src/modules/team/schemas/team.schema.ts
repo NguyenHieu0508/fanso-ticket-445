@@ -158,7 +158,7 @@ export class Team extends Document {
   @Prop({ type: Boolean, default: false })
   manualModerationAllPosts: boolean;
 
-  @Prop({ type: String, default: 'public' }) // public, boosters, hidden
+  @Prop({ type: String, default: 'hidden' }) // public, boosters, hidden
   boosterVisibility: string;
 
   @Prop({ type: Boolean, default: true })

@@ -208,7 +208,7 @@ export class PerformerService {
     const performer = await this.performerModel.findOne(queryCond);
     if (!performer) throw new EntityNotFoundException();
 
-    const visibility = performer.boosterVisibility || 'public';
+    const visibility = performer.boosterVisibility || 'hidden';
 
     if (visibility === 'hidden') {
       return { data: [], total: 0 };

@@ -437,7 +437,7 @@ const performerSchema = new mongoose.Schema({
   },
   boosterVisibility: {
     type: String,
-    default: 'public'
+    default: 'hidden'
   },
   talkjsConversationId: {
     type: String

@@ -722,6 +722,33 @@ export function PerformerAccountForm({
           </Form.Item>
         </Col>
         <Col md={12} xs={24}>
+          <Form.Item
+            name="boosterVisibility"
+            label="Show list of boosters on page"
+            extra="Who can see list of supporters"
+          >
+            <Select>
+              <Select.Option value="public">Show to everyone (public)</Select.Option>
+              <Select.Option value="boosters">Only show to boosters</Select.Option>
+              <Select.Option value="hidden">Don't show</Select.Option>
+            </Select>
+          </Form.Item>
+        </Col>
+        <Col md={12} xs={24}>
+          <Form.Item name="isBlurLockedFeeds" label="Blur locked posts?" valuePropName="checked">
+            <Switch defaultChecked={false} />
+          </Form.Item>
+        </Col>
+        <Col span={12}>
+          <Form.Item
+            name="invitationCode"
+            validateTrigger={['onChange', 'onBlur']}
+            label="Invitation Code"
+          >
+            <Input placeholder="Invitation Code" />
+          </Form.Item>
+        </Col>
+        <Col md={12} xs={24}>
           <Form.Item label="Intro Video">
             <Upload
               accept={'video/*'}
@@ -748,32 +775,6 @@ export function PerformerAccountForm({
           </Form.Item>
           <Form.Item name="activateWelcomeVideo" valuePropName="checked">
             <Checkbox className="black-color">Activate intro video</Checkbox>
-          </Form.Item>
-        </Col>
-        <Col md={12} xs={24}>
-          <Form.Item name="isBlurLockedFeeds" label="Blur locked posts?" valuePropName="checked">
-            <Switch defaultChecked={false} />
-          </Form.Item>
-        </Col>
-        <Col md={12} xs={24}>
-          <Form.Item
-            name="boosterVisibility"
-            label="Show list of boosters on page"
-          >
-            <Select>
-              <Select.Option value="public">Show to everyone (public)</Select.Option>
-              <Select.Option value="boosters">Only show to boosters</Select.Option>
-              <Select.Option value="hidden">Don&apos;t show</Select.Option>
-            </Select>
-          </Form.Item>
-        </Col>
-        <Col span={12}>
-          <Form.Item
-            name="invitationCode"
-            validateTrigger={['onChange', 'onBlur']}
-            label="Invitation Code"
-          >
-            <Input placeholder="Invitation Code" />
           </Form.Item>
         </Col>
         <Col md={12} xs={24}>

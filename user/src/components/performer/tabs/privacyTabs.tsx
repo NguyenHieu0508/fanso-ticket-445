@@ -28,8 +28,9 @@ export default function PrivacyTabs({ team }: IProp) {
     <div className={styles.privacy_tabs_container}>
       <div className={styles.privacy_row}>
         <p className={styles.label}>Booster Visibility</p>
+        <p className={styles.extra}>Who can see the team's list of supporters</p>
         <Select
-          defaultValue={team.boosterVisibility || 'public'}
+          defaultValue={team.boosterVisibility || 'hidden'}
           style={{ width: '100%', maxWidth: 400 }}
           onChange={(val) => {
             handleUpdate({ boosterVisibility: val });
