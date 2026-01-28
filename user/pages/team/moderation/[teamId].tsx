@@ -26,7 +26,7 @@ function ModerationTeamFeeds({
   team, error
 }: IProps) {
   const [manualModerationAllPosts, setManualModerationAllPosts] = useState(!!team?.manualModerationAllPosts);
-  const [status, setStatus] = useState('');
+  const [status, setStatus] = useState('pending');
   const [sort, setSort] = useState('desc');
   const [isGrid, setIsGrid] = useState(false);
   const router = useRouter();
@@ -87,7 +87,7 @@ function ModerationTeamFeeds({
     <>
       <SeoMetaHead pageTitle="Content Moderation" />
       <div className="main-container">
-        <ModerationFilter handleStatus={handleStatus} handleSort={handleSort} handleViewGrid={handleViewGrid} />
+        <ModerationFilter status={status} handleStatus={handleStatus} handleSort={handleSort} handleViewGrid={handleViewGrid} />
         <div className="text-center" style={{ margin: '40px' }}>
           <h3>Require pre-approval for all posts</h3>
           <Switch
