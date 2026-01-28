@@ -142,4 +142,6 @@ export interface ITeam {
   updatedAt: Date;
 
   coaches: IPerformer[];
+
+  otherSchool: any;
 }

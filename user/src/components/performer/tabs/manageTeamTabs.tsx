@@ -1,5 +1,6 @@
 import { ITeam } from '@interfaces/team';
-import { Tabs, message } from 'antd';
+import { Tabs, message, Result } from 'antd';
+import { InfoCircleOutlined } from '@ant-design/icons';
 import dynamic from 'next/dynamic';
 import Image from 'next/image';
 import { FormTeam } from '@components/team-page/form-team';
@@ -77,25 +78,38 @@ function ManageTeamTabs({ team }: IProp) {
           )}
           key="stripe"
         >
-          <div className={styles['manage-tabs']}>
-            <div className={styles['connect-banner']}>
-              <h2>
-                Connect Stripe to
-                {' '}
-                {team.name}
-              </h2>
-              <p>
-                If the team has a business account (and proper legal documents), you can link that team account.
-                <br />
-                Otherwise, you can link a personal account.
-                <br />
-                Even if you&apos;ve linked it to your personal booster page, you&apos;ll have to re-enter the bank account info here.
-              </p>
-              <div className={styles['stripe-form']}>
-                <StripeConnectForm type="team" team={team} />
+          {team.educationType === 'Other' && team.otherSchool && team.otherSchool.status === 'pending' ? (
+            <Result
+              icon={<InfoCircleOutlined style={{ color: '#0070f3' }} />}
+              title="School Verification Pending"
+              subTitle={
+                team.otherSchool?.displayName
+                  ? `The school "${team.otherSchool.displayName}" is currently pending verification. Please contact the school administrator to verify your school.`
+                  : 'Your school is pending verification. Please contact the school administrator to verify your school.'
+              }
+            />
+          ) : (
+            <div className={styles['manage-tabs']}>
+              <div className={styles['connect-banner']}>
+                <h2>
+                  Connect Stripe to
+                  {' '}
+                  {team.name}
+                </h2>
+                <p>
+                  If the team has a business account (and proper legal documents), you can link that team account.
+                  <br />
+                  Otherwise, you can link a personal account.
+                  <br />
+                  Even if you&apos;ve linked it to your personal booster page, you&apos;ll have to re-enter the bank account info here.
+                </p>
+                <div className={styles['stripe-form']}>
+                  <StripeConnectForm type="team" team={team} />
+                </div>
               </div>
             </div>
-          </div>
+          )}
+
         </Tabs.TabPane>
         <Tabs.TabPane
           tab="Privacy"

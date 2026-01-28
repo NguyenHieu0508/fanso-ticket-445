@@ -202,6 +202,7 @@ export class TeamService {
       if (stripeInfo) {
         teamDto.stripeInfo = stripeInfo;
       }
+
       if (otherSchool) {
         teamDto.otherSchool = otherSchool;
       }
