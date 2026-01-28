@@ -175,7 +175,7 @@ function TeamContainer({ team, previousRoute }: IProps) {
     {
       key: 'about',
       label: 'About',
-      children: <div className={style.about}>{team.description}</div>
+      children: <div className={style.about} dangerouslySetInnerHTML={{ __html: team.description }} />
     }
   ];
 

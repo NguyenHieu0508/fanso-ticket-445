@@ -74,7 +74,7 @@ export function FormTeam({
               marginBottom: 25,
               backgroundImage: posterUrl
                 ? `url('${posterUrl}')`
-                : "url('/banner-image.jpg')"
+                : "url('/default-banner.jpeg')"
             }}
           >
             <div className={style['avatar-upload']}>
@@ -176,7 +176,7 @@ export function FormTeam({
               marginBottom: 25,
               backgroundImage: supportBannerUrl
                 ? `url('${supportBannerUrl}')`
-                : "url('/banner-image.jpg')"
+                : "url('/default-banner.jpeg')"
             }}
           >
             <div className={style['cover-upload']}>
