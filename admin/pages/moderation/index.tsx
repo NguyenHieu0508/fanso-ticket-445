@@ -25,6 +25,7 @@ export default function ContentModerationPage() {
     data, error, isLoading, handleFilter, handleTableChange, mutate
   } = useClientFetch(buildUrl(moderationService.searchEndpoint(), {
     ...router.query,
+    type,
     status,
     sort,
     sortBy,
