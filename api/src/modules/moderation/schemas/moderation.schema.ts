@@ -9,7 +9,8 @@ export class Moderation extends Document {
 
   @Prop({
     type: String,
-    enum: ['feed', 'comment']
+    enum: ['feed', 'comment'],
+    index: true
   })
   objectType: String;
 
@@ -59,3 +60,4 @@ export class Moderation extends Document {
 }
 
 export const ModerationSchema = SchemaFactory.createForClass(Moderation);
+ModerationSchema.index({ objectType: 1, status: 1 });

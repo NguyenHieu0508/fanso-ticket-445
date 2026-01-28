@@ -22,4 +22,9 @@ export class ModerationSearchRequest extends FeedSearchRequest {
   @IsString()
   @IsOptional()
   status: string;
+
+  @ApiProperty()
+  @IsString()
+  @IsOptional()
+  type: string;
 }

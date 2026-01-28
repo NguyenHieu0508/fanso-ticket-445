@@ -130,6 +130,10 @@ export class ModerationService implements OnModuleInit {
       query.status = req.status;
     }
 
+    if (req.type) {
+      query.objectType = req.type;
+    }
+
     let sort = {
       createdAt: -1
     } as any;

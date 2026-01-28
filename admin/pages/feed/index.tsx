@@ -103,7 +103,7 @@ function Feeds() {
             onChange={handleTableChange}
             deleteFeed={handleDelete}
           /> : <ScrollListFeed query={{ objectIds }} />}
-          <Pagination
+          {data?.total > 0 && <Pagination
             total={data?.total || 0}
             current={Number(current)}
             pageSize={Number(pageSize)}
@@ -111,7 +111,7 @@ function Feeds() {
             simple={isMobile}
             showSizeChanger={false}
             style={{ justifyContent: 'center', marginTop: 20 }}
-          />
+          />}
         </div>
       </Page>
     </>

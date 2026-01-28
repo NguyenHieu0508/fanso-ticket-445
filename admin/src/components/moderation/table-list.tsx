@@ -12,7 +12,7 @@ interface IProps {
   onChange: Function;
 }
 
-function ModerationTableList({
+export function ModerationTableList({
   dataSource,
   pagination,
   rowKey,
@@ -164,4 +164,3 @@ function ModerationTableList({
     />
   );
 }
-export default ModerationTableList;

@@ -1,8 +1,6 @@
 import { BreadcrumbComponent } from '@components/common';
 import Page from '@components/common/layout/page';
 import ScrollListFeed from '@components/feed/card/scroll-list';
-import { ModerationSearchFilter } from '@components/moderation/search-filter';
-import ModerationTableList from '@components/moderation/table-list';
 import { showError } from '@lib/message';
 import { useClientFetch } from '@lib/request';
 import { buildUrl } from '@lib/string';
@@ -14,11 +12,12 @@ import { useRouter } from 'next/router';
 import { useState } from 'react';
 import { isMobile } from 'react-device-detect';
 import ChangeContentView from '@components/common/change-content-view';
+import { ModerationSearchFilter, ModerationTableList } from '@components/moderation';
 
 export default function ContentModerationPage() {
   const router = useRouter();
   const {
-    status = 'rejected', sort = 'desc', sortBy = 'updatedAt', current = 1, pageSize = 10
+    type = 'feed', status = 'pending', sort = 'desc', sortBy = 'updatedAt', current = 1, pageSize = 10
   } = router.query;
   const [isGrid, setGrid] = useState(false);
 
@@ -67,9 +66,10 @@ export default function ContentModerationPage() {
           <ModerationSearchFilter
             onSubmit={handleFilter}
             status={status as string}
+            type={type as string}
           />
           <div style={{ marginBottom: '20px' }} />
-          <ChangeContentView mutate={mutate} isGridProp={isGrid} handleViewGrid={(val) => setGrid(val)} />
+          {type === 'feed' && <ChangeContentView mutate={mutate} isGridProp={isGrid} handleViewGrid={(val) => setGrid(val)} />}
           <div className="table-responsive">
             {!isGrid ? <ModerationTableList
               dataSource={data?.data || []}
@@ -82,7 +82,7 @@ export default function ContentModerationPage() {
               }}
               onChange={onChange}
             /> : <ScrollListFeed query={{ objectIds }} />}
-            <Pagination
+            {data?.total > 0 && <Pagination
               total={data?.total || 0}
               current={Number(current)}
               pageSize={Number(pageSize)}
@@ -90,7 +90,7 @@ export default function ContentModerationPage() {
               simple={isMobile}
               showSizeChanger={false}
               style={{ justifyContent: 'center', marginTop: 20 }}
-            />
+            />}
           </div>
         </div>
       </Page>
