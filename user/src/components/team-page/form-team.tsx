@@ -170,11 +170,6 @@ export function FormTeam({
           </Form.Item>
         </Col>
         <Col md={24} xs={24}>
-          <Form.Item name="supportBoxText" label="CTA Support Box">
-            <Input.TextArea rows={3} />
-          </Form.Item>
-        </Col>
-        <Col md={24} xs={24}>
           <Form.Item name="description" label="Description">
             <WYSIWYG content={_description.current} onChange={(html) => { _description.current = html; }} />
           </Form.Item>
@@ -185,7 +180,7 @@ export function FormTeam({
           </Form.Item>
         </Col> */}
         <Col xs={24} md={24}>
-          <h4>Update Support Banner</h4>
+          <h4>Support Our Team Banner Image</h4>
           <div
             className={style['top-profile']}
             style={{
@@ -204,12 +199,18 @@ export function FormTeam({
                 onUploaded={({ base64 }) => {
                   setSupportBannerUrl(base64);
                 }}
+                title='Update Banner'
               />
             </div>
           </div>
         </Col>
         <Col md={24} xs={24}>
           {uploadPercentage ? <Progress percent={Math.round(uploadPercentage)} /> : null}
+        </Col>
+        <Col md={24} xs={24}>
+          <Form.Item name="supportBoxText" label="Support Our Team Box Text">
+            <Input.TextArea rows={3} />
+          </Form.Item>
         </Col>
         <Col md={24} xs={24} className="text-center">
           <Form.Item>

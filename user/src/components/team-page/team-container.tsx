@@ -200,7 +200,7 @@ function TeamContainer({ team, previousRoute }: IProps) {
       setActiveTab(tab);
     }
   }, [router.query.tab]);
-  console.log(team);
+
   return (
     <div className={style['team-container']}>
       <div className="main-container">
@@ -311,7 +311,7 @@ function TeamContainer({ team, previousRoute }: IProps) {
                     {/* eslint-disable-next-line jsx-a11y/control-has-associated-label */}
                     <a
                       href={`https://www.tiktok.com/${team.tiktok.charAt(0) === '@' ? team.tiktok : `@${team.tiktok}`
-                      }`}
+                        }`}
                       target="_blank"
                       rel="noopener noreferrer"
                     >

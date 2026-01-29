@@ -4,6 +4,7 @@ import { message, Upload } from 'antd';
 import ImgCrop from 'antd-img-crop';
 import getConfig from 'next/config';
 import { useState } from 'react';
+import style from './cover-upload.module.scss';
 
 function getBase64(img, callback) {
   const reader = new FileReader();
@@ -25,10 +26,11 @@ interface IProps {
   uploadUrl?: string;
   onUploaded?: Function;
   options?: any;
+  title?: string;
 }
 
 export function CoverUpload({
-  image, uploadUrl, onUploaded, options
+  image, uploadUrl, onUploaded, options, title
 }: IProps) {
   const [uploading, setUploading] = useState(false);
   const handleChange = (info) => {
@@ -66,23 +68,25 @@ export function CoverUpload({
   };
 
   return (
-    <ImgCrop aspect={1080 / 230} cropShape="rect" quality={1} modalTitle="Edit cover image (recommend 1080x230)" modalWidth={767}>
-      <Upload
-        accept="image/*"
-        name={options.fieldName || 'file'}
-        listType="picture-card"
-        showUploadList={false}
-        action={uploadUrl}
-        beforeUpload={beforeUpload}
-        onChange={handleChange}
-        onPreview={onPreview}
-        headers={{ authorization: authService.getToken() }}
-      >
-        {uploading ? <LoadingOutlined /> : <EditOutlined />}
-        {' '}
-        Edit cover
-      </Upload>
-    </ImgCrop>
+    <div className={style['cover-upload']}>
+      <ImgCrop aspect={1080 / 230} cropShape="rect" quality={1} modalTitle={`${title || 'Edit cover'} image (recommend 1080x230)`} modalWidth={767}>
+        <Upload
+          accept="image/*"
+          name={options.fieldName || 'file'}
+          listType="picture-card"
+          showUploadList={false}
+          action={uploadUrl}
+          beforeUpload={beforeUpload}
+          onChange={handleChange}
+          onPreview={onPreview}
+          headers={{ authorization: authService.getToken() }}
+        >
+          {uploading ? <LoadingOutlined /> : <EditOutlined />}
+          {' '}
+          {title || 'Edit cover'}
+        </Upload>
+      </ImgCrop>
+    </div>
   );
 }
 
@@ -90,7 +94,8 @@ CoverUpload.defaultProps = {
   image: '',
   uploadUrl: '',
   onUploaded: '',
-  options: {}
+  options: {},
+  title: ''
 };
 
 export default CoverUpload;

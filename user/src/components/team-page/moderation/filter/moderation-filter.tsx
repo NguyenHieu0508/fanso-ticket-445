@@ -14,12 +14,13 @@ const options: CheckboxGroupProps<string>['options'] = [
 ];
 
 type P = {
+  status: string;
   handleStatus: Function;
   handleSort: Function;
   handleViewGrid: Function;
 };
 
-export default function ModerationFilter({ handleStatus, handleSort, handleViewGrid }: P) {
+export default function ModerationFilter({ status, handleStatus, handleSort, handleViewGrid }: P) {
   const [isGrid, setIsGrid] = useState(false);
 
   const onChangeStatus = (value) => {
@@ -42,7 +43,7 @@ export default function ModerationFilter({ handleStatus, handleSort, handleViewG
         <Radio.Group
           options={options}
           onChange={(e) => onChangeStatus(e.target.value)}
-          defaultValue=""
+          defaultValue={status}
           optionType="button"
           buttonStyle="solid"
         />

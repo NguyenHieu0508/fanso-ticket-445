@@ -1,0 +1,10 @@
+.cover-upload {
+  :global {
+    .ant-upload-wrapper {
+      .ant-upload-select {
+        min-width: 102px;
+        width: unset !important;
+      }
+    }
+  }
+}

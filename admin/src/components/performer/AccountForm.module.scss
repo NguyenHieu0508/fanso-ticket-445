@@ -4,6 +4,7 @@
     background-size: cover;
     background-repeat: no-repeat;
     height: 25vh;
+    border-radius: 12px;
 
     .avatar-upload {
       position: absolute;
@@ -42,6 +43,7 @@
 
     @media screen and (max-width: 768px) {
       height: 18vh;
+      border-radius: 8px
     }
   }
 
