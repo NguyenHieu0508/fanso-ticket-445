@@ -180,7 +180,8 @@ export function FormTeam({
           </Form.Item>
         </Col> */}
         <Col xs={24} md={24}>
-          <h4>Support Our Team Banner Image</h4>
+          <h4>Update Support Banner</h4>
+          <p className={style['help-text']}>Image that appears in the box for &quot;Support the team&quot;</p>
           <div
             className={style['top-profile']}
             style={{
@@ -199,7 +200,7 @@ export function FormTeam({
                 onUploaded={({ base64 }) => {
                   setSupportBannerUrl(base64);
                 }}
-                title='Update Banner'
+                title="Update Banner"
               />
             </div>
           </div>

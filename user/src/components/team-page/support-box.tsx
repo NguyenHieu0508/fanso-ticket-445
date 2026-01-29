@@ -76,6 +76,11 @@ function SupportBox({ team, isShowTeamName }: IProps) {
             </h2>
           ) : <h2>Support the team</h2>}
         </div>
+        {team?.supportBanner?.url && (
+          <div className={styles.supportBanner}>
+            <img src={team.supportBanner.url} alt="Support Banner" />
+          </div>
+        )}
         <div>
           <Radio.Group
             onChange={handleChange}
@@ -137,6 +142,11 @@ function SupportBox({ team, isShowTeamName }: IProps) {
           >
             Support now
           </Button>
+          {team?.supportBoxText && (
+            <div className={styles.supportText}>
+              {team.supportBoxText}
+            </div>
+          )}
         </div>
       </Card>
     </div>
