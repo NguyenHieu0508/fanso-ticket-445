@@ -323,7 +323,8 @@ function TeamContainer({ team, previousRoute }: IProps) {
                   <TeamCompletionBox team={team} />
                 )}
                 <div className={style.boxesContainer}>
-                  {!team.isTeamSubscribed && team.isStripeConnected && !currentUser?.isPerformer && (
+                  {!team.isTeamSubscribed && team.isStripeConnected && !currentUser?.isPerformer
+                  && !(team.educationType === 'Other' && team.otherSchool && team.otherSchool.status === 'pending') && (
                     <div className={style.rightSection}>
                       <SupportBox team={team} />
                     </div>

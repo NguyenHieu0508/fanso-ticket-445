@@ -200,7 +200,7 @@ function ProfileContainer({
   }, [currentUser]);
 
   // Teams connected to Stripe and user not subscribed to team
-  const teamsNotSubscribed = performer?.teams?.filter((team) => team.isStripeConnected && !team?.isTeamSubscribed);
+  const teamsNotSubscribed = performer?.teams?.filter((team) => team.isStripeConnected && !team?.isTeamSubscribed && !(team.educationType === 'Other' && team.otherSchool && team.otherSchool.status === 'pending'));
   const hasTeam = performer?.teams && performer.teams.length > 0;
   let nonLoginMessage = '';
   if (hasTeam) {
@@ -245,7 +245,7 @@ function ProfileContainer({
               type="warning"
               closable
             />
-          )}
+        )}
         <div className={style['top-profile']}>
           <Image
             loading="lazy"
@@ -392,11 +392,13 @@ function ProfileContainer({
                 type="warning"
                 closable
               />
-            )}
+          )}
           <div className={style.boxContainer}>
             {!hasTeam && performer.educationType !== 'High School'
               && performer.stripeConnected
               && !performer.isSubscribed
+              && !currentUser?.isPerformer
+              && !(performer.educationType === 'Other' && performer.otherSchool && performer.otherSchool.status === 'pending')
               && (
                 <div className={style.supportContainer}>
                   <SupportBox performer={performer} />
@@ -423,7 +425,7 @@ function ProfileContainer({
                   </div>
                 )}
               />
-            )}
+          )}
           {currentUser?._id?.toString() === performer?._id.toString()
             && currentUser?.hasTeamRestrictedStripeAccount && (
               <Alert
@@ -437,7 +439,7 @@ function ProfileContainer({
                 )}
                 onClick={() => currentUser.teams[0] && router.push(`/college/${currentUser.teams[0].education}/team/manager/${currentUser.teams[0].slug}?tab=stripe`)}
               />
-            )}
+          )}
         </div>
         <div className={style['model-team']}>
           <Row gutter={[16, 16]} align="top">
