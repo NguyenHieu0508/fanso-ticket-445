@@ -88,12 +88,23 @@ export function TableListOtherSchool({
     },
     {
       title: 'Status',
-      render(record: any) {
-        if (record.status === 'approved') {
-          return <Tag color="green">Approved</Tag>;
-        } if (record.status === 'rejected') {
-          return <Tag color="red">Rejected</Tag>;
+      dataIndex: 'status',
+      render(status: string) {
+        switch (status) {
+          case 'approved':
+            return <Tag color="green">Approved</Tag>;
+          case 'rejected':
+            return <Tag color="red">Rejected</Tag>;
+          case 'pending':
+            return <Tag color="orange">Pending</Tag>;
+          default:
+            return <Tag color="default">{status}</Tag>;
         }
+      }
+    },
+    {
+      title: 'Action',
+      render(record: any) {
         return (
           <DropdownAction
             menuOptions={[
@@ -101,6 +112,11 @@ export function TableListOtherSchool({
                 key: 'approve',
                 name: 'approve',
                 children: <a aria-hidden onClick={() => handleStatus(record._id, 'approved')}>Approve</a>
+              },
+              {
+                key: 'rejected',
+                name: 'rejected',
+                children: <a aria-hidden onClick={() => handleStatus(record._id, 'rejected')}>Rejected</a>
               },
               {
                 key: 'delete',
