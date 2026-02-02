@@ -610,6 +610,57 @@
           }
         }
 
+        .notificationStep {
+          margin-top: 8px;
+          padding-top: 16px;
+          border-top: 1px dashed #e8e8e8;
+
+          .notificationContent {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+          }
+
+          .notificationActions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+          }
+
+          .dontShowBtn {
+            background: rgba(0, 0, 0, 0.04);
+            border: 1px solid rgba(0, 0, 0, 0.1);
+            border-radius: 16px;
+            color: #666;
+            cursor: pointer;
+            font-size: 12px;
+            padding: 4px 12px;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+
+            &:hover {
+              background: rgba(0, 0, 0, 0.08);
+              border-color: rgba(0, 0, 0, 0.2);
+              color: #333;
+            }
+          }
+
+          @media (max-width: 576px) {
+            .notificationContent {
+              flex-direction: column;
+              align-items: flex-start;
+            }
+
+            .notificationActions {
+              width: 100%;
+              justify-content: flex-start;
+              margin-top: 4px;
+            }
+          }
+        }
+
       }
 
       :global .anticon-tik-tok {

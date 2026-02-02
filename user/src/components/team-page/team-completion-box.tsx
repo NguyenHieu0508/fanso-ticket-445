@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { ITeam } from '@interfaces/team';
 import classNames from 'classnames';
 import { getTeamLinkProps } from '@lib/common';
+import NotificationStep from '@components/notification/NotificationStep';
 import styles from './team-container.module.scss';
 
 const { Text } = Typography;
@@ -28,6 +29,7 @@ function TeamCompletionBox({ team }: Props) {
     setCompleteTeamSteps(completedSteps);
     setLoading(false);
   }, [team]);
+
   if (loading) return <div className="text-center"><Spin /></div>;
   if (!visible || completeTeamSteps.length === 3) return null;
 
@@ -139,6 +141,8 @@ function TeamCompletionBox({ team }: Props) {
           </Text>
         </div>
       </div>
+
+      <NotificationStep />
     </div>
   );
 }

@@ -14,7 +14,6 @@ const PrimaryLayout = dynamic(() => import('./primary-layout'));
 const HomeLayout = dynamic(() => import('./home-layout'));
 const LandingLayout = dynamic(() => import('./landing-layout'));
 const CompleteSchoolInformation = dynamic(() => import('@components/performer/common/complete-school-information'), { ssr: false });
-const NotificationPrompt = dynamic(() => import('@components/notification/NotificationPrompt'), { ssr: false });
 
 declare global {
   interface Window {
@@ -42,8 +41,6 @@ export default function BaseLayout({ children, layout, maintenance = false }: De
 
   const router = useRouter();
   const dispatch = useDispatch();
-  const isLoggedIn = useSelector((state: any) => state.auth?.loggedIn);
-
   const clientCheckBlockByIp = async () => {
     const checkBlock = await blockService.checkCountryBlock();
     if (checkBlock?.data?.blocked) {
@@ -68,7 +65,6 @@ export default function BaseLayout({ children, layout, maintenance = false }: De
   const Container = maintenance ? LayoutMap.maintenance : geoBlocked ? LayoutMap.geoBlock : layout && LayoutMap[layout] ? LayoutMap[layout] : LayoutMap.primary;
   return (
     <Container>
-      {isLoggedIn && <NotificationPrompt />}
       {children}
       <CompleteSchoolInformation />
     </Container>
