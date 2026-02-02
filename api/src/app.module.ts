@@ -5,6 +5,7 @@ import { join } from 'path';
 import { MongooseModule } from '@nestjs/mongoose';
 import { TwilioModule } from 'src/modules/twilio/twilio.module';
 import { ProxyModule } from 'src/modules/proxy/proxy.module';
+import { LeadModule } from 'src/modules/leads/lead.module';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { AuthModule } from './modules/auth/auth.module';
@@ -111,7 +112,8 @@ import { PushNotificationModule } from './modules/push-notification/push-notific
     TalkjsModule,
     ProxyModule,
     SuggestedTopicModule,
-    PushNotificationModule
+    PushNotificationModule,
+    LeadModule
   ],
   controllers: [AppController],
   providers: [AppService]

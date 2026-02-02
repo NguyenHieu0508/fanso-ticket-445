@@ -1,0 +1,57 @@
+.lead-form-wrapper {
+  display: flex;
+  justify-content: center;
+
+  .content {
+    max-width: 400px;
+    background-color: var(--beige);
+    padding: 20px;
+    border-radius: 20px;
+
+    .top {
+      text-align: center;
+      font-size: 18px;
+      line-height: 24px;
+      color: var(--colorPrimary);
+    }
+
+    .bottom {
+      padding: 40px 40px 25px 40px;
+
+      :global {
+        .ant-form {
+          .ant-form-item {
+            margin-bottom: 15px;
+
+            .ant-row {
+              .ant-col {
+                padding: 0;
+
+                input {
+                  background-color: var(--colorWhite);
+                }
+              }
+            }
+          }
+
+          .label {
+            margin-bottom: 10px;
+            margin-top: 0;
+            font-size: 16px;
+          }
+
+          .submit-button {
+            width: 100%;
+            margin-top: 20px;
+            height: 42px;
+            background-color: var(--colorPrimary);
+          }
+        }
+      }
+    }
+
+    @media screen and (max-width: 550px) {
+      padding: 20px 10px;
+    }
+  }
+}

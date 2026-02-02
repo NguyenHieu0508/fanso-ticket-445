@@ -40,3 +40,5 @@ export * from './comment-reaction.service';
 export * from './hub-page.service';
 export * from './suggested-topic.service';
 export * from './push-notification.service';
+export * from './lead-form.service';
+export * from './lead-event.service';

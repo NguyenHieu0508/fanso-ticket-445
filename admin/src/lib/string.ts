@@ -1,3 +1,5 @@
+import { message } from 'antd';
+
 /* eslint-disable no-useless-escape */
 export function isUrl(url: string): boolean {
   const regex = /(http|https):\/\/(\w+:{0,1}\w*)?(\S+)(:[0-9]+)?(\/|\/([\w#!:.?+=&%!\-\/]))?/;
@@ -42,3 +44,18 @@ export function convertHtml(html: string) {
   // Retrieve the text property of the element
   return tempDivElement.textContent || tempDivElement.innerText || html;
 }
+
+export const copyText = async (text: string) => {
+  try {
+    await navigator.clipboard.writeText(text);
+  } catch {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+  } finally {
+    message.success('Copied to clipboard');
+  }
+};
