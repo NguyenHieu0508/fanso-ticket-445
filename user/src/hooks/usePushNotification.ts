@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useLayoutEffect } from 'react';
 import { message } from 'antd';
 import {
   initializeFirebase,
@@ -44,7 +44,7 @@ export function usePushNotification(
   const [isRecovering, setIsRecovering] = useState(false);
 
   // Check support on mount
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (typeof window === 'undefined') return;
 
     setIsSupported(isPushNotificationSupported());
