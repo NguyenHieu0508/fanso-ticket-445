@@ -52,7 +52,7 @@ export class SightengineService {
         || !workflowArcheryRifleWrestlingVideoFeed
         || !workflowCollegePhotoFeed
         || !workflowCollegeVideoFeed
-        || !workflowDefaultVideoFeed
+        || !workflowDefaultPhotoFeed
         || !workflowDefaultVideoFeed)) {
       throw new HttpException('Sightengine configuration not complete', 409);
     }
