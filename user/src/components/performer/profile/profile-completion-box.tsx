@@ -174,9 +174,14 @@ function ProfileCompletionBox({ performer }: Props) {
 
   if (completeTeamSteps.length === profileCompletionSteps) {
     return (
-      <SharingControlsEmail
-        performer={performer}
-      />
+      <>
+        <SharingControlsEmail
+          performer={performer}
+        />
+        <div>
+          <NotificationStep className={styles.noBorder} />
+        </div>
+      </>
     );
   }
   // client request to hide this box

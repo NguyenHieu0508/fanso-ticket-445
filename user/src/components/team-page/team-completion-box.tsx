@@ -31,7 +31,15 @@ function TeamCompletionBox({ team }: Props) {
   }, [team]);
 
   if (loading) return <div className="text-center"><Spin /></div>;
-  if (!visible || completeTeamSteps.length === 3) return null;
+  if (!visible) return null;
+
+  if (completeTeamSteps.length === 3) {
+    return (
+      <div className={styles['team-completion-box']}>
+        <NotificationStep className={styles.noBorder} />
+      </div>
+    );
+  }
 
   return (
     <div className={styles['team-completion-box']}>
