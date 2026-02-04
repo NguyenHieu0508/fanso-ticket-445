@@ -15,7 +15,7 @@ import {
 } from '@ant-design/icons';
 import Link from 'next/link';
 import {
-  useEffect, useRef, useState
+  useEffect, useState
 } from 'react';
 import { connect, ConnectedProps } from 'react-redux';
 import { COUNTRIES, US_STATE_AND_TERRITORIES } from 'src/constants/countries';
@@ -40,6 +40,7 @@ const { Option } = Select;
 
 const mapStatesToProps = (state: any) => ({
   siteName: state.settings.siteName,
+  settings: state.settings,
   currentUser: state.user.current
 });
 
@@ -63,12 +64,6 @@ ModelRegisterForm.defaultProps = {
   inviteCode: null
 };
 
-const educationOptions = [
-  { label: 'College', value: 'College' },
-  { label: 'High School', value: 'High School' },
-  { label: 'Other', value: 'Other' }
-];
-
 const teamOptions = [
   { label: 'All Sports', value: '' },
   { label: 'Women\'s', value: 'women' },
@@ -80,9 +75,16 @@ function ModelRegisterForm({
   currentUser,
   handleLogin,
   virtualPerformer,
-  inviteCode
+  inviteCode,
+  settings
 }: P) {
   const router = useRouter();
+  const educationOptions = [
+    { label: 'College', value: 'College' },
+    { label: 'High School', value: 'High School', hidden: !settings?.highschoolRegistration },
+    { label: 'Other', value: 'Other' }
+  ].filter((o) => !o.hidden);
+
   const previousUrl = getPreviousUrl(router);
   const [loading, setLoading] = useState(false);
   const [submitting, setSubmitting] = useState(false);
