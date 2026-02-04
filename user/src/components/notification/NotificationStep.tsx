@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { BellOutlined } from '@ant-design/icons';
+import { BellOutlined, CloseOutlined } from '@ant-design/icons';
 import { Button, Typography, message } from 'antd';
 import { settingService } from '@services/setting.service';
 import usePushNotification from '../../hooks/usePushNotification';
@@ -48,6 +48,7 @@ interface NotificationStepProps {
 function NotificationStep({ className = '' }: NotificationStepProps) {
   const [firebaseConfig, setFirebaseConfig] = useState<FirebaseConfig | null>(null);
   const [isPushEnabled, setIsPushEnabled] = useState(false);
+  const [isVisible, setIsVisible] = useState(true);
   const [isNotificationDismissed, setIsNotificationDismissed] = useState(isNotificationDismissedFor30Days);
   const {
     permission, isLoading: isNotificationLoading, requestPermission
@@ -93,13 +94,24 @@ function NotificationStep({ className = '' }: NotificationStepProps) {
     setIsNotificationDismissed(true);
   };
 
+  const handleClose = () => {
+    setIsVisible(false);
+  };
+
   // Don't show if: push is not enabled, not supported, already granted, or dismissed
-  if (!isPushEnabled || permission === 'granted' || isNotificationDismissed) {
+  if (!isPushEnabled || permission === 'granted' || isNotificationDismissed || !isVisible) {
     return null;
   }
-
   return (
     <div className={`${styles.notificationStep} ${className}`}>
+      <button
+        type="button"
+        className={styles.closeBtn}
+        onClick={handleClose}
+        aria-label="Close"
+      >
+        <CloseOutlined />
+      </button>
       <div className={styles.item}>
         <div className={styles.icon}>
           <BellOutlined style={{ fontSize: 21, color: '#1677ff' }} />
@@ -107,19 +119,7 @@ function NotificationStep({ className = '' }: NotificationStepProps) {
         <div className={styles.text}>
           <div className={styles.notificationContent}>
             <span>
-              <a
-                role="button"
-                tabIndex={0}
-                onClick={handleEnableNotifications}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' || e.key === ' ') handleEnableNotifications();
-                }}
-                style={{ cursor: 'pointer' }}
-              >
-                Enable
-              </a>
-              {' '}
-              notifications to stay updated
+              Enable notifications to stay updated
             </span>
             <div className={styles.notificationActions}>
               <Button
