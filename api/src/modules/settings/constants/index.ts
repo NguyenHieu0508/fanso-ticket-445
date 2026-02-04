@@ -111,7 +111,11 @@ export const SETTING_KEYS = {
   TALKJS_SECRET_KEY: 'talkjsSecretKey',
   TALKJS_ENABLED: 'talkjsEnabled',
   EMAIL_RATE_LIMIT_MAX: 'emailRateLimitMax',
-  EMAIL_RATE_LIMIT_WINDOW: 'emailRateLimitWindow'
+  EMAIL_RATE_LIMIT_WINDOW: 'emailRateLimitWindow',
+  HUBSPOT_ENABLED: 'hubspotEnabled',
+  HUBSPOT_ACCESS_TOKEN: 'hubspotAccessToken',
+  HUBSPOT_PORTAL_ID: 'hubspotPortalId',
+  HUBSPOT_FORM_GUID: 'hubspotFormGuid'
 };
 
 export const MENU_SECTION = {

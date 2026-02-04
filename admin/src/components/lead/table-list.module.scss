@@ -1,0 +1,22 @@
+.lead-form-table-wrapper {
+  .top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    .right {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 5px;
+    }
+
+    @media screen and (max-width: 550px) {
+      display: block;
+
+      .right {
+        justify-content: flex-start;
+      }
+    }
+  }
+}

@@ -1,0 +1,5 @@
+export const LEAD_FORM_CREATE_CHANNEL = 'LEAD_FORM_CREATE_CHANNEL';
+
+export const LEAD_FORM_EVENT = {
+  CREATED: 'CREATED'
+};

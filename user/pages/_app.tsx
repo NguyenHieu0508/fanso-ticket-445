@@ -26,7 +26,7 @@ import { Store } from 'redux';
 import { ThemeProvider } from 'next-themes';
 // eslint-disable-next-line camelcase
 import { Montserrat } from 'next/font/google';
-import { pageWithUTM, trackWithUTM } from '@lib/utmAnalytics';
+import { pageWithUTM } from '@lib/utmAnalytics';
 import { useEffect } from 'react';
 import analytics from '@lib/analytics';
 import PageTransition from '@components/common/PageTransition';

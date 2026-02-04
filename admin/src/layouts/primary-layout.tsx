@@ -8,7 +8,7 @@ import {
   SkinOutlined, DollarOutlined, HeartOutlined, MenuOutlined,
   FireOutlined, MailOutlined, NotificationOutlined, AreaChartOutlined, TeamOutlined, FileUnknownOutlined,
   TrophyOutlined, BarChartOutlined, SafetyOutlined,
-  ApartmentOutlined, SmileOutlined, SnippetsOutlined
+  ApartmentOutlined, SmileOutlined, SnippetsOutlined, StarOutlined
 } from '@ant-design/icons';
 import Header from '@components/common/layout/header';
 import { Router } from 'next/router';
@@ -186,6 +186,40 @@ function PrimaryLayout({
           name: 'Upload new',
           id: 'upload-banner',
           route: '/banners/upload'
+        }
+      ]
+    },
+    {
+      id: 'lead',
+      name: 'Leads',
+      icon: <StarOutlined />,
+      children: [
+        {
+          id: 'lead-event',
+          name: 'Lead Events',
+          children: [
+            {
+              id: 'lead-event-listing',
+              name: 'All lead events',
+              route: '/lead/event'
+            },
+            {
+              id: 'lead-event-create',
+              name: 'Create new',
+              route: '/lead/event/create'
+            }
+          ]
+        },
+        {
+          id: 'lead-form',
+          name: 'Lead Forms',
+          children: [
+            {
+              id: 'lead-form-listing',
+              name: 'All lead forms',
+              route: '/lead'
+            }
+          ]
         }
       ]
     },
