@@ -10,10 +10,10 @@ export class LeadForm extends Document {
   @Prop({ type: String })
   lastName: String;
 
-  @Prop({ type: String, required: true })
+  @Prop({ type: String })
   email: String;
 
-  @Prop({ type: String })
+  @Prop({ type: String, required: true })
   phone: String;
 
   @Prop({ type: String })
