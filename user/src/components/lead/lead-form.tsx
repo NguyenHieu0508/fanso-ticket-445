@@ -1,4 +1,4 @@
-import { Button, Form, Input, message } from 'antd';
+import { Button, Form, Input, InputNumber, message } from 'antd';
 import style from './lead-form.module.scss';
 import { useState } from 'react';
 import { showError } from '@lib/utils';
@@ -44,20 +44,18 @@ export default function LeadForm({ team = null, event = null }: IProps) {
               <Input />
             </Form.Item>
             <p className='label'>Email</p>
+            <Form.Item name="email">
+              <Input />
+            </Form.Item>
+            <p className='label'>Phone</p>
             <Form.Item
-              name="email"
-              validateTrigger={['onChange', 'onBlur']}
+              name="phone"
               rules={[
                 {
-                  type: 'email',
-                  message: 'The input is not valid E-mail!'
-                },
-                {
                   required: true,
-                  message: 'Please input Email!'
+                  message: 'Please input phone number!'
                 }
-              ]}
-            >
+              ]}>
               <Input />
             </Form.Item>
             <p className='label'>School</p>

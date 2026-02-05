@@ -14,6 +14,9 @@ export class LeadForm extends Document {
   email: String;
 
   @Prop({ type: String })
+  phone: String;
+
+  @Prop({ type: String })
   school: String;
 
   @Prop({ type: String })

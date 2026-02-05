@@ -9,6 +9,8 @@ export class LeadFormDto {
 
   email: String;
 
+  phone: String;
+
   school: String;
 
   teamName: String;
@@ -27,6 +29,7 @@ export class LeadFormDto {
         'firstName',
         'lastName',
         'email',
+        'phone',
         'school',
         'teamName',
         'eventName',

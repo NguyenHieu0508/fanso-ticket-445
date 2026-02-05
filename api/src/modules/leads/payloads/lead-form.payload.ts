@@ -16,8 +16,12 @@ export class LeadFormCreatePayload {
   lastName: string;
 
   @IsString()
-  @IsNotEmpty()
+  @IsOptional()
   email: string;
+
+  @IsString()
+  @IsNotEmpty()
+  phone: string;
 
   @IsString()
   @IsOptional()

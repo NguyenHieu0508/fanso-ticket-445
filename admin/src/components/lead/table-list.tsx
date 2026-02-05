@@ -39,6 +39,10 @@ function LeadFormTableList({
       dataIndex: 'email'
     },
     {
+      title: 'Phone',
+      dataIndex: 'phone'
+    },
+    {
       title: 'School',
       dataIndex: 'school'
     },

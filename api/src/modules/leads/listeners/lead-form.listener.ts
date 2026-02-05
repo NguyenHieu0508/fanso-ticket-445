@@ -64,7 +64,8 @@ export class LeadFormListener {
             { name: 'firstname', value: payload?.firstName || '' },
             { name: 'lastname', value: payload?.lastName || '' },
             { name: 'email', value: payload?.email || '' },
-            { name: 'school', value: payload?.school || '' },
+            { name: 'mobilephone', value: payload?.phone || '' },
+            { name: 'company', value: payload?.school || '' },
             { name: 'event', value: payload?.eventName || '' },
             { name: 'team', value: payload?.teamName || '' }
           ],
