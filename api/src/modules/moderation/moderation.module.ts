@@ -8,6 +8,7 @@ import { ModerationService, SightengineService } from 'src/modules/moderation/se
 import { PerformerModule } from 'src/modules/performer/performer.module';
 import { UserModule } from 'src/modules/user/user.module';
 import { ModerationListener } from 'src/modules/moderation/listeners';
+import { MailerModule } from 'src/modules/mailer/mailer.module';
 import { Moderation, ModerationSchema } from './schemas/moderation.schema';
 import { AdminModerationController, ModerationController } from './controllers';
 
@@ -24,7 +25,8 @@ import { AdminModerationController, ModerationController } from './controllers';
     forwardRef(() => FeedModule),
     forwardRef(() => FileModule),
     forwardRef(() => PerformerModule),
-    forwardRef(() => UserModule)
+    forwardRef(() => UserModule),
+    forwardRef(() => MailerModule)
   ],
   providers: [ModerationService, SightengineService, ModerationListener],
   controllers: [ModerationController, AdminModerationController],
