@@ -45,11 +45,20 @@ export class LeadFormListener {
     const {
       enabled, accessToken, portalId, formGuid
     } = this.getHubSpotSettings();
-    if (!enabled || !accessToken || !portalId || !formGuid) return;
+    if (!enabled || !portalId || !formGuid) return;
 
     try {
+      let baseUrl = `https://api.hsforms.com/submissions/v3/integration/submit/${portalId}/${formGuid}`;
+      const headers: Record<string, string> = {
+        'Content-Type': 'application/json'
+      };
+      if (accessToken) {
+        headers.Authorization = `Bearer ${accessToken}`;
+        baseUrl = `https://api.hsforms.com/submissions/v3/integration/secure/submit/${portalId}/${formGuid}`;
+      }
+
       await axios.post(
-        `https://api.hsforms.com/submissions/v3/integration/secure/submit/${portalId}/${formGuid}`,
+        baseUrl,
         {
           fields: [
             { name: 'firstname', value: payload?.firstName || '' },
@@ -61,12 +70,7 @@ export class LeadFormListener {
           ],
           submittedAt: Date.now()
         },
-        {
-          headers: {
-            Authorization: `Bearer ${accessToken}`,
-            'Content-Type': 'application/json'
-          }
-        }
+        { headers }
       );
     } catch (error) {
       this.logger.error(error.response?.data || error.message, { context: 'lead-form.listener' });
