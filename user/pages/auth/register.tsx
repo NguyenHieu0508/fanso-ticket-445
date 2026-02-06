@@ -91,7 +91,7 @@ function Register({
                 type={loginAs === 'user' ? 'primary' : 'default'}
                 onClick={() => handleSwitch('user')}
               >
-                booster Signup
+                Booster Signup
               </Button>
               <Button
                 type={loginAs === 'performer' ? 'primary' : 'default'}

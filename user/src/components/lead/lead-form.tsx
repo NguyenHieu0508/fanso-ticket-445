@@ -43,10 +43,6 @@ export default function LeadForm({ team = null, event = null }: IProps) {
             <Form.Item name="lastName">
               <Input />
             </Form.Item>
-            <p className='label'>Email</p>
-            <Form.Item name="email">
-              <Input />
-            </Form.Item>
             <p className='label'>Phone</p>
             <Form.Item
               name="phone"
@@ -56,6 +52,10 @@ export default function LeadForm({ team = null, event = null }: IProps) {
                   message: 'Please input phone number!'
                 }
               ]}>
+              <Input />
+            </Form.Item>
+            <p className='label'>Email</p>
+            <Form.Item name="email">
               <Input />
             </Form.Item>
             <p className='label'>School</p>
