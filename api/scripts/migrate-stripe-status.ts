@@ -5,7 +5,8 @@ config();
 
 async function migrateStripeStatus() {
   console.log('Starting Stripe status migration...');
-  console.log('Connecting to MongoDB:', process.env.MONGO_URI);
+  const mongoHost = process.env.MONGO_URI?.replace(/\/\/[^@]+@/, '//***:***@');
+  console.log('Connecting to MongoDB:', mongoHost);
 
   await connect(process.env.MONGO_URI);
 
@@ -36,7 +37,7 @@ async function migrateStripeStatus() {
     const performersWithAccounts = await connection.db.collection('performers').aggregate([
       {
         $match: {
-          stripeAccountId: { $exists: true, $ne: null, $ne: '' },
+          stripeAccountId: { $exists: true, $nin: [null, ''] },
           stripeStatus: { $exists: false }
         }
       },
@@ -97,7 +98,7 @@ async function migrateStripeStatus() {
     const teamsWithAccounts = await connection.db.collection('teams').aggregate([
       {
         $match: {
-          stripeAccountId: { $exists: true, $ne: null, $ne: '' },
+          stripeAccountId: { $exists: true, $nin: [null, ''] },
           stripeStatus: { $exists: false }
         }
       },
@@ -174,7 +175,7 @@ async function migrateStripeStatus() {
     // Verify no mismatches
     console.log('\n5. Checking for status mismatches...');
     const mismatches = await connection.db.collection('performers').aggregate([
-      { $match: { stripeAccountId: { $exists: true, $ne: null, $ne: '' } } },
+      { $match: { stripeAccountId: { $exists: true, $nin: [null, ''] } } },
       {
         $lookup: {
           from: 'stripeconnectaccounts',

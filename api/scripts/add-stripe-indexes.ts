@@ -5,7 +5,8 @@ config();
 
 async function addStripeIndexes() {
   console.log('Adding Stripe-related indexes...');
-  console.log('Connecting to MongoDB:', process.env.MONGO_URI);
+  const mongoHost = process.env.MONGO_URI?.replace(/\/\/[^@]+@/, '//***:***@');
+  console.log('Connecting to MongoDB:', mongoHost);
 
   await connect(process.env.MONGO_URI);
 

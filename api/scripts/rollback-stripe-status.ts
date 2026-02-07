@@ -5,7 +5,8 @@ config();
 
 async function rollbackStripeStatus() {
   console.log('Starting Stripe status rollback...');
-  console.log('Connecting to MongoDB:', process.env.MONGO_URI);
+  const mongoHost = process.env.MONGO_URI?.replace(/\/\/[^@]+@/, '//***:***@');
+  console.log('Connecting to MongoDB:', mongoHost);
 
   await connect(process.env.MONGO_URI);
 
@@ -43,20 +44,30 @@ async function rollbackStripeStatus() {
     );
     console.log(`✓ Removed stripeStatus from ${teamResult.modifiedCount} teams`);
 
-    // ===== OPTIONALLY ROLLBACK CONNECT ACCOUNTS =====
-    // Note: Only revert 'pending_setup' back to 'pending' if needed
-    // This is commented out by default as it may not be necessary
-    /*
+    // ===== ROLLBACK CONNECT ACCOUNTS =====
     console.log('\n4. Rolling back StripeConnectAccount collection...');
     const accountResult = await connection.db.collection('stripeconnectaccounts').updateMany(
       { status: 'pending_setup' },
       { $set: { status: 'pending' } }
     );
     console.log(`✓ Reverted ${accountResult.modifiedCount} accounts from 'pending_setup' to 'pending'`);
-    */
+
+    // ===== CLEAN UP PHANTOM FIELDS =====
+    console.log('\n5. Removing phantom stripeCurrentlyDue field...');
+    const phantomPerformers = await connection.db.collection('performers').updateMany(
+      { stripeCurrentlyDue: { $exists: true } },
+      { $unset: { stripeCurrentlyDue: '' } }
+    );
+    console.log(`✓ Removed stripeCurrentlyDue from ${phantomPerformers.modifiedCount} performers`);
+
+    const phantomTeams = await connection.db.collection('teams').updateMany(
+      { stripeCurrentlyDue: { $exists: true } },
+      { $unset: { stripeCurrentlyDue: '' } }
+    );
+    console.log(`✓ Removed stripeCurrentlyDue from ${phantomTeams.modifiedCount} teams`);
 
     // ===== VERIFICATION =====
-    console.log('\n4. Verification after rollback...');
+    console.log('\n6. Verification after rollback...');
 
     const performerCheck = await connection.db.collection('performers').countDocuments({
       stripeStatus: { $exists: true }

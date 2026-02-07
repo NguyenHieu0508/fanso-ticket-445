@@ -1,6 +1,6 @@
 /* eslint-disable indent */
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
-import { Document, Types } from 'mongoose';
+import { Document, Types, Schema as MongooseSchema } from 'mongoose';
 
 @Schema({ timestamps: true, strict: true })
 export class Team extends Document {
@@ -146,7 +146,7 @@ export class Team extends Document {
   stripeStatus: string;
 
   @Prop({
-    type: Types.Schema.Types.Mixed,
+    type: MongooseSchema.Types.Mixed,
     default: null
   })
   lastStripeRequirements: any;

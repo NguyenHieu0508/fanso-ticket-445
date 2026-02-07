@@ -60,7 +60,7 @@ export const StripeConnectAccountSchema = new Schema({
   currentlyDueUpdatedDay: { type: Date, default: Date.now },
   status: {
     type: String,
-    enum: ['pending_setup', 'active', 'restricted', 'rejected'],
+    enum: ['creating', 'pending_setup', 'active', 'restricted', 'rejected', 'closed'],
     default: 'pending_setup',
     index: true
   },

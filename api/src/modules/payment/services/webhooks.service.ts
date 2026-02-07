@@ -85,16 +85,7 @@ export class WebhooksPaymentService {
   public verifyWebhookSignature(rawBody: Buffer, signature: string): Stripe.Event | null {
     const endpointSecret = SettingService.getValueByKey(SETTING_KEYS.STRIPE_ENDPOINT_SECRET);
 
-    // If no endpoint secret is configured, log warning and skip verification in development
     if (!endpointSecret) {
-      if (process.env.NODE_ENV === 'development') {
-        console.warn('Stripe webhook endpoint secret not configured. Skipping signature verification in development mode.');
-        try {
-          return JSON.parse(rawBody.toString()) as Stripe.Event;
-        } catch {
-          return null;
-        }
-      }
       console.error('Stripe webhook endpoint secret not configured. Rejecting webhook.');
       return null;
     }
@@ -640,7 +631,6 @@ export class WebhooksPaymentService {
                   $set: {
                     stripeStatus: 'rejected',
                     isStripeConnected: false,
-                    stripeCurrentlyDue: null,
                     updatedAt: new Date()
                   }
                 }
@@ -652,7 +642,6 @@ export class WebhooksPaymentService {
                   $set: {
                     stripeStatus: 'rejected',
                     stripeConnected: false,
-                    stripeCurrentlyDue: null,
                     updatedAt: new Date()
                   }
                 }
@@ -672,55 +661,52 @@ export class WebhooksPaymentService {
               accountType === 'team' ? this.updateVerifiedStatus(stripeConnectAccount?.teamId, 'team', false) : this.updateVerifiedStatus(performer._id, 'individual', false);
             }
           }
-          await this.stripeService.updateOne({
-            accountId: account
-          }, {
-            currentlyDue: currentRequirements,
-            updatedAt: new Date(),
-            currentlyDueUpdatedDay: new Date()
-          });
-
-          await this.stripeService.updateOne({
-            accountId: account
-          }, {
-            payoutsEnabled: payouts_enabled,
-            detailsSubmitted: details_submitted,
-            chargesEnabled: charges_enabled
-          });
-
           if (currentRequirements?.length > 0 || pastRequirements?.length > 0) {
             let bankingUrl = '/banking';
             await this.stripeService.updateOne({
               accountId: account
             }, {
-              status: 'restricted'
+              currentlyDue: currentRequirements,
+              currentlyDueUpdatedDay: new Date(),
+              payoutsEnabled: payouts_enabled,
+              detailsSubmitted: details_submitted,
+              chargesEnabled: charges_enabled,
+              status: 'restricted',
+              updatedAt: new Date()
             });
 
             // Sync restricted status to performer/team
-            const restrictedUpdateData: any = {
-              stripeStatus: 'restricted',
-              stripeConnected: false,
-              lastStripeRequirements: {
-                currently_due: currentRequirements,
-                past_due: pastRequirements,
-                disabled_reason,
-                updatedAt: new Date()
-              },
+            const restrictedRequirements = {
+              currently_due: currentRequirements,
+              past_due: pastRequirements,
+              disabled_reason,
               updatedAt: new Date()
             };
             if (accountType === 'team') {
-              restrictedUpdateData.isStripeConnected = false;
-              delete restrictedUpdateData.stripeConnected;
               const team = await this.teamService.findById(stripeConnectAccount?.teamId);
               bankingUrl = `${getTeamLinkProps(team).as}/manager/${team.slug || team._id}?tab=stripe`;
               await this.teamService.updateOne(
                 { _id: stripeConnectAccount?.teamId },
-                { $set: restrictedUpdateData }
+                {
+                  $set: {
+                    stripeStatus: 'restricted',
+                    isStripeConnected: false,
+                    lastStripeRequirements: restrictedRequirements,
+                    updatedAt: new Date()
+                  }
+                }
               );
             } else {
               await this.performerService.updateOne(
                 { _id: performer._id },
-                { $set: restrictedUpdateData }
+                {
+                  $set: {
+                    stripeStatus: 'restricted',
+                    stripeConnected: false,
+                    lastStripeRequirements: restrictedRequirements,
+                    updatedAt: new Date()
+                  }
+                }
               );
             }
 
@@ -744,7 +730,13 @@ export class WebhooksPaymentService {
             await this.stripeService.updateOne({
               accountId: account
             }, {
-              status: 'active'
+              currentlyDue: currentRequirements,
+              currentlyDueUpdatedDay: new Date(),
+              payoutsEnabled: payouts_enabled,
+              detailsSubmitted: details_submitted,
+              chargesEnabled: charges_enabled,
+              status: 'active',
+              updatedAt: new Date()
             });
             // Sync active status to performer/team
             if (accountType === 'team') {

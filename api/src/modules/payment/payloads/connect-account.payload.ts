@@ -1,17 +1,28 @@
 import {
-  IsOptional, IsString
+  IsOptional, IsString, IsIn, IsMongoId
 } from 'class-validator';
+import { ApiProperty } from '@nestjs/swagger';
 
 export class ConnectAccountPayload {
+  @ApiProperty()
   @IsString()
   @IsOptional()
+  @IsIn(['team', 'team_account', 'performer_account'])
     type: string;
 
-  @IsString()
+  @ApiProperty()
   @IsOptional()
+  @IsMongoId()
     teamId: string;
 
+  @ApiProperty()
+  @IsOptional()
+  @IsMongoId()
+    performerId: string;
+
+  @ApiProperty()
   @IsString()
   @IsOptional()
-    performerId: string;
+  @IsIn(['individual', 'company'])
+    businessType: string;
 }

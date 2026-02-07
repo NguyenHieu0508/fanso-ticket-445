@@ -108,17 +108,35 @@ export class StripeService {
 
   ) { }
 
+  private stripeInstance: Stripe | null = null;
+
+  private stripeSecretKey: string | null = null;
+
   private getCredentials() {
     const secretKey = SettingService.getValueByKey(SETTING_KEYS.STRIPE_SECRET_KEY);
-    const stripe = new Stripe(secretKey, {
-      apiVersion: '2024-06-20'
-    });
-    return stripe;
+    if (this.stripeInstance && this.stripeSecretKey === secretKey) {
+      return this.stripeInstance;
+    }
+    this.stripeSecretKey = secretKey;
+    this.stripeInstance = new Stripe(secretKey, { apiVersion: '2024-06-20' });
+    return this.stripeInstance;
   }
 
   private checkProduction() {
     const secretKey = SettingService.getValueByKey(SETTING_KEYS.STRIPE_SECRET_KEY);
     return secretKey.includes('live');
+  }
+
+  private async verifyTeamOwnership(teamId: string | any, userId: string | any) {
+    if (!teamId || teamId === 'undefined') return;
+    const team = await this.teamService.findById(teamId);
+    if (!team) {
+      throw new HttpException('Team not found', 404);
+    }
+    const isOwner = (team.owners || []).some((id) => id.toString() === userId.toString());
+    if (!isOwner) {
+      throw new HttpException('You do not have permission to manage this team\'s Stripe account', 403);
+    }
   }
 
   /**
@@ -553,6 +571,9 @@ export class StripeService {
 
   public async reConnectAccount(user: PerformerDto, payload: ConnectAccountPayload, businessType: string): Promise<any> {
     const { type, teamId } = payload;
+    if (type === 'team' || type === 'team_account') {
+      await this.verifyTeamOwnership(teamId, user._id);
+    }
     const stripeConnectAccount = await this.getConnectAccount(user._id, type, teamId);
 
     // REUSE existing account if it exists - generate new account link for SAME account
@@ -589,6 +610,9 @@ export class StripeService {
 
     try {
       const { type, teamId } = payload;
+      if (type === 'team' || type === 'team_account') {
+        await this.verifyTeamOwnership(teamId, user._id);
+      }
       if (user?.schoolName && type === 'performer_account') {
         throw new UnauthorizedException();
       }
@@ -842,6 +866,9 @@ export class StripeService {
 
     try {
       const { type, teamId } = payload;
+      if (type === 'team' || type === 'team_account') {
+        await this.verifyTeamOwnership(teamId, user._id);
+      }
       if (user?.schoolName && type === 'performer_account') {
         throw new UnauthorizedException();
       }
@@ -1336,6 +1363,10 @@ export class StripeService {
 
   public async retrieveConnectAccount(user: PerformerDto, req: ConnectAccountPayload) {
     try {
+      if (req.type === 'team' || req.type === 'team_account') {
+        await this.verifyTeamOwnership(req.teamId, user._id);
+      }
+
       const query = {
         status: { $ne: 'closed' }
       } as any;
@@ -1375,9 +1406,8 @@ export class StripeService {
       stripeConnectAccount.updatedAt = new Date();
       await stripeConnectAccount.save();
 
-      // Prepare update data for performer/team
-      const updateData: any = {
-        stripeConnected: isConnected,
+      // Prepare base update data
+      const baseUpdateData: any = {
         stripeStatus: newStatus,
         updatedAt: new Date()
       };
@@ -1387,7 +1417,7 @@ export class StripeService {
         data.requirements.currently_due?.length > 0
         || data.requirements.past_due?.length > 0
       )) {
-        updateData.lastStripeRequirements = {
+        baseUpdateData.lastStripeRequirements = {
           currently_due: data.requirements.currently_due,
           past_due: data.requirements.past_due,
           disabled_reason: data.requirements.disabled_reason,
@@ -1395,16 +1425,16 @@ export class StripeService {
         };
       }
 
-      // Update performer or team
+      // Update performer or team (using correct field name for each)
       if (req.type === 'team' || req.type === 'team_account') {
         await this.teamService.updateOne(
           { _id: req.teamId },
-          { $set: updateData }
+          { $set: { ...baseUpdateData, isStripeConnected: isConnected } }
         );
       } else {
         await this.performerService.updateOne(
           { _id: user._id },
-          { $set: updateData }
+          { $set: { ...baseUpdateData, stripeConnected: isConnected } }
         );
       }
 
@@ -1416,7 +1446,7 @@ export class StripeService {
           { _id: req.teamId },
           {
             $set: {
-              stripeConnected: false,
+              isStripeConnected: false,
               stripeStatus: 'pending_setup',
               updatedAt: new Date()
             }
