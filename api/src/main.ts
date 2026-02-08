@@ -16,7 +16,7 @@ import { HttpExceptionLogFilter } from './modules/logger/http-exception-log.filt
 import { RedisIoAdapter } from './modules/socket/redis-io.adapter';
 
 async function bootstrap() {
-  const app = await NestFactory.create<NestExpressApplication>(AppModule);
+  const app = await NestFactory.create<NestExpressApplication>(AppModule, { bodyParser: false });
   const httpAdapter = app.getHttpAdapter();
   // TODO - config for domain
   app.enableCors();
