@@ -64,6 +64,7 @@ export const StripeConnectAccountSchema = new Schema({
     default: 'pending_setup',
     index: true
   },
+  closedAt: { type: Date },
   createdAt: { type: Date, default: Date.now },
   updatedAt: { type: Date, default: Date.now }
 });

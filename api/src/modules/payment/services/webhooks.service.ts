@@ -780,6 +780,7 @@ export class WebhooksPaymentService {
                   stripeAccountId: '',
                   verifiedStripe: false,
                   stripeConnected: false,
+                  stripeStatus: 'closed',
                   updatedAt: new Date()
                 }
               ),
@@ -789,6 +790,7 @@ export class WebhooksPaymentService {
                   stripeAccountId: '',
                   verifiedStripe: false,
                   isStripeConnected: false,
+                  stripeStatus: 'closed',
                   updatedAt: new Date()
                 }
               )
