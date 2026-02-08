@@ -550,7 +550,7 @@ export class StripeService {
   }
 
   public async getConnectAccount(sourceId?: Types.ObjectId, type?: string, teamId?: string | Types.ObjectId) {
-    if (type === 'team_account') return this.stripeConnectAccountModel.findOne({ type: 'team_account', teamId, status: { $ne: 'closed' } });
+    if (type === 'team_account' || type === 'team') return this.stripeConnectAccountModel.findOne({ type: 'team_account', teamId, status: { $ne: 'closed' } });
     return this.stripeConnectAccountModel.findOne({ sourceId, type: 'performer_account', status: { $ne: 'closed' } });
   }
 
@@ -711,7 +711,7 @@ export class StripeService {
           first_name: user?.firstName
         },
         business_profile: {
-          url: process.env.DOMAIN,
+          url: type === 'team' && team ? `${process.env.USER_URL}${getTeamLinkProps(team).as}` : process.env.DOMAIN,
           name: type === 'team' ? `${team.name}` : `${user.firstName} ${user.lastName}`,
           mcc: '5818'
         },
@@ -963,7 +963,7 @@ export class StripeService {
         country: user.country === 'UK' ? 'GB' : user.country,
         business_type: 'company',
         business_profile: {
-          url: process.env.DOMAIN,
+          url: type === 'team' && team ? `${process.env.USER_URL}${getTeamLinkProps(team).as}` : process.env.DOMAIN,
           name: type === 'team' ? `${team.name}` : `${user.firstName} ${user.lastName}`,
           mcc: '5818'
         },
@@ -1292,9 +1292,11 @@ export class StripeService {
             Object.assign(account, updatedFields);
             await account.save();
 
-            // Prepare update data for performer/team
+            // Prepare update data - teams use isStripeConnected, performers use stripeConnected
+            const isTeam = account.type === 'team' || account.type === 'team_account';
+            const connectedField = isTeam ? 'isStripeConnected' : 'stripeConnected';
             const updateData: any = {
-              stripeConnected: isConnected,
+              [connectedField]: isConnected,
               stripeStatus: newStatus,
               updatedAt: new Date()
             };
@@ -1313,7 +1315,7 @@ export class StripeService {
             }
 
             // Update performer or team
-            if (account.type === 'team' || account.type === 'team_account') {
+            if (isTeam) {
               await this.teamService.updateOne(
                 { _id: account.teamId || account.sourceId },
                 { $set: updateData }
@@ -1331,7 +1333,7 @@ export class StripeService {
                 { _id: account.teamId || account.sourceId },
                 {
                   $set: {
-                    stripeConnected: false,
+                    isStripeConnected: false,
                     stripeStatus: 'pending_setup',
                     updatedAt: new Date()
                   }
