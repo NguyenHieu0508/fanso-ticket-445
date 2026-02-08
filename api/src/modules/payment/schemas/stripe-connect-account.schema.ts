@@ -10,7 +10,9 @@ export const StripeConnectAccountSchema = new Schema({
   },
   accountId: {
     type: String,
-    index: true
+    index: true,
+    unique: true,
+    sparse: true
   },
   payoutsEnabled: {
     type: Boolean,

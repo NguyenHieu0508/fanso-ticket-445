@@ -266,7 +266,7 @@ const performerSchema = new mongoose.Schema({
   },
   stripeStatus: {
     type: String,
-    enum: ['none', 'pending_setup', 'active', 'restricted', 'rejected'],
+    enum: ['none', 'pending_setup', 'active', 'restricted', 'rejected', 'closed'],
     default: 'none',
     index: true
   },

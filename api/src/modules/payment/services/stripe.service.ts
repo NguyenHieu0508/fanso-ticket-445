@@ -672,6 +672,12 @@ export class StripeService {
         });
 
         if (existingRecord && existingRecord.status === 'creating') {
+          // If the lock is older than 5 minutes, it's likely stale - clean it up
+          const lockAge = Date.now() - new Date(existingRecord.createdAt).getTime();
+          if (lockAge > 5 * 60 * 1000) {
+            await this.stripeConnectAccountModel.deleteOne({ _id: existingRecord._id });
+            throw new HttpException('Previous account creation timed out. Please try again.', 409);
+          }
           throw new HttpException('Account creation is already in progress. Please wait a moment and try again.', 409);
         }
         if (existingRecord) {
@@ -928,6 +934,12 @@ export class StripeService {
         });
 
         if (existingRecord && existingRecord.status === 'creating') {
+          // If the lock is older than 5 minutes, it's likely stale - clean it up
+          const lockAge = Date.now() - new Date(existingRecord.createdAt).getTime();
+          if (lockAge > 5 * 60 * 1000) {
+            await this.stripeConnectAccountModel.deleteOne({ _id: existingRecord._id });
+            throw new HttpException('Previous account creation timed out. Please try again.', 409);
+          }
           throw new HttpException('Account creation is already in progress. Please wait a moment and try again.', 409);
         }
         if (existingRecord) {

@@ -614,6 +614,9 @@ export class WebhooksPaymentService {
           const currentRequirements = response.requirements.currently_due;
           const pastRequirements = response.requirements.past_due;
           const performer = await this.performerService.findById(stripeConnectAccount.sourceId);
+          if (!performer && accountType !== 'team') {
+            break;
+          }
 
           if (disabled_reason?.includes('rejected')) {
             await this.stripeService.updateOne({
@@ -650,15 +653,15 @@ export class WebhooksPaymentService {
             break;
           }
           if (!pastRequirements?.includes('individual.id_number') && !currentRequirements?.includes('individual.id_number')) {
-            accountType === 'team' ? this.updateVerifiedStatus(stripeConnectAccount?.teamId, 'team', true) : this.updateVerifiedStatus(performer._id, 'individual', true);
+            accountType === 'team' ? await this.updateVerifiedStatus(stripeConnectAccount?.teamId, 'team', true) : await this.updateVerifiedStatus(performer._id, 'individual', true);
           } else {
-            accountType === 'team' ? this.updateVerifiedStatus(stripeConnectAccount?.teamId, 'team', false) : this.updateVerifiedStatus(performer._id, 'individual', false);
+            accountType === 'team' ? await this.updateVerifiedStatus(stripeConnectAccount?.teamId, 'team', false) : await this.updateVerifiedStatus(performer._id, 'individual', false);
           }
           if (stripeConnectAccount.business_type === 'company') {
             if (![pastRequirements, currentRequirements].some((req) => req?.includes('representative.id_number') || req?.includes('owners.id_number'))) {
-              accountType === 'team' ? this.updateVerifiedStatus(stripeConnectAccount?.teamId, 'team', true) : this.updateVerifiedStatus(performer._id, 'individual', true);
+              accountType === 'team' ? await this.updateVerifiedStatus(stripeConnectAccount?.teamId, 'team', true) : await this.updateVerifiedStatus(performer._id, 'individual', true);
             } else {
-              accountType === 'team' ? this.updateVerifiedStatus(stripeConnectAccount?.teamId, 'team', false) : this.updateVerifiedStatus(performer._id, 'individual', false);
+              accountType === 'team' ? await this.updateVerifiedStatus(stripeConnectAccount?.teamId, 'team', false) : await this.updateVerifiedStatus(performer._id, 'individual', false);
             }
           }
           if (currentRequirements?.length > 0 || pastRequirements?.length > 0) {
