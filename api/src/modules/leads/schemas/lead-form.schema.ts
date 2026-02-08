@@ -25,17 +25,8 @@ export class LeadForm extends Document {
   @Prop({ type: String })
   eventName: String;
 
-  @Prop({
-    type: Date,
-    default: Date.now()
-  })
-  createdAt: Date;
-
-  @Prop({
-    type: Date,
-    default: Date.now()
-  })
-  updatedAt: Date;
 }
 
 export const LeadFormSchema = SchemaFactory.createForClass(LeadForm);
+LeadFormSchema.index({ createdAt: -1 });
+LeadFormSchema.index({ email: 1 });

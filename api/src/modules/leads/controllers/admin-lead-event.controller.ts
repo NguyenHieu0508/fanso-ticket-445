@@ -45,7 +45,7 @@ export class AdminLeadEventController {
   @Roles('admin', 'sub-admin')
   @HttpCode(HttpStatus.OK)
   @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
-  async getMyFeeds(
+  async createLeadEvent(
     @Body() payload: LeadEventCreatePayload
   ): Promise<DataResponse<LeadEventDto>> {
     const data = await this.adminLeadEventService.create(payload);

@@ -76,6 +76,20 @@ export class WebhooksPaymentService {
 
   ) { }
 
+  private stripeInstance: Stripe | null = null;
+
+  private stripeSecretKeyCache: string | null = null;
+
+  private getStripeInstance(): Stripe {
+    const secretKey = SettingService.getValueByKey(SETTING_KEYS.STRIPE_SECRET_KEY);
+    if (this.stripeInstance && this.stripeSecretKeyCache === secretKey) {
+      return this.stripeInstance;
+    }
+    this.stripeSecretKeyCache = secretKey;
+    this.stripeInstance = new Stripe(secretKey, { apiVersion: '2024-06-20' });
+    return this.stripeInstance;
+  }
+
   /**
    * Verify Stripe webhook signature and parse the event
    * @param rawBody - Raw request body as Buffer
@@ -91,8 +105,7 @@ export class WebhooksPaymentService {
     }
 
     try {
-      const secretKey = SettingService.getValueByKey(SETTING_KEYS.STRIPE_SECRET_KEY);
-      const stripe = new Stripe(secretKey, { apiVersion: '2024-06-20' });
+      const stripe = this.getStripeInstance();
       const event = stripe.webhooks.constructEvent(rawBody, signature, endpointSecret);
       return event;
     } catch (err) {

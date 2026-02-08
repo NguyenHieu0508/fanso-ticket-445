@@ -1339,29 +1339,33 @@ export class StripeService {
               );
             }
           } catch (e) {
-            // On error, mark as disconnected
-            if (account.type === 'team' || account.type === 'team_account') {
-              await this.teamService.updateOne(
-                { _id: account.teamId || account.sourceId },
-                {
-                  $set: {
-                    isStripeConnected: false,
-                    stripeStatus: 'pending_setup',
-                    updatedAt: new Date()
+            // Only downgrade status for permanent account errors (not found, rejected)
+            // Skip for transient errors (rate limits, network timeouts, Stripe outages)
+            const isAccountGone = e?.statusCode === 404 || e?.code === 'account_invalid';
+            if (isAccountGone) {
+              if (account.type === 'team' || account.type === 'team_account') {
+                await this.teamService.updateOne(
+                  { _id: account.teamId || account.sourceId },
+                  {
+                    $set: {
+                      isStripeConnected: false,
+                      stripeStatus: 'rejected',
+                      updatedAt: new Date()
+                    }
                   }
-                }
-              );
-            } else {
-              await this.performerService.updateOne(
-                { _id: account.sourceId },
-                {
-                  $set: {
-                    stripeConnected: false,
-                    stripeStatus: 'pending_setup',
-                    updatedAt: new Date()
+                );
+              } else {
+                await this.performerService.updateOne(
+                  { _id: account.sourceId },
+                  {
+                    $set: {
+                      stripeConnected: false,
+                      stripeStatus: 'rejected',
+                      updatedAt: new Date()
+                    }
                   }
-                }
-              );
+                );
+              }
             }
           }
         })
@@ -1454,29 +1458,33 @@ export class StripeService {
 
       return stripeConnectAccount;
     } catch (e) {
-      // On error, mark as disconnected
-      if (req.type === 'team' || req.type === 'team_account') {
-        await this.teamService.updateOne(
-          { _id: req.teamId },
-          {
-            $set: {
-              isStripeConnected: false,
-              stripeStatus: 'pending_setup',
-              updatedAt: new Date()
+      // Only downgrade status for permanent account errors (not found, rejected)
+      // Skip for transient errors (rate limits, network timeouts, Stripe outages)
+      const isAccountGone = e?.statusCode === 404 || e?.code === 'account_invalid';
+      if (isAccountGone) {
+        if (req.type === 'team' || req.type === 'team_account') {
+          await this.teamService.updateOne(
+            { _id: req.teamId },
+            {
+              $set: {
+                isStripeConnected: false,
+                stripeStatus: 'rejected',
+                updatedAt: new Date()
+              }
             }
-          }
-        );
-      } else {
-        await this.performerService.updateOne(
-          { _id: user._id },
-          {
-            $set: {
-              stripeConnected: false,
-              stripeStatus: 'pending_setup',
-              updatedAt: new Date()
+          );
+        } else {
+          await this.performerService.updateOne(
+            { _id: user._id },
+            {
+              $set: {
+                stripeConnected: false,
+                stripeStatus: 'rejected',
+                updatedAt: new Date()
+              }
             }
-          }
-        );
+          );
+        }
       }
       throw new HttpException(e?.raw?.message || e?.response || 'Retrieve connected account on Stripe error, please try again later', 400);
     }

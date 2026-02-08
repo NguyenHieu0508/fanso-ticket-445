@@ -24,6 +24,6 @@ export const StripeWebhookLogSchema = new Schema({
   type: {
     type: String
   },
-  createdAt: { type: Date, default: Date.now },
+  createdAt: { type: Date, default: Date.now, index: { expires: 7776000 } },
   updatedAt: { type: Date, default: Date.now }
 });
