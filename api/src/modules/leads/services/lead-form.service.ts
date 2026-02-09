@@ -16,20 +16,25 @@ export class LeadFormService {
   ) { }
 
   public async create(payload: LeadFormCreatePayload): Promise<LeadFormDto> {
-    await this.queueEventService.publish(
+    const leadForm = await this.leadFormModel.create({
+      ...payload,
+      createdAt: new Date(),
+      updatedAt: new Date()
+    });
+
+    // Fire event without blocking the HTTP response
+    this.queueEventService.publish(
       LEAD_FORM_CREATE_CHANNEL,
       {
         channel: LEAD_FORM_CREATE_CHANNEL,
         eventName: EVENT.CREATED,
         data: { payload }
       }
-    );
-
-    const leadForm = await this.leadFormModel.create({
-      ...payload,
-      createdAt: new Date(),
-      updatedAt: new Date()
+    ).catch((err) => {
+      // eslint-disable-next-line no-console
+      console.error('Failed to publish lead form event:', err.message);
     });
+
     return leadForm;
   }
 }
