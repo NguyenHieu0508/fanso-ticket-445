@@ -117,7 +117,8 @@ export const SETTING_KEYS = {
   HUBSPOT_PORTAL_ID: 'hubspotPortalId',
   HUBSPOT_FORM_GUID: 'hubspotFormGuid',
   ALLOW_HIGHSCHOOL_COMMENT: 'allowHighschoolComment',
-  STRIPE_ADMIN_CC_ALL_EMAILS: 'stripeAdminCcAllEmails'
+  STRIPE_ADMIN_CC_ALL_EMAILS: 'stripeAdminCcAllEmails',
+  STRIPE_CONNECT_ENDPOINT_SECRET: 'stripeConnectEndpointSecret'
 };
 
 export const MENU_SECTION = {

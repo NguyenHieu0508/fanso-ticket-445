@@ -98,20 +98,35 @@ export class WebhooksPaymentService {
    */
   public verifyWebhookSignature(rawBody: Buffer, signature: string): Stripe.Event | null {
     const endpointSecret = SettingService.getValueByKey(SETTING_KEYS.STRIPE_ENDPOINT_SECRET);
+    const connectEndpointSecret = SettingService.getValueByKey(SETTING_KEYS.STRIPE_CONNECT_ENDPOINT_SECRET);
 
-    if (!endpointSecret) {
-      console.error('Stripe webhook endpoint secret not configured. Rejecting webhook.');
+    if (!endpointSecret && !connectEndpointSecret) {
+      console.error('No Stripe webhook endpoint secrets configured. Rejecting webhook.');
       return null;
     }
 
-    try {
-      const stripe = this.getStripeInstance();
-      const event = stripe.webhooks.constructEvent(rawBody, signature, endpointSecret);
-      return event;
-    } catch (err) {
-      console.error('Stripe webhook signature verification failed:', err.message);
-      return null;
+    const stripe = this.getStripeInstance();
+
+    // Try platform endpoint secret first
+    if (endpointSecret) {
+      try {
+        return stripe.webhooks.constructEvent(rawBody, signature, endpointSecret);
+      } catch (err) {
+        // Fall through to try Connect secret
+      }
     }
+
+    // Try Connect endpoint secret
+    if (connectEndpointSecret) {
+      try {
+        return stripe.webhooks.constructEvent(rawBody, signature, connectEndpointSecret);
+      } catch (err) {
+        // Both secrets failed
+      }
+    }
+
+    console.error('Stripe webhook signature verification failed with all configured secrets.');
+    return null;
   }
 
   public async ccbillSinglePaymentSuccessWebhook(payload: Record<string, any>) {
