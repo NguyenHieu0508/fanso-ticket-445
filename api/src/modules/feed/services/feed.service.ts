@@ -175,9 +175,9 @@ export class FeedService {
       if (feed.isSale && !feed.price) {
         feed.isBought = true;
       }
-      feed.isTeamMemberOwner = !!teamIds?.some((element) => user?.teamIds?.includes(element));
       const performer = performers.find((p) => p._id.toString() === f.fromSourceId.toString());
       if (performer) {
+        feed.isTeamMemberOwner = !!performer.teamIds?.some((element) => user?.teamManageIds?.includes(element) || user?.teamIds?.includes(element));
         feed.performer = performer.toPublicDetailsResponse();
         // check fromSourceId exists in memberIds of teamSubscriptions
         // If 1 user subscribed a team which this performer is a member, they can view contents of performer in anywhere

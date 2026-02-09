@@ -55,6 +55,8 @@ export class UserDto {
 
   teamIds: string[];
 
+  teamManageIds: string[];
+
   subscriptionStatus: string;
 
   isVisitedProfile: boolean;
@@ -146,6 +148,7 @@ export class UserDto {
       autoFollowNewPerformer: this.autoFollowNewPerformer,
       performerSupportId: this.performerSupportId,
       teamIds: this.teamIds,
+      teamManageIds: this.teamManageIds,
       isPublicSupporter: this.isPublicSupporter
     } as any;
 
