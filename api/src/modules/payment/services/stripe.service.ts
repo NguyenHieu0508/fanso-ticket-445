@@ -719,7 +719,10 @@ export class StripeService {
         business_profile: {
           url: type === 'team' && team ? `${process.env.USER_URL}${getTeamLinkProps(team).as}` : process.env.DOMAIN,
           name: type === 'team' ? `${team.name}` : `${user.firstName} ${user.lastName}`,
-          mcc: '5818'
+          mcc: '5818',
+          product_description: type === 'team'
+            ? 'Sports team digital content subscription platform. Fans purchase subscriptions and tips to support their favorite teams and access exclusive content including videos, photos, and live streams.'
+            : 'Athlete digital content subscription platform. Fans purchase subscriptions and tips to support their favorite athletes and access exclusive content including videos, photos, and live streams.'
         },
         capabilities: {
           transfers: { requested: true },
@@ -977,7 +980,10 @@ export class StripeService {
         business_profile: {
           url: type === 'team' && team ? `${process.env.USER_URL}${getTeamLinkProps(team).as}` : process.env.DOMAIN,
           name: type === 'team' ? `${team.name}` : `${user.firstName} ${user.lastName}`,
-          mcc: '5818'
+          mcc: '5818',
+          product_description: type === 'team'
+            ? 'Sports team digital content subscription platform. Fans purchase subscriptions and tips to support their favorite teams and access exclusive content including videos, photos, and live streams.'
+            : 'Athlete digital content subscription platform. Fans purchase subscriptions and tips to support their favorite athletes and access exclusive content including videos, photos, and live streams.'
         },
         capabilities: {
           transfers: { requested: true },
