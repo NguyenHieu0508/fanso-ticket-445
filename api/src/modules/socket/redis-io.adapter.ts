@@ -9,9 +9,11 @@ export class RedisIoAdapter extends IoAdapter {
     const pubClient = createClient({
       socket: {
         host: redisConfig.host,
-        port: redisConfig.port
+        port: redisConfig.port,
+        tls: process.env.REDIS_TLS ? true : undefined
       },
-      password: redisConfig.password || undefined
+      password: redisConfig.password || undefined,
+      database: redisConfig.db || 0
     });
     const subClient = pubClient.duplicate();
 

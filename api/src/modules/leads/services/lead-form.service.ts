@@ -28,7 +28,7 @@ export class LeadFormService {
       {
         channel: LEAD_FORM_CREATE_CHANNEL,
         eventName: EVENT.CREATED,
-        data: { payload }
+        data: leadForm
       }
     ).catch((err) => {
       // eslint-disable-next-line no-console

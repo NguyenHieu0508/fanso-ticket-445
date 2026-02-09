@@ -4,6 +4,7 @@ import SeoMetaHead from '@components/common/seo-meta-head';
 import { IPostResponse } from '@interfaces/post';
 import { postService } from '@services/post.service';
 import { NextPageContext } from 'next';
+import { sanitizeHTML } from '@lib/sanitize';
 import style from './style.module.scss';
 
 interface IProps {
@@ -22,7 +23,7 @@ function PostDetail({
         <div
           className={style['page-content']}
             // eslint-disable-next-line react/no-danger
-          dangerouslySetInnerHTML={{ __html: post?.content }}
+          dangerouslySetInnerHTML={{ __html: sanitizeHTML(post?.content || '') }}
         />
       </div>
     </>

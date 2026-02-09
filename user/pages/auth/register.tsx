@@ -11,6 +11,7 @@ import { NextPageContext } from 'next/types';
 import SeoMetaHead from '@components/common/seo-meta-head';
 import Image from 'next/image';
 import Router from 'next/router';
+import { sanitizeHTML } from '@lib/sanitize';
 import style from './register.module.scss';
 
 const mapStatesToProps = (state: any) => ({
@@ -111,7 +112,7 @@ function Register({
               {loginAs === 'performer' && (
                 <>
                   {/* eslint-disable-next-line react/no-danger */}
-                  <div dangerouslySetInnerHTML={{ __html: modelBenefit }} />
+                  <div dangerouslySetInnerHTML={{ __html: sanitizeHTML(modelBenefit) }} />
                   <Link href="/auth/athlete-register">
                     <Button type="primary" className="primary">Athlete Sign Up</Button>
                   </Link>
@@ -120,7 +121,7 @@ function Register({
               {loginAs === 'user' && (
                 <>
                   {/* eslint-disable-next-line react/no-danger */}
-                  <div dangerouslySetInnerHTML={{ __html: userBenefit }} />
+                  <div dangerouslySetInnerHTML={{ __html: sanitizeHTML(userBenefit) }} />
                   <Link href="/auth/booster-register">
                     <Button type="primary" className="primary">Booster Sign Up</Button>
                   </Link>
