@@ -3,6 +3,7 @@ import {
   Param,
   HttpCode,
   HttpStatus,
+  HttpException,
   UseGuards,
   UsePipes,
   ValidationPipe,
@@ -16,6 +17,7 @@ import { CurrentUser, Roles } from 'src/modules/auth';
 import { UpdateModerationPayload } from 'src/modules/moderation/payloads/moderation.payload';
 import { UserDto } from 'src/modules/user/dtos';
 import { ModerationService, SightengineService } from 'src/modules/moderation/services';
+import { SettingService } from 'src/modules/settings';
 
 @Controller('moderation')
 export class ModerationController {
@@ -57,6 +59,10 @@ export class ModerationController {
   async sightengineCallhook(
     @Body() payload: any
   ): Promise<any> {
+    const secret = SettingService.getValueByKey('sightengineWebhookSecret');
+    if (secret && payload.secret !== secret) {
+      throw new HttpException('Unauthorized', HttpStatus.UNAUTHORIZED);
+    }
     await this.sightengineService.callHook(payload);
     return DataResponse.ok(true);
   }

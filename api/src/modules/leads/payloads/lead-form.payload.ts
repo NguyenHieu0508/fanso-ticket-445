@@ -2,7 +2,8 @@
 import {
   IsString,
   IsOptional,
-  IsNotEmpty
+  IsNotEmpty,
+  IsEmail
 } from 'class-validator';
 import { SearchRequest } from 'src/kernel';
 
@@ -15,7 +16,7 @@ export class LeadFormCreatePayload {
   @IsOptional()
   lastName: string;
 
-  @IsString()
+  @IsEmail()
   @IsOptional()
   email: string;
 

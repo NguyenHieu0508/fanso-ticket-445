@@ -564,6 +564,10 @@ export class WebhooksPaymentService {
     const {
       payouts_enabled, details_submitted, metadata, charges_enabled, business_type
     } = response;
+    if (!metadata || !metadata.sourceId) {
+      // Account created outside our platform or metadata not yet set
+      return;
+    }
     const {
       sourceId, teamId, source, type: accountType
     } = metadata;

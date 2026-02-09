@@ -564,7 +564,7 @@ export class TeamService {
       const team = await this.TeamModel.findById(teamId);
       if (!team) throw new EntityNotFoundException();
 
-      const visibility = team.boosterVisibility || 'public';
+      const visibility = team.boosterVisibility || 'hidden';
 
       if (visibility === 'hidden') {
         return { data: [], total: 0 };
@@ -1324,12 +1324,14 @@ export class TeamService {
     }
   }
 
-  public async toggleModerationBehaviorStatus(slug: string) {
+  public async toggleModerationBehaviorStatus(slug: string, user: UserDto) {
     const query = !isObjectId(slug) ? {
       slug: slug.trim()
     } : { _id: slug };
     const team = await this.TeamModel.findOne(query).lean();
     if (!team) throw new NotFoundException('Team not found');
+    const isOwner = (team.owners || []).some((id) => id.toString() === user._id.toString());
+    if (!isOwner) throw new ForbiddenException();
     return this.TeamModel.updateOne(
       { _id: team._id },
       { $set: { manualModerationAllPosts: !team.manualModerationAllPosts } }
@@ -1476,6 +1478,14 @@ export class TeamService {
       .exists({ owners: { $in: [ownerId] } })
       .lean();
 
+    return !!exists;
+  }
+
+  public async checkStaffExistInTeams(ownerId: string | ObjectId, teamIds: (string | ObjectId)[]) {
+    if (!teamIds || !teamIds.length) return false;
+    const exists = await this.TeamModel
+      .exists({ _id: { $in: teamIds }, owners: { $in: [ownerId] } })
+      .lean();
     return !!exists;
   }
 }

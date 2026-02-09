@@ -376,6 +376,8 @@ export const normalizeUSPhoneNumber = (phone: string) => {
   return phone;
 };
 
+export const escapeRegExp = (str: string): string => str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
 // Remove spaces at the beginning or end of a field
 export const deepTrim = (value) => {
   if (typeof value === "string") {

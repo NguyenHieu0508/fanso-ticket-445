@@ -1,5 +1,6 @@
 import { forwardRef, Module } from '@nestjs/common';
 import { MongooseModule } from '@nestjs/mongoose';
+import { ThrottlerModule } from '@nestjs/throttler';
 import { AuthModule } from 'src/modules/auth/auth.module';
 import { LeadFormListener } from 'src/modules/leads/listeners';
 import {
@@ -24,6 +25,7 @@ import {
         schema: LeadEventSchema
       }
     ]),
+    ThrottlerModule.forRoot([{ ttl: 60000, limit: 10 }]),
     forwardRef(() => AuthModule)
   ],
   providers: [

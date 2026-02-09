@@ -318,9 +318,10 @@ export class TeamController {
   @UseGuards(RoleGuard)
   @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async toggleModerationStatus(
-    @Param('slug') slug: string
+    @Param('slug') slug: string,
+    @CurrentUser() user: UserDto
   ) {
-    await this.teamService.toggleModerationBehaviorStatus(slug);
+    await this.teamService.toggleModerationBehaviorStatus(slug, user);
     return DataResponse.ok(true);
   }
 

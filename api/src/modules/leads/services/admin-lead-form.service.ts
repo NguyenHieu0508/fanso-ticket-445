@@ -2,9 +2,12 @@ import { Injectable } from '@nestjs/common';
 import { Model } from 'mongoose';
 import { PageableData } from 'src/kernel';
 import { InjectModel } from '@nestjs/mongoose';
+import { escapeRegExp } from 'src/kernel/helpers/string.helper';
 import { LeadFormDto } from '../dtos';
 import { LeadFormSearchRequest } from '../payloads';
 import { LeadForm } from '../schemas';
+
+const ALLOWED_SORT_FIELDS = ['createdAt', 'updatedAt', 'firstName', 'lastName', 'email', 'school'];
 
 @Injectable()
 export class AdminLeadFormService {
@@ -18,23 +21,23 @@ export class AdminLeadFormService {
     const query = {} as any;
 
     if (req.firstName) {
-      query.firstName = { $regex: new RegExp(req.firstName, 'i') };
+      query.firstName = { $regex: new RegExp(escapeRegExp(req.firstName), 'i') };
     }
     if (req.lastName) {
-      query.lastName = { $regex: new RegExp(req.lastName, 'i') };
+      query.lastName = { $regex: new RegExp(escapeRegExp(req.lastName), 'i') };
     }
     if (req.email) {
-      query.email = { $regex: new RegExp(req.email, 'i') };
+      query.email = { $regex: new RegExp(escapeRegExp(req.email), 'i') };
     }
     if (req.school) {
-      query.school = { $regex: new RegExp(req.school, 'i') };
+      query.school = { $regex: new RegExp(escapeRegExp(req.school), 'i') };
     }
 
     let sort = {
       createdAt: -1
     } as any;
 
-    if (req.sort && req.sortBy) {
+    if (req.sort && req.sortBy && ALLOWED_SORT_FIELDS.includes(req.sortBy)) {
       sort = {
         [req.sortBy]: req.sort
       };

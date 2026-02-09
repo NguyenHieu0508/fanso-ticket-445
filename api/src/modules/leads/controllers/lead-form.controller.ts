@@ -5,9 +5,11 @@ import {
   HttpStatus,
   UsePipes,
   ValidationPipe,
+  UseGuards,
   Post,
   Body
 } from '@nestjs/common';
+import { ThrottlerGuard, Throttle } from '@nestjs/throttler';
 import { DataResponse } from 'src/kernel';
 import { LeadFormCreatePayload } from '../payloads';
 import { LeadFormDto } from '../dtos';
@@ -22,6 +24,8 @@ export class LeadFormController {
 
   @Post()
   @HttpCode(HttpStatus.OK)
+  @UseGuards(ThrottlerGuard)
+  @Throttle({ default: { limit: 5, ttl: 60000 } })
   @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async create(
     @Body() payload: LeadFormCreatePayload
