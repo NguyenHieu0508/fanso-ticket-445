@@ -8,6 +8,7 @@ import Router from 'next/router';
 import { IUser } from '@interfaces/user';
 import { useDispatch, useSelector } from 'react-redux';
 import { IPerformer } from '@interfaces/performer';
+import { sanitizeAndLinkify } from '@lib/sanitize';
 import styles from '@components/performer/profile/profile-container.module.scss';
 
 interface IProps {
@@ -20,24 +21,6 @@ function SubscriptionBox({
 } :IProps) {
   const currentUser = useSelector((state:any) => state.user.current) as IUser;
   const dispatch = useDispatch();
-
-  const replaceURLs = (str: string) => {
-    if (!str || str === '<p><br></p>') return '';
-    // Todo - need better regex
-    const urlRegex = /(((https?:\/\/)|(www\.))[^\s]+)/g;
-    const result = str.replace(urlRegex, (url: string) => {
-      const hrefPattern = new RegExp(`href=["']${url.replace(/[-/\\^$*+?.()|[\]{}]/g, '\\$&')}`);
-      if (!hrefPattern.test(str)) {
-        let hyperlink = url;
-        if (!hyperlink.match('^https?:\\/\\/')) {
-          hyperlink = `http://${hyperlink}`;
-        }
-        return `<a href="${hyperlink}" target="_blank" rel="noopener noreferrer">${url}</a>`;
-      }
-      return url;
-    });
-    return result;
-  };
 
   const handleSubscribe = async (subscriptionType) => {
     if (!currentUser._id) {
@@ -66,7 +49,7 @@ function SubscriptionBox({
       <p>{type === 'monthly' ? performer.descriptionSupport : performer.descriptionSuperSupport}</p>
       <p
         // eslint-disable-next-line react/no-danger
-        dangerouslySetInnerHTML={{ __html: type === 'monthly' ? replaceURLs(performer.receiveSupport || '') : replaceURLs(performer.receiveSuperSupport || '') }}
+        dangerouslySetInnerHTML={{ __html: type === 'monthly' ? sanitizeAndLinkify(performer.receiveSupport || '') : sanitizeAndLinkify(performer.receiveSuperSupport || '') }}
         className={styles.bio}
       />
       <Button

@@ -35,6 +35,7 @@ import ScrollListFeed from '@components/post/list/scroll-list';
 import ScrollListPerformers from '@components/performer/list/scroll-list';
 import TeamSidebar from '@components/common/team-sidebar';
 import { uniq } from 'lodash';
+import { sanitizeAndLinkify } from '@lib/sanitize';
 import style from './team-container.module.scss';
 import PlayerOfTheWeek from './player-of-week';
 import TeamCompletionBox from './team-completion-box';
@@ -175,7 +176,7 @@ function TeamContainer({ team, previousRoute }: IProps) {
     {
       key: 'about',
       label: 'About',
-      children: <div className={style.about} dangerouslySetInnerHTML={{ __html: team.description }} />
+      children: <div className={style.about} dangerouslySetInnerHTML={{ __html: sanitizeAndLinkify(team.description) }} />
     }
   ];
 

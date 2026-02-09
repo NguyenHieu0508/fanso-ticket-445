@@ -7,6 +7,7 @@ import {
 import moment from 'moment';
 import React, { useState } from 'react';
 import { MoreOutlined, DeleteOutlined } from '@ant-design/icons';
+import { sanitizeHTML } from '@lib/sanitize';
 
 import { useDispatch } from 'react-redux';
 import { deletePrivateMessage } from '@redux/message/actions';
@@ -117,7 +118,7 @@ export function Message({
                 <MessageMediaSlider files={data.files} messageId={data._id} />
               </div>
             )}
-            <div className={classNames({ [style['message-text']]: true })} dangerouslySetInnerHTML={{ __html: data?.text }} />
+            <div className={classNames({ [style['message-text']]: true })} dangerouslySetInnerHTML={{ __html: sanitizeHTML(data?.text) }} />
             {data.buttons?.length > 0 && (
               <div className={style['btn-msg']}>
                 {data.buttons.map((btn) => (
