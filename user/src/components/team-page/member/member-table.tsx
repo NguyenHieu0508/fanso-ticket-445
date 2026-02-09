@@ -174,7 +174,7 @@ function EditableCell({
                     dataSource={events}
                     columns={sendgridColumns}
                     pagination={false}
-                    rowKey={(item) => `${item.timestamp}-${item.event}`}
+                    rowKey={(item: any) => `${item.timestamp}-${item.event}`}
                     size="small"
                   />
                 )}

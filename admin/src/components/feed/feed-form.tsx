@@ -211,13 +211,31 @@ function FormFeed({ feed, onDelete }: IProps) {
   };
 
   const beforeUploadFiles = (file, listFile) => {
+    const { publicRuntimeConfig: config } = getConfig();
+    for (const f of listFile) {
+      if (f.type.includes('image')) {
+        const maxSize = config.MAX_SIZE_IMAGE || 100;
+        if (f.size / 1024 / 1024 >= maxSize) {
+          message.error(`Image is too large. Max ${maxSize}MB.`);
+          return;
+        }
+      }
+      if (f.type.includes('video')) {
+        const maxSize = config.MAX_SIZE_VIDEO || 5000;
+        if (f.size / 1024 / 1024 >= maxSize) {
+          message.error(`Video is too large. Max ${maxSize}MB.`);
+          return;
+        }
+      }
+    }
+
     if (listFile.indexOf(file) === (listFile.length - 1)) {
       listFile.forEach((f) => {
         if (f.type.includes('image')) {
           f.thumbnail = URL.createObjectURL(f);
         }
         if (f.type.includes('video')) {
-          handleLoadPreviewVideo(file);
+          handleLoadPreviewVideo(f);
         }
         return f;
       });

@@ -10,6 +10,7 @@
   },
   "dependencies": {
     "@ant-design/cssinjs": "^1.18.4",
+    "@ant-design/icons": "^6.1.0",
     "@ant-design/static-style-extract": "^1.0.1",
     "@reduxjs/toolkit": "^1.9.5",
     "@sarafhbk/react-audio-recorder": "^1.1.2",
