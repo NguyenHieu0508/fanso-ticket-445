@@ -52,7 +52,7 @@ import { PaymentService } from './payment.service';
 import { CheckoutSessionDto } from '../dtos/checkout-session.dto';
 import { PaymentDto, StripeDto } from '../dtos';
 
-interface SubcriptionCreate {
+interface SubscriptionCreate {
   amount: number;
   performerId: string;
   userId: string;
@@ -112,7 +112,7 @@ export class StripeService {
 
   private stripeSecretKey: string | null = null;
 
-  private getCredentials() {
+  public getCredentials() {
     const secretKey = SettingService.getValueByKey(SETTING_KEYS.STRIPE_SECRET_KEY);
     if (this.stripeInstance && this.stripeSecretKey === secretKey) {
       return this.stripeInstance;
@@ -492,7 +492,7 @@ export class StripeService {
 
   public async subscription({
     recurring, performerId, userId, amount, name, type, transactionId
-  }: SubcriptionCreate) {
+  }: SubscriptionCreate) {
     try {
       const stripe = this.getCredentials();
       const price = await stripe.prices.create({
@@ -652,7 +652,7 @@ export class StripeService {
         {
           $setOnInsert: {
             ...lockQuery,
-            accountId: 'pending', // Placeholder until Stripe account is created
+            accountId: null, // null so sparse unique index is not violated during concurrent creates
             source: 'performer',
             sourceId: user._id,
             business_type: 'individual',
@@ -917,7 +917,7 @@ export class StripeService {
         {
           $setOnInsert: {
             ...lockQuery,
-            accountId: 'pending', // Placeholder until Stripe account is created
+            accountId: null, // null so sparse unique index is not violated during concurrent creates
             source: 'performer',
             sourceId: user._id,
             business_type: 'company',

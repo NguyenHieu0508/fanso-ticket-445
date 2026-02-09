@@ -18,6 +18,7 @@ import { UpdateModerationPayload } from 'src/modules/moderation/payloads/moderat
 import { UserDto } from 'src/modules/user/dtos';
 import { ModerationService, SightengineService } from 'src/modules/moderation/services';
 import { SettingService } from 'src/modules/settings';
+import { timingSafeEqual } from 'crypto';
 
 @Controller('moderation')
 export class ModerationController {
@@ -60,7 +61,8 @@ export class ModerationController {
     @Body() payload: any
   ): Promise<any> {
     const secret = SettingService.getValueByKey('sightengineWebhookSecret');
-    if (secret && payload.secret !== secret) {
+    if (!secret || !payload.secret
+      || !timingSafeEqual(Buffer.from(String(payload.secret)), Buffer.from(String(secret)))) {
       throw new HttpException('Unauthorized', HttpStatus.UNAUTHORIZED);
     }
     await this.sightengineService.callHook(payload);

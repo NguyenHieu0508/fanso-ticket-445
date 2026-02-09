@@ -21,7 +21,6 @@ import { PAYOUT_REQUEST_MODEL_PROVIDER } from 'src/modules/payout-request/provid
 import { PayoutRequestModel } from 'src/modules/payout-request/models/payout-request.model';
 import { StripeWebhookLogModel } from 'src/modules/payment/models/stripe-webhook-log.model';
 
-import { merge } from 'lodash';
 import {
   PAYOUT_REQUEST_CHANEL, PAYOUT_REQUEST_EVENT, SOURCE_TYPE, STATUSES
 } from 'src/modules/payout-request/constants';
@@ -76,20 +75,6 @@ export class WebhooksPaymentService {
 
   ) { }
 
-  private stripeInstance: Stripe | null = null;
-
-  private stripeSecretKeyCache: string | null = null;
-
-  private getStripeInstance(): Stripe {
-    const secretKey = SettingService.getValueByKey(SETTING_KEYS.STRIPE_SECRET_KEY);
-    if (this.stripeInstance && this.stripeSecretKeyCache === secretKey) {
-      return this.stripeInstance;
-    }
-    this.stripeSecretKeyCache = secretKey;
-    this.stripeInstance = new Stripe(secretKey, { apiVersion: '2024-06-20' });
-    return this.stripeInstance;
-  }
-
   /**
    * Verify Stripe webhook signature and parse the event
    * @param rawBody - Raw request body as Buffer
@@ -105,7 +90,7 @@ export class WebhooksPaymentService {
       return null;
     }
 
-    const stripe = this.getStripeInstance();
+    const stripe = this.stripeService.getCredentials();
 
     // Try platform endpoint secret first
     if (endpointSecret) {
@@ -248,33 +233,6 @@ export class WebhooksPaymentService {
     });
   }
 
-  // public async stripeInvoiceWebhook(payload: Record<string, any>) {
-  //   const { data, type } = payload;
-  //   if (type !== 'invoice.finalized') return { ok: true };
-
-  //   const invoiceId = data?.object?.id;
-  //   const invoice = await this.stripeService.retrieveInvoice(invoiceId);
-  //   if (!invoice || !invoice.payment_intent) return { ok: false };
-  //   const paymentIntent = await this.stripeService.retrievePaymentIntent(invoice.payment_intent as string);
-  //   if (!paymentIntent) return { ok: false };
-  //   const transactionId = data?.object?.parent?.subscription_details?.metadata?.transactionId;
-  //   const subscriptionId = data?.object?.parent?.subscription_details?.subscription;
-  //   let transaction = transactionId && await this.PaymentTransactionModel.findOne({ _id: transactionId });
-  //   if (!transaction && invoiceId) {
-  //     transaction = await this.PaymentTransactionModel.findOne({ invoiceId });
-  //   }
-  //   if (!transaction && subscriptionId) {
-  //     transaction = await this.PaymentTransactionModel.findOne({ subscriptionId });
-  //   }
-  //   if (!transaction) return { success: false };
-  //   transaction.stripeClientSecret = paymentIntent.client_secret;
-  //   if (transaction.stripeClientSecret && transaction.status !== 'success') {
-  //     await this.socketUserService.emitToUsers(transaction.sourceId, 'stripe_confirm_payment', PaymentTransactionDto.fromModel(transaction));
-  //   }
-  //   await transaction.save();
-  //   return { success: true };
-  // }
-
   public async stripeSubscriptionWebhook(payload: Record<string, any>) {
     const { data, type } = payload;
     if (type.includes('customer.subscription.created')) return { success: true };
@@ -320,7 +278,6 @@ export class WebhooksPaymentService {
     const invoice = typeof invoiceId === 'string' && await this.stripeService.retrieveInvoice(invoiceId);
     const subscriptionId = invoice?.subscription;
 
-    // if (type === 'payment_intent.created') return { ok: true };
     const transactionId = data?.object?.metadata?.transactionId || data?.object?.invoice?.metadata?.transactionId || invoice?.subscription_details?.metadata?.transactionId;
 
     let transaction = transactionId && await this.TransactionModel.findOne({ _id: transactionId });
@@ -347,7 +304,6 @@ export class WebhooksPaymentService {
         break;
       case 'payment_intent.requires_action':
         transaction.status = PAYMENT_STATUS.REQUIRE_AUTHENTICATION;
-        // redirectUrl = data?.object?.next_action?.use_stripe_sdk?.stripe_js || data?.object?.next_action?.redirect_to_url?.url || '/user/payment-history';
         transaction.stripeClientSecret = data?.object?.client_secret;
         transaction.stripeClientSecret && await this.socketUserService.emitToUsers(transaction.sourceId, 'stripe_confirm_payment', new PaymentDto(transaction));
         break;
@@ -410,7 +366,6 @@ export class WebhooksPaymentService {
             return { ok: true };
           }
           const payoutData = {
-            ...responsePayout,
             status: STATUSES.PENDING,
             source: SOURCE_TYPE.PERFORMER,
             sourceId: connectedAccount.sourceId,
@@ -430,7 +385,6 @@ export class WebhooksPaymentService {
             throw new EntityNotFoundException();
           }
           const oldStatus = request.status;
-          merge(request, responsePayout);
           request.updatedAt = new Date();
           request.status = STATUSES.DONE;
           await request.save();
@@ -903,7 +857,12 @@ export class WebhooksPaymentService {
 
   public async stripeWebhookLog(payload: any) {
     return this.WebhookLogModel.create({
-      ...payload
+      id: payload.id,
+      object: payload.object,
+      account: payload.account,
+      created: payload.created,
+      api_version: payload.api_version,
+      type: payload.type
     });
   }
 }

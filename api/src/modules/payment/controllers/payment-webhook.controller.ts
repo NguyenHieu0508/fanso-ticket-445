@@ -87,6 +87,17 @@ export class PaymentWebhookController {
     const payload = event as Record<string, any>;
     const { type } = payload;
 
+    // Idempotency check: log webhook BEFORE processing, skip if already seen
+    try {
+      await this.webhooksPaymentService.stripeWebhookLog(payload);
+    } catch (err) {
+      if (err?.code === 11000) {
+        // Duplicate event ID - already processed
+        return DataResponse.ok({ success: true, duplicate: true });
+      }
+      throw err;
+    }
+
     let info;
     if (type.includes('checkout.session')) {
       info = await this.webhooksPaymentService.checkoutSessionWebhook(payload);
@@ -98,16 +109,12 @@ export class PaymentWebhookController {
       info = await this.webhooksPaymentService.stripePayoutWebhook(payload);
     } else if (type.includes('identity')) {
       info = await this.webhooksPaymentService.stripeIdentityWebhook(payload);
-    } else if (type.includes('issuing_authorization')) {
-      info = await this.webhooksPaymentService.stripeIdentityWebhook(payload);
     } else if (type.includes('tax.settings')) {
       info = await this.webhooksPaymentService.handleTaxUpdateWebhook(payload);
-    } else if (type.includes('account')) {
+    } else if (type.startsWith('account.')) {
       info = await this.webhooksPaymentService.stripeAccountWebhook(payload);
     }
 
-    // store log webhooks
-    await this.webhooksPaymentService.stripeWebhookLog(payload);
     return DataResponse.ok(info);
   }
 

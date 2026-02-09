@@ -41,7 +41,7 @@ export class LeadFormListener {
     if (![EVENT.CREATED].includes(event.eventName)) {
       return;
     }
-    const { payload } = event.data;
+    const payload = event.data;
     const {
       enabled, accessToken, portalId, formGuid
     } = this.getHubSpotSettings();

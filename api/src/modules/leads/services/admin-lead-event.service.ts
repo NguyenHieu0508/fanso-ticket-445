@@ -8,6 +8,8 @@ import { LeadEventDto } from '../dtos';
 import { LeadEvent } from '../schemas';
 import { LeadEventCreatePayload, LeadEventSearchRequest } from '../payloads';
 
+const ALLOWED_SORT_FIELDS = ['createdAt', 'updatedAt', 'name', 'slug'];
+
 @Injectable()
 export class AdminLeadEventService {
   constructor(
@@ -23,7 +25,7 @@ export class AdminLeadEventService {
       createdAt: -1
     } as any;
 
-    if (req.sort && req.sortBy) {
+    if (req.sort && req.sortBy && ALLOWED_SORT_FIELDS.includes(req.sortBy)) {
       sort = {
         [req.sortBy]: req.sort
       };
