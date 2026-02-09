@@ -50,7 +50,7 @@ export class AdminLeadFormService {
     ]);
 
     return {
-      data,
+      data: data.map((d) => new LeadFormDto(d)),
       total
     };
   }

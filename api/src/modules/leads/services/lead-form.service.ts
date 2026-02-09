@@ -35,6 +35,6 @@ export class LeadFormService {
       console.error('Failed to publish lead form event:', err.message);
     });
 
-    return leadForm;
+    return new LeadFormDto(leadForm);
   }
 }

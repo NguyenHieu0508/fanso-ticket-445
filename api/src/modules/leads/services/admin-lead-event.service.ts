@@ -39,7 +39,7 @@ export class AdminLeadEventService {
     ]);
 
     return {
-      data,
+      data: data.map((d) => new LeadEventDto(d)),
       total
     };
   }
