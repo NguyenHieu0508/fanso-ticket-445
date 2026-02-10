@@ -1,21 +1,21 @@
 import { pick } from 'lodash';
 
 export class LeadFormDto {
-  _id: String;
+  _id: string;
 
-  firstName: String;
+  firstName: string;
 
-  lastName: String;
+  lastName: string;
 
-  email: String;
+  email: string;
 
-  phone: String;
+  phone: string;
 
-  school: String;
+  school: string;
 
-  teamName: String;
+  teamName: string;
 
-  eventName: String;
+  eventName: string;
 
   createdAt: Date;
 

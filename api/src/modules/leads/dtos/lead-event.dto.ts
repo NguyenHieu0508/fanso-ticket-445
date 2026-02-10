@@ -1,11 +1,11 @@
 import { pick } from 'lodash';
 
 export class LeadEventDto {
-  _id: String;
+  _id: string;
 
-  name: String;
+  name: string;
 
-  slug: String;
+  slug: string;
 
   createdAt: Date;
 

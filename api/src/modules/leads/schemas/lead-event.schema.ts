@@ -5,10 +5,10 @@ import { Document } from 'mongoose';
 @Schema({ timestamps: true })
 export class LeadEvent extends Document {
   @Prop({ type: String, required: true })
-  name: String;
+  name: string;
 
   @Prop({ type: String, required: true })
-  slug: String;
+  slug: string;
 
 }
 

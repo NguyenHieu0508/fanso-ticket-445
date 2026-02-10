@@ -533,7 +533,7 @@ export class StripeService {
     }
   }
 
-  public async retrievePaymentIntent(clientIntentSecret) {
+  public async retrievePaymentIntent(clientIntentSecret: string) {
     const stripe = this.getCredentials();
     return stripe.paymentIntents.retrieve(clientIntentSecret);
   }
@@ -969,7 +969,7 @@ export class StripeService {
         throw new HttpException('Team not found', 404);
       }
 
-      const statementDescriptor = type === 'team' ? StringHelper.truncate(`BSTR ${team.name} || ${team.slug} || Team`, 22) : StringHelper.truncate(`BOOSTER ${user.firstName} ${user.lastName}`, 22);
+      const statementDescriptor = type === 'team' ? StringHelper.truncate(`BSTR ${team?.name || team?.slug || 'Team'}`, 22) : StringHelper.truncate(`BOOSTER ${user.firstName} ${user.lastName}`, 22);
 
       // Create a connected account for model
       const account = await stripe.accounts.create({
@@ -1128,52 +1128,7 @@ export class StripeService {
     }
   }
 
-  public async getAccountSession(user: UserDto) {
-    try {
-      const stripeConnectAccount = await this.getConnectAccount(user._id);
-      if (!stripeConnectAccount) {
-        throw new HttpException('The athlete hasn\'t connected with Stripe yet', 404);
-      }
-      const stripe = this.getCredentials();
-      const accountSession = await stripe.accountSessions.create({
-        account: stripeConnectAccount.accountId,
-        components: {
-          payouts: {
-            enabled: true,
-            features: {
-              instant_payouts: true,
-              standard_payouts: true,
-              edit_payout_schedule: true,
-              external_account_collection: true
-            }
-          },
-          account_onboarding: {
-            enabled: true,
-            features: {
-              external_account_collection: true
-            }
-          },
-          payments: {
-            enabled: true
-          },
-          account_management: {
-            enabled: true,
-            features: { external_account_collection: true }
-          },
-          // payment_method_settings: { enabled: true },
-          notification_banner: {
-            enabled: true,
-            features: { external_account_collection: true }
-          }
-        }
-      });
-      return accountSession;
-    } catch (e) {
-      throw new HttpException(e?.raw?.message || e?.response || 'Get account session on Stripe error, please try again later', 400);
-    }
-  }
-
-  public async getBalanceConnectAccount(accountId) {
+  public async getBalanceConnectAccount(accountId: string) {
     try {
       const stripe = this.getCredentials();
       const stripeConnectAccount = await this.stripeConnectAccountModel.findOne({ accountId, status: { $ne: 'closed' } });
@@ -1183,8 +1138,6 @@ export class StripeService {
       const balance = await stripe.balance.retrieve({
         stripeAccount: accountId // Connected account ID
       });
-      // stripeConnectAccount.balance = balance;
-      await stripeConnectAccount.save();
       return {
         total: Number(balance?.instant_available[0]?.amount || 0) / 100,
         available: Number(balance?.available?.[0]?.amount || 0) / 100,
@@ -1506,9 +1459,6 @@ export class StripeService {
         sourceId: user._id,
         status: { $ne: 'closed' }
       } as any;
-      // if (req.teamId && req.teamId !== 'undefined') {
-      //   query.teamId = req.teamId;
-      // }
       if (req.type) {
         query.type = req.type;
       }

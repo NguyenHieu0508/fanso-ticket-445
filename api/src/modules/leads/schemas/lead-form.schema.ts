@@ -5,25 +5,25 @@ import { Document } from 'mongoose';
 @Schema({ timestamps: true })
 export class LeadForm extends Document {
   @Prop({ type: String })
-  firstName: String;
+  firstName: string;
 
   @Prop({ type: String })
-  lastName: String;
+  lastName: string;
 
   @Prop({ type: String })
-  email: String;
+  email: string;
 
   @Prop({ type: String, required: true })
-  phone: String;
+  phone: string;
 
   @Prop({ type: String })
-  school: String;
+  school: string;
 
   @Prop({ type: String })
-  teamName: String;
+  teamName: string;
 
   @Prop({ type: String })
-  eventName: String;
+  eventName: string;
 
 }
 

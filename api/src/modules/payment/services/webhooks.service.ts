@@ -419,7 +419,7 @@ export class WebhooksPaymentService {
       case 'identity.verification_session.created':
         {
           if (response) {
-            await this.performerService.updateOne({ _id: user._id }, { ...user, verifyDocumentStatus: status, updatedAt: new Date() });
+            await this.performerService.updateOne({ _id: user._id }, { verifyDocumentStatus: status, updatedAt: new Date() });
             this.stripeService.createIdentityInfo(data);
             return { ok: true };
           }
@@ -429,7 +429,7 @@ export class WebhooksPaymentService {
         {
           if (last_error) {
             await this.performerService.updateOne({ _id: user._id }, {
-              ...user, submittedDocument: false, verifyDocumentStatus: 'rejected', updatedAt: new Date()
+              submittedDocument: false, verifyDocumentStatus: 'rejected', updatedAt: new Date()
             });
           }
           await this.queueEventService.publish(
@@ -447,7 +447,7 @@ export class WebhooksPaymentService {
       case 'identity.verification_session.verified':
         {
           await this.performerService.updateOne({ _id: user._id }, {
-            ...user, verifiedDocument: true, verifyDocumentStatus: status, updatedAt: new Date()
+            verifiedDocument: true, verifyDocumentStatus: status, updatedAt: new Date()
           });
           const newPerformer = await this.performerService.findById(metadata.user_id);
           if (oldVerifiedDocument !== newPerformer.verifiedDocument && newPerformer.verifiedDocument) {
@@ -468,7 +468,7 @@ export class WebhooksPaymentService {
       case 'identity.verification_session.processing':
         {
           await this.performerService.updateOne({ _id: user._id }, {
-            ...user, submittedDocument: true, verifyDocumentStatus: status, updatedAt: new Date()
+            submittedDocument: true, verifyDocumentStatus: status, updatedAt: new Date()
           });
           break;
         }
@@ -856,13 +856,29 @@ export class WebhooksPaymentService {
   }
 
   public async stripeWebhookLog(payload: any) {
-    return this.WebhookLogModel.create({
-      id: payload.id,
-      object: payload.object,
-      account: payload.account,
-      created: payload.created,
-      api_version: payload.api_version,
-      type: payload.type
-    });
+    // Atomic idempotency check: only inserts if event ID not already seen.
+    // Uses findOneAndUpdate + $setOnInsert to avoid race conditions
+    // between concurrent deliveries of the same Stripe event.
+    const result = await this.WebhookLogModel.findOneAndUpdate(
+      { id: payload.id },
+      {
+        $setOnInsert: {
+          id: payload.id,
+          object: payload.object,
+          account: payload.account,
+          created: payload.created,
+          api_version: payload.api_version,
+          type: payload.type
+        }
+      },
+      { upsert: true, new: false, rawResult: true }
+    );
+    // If the document already existed, result.value is non-null (the existing doc).
+    // If we just inserted, result.value is null (new: false returns pre-insert state).
+    if (result.value) {
+      const err: any = new Error('Duplicate webhook event');
+      err.code = 11000;
+      throw err;
+    }
   }
 }

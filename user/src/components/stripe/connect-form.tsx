@@ -61,7 +61,7 @@ export default function StripeConnectForm({ type = 'individual', team } : IProps
     } catch (e) {
       showError(e);
     } finally {
-      setSubmiting(true);
+      setSubmiting(false);
     }
   };
 
@@ -75,7 +75,7 @@ export default function StripeConnectForm({ type = 'individual', team } : IProps
     } catch (e) {
       showError(e);
     } finally {
-      setSubmiting(true);
+      setSubmiting(false);
     }
   };
 
