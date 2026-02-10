@@ -61,8 +61,12 @@ export class ModerationController {
     @Body() payload: any
   ): Promise<any> {
     const secret = SettingService.getValueByKey('sightengineWebhookSecret');
-    if (!secret || !payload.secret
-      || !timingSafeEqual(Buffer.from(String(payload.secret)), Buffer.from(String(secret)))) {
+    if (!secret || !payload.secret) {
+      throw new HttpException('Unauthorized', HttpStatus.UNAUTHORIZED);
+    }
+    const payloadBuf = Buffer.from(String(payload.secret));
+    const secretBuf = Buffer.from(String(secret));
+    if (payloadBuf.length !== secretBuf.length || !timingSafeEqual(payloadBuf, secretBuf)) {
       throw new HttpException('Unauthorized', HttpStatus.UNAUTHORIZED);
     }
     await this.sightengineService.callHook(payload);
