@@ -251,7 +251,10 @@ export class SightengineService {
     // If it was created by admin or staff, the status will always be "approved"
     const user = await this.userService.findById(moderation?.moderatorId);
     const isAdmin = user?.roles?.some((r: string) => r === 'admin' || r === 'sub-admin');
-    const isStaff = await this.teamService.checkStaffExistInAnyTeam(moderation?.moderatorId);
+    const relevantTeamIds = [...(performer?.teamIds || []), ...(performer?.teamManageIds || [])];
+    const isStaff = relevantTeamIds.length
+      ? await this.teamService.checkStaffExistInTeams(moderation?.moderatorId, relevantTeamIds)
+      : false;
     if (isAdmin || isStaff) {
       status = 'approved';
     }
