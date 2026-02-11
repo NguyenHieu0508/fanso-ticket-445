@@ -54,7 +54,8 @@ export default function StripeConnectForm({ type = 'individual', team } : IProps
   const onConnectIndividualAccount = async (reconnect = false) => {
     try {
       setSubmiting(true);
-      const resp = reconnect ? (await stripeService.reconnectStripeAccount('individual', { type, teamId: team?._id || null })).data : (await stripeService.connectStripeAccount('individual', { type, teamId: team?._id || null })).data;
+      const normalizedType = type === 'team' ? 'team' : 'performer_account';
+      const resp = reconnect ? (await stripeService.reconnectStripeAccount('individual', { type: normalizedType, teamId: team?._id || null })).data : (await stripeService.connectStripeAccount('individual', { type: normalizedType, teamId: team?._id || null })).data;
       if (resp?.url) {
         window.location.href = resp.url;
       }
@@ -68,7 +69,8 @@ export default function StripeConnectForm({ type = 'individual', team } : IProps
   const onConnectBusinessAccount = async (reconnect = false) => {
     try {
       setSubmiting(true);
-      const resp = reconnect ? (await stripeService.reconnectStripeAccount('company', { type, teamId: team?._id || null })).data : (await stripeService.connectStripeAccount('company', { type, teamId: team?._id || null })).data;
+      const normalizedType = type === 'team' ? 'team' : 'performer_account';
+      const resp = reconnect ? (await stripeService.reconnectStripeAccount('company', { type: normalizedType, teamId: team?._id || null })).data : (await stripeService.connectStripeAccount('company', { type: normalizedType, teamId: team?._id || null })).data;
       if (resp?.url) {
         window.location.href = resp.url;
       }

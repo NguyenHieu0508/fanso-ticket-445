@@ -3,7 +3,6 @@ import {
   Inject,
   Injectable,
   NotFoundException,
-  UnauthorizedException,
   forwardRef
 } from '@nestjs/common';
 import { Model, Types } from 'mongoose';
@@ -614,7 +613,7 @@ export class StripeService {
         await this.verifyTeamOwnership(teamId, user._id);
       }
       if (user?.schoolName && type === 'performer_account') {
-        throw new UnauthorizedException();
+        throw new HttpException('School-affiliated athletes must use a team account for Stripe Connect. Please set up a team and connect through your team page.', 403);
       }
 
       // Check for existing account to prevent duplicates
@@ -879,7 +878,7 @@ export class StripeService {
         await this.verifyTeamOwnership(teamId, user._id);
       }
       if (user?.schoolName && type === 'performer_account') {
-        throw new UnauthorizedException();
+        throw new HttpException('School-affiliated athletes must use a team account for Stripe Connect. Please set up a team and connect through your team page.', 403);
       }
 
       // Check for existing account to prevent duplicates
