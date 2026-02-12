@@ -188,7 +188,7 @@ export class FeedService {
           feed.performer.isFreeSubscription = false;
         }
         // teams of performer
-        const teams = await this.teamService.find({ memberIds: { $in: feed.fromSourceId } });
+        const teams = await this.teamService.find({ $or: [{ memberIds: { $in: [feed.fromSourceId] } }, { owners: { $in: [feed.fromSourceId] } }] });
         const teamLogoIds = teams.map((t) => t.logoId);
         const logos = await this.fileService.findByIds(teamLogoIds);
         const teamArray = teams.map((t) => {
