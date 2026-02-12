@@ -14,6 +14,8 @@ import { VideoService } from 'src/modules/performer-assets/services';
 import { PerformerDto } from 'src/modules/performer/dtos';
 import { CommentReactionService, ReactionService } from 'src/modules/reaction/services';
 import { flattenDeep } from 'lodash';
+import { SettingService } from 'src/modules/settings/services';
+import { SETTING_KEYS } from 'src/modules/settings/constants';
 import { PerformerService } from '../../performer/services';
 import { UserDto } from '../../user/dtos';
 import { UserService } from '../../user/services';
@@ -79,6 +81,11 @@ export class CommentService {
         if (teams.some((t) => t.showComments === false)) {
           throw new ForbiddenException('Comments are turned off for this post.');
         }
+        // Check if highschool comment is disabled (only for regular comments, not reactions)
+        const allowHighschoolComment = SettingService.getValueByKey(SETTING_KEYS.ALLOW_HIGHSCHOOL_COMMENT);
+        if (!data.commentReactionId && allowHighschoolComment === false && teams.some((t) => t.educationType === 'High School')) {
+          throw new ForbiddenException('Comments are disabled for high school athletes.');
+        }
         const isCoach = teams.some((t) => t.owners?.map((o) => o.toString()).includes(user?._id.toString()));
         const isFeedCreator = resp.fromSourceId.toString() === user?._id.toString();
         // Check commentModerationAccess setting
@@ -90,12 +97,26 @@ export class CommentService {
         }
         break;
       }
-      case OBJECT_TYPE.VIDEO:
+      case OBJECT_TYPE.VIDEO: {
         // eslint-disable-next-line no-case-declarations
         resp = await this.videoService.findById(comment.objectId);
         comment.recipientId = resp.performerId;
         link = `${process.env.USER_URL}/video/${comment.objectId}`;
+        // Check if highschool comment is disabled for video (only for regular comments, not reactions)
+        const allowHsCommentVideo = SettingService.getValueByKey(SETTING_KEYS.ALLOW_HIGHSCHOOL_COMMENT);
+        if (!data.commentReactionId && allowHsCommentVideo === false) {
+          const videoTeams = await this.teamService.find({
+            $or: [
+              { memberIds: { $in: [resp.performerId] } },
+              { owners: { $in: [resp.performerId] } }
+            ]
+          });
+          if (videoTeams.some((t) => t.educationType === 'High School')) {
+            throw new ForbiddenException('Comments are disabled for high school athletes.');
+          }
+        }
         break;
+      }
       case OBJECT_TYPE.COMMENT:
         // eslint-disable-next-line no-case-declarations
         resp = await this.findById(comment.objectId);
@@ -230,12 +251,6 @@ export class CommentService {
               { owners: { $in: [feed.fromSourceId] } }
             ]
           });
-          if (teams.some((t) => t.showComments === false)) {
-            return {
-              data: [],
-              total: 0
-            };
-          }
           const isCoach = teams.some((t) => t.owners?.map((o) => o.toString()).includes(user?._id.toString()));
           const isFeedCreator = feed.fromSourceId.toString() === user?._id.toString();
           // Check commentModerationAccess setting

@@ -26,7 +26,8 @@ export const SETTING_KEYS = {
   TEAM_MESSAGE: 'teamMessage',
   ATHLETE_WITH_TEAM_MESSAGE: 'athleteWithTeamMessage',
   ATHLETE_NO_TEAM_MESSAGE: 'athleteNoTeamMessage',
-  HIGH_SCHOOL_REGISTRATION: 'highschoolRegistration'
+  HIGH_SCHOOL_REGISTRATION: 'highschoolRegistration',
+  ALLOW_HIGHSCHOOL_COMMENT: 'allowHighschoolComment'
 };
 
 export const MENU_SECTION = {

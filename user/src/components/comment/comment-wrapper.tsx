@@ -12,6 +12,7 @@ type Props = {
   limit?: number;
   offset?: number;
   canReply?: boolean;
+  hideForm?: boolean;
 };
 
 function CommentWrapper({
@@ -21,16 +22,18 @@ function CommentWrapper({
   objectId,
   limit,
   offset,
-  canReply
+  canReply,
+  hideForm
 }: Props) {
-
   return (
     <>
-      <CommentForm
-        onSuccess={onSuccess}
-        objectId={objectId}
-        objectType={objectType}
-      />
+      {!hideForm && (
+        <CommentForm
+          onSuccess={onSuccess}
+          objectId={objectId}
+          objectType={objectType}
+        />
+      )}
       <ListComments
         key={`comments_${objectId}`}
         objectId={objectId}
@@ -47,7 +50,8 @@ function CommentWrapper({
 CommentWrapper.defaultProps = {
   limit: 10,
   offset: 0,
-  canReply: true
+  canReply: true,
+  hideForm: false
 };
 
 export default CommentWrapper;

@@ -115,7 +115,8 @@ export const SETTING_KEYS = {
   HUBSPOT_ENABLED: 'hubspotEnabled',
   HUBSPOT_ACCESS_TOKEN: 'hubspotAccessToken',
   HUBSPOT_PORTAL_ID: 'hubspotPortalId',
-  HUBSPOT_FORM_GUID: 'hubspotFormGuid'
+  HUBSPOT_FORM_GUID: 'hubspotFormGuid',
+  ALLOW_HIGHSCHOOL_COMMENT: 'allowHighschoolComment'
 };
 
 export const MENU_SECTION = {
