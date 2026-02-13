@@ -54,7 +54,14 @@ export class StripeController {
     @Body() payload: ConnectAccountPayload,
     @Param('business_type') businessType: string
   ): Promise<DataResponse<any>> {
-    const info = businessType === 'company' ? await this.stripeService.createBusinessConnectAccount(user, payload) : await this.stripeService.createIndividualConnectAccount(user, payload);
+    let info;
+    if (businessType === 'non_profit') {
+      info = await this.stripeService.createNonprofitConnectAccount(user, payload);
+    } else if (businessType === 'company') {
+      info = await this.stripeService.createBusinessConnectAccount(user, payload);
+    } else {
+      info = await this.stripeService.createIndividualConnectAccount(user, payload);
+    }
     return DataResponse.ok(info);
   }
 

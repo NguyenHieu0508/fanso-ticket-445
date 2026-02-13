@@ -23,6 +23,6 @@ export class ConnectAccountPayload {
   @ApiProperty()
   @IsString()
   @IsOptional()
-  @IsIn(['individual', 'company'])
+  @IsIn(['individual', 'company', 'non_profit'])
     businessType: string;
 }

@@ -146,7 +146,7 @@ export class StripeService {
     teamId?: string;
     userId?: string;
     stripeAccountId?: string;
-    accountType: 'individual' | 'business';
+    accountType: 'individual' | 'business' | 'non_profit';
     failureStage: 'stripe_create' | 'db_save' | 'stripe_rollback' | 'db_rollback';
     errorCode?: string;
     errorMessage: string;
@@ -596,10 +596,13 @@ export class StripeService {
     }
 
     // Only create new account if none exists
-    if (type === 'team') {
+    if (businessType === 'non_profit') {
+      return this.createNonprofitConnectAccount(user, payload);
+    }
+    if (type === 'team' || businessType === 'company') {
       return this.createBusinessConnectAccount(user, payload);
     }
-    return businessType === 'company' ? this.createBusinessConnectAccount(user, payload) : this.createIndividualConnectAccount(user, payload);
+    return this.createIndividualConnectAccount(user, payload);
   }
 
   public async createIndividualConnectAccount(user: PerformerDto, payload: ConnectAccountPayload) {
@@ -981,7 +984,7 @@ export class StripeService {
           name: type === 'team' ? `${team.name}` : `${user.firstName} ${user.lastName}`,
           mcc: '5818',
           product_description: type === 'team'
-            ? 'Sports team digital content subscription platform. Fans purchase subscriptions and tips to support their favorite teams and access exclusive content including videos, photos, and live streams.'
+            ? 'Youth sports fan engagement and fundraising platform. Supporters purchase subscriptions and make contributions to support teams and access exclusive content including videos, photos, and live streams.'
             : 'Athlete digital content subscription platform. Fans purchase subscriptions and tips to support their favorite athletes and access exclusive content including videos, photos, and live streams.'
         },
         capabilities: {
@@ -1122,6 +1125,250 @@ export class StripeService {
       });
 
       // Throw user-friendly error
+      const errorMessage = e?.raw?.message || e?.message || e?.response || 'Create a connect account on Stripe error, please try again later';
+      throw new HttpException(errorMessage, e?.statusCode || e?.status || 400);
+    }
+  }
+
+  public async createNonprofitConnectAccount(user: PerformerDto, payload: ConnectAccountPayload) {
+    let createdStripeAccountId: string | null = null;
+    let createdDbRecordId: any = null;
+    let lockAcquired = false;
+
+    try {
+      const { type, teamId } = payload;
+      if (type === 'team' || type === 'team_account') {
+        await this.verifyTeamOwnership(teamId, user._id);
+      }
+      if (user?.schoolName && type === 'performer_account') {
+        throw new HttpException('School-affiliated athletes must use a team account for Stripe Connect. Please set up a team and connect through your team page.', 403);
+      }
+
+      // Check for existing account to prevent duplicates
+      const existingAccount = await this.getConnectAccount(user._id, type, teamId);
+      if (existingAccount) {
+        if (existingAccount.status === 'pending_setup') {
+          const stripe = this.getCredentials();
+          const accountLinks = await stripe.accountLinks.create({
+            account: existingAccount.accountId,
+            refresh_url: type === 'team' ? `${process.env.USER_URL}/team/manager/${teamId}` : `${process.env.USER_URL}/banking`,
+            return_url: type === 'team' ? `${process.env.USER_URL}/team/manager/${teamId}` : `${process.env.USER_URL}/banking`,
+            type: 'account_onboarding',
+            collection_options: {
+              fields: 'eventually_due'
+            }
+          });
+          return accountLinks;
+        }
+        throw new HttpException('Stripe account already exists. Please use the reconnect option if you need to update your account.', 400);
+      }
+
+      // Acquire distributed lock
+      const lockQuery = type === 'team'
+        ? { teamId, type: 'team_account', status: 'creating' }
+        : { sourceId: user._id, type: 'performer_account', status: 'creating' };
+
+      const lockResult = await this.stripeConnectAccountModel.findOneAndUpdate(
+        {
+          ...(type === 'team' ? { teamId } : { sourceId: user._id }),
+          type: type === 'team' ? 'team_account' : 'performer_account'
+        },
+        {
+          $setOnInsert: {
+            ...lockQuery,
+            accountId: null,
+            source: 'performer',
+            sourceId: user._id,
+            business_type: 'non_profit',
+            createdAt: new Date()
+          }
+        },
+        { upsert: true, new: true, rawResult: true }
+      );
+
+      if (!lockResult.lastErrorObject?.upserted) {
+        const existingRecord = await this.stripeConnectAccountModel.findOne({
+          ...(type === 'team' ? { teamId } : { sourceId: user._id }),
+          type: type === 'team' ? 'team_account' : 'performer_account',
+          status: { $ne: 'closed' }
+        });
+
+        if (existingRecord && existingRecord.status === 'creating') {
+          const lockAge = Date.now() - new Date(existingRecord.createdAt).getTime();
+          if (lockAge > 5 * 60 * 1000) {
+            await this.stripeConnectAccountModel.deleteOne({ _id: existingRecord._id });
+            throw new HttpException('Previous account creation timed out. Please try again.', 409);
+          }
+          throw new HttpException('Account creation is already in progress. Please wait a moment and try again.', 409);
+        }
+        if (existingRecord) {
+          const stripe = this.getCredentials();
+          const accountLinks = await stripe.accountLinks.create({
+            account: existingRecord.accountId,
+            refresh_url: type === 'team' ? `${process.env.USER_URL}/team/manager/${teamId}` : `${process.env.USER_URL}/banking`,
+            return_url: type === 'team' ? `${process.env.USER_URL}/team/manager/${teamId}` : `${process.env.USER_URL}/banking`,
+            type: 'account_onboarding',
+            collection_options: { fields: 'eventually_due' }
+          });
+          return accountLinks;
+        }
+      }
+
+      lockAcquired = true;
+      createdDbRecordId = lockResult.value?._id;
+
+      const stripe = this.getCredentials();
+      const team = type === 'team' ? await this.teamService.findById(teamId) : null;
+
+      if (type === 'team' && !team) {
+        throw new HttpException('Team not found', 404);
+      }
+
+      const statementDescriptor = type === 'team' ? StringHelper.truncate(`BSTR ${team?.name || team?.slug || 'Team'}`, 22) : StringHelper.truncate(`BOOSTER ${user.firstName} ${user.lastName}`, 22);
+
+      const account = await stripe.accounts.create({
+        type: 'express',
+        email: user.email,
+        country: user.country === 'UK' ? 'GB' : user.country,
+        business_type: 'non_profit',
+        business_profile: {
+          url: type === 'team' && team ? `${process.env.USER_URL}${getTeamLinkProps(team).as}` : process.env.DOMAIN,
+          name: type === 'team' ? `${team.name}` : `${user.firstName} ${user.lastName}`,
+          mcc: '8398',
+          product_description: type === 'team'
+            ? 'Nonprofit youth sports fundraising platform. Supporters make contributions and purchase subscriptions to support athletic programs, with access to team updates, photos, videos, and live event streams.'
+            : 'Nonprofit athlete fundraising platform. Supporters make contributions and purchase subscriptions to support athletes, with access to exclusive content including videos, photos, and live streams.'
+        },
+        capabilities: {
+          transfers: { requested: true },
+          card_payments: { requested: true }
+        },
+        settings: {
+          payments: {
+            statement_descriptor: statementDescriptor.replace(/[,.']/g, '')
+          },
+          payouts: {
+            statement_descriptor: statementDescriptor.replace(/[,.']/g, ''),
+            schedule: {
+              interval: 'manual'
+            }
+          }
+        },
+        metadata: {
+          sourceId: user._id.toString(),
+          source: 'performer',
+          type,
+          teamId
+        }
+      });
+      createdStripeAccountId = account.id;
+
+      const accountLinks = await stripe.accountLinks.create({
+        account: account.id,
+        refresh_url: type === 'team' ? `${process.env.USER_URL}/${getTeamLinkProps(team).as}/manager/${team.slug || team._id}?processing=true` : `${process.env.USER_URL}/banking?processing=true`,
+        return_url: type === 'team' ? `${process.env.USER_URL}/${getTeamLinkProps(team).as}/manager/${team.slug || team._id}?processing=true` : `${process.env.USER_URL}/banking?processing=true`,
+        type: 'account_onboarding',
+        collection_options: {
+          fields: 'eventually_due'
+        }
+      });
+
+      await this.stripeConnectAccountModel.updateOne(
+        { _id: createdDbRecordId },
+        {
+          $set: {
+            accountId: account.id,
+            source: 'performer',
+            sourceId: user._id,
+            type: type === 'team' ? 'team_account' : 'performer_account',
+            business_type: 'non_profit',
+            teamId: type === 'team' ? teamId : null,
+            payoutsEnabled: false,
+            chargesEnabled: false,
+            detailsSubmitted: false,
+            status: 'pending_setup',
+            metaData: account,
+            updatedAt: new Date()
+          }
+        }
+      );
+
+      if (type === 'team') {
+        const updateResult = await this.teamService.updateOne(
+          { _id: teamId },
+          {
+            $set: {
+              stripeAccountId: account.id,
+              stripeStatus: 'pending_setup',
+              isStripeConnected: false,
+              updatedAt: new Date()
+            }
+          }
+        );
+        if (!updateResult) {
+          throw new Error('Failed to update team with Stripe account information');
+        }
+      } else {
+        const updateResult = await this.performerService.updateOne(
+          { _id: user._id },
+          {
+            $set: {
+              stripeAccountId: account.id,
+              stripeStatus: 'pending_setup',
+              stripeConnected: false,
+              updatedAt: new Date()
+            }
+          }
+        );
+        if (!updateResult) {
+          throw new Error('Failed to update performer with Stripe account information');
+        }
+      }
+
+      return accountLinks;
+    } catch (e) {
+      // eslint-disable-next-line no-nested-ternary
+      const failureStage = createdStripeAccountId ? (createdDbRecordId ? 'db_save' : 'stripe_create') : 'stripe_create';
+      let rollbackStatus: 'not_needed' | 'pending' | 'completed' | 'failed' = 'not_needed';
+      let rollbackError: string | undefined;
+
+      if (createdStripeAccountId) {
+        rollbackStatus = 'pending';
+        try {
+          const stripe = this.getCredentials();
+          await stripe.accounts.del(createdStripeAccountId);
+          rollbackStatus = 'completed';
+        } catch (deleteError) {
+          rollbackStatus = 'failed';
+          rollbackError = deleteError?.message || 'Failed to delete Stripe account';
+          console.error('Failed to delete Stripe account during rollback:', createdStripeAccountId, deleteError);
+        }
+      }
+
+      if (lockAcquired && createdDbRecordId) {
+        try {
+          await this.stripeConnectAccountModel.deleteOne({ _id: createdDbRecordId });
+        } catch (deleteError) {
+          rollbackError = (rollbackError ? `${rollbackError}; ` : '') + (deleteError?.message || 'Failed to delete DB record');
+          console.error('Failed to delete DB record during rollback:', createdDbRecordId, deleteError);
+        }
+      }
+
+      await this.logConnectFailure({
+        performerId: payload.type !== 'team' ? user._id.toString() : undefined,
+        teamId: payload.type === 'team' ? payload.teamId : undefined,
+        userId: user._id.toString(),
+        stripeAccountId: createdStripeAccountId || undefined,
+        accountType: 'non_profit',
+        failureStage,
+        errorCode: e?.code || e?.statusCode?.toString(),
+        errorMessage: e?.raw?.message || e?.message || 'Unknown error',
+        requestPayload: { type: payload.type, teamId: payload.teamId, businessType: payload.businessType },
+        stripeError: e?.raw ? { type: e?.type, code: e?.code, message: e?.raw?.message } : undefined,
+        rollbackStatus,
+        rollbackError
+      });
+
       const errorMessage = e?.raw?.message || e?.message || e?.response || 'Create a connect account on Stripe error, please try again later';
       throw new HttpException(errorMessage, e?.statusCode || e?.status || 400);
     }

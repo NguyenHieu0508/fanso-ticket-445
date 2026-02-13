@@ -28,6 +28,7 @@ export default function StripeConnectForm({ type = 'individual', team } : IProps
   const [connectUrl, setConnectUrl] = useState('');
   const [showModal, setShowModal] = useState(false);
   const [reConnectTeam, setReConnectTeam] = useState(false);
+  const [nonprofitStep, setNonprofitStep] = useState<'ask' | 'account_type'>('ask');
 
   const user: IUser = useSelector((state: any) => state.user.current);
 
@@ -86,6 +87,21 @@ export default function StripeConnectForm({ type = 'individual', team } : IProps
       setSubmiting(true);
       const normalizedType = type === 'team' ? 'team' : 'performer_account';
       const resp = reconnect ? (await stripeService.reconnectStripeAccount('company', { type: normalizedType, teamId: team?._id || null })).data : (await stripeService.connectStripeAccount('company', { type: normalizedType, teamId: team?._id || null })).data;
+      if (resp?.url) {
+        window.location.href = resp.url;
+      }
+    } catch (e) {
+      showError(e);
+    } finally {
+      setSubmiting(false);
+    }
+  };
+
+  const onConnectNonprofitAccount = async (reconnect = false) => {
+    try {
+      setSubmiting(true);
+      const normalizedType = type === 'team' ? 'team' : 'performer_account';
+      const resp = reconnect ? (await stripeService.reconnectStripeAccount('non_profit', { type: normalizedType, teamId: team?._id || null })).data : (await stripeService.connectStripeAccount('non_profit', { type: normalizedType, teamId: team?._id || null })).data;
       if (resp?.url) {
         window.location.href = resp.url;
       }
@@ -270,33 +286,70 @@ export default function StripeConnectForm({ type = 'individual', team } : IProps
       )}
       <Modal
         open={showModal}
-        onOk={() => { setShowModal(false); setReConnectTeam(false); }}
-        onCancel={() => { setShowModal(false); setReConnectTeam(false); }}
+        onOk={() => { setShowModal(false); setReConnectTeam(false); setNonprofitStep('ask'); }}
+        onCancel={() => { setShowModal(false); setReConnectTeam(false); setNonprofitStep('ask'); }}
+        footer={null}
       >
         <div className={styles['acc-type']}>
-          <Button
-            className="success"
-            disabled={submiting}
-            loading={submiting}
-            onClick={() => {
-              setShowModal(false);
-              onConnectIndividualAccount(reConnectTeam);
-            }}
-          >
-            Connect Individual Account
-          </Button>
-          <br />
-          <Button
-            className="success"
-            disabled={submiting}
-            loading={submiting}
-            onClick={() => {
-              setShowModal(false);
-              onConnectBusinessAccount(reConnectTeam);
-            }}
-          >
-            Connect Business Account
-          </Button>
+          {nonprofitStep === 'ask' ? (
+            <>
+              <p style={{ marginBottom: 16, fontWeight: 500 }}>
+                Is your organization a registered 501(c)(3) nonprofit?
+              </p>
+              <Button
+                className="success"
+                disabled={submiting}
+                loading={submiting}
+                onClick={() => {
+                  setShowModal(false);
+                  setNonprofitStep('ask');
+                  onConnectNonprofitAccount(reConnectTeam);
+                }}
+              >
+                Yes, we are a registered nonprofit
+              </Button>
+              <br />
+              <Button
+                className="success"
+                disabled={submiting}
+                loading={submiting}
+                onClick={() => setNonprofitStep('account_type')}
+              >
+                No, we are not a nonprofit
+              </Button>
+            </>
+          ) : (
+            <>
+              <p style={{ marginBottom: 16, fontWeight: 500 }}>
+                Select your account type:
+              </p>
+              <Button
+                className="success"
+                disabled={submiting}
+                loading={submiting}
+                onClick={() => {
+                  setShowModal(false);
+                  setNonprofitStep('ask');
+                  onConnectIndividualAccount(reConnectTeam);
+                }}
+              >
+                Connect Individual Account
+              </Button>
+              <br />
+              <Button
+                className="success"
+                disabled={submiting}
+                loading={submiting}
+                onClick={() => {
+                  setShowModal(false);
+                  setNonprofitStep('ask');
+                  onConnectBusinessAccount(reConnectTeam);
+                }}
+              >
+                Connect Business Account
+              </Button>
+            </>
+          )}
         </div>
       </Modal>
     </div>
