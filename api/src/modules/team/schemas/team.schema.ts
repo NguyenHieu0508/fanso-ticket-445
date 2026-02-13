@@ -205,6 +205,7 @@ export class Team extends Document {
 
 export const TeamSchema = SchemaFactory.createForClass(Team);
 
+TeamSchema.index({ slug: 1 }, { unique: true });
 TeamSchema.index({ stripeAccountId: 1 });
 TeamSchema.index({ playerOfTheWeekId: 1 });
 TeamSchema.index({ creatorId: 1 });

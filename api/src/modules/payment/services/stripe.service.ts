@@ -1360,11 +1360,13 @@ export class StripeService {
       const stripe = this.getCredentials();
       const stripeConnectAccount = await this.stripeConnectAccountModel.findOne(query);
       if (!stripeConnectAccount) {
-        await this.performerService.updateOne({
-          _id: user._id
-        }, {
-          stripeConnected: false
-        });
+        if (req.type === 'performer_account') {
+          await this.performerService.updateOne({
+            _id: user._id
+          }, {
+            stripeConnected: false
+          });
+        }
         throw new HttpException('Please connect to Stripe with your account', 404);
       }
       const data = await stripe.accounts.retrieve(stripeConnectAccount.accountId);
@@ -1454,13 +1456,24 @@ export class StripeService {
 
   public async getExpressLoginLink(user: UserDto, req: ConnectAccountPayload) {
     try {
+      if (req.type === 'team' || req.type === 'team_account') {
+        await this.verifyTeamOwnership(req.teamId, user._id);
+      }
+
       const query = {
-        sourceId: user._id,
         status: { $ne: 'closed' }
       } as any;
+
+      if (req.teamId && req.teamId !== 'undefined') {
+        query.teamId = req.teamId;
+      }
       if (req.type) {
         query.type = req.type;
       }
+      if (req.type === 'performer_account') {
+        query.sourceId = user._id;
+      }
+
       const stripeConnectAccount = await this.stripeConnectAccountModel.findOne(query);
       if (!stripeConnectAccount || !stripeConnectAccount.accountId) throw new HttpException('Please connect to Stripe with your account', 404);
       const stripe = this.getCredentials();

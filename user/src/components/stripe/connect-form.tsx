@@ -12,7 +12,6 @@ import {
 import { useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
 import { useRouter } from 'next/router';
-import { delay } from 'lodash';
 import styles from './connect-form.module.scss';
 
 interface IProps {
@@ -36,16 +35,32 @@ export default function StripeConnectForm({ type = 'individual', team } : IProps
     try {
       setFetching(true);
       if (query?.processing === 'true') {
-        await delay(() => {
+        await new Promise<void>((resolve) => setTimeout(() => {
           window.history.replaceState({}, '', window.location.pathname);
-        }, 3000);
+          resolve();
+        }, 3000));
       }
-      const [loginLink, account] = await Promise.all([
-        stripeService.loginLink({ type: type === 'team' ? 'team_account' : 'performer_account', teamId: team?._id }),
-        stripeService.retrieveStripeAccount({ type: type === 'team' ? 'team_account' : 'performer_account', teamId: team?._id })
-      ]);
-      setConnectUrl(loginLink.data.url);
-      setConnectAccount(account.data);
+      const accountType = type === 'team' ? 'team_account' : 'performer_account';
+
+      try {
+        const loginLink = await stripeService.loginLink({ type: accountType, teamId: team?._id });
+        setConnectUrl(loginLink.data.url);
+      } catch (e) {
+        // Login link may 404 for new accounts - that's expected
+        if (e?.response?.status !== 404 && e?.status !== 404) {
+          showError(e);
+        }
+      }
+
+      try {
+        const account = await stripeService.retrieveStripeAccount({ type: accountType, teamId: team?._id });
+        setConnectAccount(account.data);
+      } catch (e) {
+        // 404 is expected for new accounts with no connect account yet
+        if (e?.response?.status !== 404 && e?.status !== 404) {
+          showError(e);
+        }
+      }
     } finally {
       setFetching(false);
     }
@@ -148,7 +163,7 @@ export default function StripeConnectForm({ type = 'individual', team } : IProps
           ]}
         />
       )}
-      {((connectAccount?.accountId && connectAccount?.status !== 'pending' && (!connectAccount?.payoutsEnabled || !connectAccount?.chargesEnabled || connectAccount?.status === 'restricted'))) && (
+      {((connectAccount?.accountId && connectAccount?.status !== 'pending' && connectAccount?.status !== 'pending_setup' && (!connectAccount?.payoutsEnabled || !connectAccount?.chargesEnabled || connectAccount?.status === 'restricted'))) && (
       <Result
         status="warning"
         title="There is an issue with your Stripe Account"
@@ -176,7 +191,7 @@ export default function StripeConnectForm({ type = 'individual', team } : IProps
         ]}
       />
       )}
-      {((connectAccount && connectAccount?.status === 'pending' && !fetching)) && (
+      {((connectAccount && (connectAccount?.status === 'pending' || connectAccount?.status === 'pending_setup') && !fetching)) && (
 
       <Result
         status="warning"
@@ -255,8 +270,8 @@ export default function StripeConnectForm({ type = 'individual', team } : IProps
       )}
       <Modal
         open={showModal}
-        onOk={() => setShowModal(false)}
-        onCancel={() => setShowModal(false)}
+        onOk={() => { setShowModal(false); setReConnectTeam(false); }}
+        onCancel={() => { setShowModal(false); setReConnectTeam(false); }}
       >
         <div className={styles['acc-type']}>
           <Button

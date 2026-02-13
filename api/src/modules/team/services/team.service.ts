@@ -316,12 +316,12 @@ export class TeamService {
         teamInvitation.userId = new ObjectId(creatorId);
         teamInvitation.status = 'done';
         await teamInvitation.save();
-      }
-      if (teamInvitation.logoId) {
-        logoId = teamInvitation.logoId;
-      }
-      if (teamInvitation.posterId) {
-        posterId = teamInvitation.posterId;
+        if (teamInvitation.logoId) {
+          logoId = teamInvitation.logoId;
+        }
+        if (teamInvitation.posterId) {
+          posterId = teamInvitation.posterId;
+        }
       }
     }
     const data = deepTrim({
