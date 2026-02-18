@@ -360,12 +360,12 @@ export class ModerationService implements OnModuleInit {
         false
       );
       await Promise.all([
-        await this.updateOne(
+        this.updateOne(
           { _id: moderation._id },
           { $push: { 'metadata.files': { fileId: file._id, ...fileCheck } } },
           false
         ),
-        await this.fileService.updateOne(
+        this.fileService.updateOne(
           { _id: file._id },
           {
             $set: {
@@ -375,7 +375,6 @@ export class ModerationService implements OnModuleInit {
           }
         )
       ]);
-      Promise.resolve();
     }, Promise.resolve());
 
     const isModerateManually = !!(await this.teamService.findOne({
@@ -421,11 +420,11 @@ export class ModerationService implements OnModuleInit {
       }
 
       await Promise.all([
-        await this.updateOne(
+        this.updateOne(
           { _id: moderationId },
           { $set: { status, updatedAt: Date.now() } }
         ),
-        await this.mailService.send({
+        this.mailService.send({
           subject: 'New error',
           to: adminEmail,
           data: {

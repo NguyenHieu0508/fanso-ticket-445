@@ -337,7 +337,7 @@ export class WebhooksPaymentService {
           transaction.status = PAYMENT_STATUS.SUCCESS;
           transaction.updatedAt = new Date();
           await transaction.save();
-          transaction.target === 'team' ? this.stripeService.sendTeamTips(transaction.sourceId, transaction.teamId, metadata?.refInfo, transaction._id) : this.stripeService.updateCheckoutTransaction(transaction.performerId, transaction.sourceId, metadata.refId, metadata?.refInfo, transaction.type, transaction._id);
+          await (transaction.target === 'team' ? this.stripeService.sendTeamTips(transaction.sourceId, transaction.teamId, metadata?.refInfo, transaction._id) : this.stripeService.updateCheckoutTransaction(transaction.performerId, transaction.sourceId, metadata.refId, metadata?.refInfo, transaction.type, transaction._id));
         }
         redirectUrl = successUrl || (transaction.target === 'team' ? `/payment/success?transactionId=${transaction._id.toString().slice(16, 24)}&teamId=${transaction.teamId}` : `/payment/success?transactionId=${transaction._id.toString().slice(16, 24)}&performerId=${transaction.performerId}`);
         break;
@@ -420,7 +420,7 @@ export class WebhooksPaymentService {
         {
           if (response) {
             await this.performerService.updateOne({ _id: user._id }, { verifyDocumentStatus: status, updatedAt: new Date() });
-            this.stripeService.createIdentityInfo(data);
+            await this.stripeService.createIdentityInfo(data);
             return { ok: true };
           }
           break;

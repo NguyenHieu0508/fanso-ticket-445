@@ -123,7 +123,7 @@ export class StripeService {
 
   private checkProduction() {
     const secretKey = SettingService.getValueByKey(SETTING_KEYS.STRIPE_SECRET_KEY);
-    return secretKey.includes('live');
+    return secretKey?.includes('live') ?? false;
   }
 
   private async verifyTeamOwnership(teamId: string | any, userId: string | any) {
@@ -522,7 +522,7 @@ export class StripeService {
           }
         ],
         mode: 'subscription',
-        success_url: `${process.env.USER_URL}/payment/success&performerId=${performerId}`,
+        success_url: `${process.env.USER_URL}/payment/success?performerId=${performerId}`,
         cancel_url: `${process.env.USER_URL}/payment/cancel`
       });
 
