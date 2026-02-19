@@ -64,13 +64,13 @@ function ManageTeamTabs({ team }: IProp) {
           tab={(
             <div style={{ display: 'inline-flex', alignItems: 'center' }}>
               <Image
-                src="/stripe-icon.jpeg"
+                src="/stripe-icon-2.jpeg"
                 alt="stripe-icon"
-                height={40}
-                width={50}
+                height={128}
+                width={84}
                 quality={30}
                 priority
-                style={{ height: 40, width: 'auto' }}
+                style={{ height: 25, width: 'auto' }}
               />
               &nbsp;
               Stripe Connect

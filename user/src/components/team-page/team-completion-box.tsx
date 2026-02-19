@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { CheckCircleTwoTone, CloseCircleTwoTone } from '@ant-design/icons';
+import { CloseSquareOutlined } from '@ant-design/icons';
 import { Button, Spin, Typography } from 'antd';
 import Link from 'next/link';
 import { ITeam } from '@interfaces/team';
@@ -44,9 +44,9 @@ function TeamCompletionBox({ team }: Props) {
       <div className={styles.item}>
         <div className={styles.icon}>
           {completeTeamSteps.includes('connectedStripe') ? (
-            <CheckCircleTwoTone twoToneColor="#52c41a" />
+            <CloseSquareOutlined style={{ color: "#52c41a" }} />
           ) : (
-            <CloseCircleTwoTone twoToneColor="#ff4d4f" />
+            <CloseSquareOutlined style={{ color: "#ff4d4f" }} />
           )}
         </div>
         <div className={classNames(styles.text, {
@@ -75,9 +75,9 @@ function TeamCompletionBox({ team }: Props) {
       <div className={styles.item}>
         <div className={styles.icon}>
           {completeTeamSteps.includes('addedRosters') ? (
-            <CheckCircleTwoTone twoToneColor="#52c41a" />
+            <CloseSquareOutlined style={{ color: "#52c41a" }} />
           ) : (
-            <CloseCircleTwoTone twoToneColor="#ff4d4f" />
+            <CloseSquareOutlined style={{ color: "#ff4d4f" }} />
           )}
         </div>
         <div className={classNames(styles.text, {
@@ -106,9 +106,9 @@ function TeamCompletionBox({ team }: Props) {
       <div className={styles.item}>
         <div className={styles.icon}>
           {completeTeamSteps.includes('hasCustomized') ? (
-            <CheckCircleTwoTone twoToneColor="#52c41a" />
+            <CloseSquareOutlined style={{ color: "#52c41a" }} />
           ) : (
-            <CloseCircleTwoTone twoToneColor="#ff4d4f" />
+            <CloseSquareOutlined style={{ color: "#ff4d4f" }} />
           )}
         </div>
         <div className={classNames(styles.text, {

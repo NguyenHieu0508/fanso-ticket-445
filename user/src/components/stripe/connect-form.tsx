@@ -2,6 +2,7 @@ import { ITeam } from '@interfaces/team';
 import { IUser } from '@interfaces/user';
 import { showError } from '@lib/utils';
 import { stripeService } from '@services/stripe.service';
+import { LockOutlined } from '@ant-design/icons'
 import {
   Alert,
   Button,
@@ -225,7 +226,7 @@ export default function StripeConnectForm({ type = 'individual', team } : IProps
           {type === 'team'
             ? (
               <Button
-                className="success"
+                className={styles.stripeBtn}
                 disabled={submiting}
                 loading={submiting}
                 onClick={() => setShowModal(true)}
@@ -239,12 +240,12 @@ export default function StripeConnectForm({ type = 'individual', team } : IProps
                 title="Please click here to complete the onboarding process & start earning money."
                 extra={[
                   <Button
-                    className="success"
+                    className={styles.stripeBtn}
                     disabled={submiting}
                     loading={submiting}
                     onClick={() => onConnectIndividualAccount(false)}
                   >
-                    Connect with Stripe
+                    Stripe Connect for Individuals
                   </Button>
                 ]}
               />
@@ -255,10 +256,15 @@ export default function StripeConnectForm({ type = 'individual', team } : IProps
         open={showModal}
         onOk={() => setShowModal(false)}
         onCancel={() => setShowModal(false)}
+        footer={null}
       >
+        <div>
+          <LockOutlined className={styles.lockIcon} />
+          <div className={styles.lockTxt}>Sending you to Stripe to securely enter your banking information and legally-required KYC identity information.</div>
+        </div>
         <div className={styles['acc-type']}>
           <Button
-            className="success"
+            className={styles.stripeBtn}
             disabled={submiting}
             loading={submiting}
             onClick={() => {
@@ -266,11 +272,11 @@ export default function StripeConnectForm({ type = 'individual', team } : IProps
               onConnectIndividualAccount(reConnectTeam);
             }}
           >
-            Connect Individual Account
+            Stripe Connect for Individuals
           </Button>
           <br />
           <Button
-            className="success"
+            className={styles.stripeBtn}
             disabled={submiting}
             loading={submiting}
             onClick={() => {
@@ -278,7 +284,7 @@ export default function StripeConnectForm({ type = 'individual', team } : IProps
               onConnectBusinessAccount(reConnectTeam);
             }}
           >
-            Connect Business Account
+            Stripe Connect for Businesses
           </Button>
         </div>
       </Modal>
