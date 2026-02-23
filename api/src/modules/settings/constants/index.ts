@@ -88,6 +88,7 @@ export const SETTING_KEYS = {
   SIGHTENGINE_ENABLED: 'sightengineEnabled',
   SIGHTENGINE_API_USER: 'sightengineApiUser',
   SIGHTENGINE_API_SECRET: 'sightengineApiSecret',
+  SIGHTENGINE_WEBHOOK_SECRET: 'sightengineWebhookSecret',
   SIGHTENGINE_WORKFLOW_ARCHERY_RIFLE_WRESTLING_PHOTO_FEED: 'sightengineWorkflowArcheryRifleWrestlingPhotoFeed',
   SIGHTENGINE_WORKFLOW_ARCHERY_RIFLE_WRESTLING_VIDEO_FEED: 'sightengineWorkflowArcheryRifleWrestlingVideoFeed',
   SIGHTENGINE_WORKFLOW_DEFAULT_PHOTO_FEED: 'sightengineWorkflowDefaultPhotoFeed',
