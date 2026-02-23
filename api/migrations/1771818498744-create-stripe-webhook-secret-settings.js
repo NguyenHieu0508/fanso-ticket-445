@@ -12,7 +12,7 @@ const settings = [
     name: 'Stripe webhook secret',
     description: 'Create webhook (Your account - events from) -> copy Signing secret',
     public: false,
-    group: 'stripe',
+    group: 'paymentGateways',
     editable: true,
     type: 'string'
   },
@@ -22,7 +22,7 @@ const settings = [
     name: 'Stripe connect webhook secret',
     description: 'Create webhook (Connected and v2 accounts - events from) -> copy Signing secret',
     public: false,
-    group: 'stripe',
+    group: 'paymentGateways',
     editable: true,
     type: 'string'
   }
