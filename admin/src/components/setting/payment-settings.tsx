@@ -56,6 +56,8 @@ export function PaymentSettingsForm({ settings }: IProps) {
   const ccbillDatalinkPassword = settings.find((s) => s.key === 'ccbillDatalinkPassword');
   const stripePublishableKey = settings.find((s) => s.key === 'stripePublishableKey');
   const stripeSecretKey = settings.find((s) => s.key === 'stripeSecretKey');
+  const stripeEndpointSecret = settings.find((s) => s.key === 'stripeEndpointSecret');
+  const stripeConnectEndpointSecret = settings.find((s) => s.key === 'stripeConnectEndpointSecret');
   const paymentGateway = settings.find((s) => s.key === 'paymentGateway');
 
   return (
@@ -69,6 +71,8 @@ export function PaymentSettingsForm({ settings }: IProps) {
         paymentGateway: paymentGateway?.value,
         stripePublishableKey: stripePublishableKey?.value,
         stripeSecretKey: stripeSecretKey?.value,
+        stripeEndpointSecret: stripeEndpointSecret?.value,
+        stripeConnectEndpointSecret: stripeConnectEndpointSecret?.value,
         ccbillClientAccountNumber: ccbillClientAccountNumber?.value,
         ccbillSingleSubAccountNumber: ccbillSingleSubAccountNumber?.value,
         ccbillRecurringSubAccountNumber: ccbillRecurringSubAccountNumber?.value,
@@ -105,6 +109,22 @@ export function PaymentSettingsForm({ settings }: IProps) {
             name="stripeSecretKey"
             rules={[{ required: true }]}
             extra="https://dashboard.stripe.com/apikeys"
+          >
+            <Input />
+          </Form.Item>
+          <Form.Item
+            label="Stripe webhook secret"
+            name="stripeEndpointSecret"
+            rules={[{ required: true }]}
+            extra="Create webhook (Your account - events from) -> copy Signing secret"
+          >
+            <Input />
+          </Form.Item>
+          <Form.Item
+            label="Stripe connect webhook secret"
+            name="stripeConnectEndpointSecret"
+            rules={[{ required: true }]}
+            extra="Create webhook (Connected and v2 accounts - events from) -> copy Signing secret"
           >
             <Input />
           </Form.Item>

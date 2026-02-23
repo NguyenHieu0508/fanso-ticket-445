@@ -79,7 +79,7 @@ export class PaymentWebhookController {
     const rawBody = req.body as Buffer;
 
     // Verify webhook signature
-    const event = this.webhooksPaymentService.verifyWebhookSignature(rawBody, signature);
+    const event = await this.webhooksPaymentService.verifyWebhookSignature(rawBody, signature);
     if (!event) {
       throw new ForbiddenException('Invalid webhook signature');
     }
