@@ -34,7 +34,7 @@ export class SuggestedTopicController {
   @Post('/trigger-notifications')
   @HttpCode(HttpStatus.OK)
   @UseGuards(AuthGuard, RoleGuard)
-  @Roles('admin')
+  @Roles('admin', 'sub-admin')
   async triggerNotifications() {
     const jobId = await this.notificationJob.triggerNotificationJob();
     return DataResponse.ok({

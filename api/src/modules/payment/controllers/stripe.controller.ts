@@ -30,7 +30,7 @@ export class StripeController {
     private readonly stripeService: StripeService,
     @Inject(forwardRef(() => PerformerService))
     private readonly performerService: PerformerService
-  ) {}
+  ) { }
 
   @Post('/cards')
   @HttpCode(HttpStatus.OK)
@@ -84,7 +84,7 @@ export class StripeController {
   @Roles('performer')
   async myAccount(
     @CurrentUser() user: PerformerDto,
-    @Query() req : ConnectAccountPayload
+    @Query() req: ConnectAccountPayload
   ) {
     const resp = await this.stripeService.retrieveConnectAccount(user, req);
     return DataResponse.ok(resp);
@@ -93,7 +93,7 @@ export class StripeController {
   @Get('accounts/all')
   @HttpCode(HttpStatus.OK)
   @UseGuards(RoleGuard)
-  @Roles('admin')
+  @Roles('admin', 'sub-admin')
   async getAllAccount() {
     const resp = await this.stripeService.retrieveAllConnectAccount();
     return DataResponse.ok(resp);
@@ -105,7 +105,7 @@ export class StripeController {
   @Roles('performer')
   async loginLink(
     @CurrentUser() user: UserDto,
-    @Query() req : ConnectAccountPayload
+    @Query() req: ConnectAccountPayload
   ) {
     const resp = await this.stripeService.getExpressLoginLink(user, req);
     return DataResponse.ok(resp);
