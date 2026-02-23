@@ -1,6 +1,5 @@
 import { ITeam } from '@interfaces/team';
-import { Tabs, message, Result } from 'antd';
-import { InfoCircleOutlined } from '@ant-design/icons';
+import { Tabs, message } from 'antd';
 import dynamic from 'next/dynamic';
 import Image from 'next/image';
 import { FormTeam } from '@components/team-page/form-team';
