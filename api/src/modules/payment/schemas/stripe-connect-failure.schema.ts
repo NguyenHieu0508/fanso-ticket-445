@@ -8,7 +8,7 @@ export const StripeConnectFailureSchema = new Schema({
 
   // Stripe details (if partial creation)
   stripeAccountId: { type: String, index: true, sparse: true },
-  accountType: { type: String, enum: ['individual', 'business'] },
+  accountType: { type: String, enum: ['individual', 'business', 'non_profit'] },
 
   // Failure information
   failureStage: {

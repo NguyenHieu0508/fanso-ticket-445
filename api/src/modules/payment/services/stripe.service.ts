@@ -719,7 +719,7 @@ export class StripeService {
           first_name: user?.firstName
         },
         business_profile: {
-          url: type === 'team' && team ? `${process.env.USER_URL}${getTeamLinkProps(team).as}` : process.env.DOMAIN,
+          url: type === 'team' && team ? `${process.env.USER_URL}${getTeamLinkProps(team).as}/${team.slug}` : process.env.DOMAIN,
           name: type === 'team' ? `${team.name}` : `${user.firstName} ${user.lastName}`,
           mcc: '5818',
           product_description: type === 'team'
@@ -980,7 +980,7 @@ export class StripeService {
         country: user.country === 'UK' ? 'GB' : user.country,
         business_type: 'company',
         business_profile: {
-          url: type === 'team' && team ? `${process.env.USER_URL}${getTeamLinkProps(team).as}` : process.env.DOMAIN,
+          url: type === 'team' && team ? `${process.env.USER_URL}${getTeamLinkProps(team).as}/${team.slug}` : process.env.DOMAIN,
           name: type === 'team' ? `${team.name}` : `${user.firstName} ${user.lastName}`,
           mcc: '5818',
           product_description: type === 'team'
@@ -1232,7 +1232,7 @@ export class StripeService {
         country: user.country === 'UK' ? 'GB' : user.country,
         business_type: 'non_profit',
         business_profile: {
-          url: type === 'team' && team ? `${process.env.USER_URL}${getTeamLinkProps(team).as}` : process.env.DOMAIN,
+          url: type === 'team' && team ? `${process.env.USER_URL}${getTeamLinkProps(team).as}/${team.slug}` : process.env.DOMAIN,
           name: type === 'team' ? `${team.name}` : `${user.firstName} ${user.lastName}`,
           mcc: '8398',
           product_description: type === 'team'
@@ -1614,7 +1614,8 @@ export class StripeService {
             stripeConnected: false
           });
         }
-        throw new HttpException('Please connect to Stripe with your account', 404);
+        return false;
+        // throw new HttpException('Please connect to Stripe with your account', 404);
       }
       const data = await stripe.accounts.retrieve(stripeConnectAccount.accountId);
 
@@ -1722,7 +1723,10 @@ export class StripeService {
       }
 
       const stripeConnectAccount = await this.stripeConnectAccountModel.findOne(query);
-      if (!stripeConnectAccount || !stripeConnectAccount.accountId) throw new HttpException('Please connect to Stripe with your account', 404);
+      if (!stripeConnectAccount || !stripeConnectAccount.accountId) {
+        return false;
+        // throw new HttpException('Please connect to Stripe with your account', 404);
+      }
       const stripe = this.getCredentials();
       const link = await stripe.accounts.createLoginLink(stripeConnectAccount.accountId);
       return link;

@@ -15,11 +15,11 @@ import { useRouter } from 'next/router';
 import styles from './connect-form.module.scss';
 
 interface IProps {
-  type : string;
-  team? : ITeam;
+  type: string;
+  team?: ITeam;
 }
 
-export default function StripeConnectForm({ type = 'individual', team } : IProps) {
+export default function StripeConnectForm({ type = 'individual', team }: IProps) {
   const router = useRouter();
   const { query } = router;
   const [fetching, setFetching] = useState(true);
@@ -42,9 +42,17 @@ export default function StripeConnectForm({ type = 'individual', team } : IProps
         }, 3000));
       }
       const accountType = type === 'team' ? 'team_account' : 'performer_account';
+      const params: any = { type: accountType };
+      if (team?._id) {
+        params.teamId = team._id;
+      }
 
       try {
-        const loginLink = await stripeService.loginLink({ type: accountType, teamId: team?._id });
+        const params: any = { type: accountType };
+        if (team?._id) {
+          params.teamId = team._id;
+        }
+        const loginLink = await stripeService.loginLink(params);
         setConnectUrl(loginLink.data.url);
       } catch (e) {
         // Login link may 404 for new accounts - that's expected
@@ -54,7 +62,7 @@ export default function StripeConnectForm({ type = 'individual', team } : IProps
       }
 
       try {
-        const account = await stripeService.retrieveStripeAccount({ type: accountType, teamId: team?._id });
+        const account = await stripeService.retrieveStripeAccount(params);
         setConnectAccount(account.data);
       } catch (e) {
         // 404 is expected for new accounts with no connect account yet
@@ -138,17 +146,17 @@ export default function StripeConnectForm({ type = 'individual', team } : IProps
   return (
     <div className="stripe-connect-form">
       {(type === 'individual' && !user.verifiedStripe && connectAccount?.accountId) && (
-      <Alert
-        type="warning"
-        message={(
-          <div className="text-center">
-            Your identity is not verified with Stripe.
-            {' '}
-            <br />
-            Please access your stripe dashboard and provide the requested information to avoid an interruption in service.
-          </div>
+        <Alert
+          type="warning"
+          message={(
+            <div className="text-center">
+              Your identity is not verified with Stripe.
+              {' '}
+              <br />
+              Please access your stripe dashboard and provide the requested information to avoid an interruption in service.
+            </div>
           )}
-      />
+        />
       )}
       {(connectAccount?.accountId && connectAccount?.payoutsEnabled && connectAccount?.chargesEnabled && connectAccount?.status === 'active') && (
         <Result
@@ -180,78 +188,78 @@ export default function StripeConnectForm({ type = 'individual', team } : IProps
         />
       )}
       {((connectAccount?.accountId && connectAccount?.status !== 'pending' && connectAccount?.status !== 'pending_setup' && (!connectAccount?.payoutsEnabled || !connectAccount?.chargesEnabled || connectAccount?.status === 'restricted'))) && (
-      <Result
-        status="warning"
-        title="There is an issue with your Stripe Account"
-        subTitle={`Account ID: ${connectAccount?.accountId}`}
-        extra={[
-          <div className={styles.stripeActions}>
-            <Button className="primary">
-              <a href={connectUrl} rel="noreferrer">
-                Visit Stripe to address issues
-              </a>
-            </Button>
-            <div className={styles.reconnectActions}>
-              Or
-              {' '}
-              <Button
-                type="link"
-                disabled={submiting}
-                loading={submiting}
-                onClick={confirmReconnect}
-              >
-                Reconnect to another account
+        <Result
+          status="warning"
+          title="There is an issue with your Stripe Account"
+          subTitle={`Account ID: ${connectAccount?.accountId}`}
+          extra={[
+            <div className={styles.stripeActions}>
+              <Button className="primary">
+                <a href={connectUrl} rel="noreferrer">
+                  Visit Stripe to address issues
+                </a>
               </Button>
+              <div className={styles.reconnectActions}>
+                Or
+                {' '}
+                <Button
+                  type="link"
+                  disabled={submiting}
+                  loading={submiting}
+                  onClick={confirmReconnect}
+                >
+                  Reconnect to another account
+                </Button>
+              </div>
             </div>
-          </div>
-        ]}
-      />
+          ]}
+        />
       )}
       {((connectAccount && (connectAccount?.status === 'pending' || connectAccount?.status === 'pending_setup') && !fetching)) && (
 
-      <Result
-        status="warning"
-        icon={null}
-        title="Thanks for connecting your account. We are reviewing your information."
-        subTitle={`Account ID: ${connectAccount?.accountId}`}
-        extra={[
-          <div className={styles.stripeActions}>
-            <Button className="primary">
-              <a href={connectUrl} rel="noreferrer">
-                Click here to log in
-              </a>
-            </Button>
-            <div className={styles.reconnectActions}>
-              Or
-              {' '}
-              <Button
-                type="link"
-                disabled={submiting}
-                loading={submiting}
-                onClick={confirmReconnect}
-              >
-                Reconnect to another account
+        <Result
+          status="warning"
+          icon={null}
+          title="Thanks for connecting your account. We are reviewing your information."
+          subTitle={`Account ID: ${connectAccount?.accountId}`}
+          extra={[
+            <div className={styles.stripeActions}>
+              <Button className="primary">
+                <a href={connectUrl} rel="noreferrer">
+                  Click here to log in
+                </a>
               </Button>
+              <div className={styles.reconnectActions}>
+                Or
+                {' '}
+                <Button
+                  type="link"
+                  disabled={submiting}
+                  loading={submiting}
+                  onClick={confirmReconnect}
+                >
+                  Reconnect to another account
+                </Button>
+              </div>
             </div>
-          </div>
-        ]}
-      />
+          ]}
+        />
       )}
       {(connectAccount?.status === 'rejected' && !fetching) && (
-      <Result
-        status="warning"
-        title="Your account has been rejected. Please connect again"
-        extra={(
-          <Button
-            className="success"
-            disabled={submiting}
-            loading={submiting}
-            onClick={confirmReconnect}
-          >
-            Reconnect
-          </Button>
-        )}
-      />
+        <Result
+          status="warning"
+          title="Your account has been rejected. Please connect again"
+          extra={(
+            <Button
+              className="success"
+              disabled={submiting}
+              loading={submiting}
+              onClick={confirmReconnect}
+            >
+              Reconnect
+            </Button>
+          )}
+        />
       )}
       {(!connectAccount?.accountId && !fetching) && (
         <div>
