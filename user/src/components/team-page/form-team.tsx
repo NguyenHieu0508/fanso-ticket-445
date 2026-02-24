@@ -18,6 +18,7 @@ import { teamService } from '@services/team.service';
 import { AvatarUpload } from '@components/user/avatar-upload';
 import { CoverUpload } from '@components/user/cover-upload';
 import dynamic from 'next/dynamic';
+import { parseSocialUsername } from '@lib/string';
 import style from './form-team.module.scss';
 
 const WYSIWYG = dynamic(() => import('src/wysiwyg'), {
@@ -142,7 +143,7 @@ export function FormTeam({
             name="instagram"
             validateTrigger={['onChange', 'onBlur']}
           >
-            <Input addonBefore={<InstagramOutlined />} placeholder="Instagram" />
+            <Input addonBefore={<InstagramOutlined />} placeholder="Instagram" onBlur={(e) => formRef.setFieldsValue({ instagram: parseSocialUsername(e.target.value) })} />
           </Form.Item>
         </Col>
         <Col md={12} xs={24}>
@@ -150,7 +151,7 @@ export function FormTeam({
             name="tiktok"
             validateTrigger={['onChange', 'onBlur']}
           >
-            <Input addonBefore={<TikTokOutlined />} placeholder="Tiktok" />
+            <Input addonBefore={<TikTokOutlined />} placeholder="Tiktok" onBlur={(e) => formRef.setFieldsValue({ tiktok: parseSocialUsername(e.target.value) })} />
           </Form.Item>
         </Col>
         <Col md={12} xs={24}>
@@ -158,7 +159,7 @@ export function FormTeam({
             name="twitter"
             validateTrigger={['onChange', 'onBlur']}
           >
-            <Input addonBefore={<XOutlined />} placeholder="Twitter" />
+            <Input addonBefore={<XOutlined />} placeholder="Twitter" onBlur={(e) => formRef.setFieldsValue({ twitter: parseSocialUsername(e.target.value) })} />
           </Form.Item>
         </Col>
         <Col md={12} xs={24}>
