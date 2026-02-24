@@ -661,7 +661,7 @@ export class StripeService {
             createdAt: new Date()
           }
         },
-        { upsert: true, new: true, rawResult: true }
+        { upsert: true, new: true, includeResultMetadata: true }
       );
 
       // Check if we acquired the lock (we inserted) or if another request already exists
@@ -926,7 +926,7 @@ export class StripeService {
             createdAt: new Date()
           }
         },
-        { upsert: true, new: true, rawResult: true }
+        { upsert: true, new: true, includeResultMetadata: true }
       );
 
       // Check if we acquired the lock (we inserted) or if another request already exists
@@ -1183,7 +1183,7 @@ export class StripeService {
             createdAt: new Date()
           }
         },
-        { upsert: true, new: true, rawResult: true }
+        { upsert: true, new: true, includeResultMetadata: true }
       );
 
       if (!lockResult.lastErrorObject?.upserted) {

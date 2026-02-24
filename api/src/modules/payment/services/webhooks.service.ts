@@ -871,7 +871,7 @@ export class WebhooksPaymentService {
           type: payload.type
         }
       },
-      { upsert: true, new: false, rawResult: true }
+      { upsert: true, new: false, includeResultMetadata: true }
     );
     // If the document already existed, result.value is non-null (the existing doc).
     // If we just inserted, result.value is null (new: false returns pre-insert state).
