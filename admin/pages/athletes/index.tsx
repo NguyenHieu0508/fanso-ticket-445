@@ -38,12 +38,12 @@ export default function Performers() {
   const [sortBy, setSortBy] = useState('updatedAt');
   const [sort, setSort] = useState('desc');
 
-  const search = async () => {
+  const search = async (page = 1) => {
     try {
       setSearching(true);
       const resp = await performerService.search({
         limit,
-        offset: (pagination.current - 1) * limit,
+        offset: (page - 1) * limit,
         ...filter,
         sort,
         sortBy
@@ -61,10 +61,12 @@ export default function Performers() {
   };
 
   const handleTableChange = (pagi, filters, sorter) => {
-    setPagination({ ...pagination, ...pagi });
-    setSortBy(sorter.field || 'ordering');
+    const pager = { ...pagination };
+    pager.current = pagi.current;
+    setPagination(pager);
     // eslint-disable-next-line no-nested-ternary
     setSort(sorter.order ? (sorter.order === 'descend' ? 'desc' : 'asc') : 'desc');
+    search(pager.current);
   };
 
   const handleFilter = (values) => {
@@ -73,7 +75,7 @@ export default function Performers() {
 
   useEffect(() => {
     search();
-  }, [filter, sortBy, sort, pagination.current]);
+  }, [filter, sortBy, sort]);
 
   const handleDelete = async (performer) => {
     if (!window.confirm(`Are you sure to delete ${performer?.name || performer?.username || 'this athlete'}`)) return;
