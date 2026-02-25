@@ -29,7 +29,7 @@ import { showError } from '@lib/utils';
 import analytics from '@lib/analytics';
 import { values } from 'lodash';
 import { utilsService } from '@services/utils.service';
-import { moveManyToEnd } from '@lib/string';
+import { moveManyToEnd, parseSocialUsername } from '@lib/string';
 import style from './accountFrom.module.scss';
 
 const WYSIWYG = dynamic(() => import('src/wysiwyg'), {
@@ -635,7 +635,7 @@ export function PerformerAccountForm({
             name="instagram"
             validateTrigger={['onChange', 'onBlur']}
           >
-            <Input addonBefore={<InstagramOutlined />} placeholder="Instagram" />
+            <Input addonBefore={<InstagramOutlined />} placeholder="Instagram" onBlur={(e) => formRef.setFieldsValue({ instagram: parseSocialUsername(e.target.value) })} />
           </Form.Item>
         </Col>
         <Col md={12} xs={24}>
@@ -643,7 +643,7 @@ export function PerformerAccountForm({
             name="tiktok"
             validateTrigger={['onChange', 'onBlur']}
           >
-            <Input addonBefore={<TikTokOutlined />} placeholder="Tiktok" />
+            <Input addonBefore={<TikTokOutlined />} placeholder="Tiktok" onBlur={(e) => formRef.setFieldsValue({ tiktok: parseSocialUsername(e.target.value) })} />
           </Form.Item>
         </Col>
         <Col md={12} xs={24}>
@@ -651,7 +651,7 @@ export function PerformerAccountForm({
             name="twitter"
             validateTrigger={['onChange', 'onBlur']}
           >
-            <Input addonBefore={<XOutlined />} placeholder="Twitter" />
+            <Input addonBefore={<XOutlined />} placeholder="Twitter" onBlur={(e) => formRef.setFieldsValue({ twitter: parseSocialUsername(e.target.value) })} />
           </Form.Item>
         </Col>
         <Col md={12} xs={24}>
@@ -730,7 +730,7 @@ export function PerformerAccountForm({
             <Select>
               <Select.Option value="public">Show to everyone (public)</Select.Option>
               <Select.Option value="boosters">Only show to boosters</Select.Option>
-              <Select.Option value="hidden">Don't show</Select.Option>
+              <Select.Option value="hidden">Don&apos;t show</Select.Option>
             </Select>
           </Form.Item>
         </Col>

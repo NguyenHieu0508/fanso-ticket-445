@@ -29,7 +29,7 @@ import { debounce } from 'lodash';
 import PhoneInput from 'react-phone-number-input';
 import { actionTrackingService } from '@services/action-tracking.service';
 import { useRouter } from 'next/router';
-import { getPreviousUrl, moveManyToEnd } from '@lib/string';
+import { getPreviousUrl, moveManyToEnd, parseSocialUsername } from '@lib/string';
 import dynamic from 'next/dynamic';
 import style from './model-register-form.module.scss';
 import 'react-phone-number-input/style.css';
@@ -798,7 +798,7 @@ function ModelRegisterForm({
                     name="instagram"
                     validateTrigger={['onChange', 'onBlur']}
                   >
-                    <Input addonBefore={<InstagramOutlined />} placeholder="Instagram" autoCapitalize="none" />
+                    <Input addonBefore={<InstagramOutlined />} placeholder="Instagram" autoCapitalize="none" onBlur={(e) => formRef.setFieldsValue({ instagram: parseSocialUsername(e.target.value) })} />
                   </Form.Item>
                 </Col>
                 <Col span={12}>
@@ -806,7 +806,7 @@ function ModelRegisterForm({
                     name="tiktok"
                     validateTrigger={['onChange', 'onBlur']}
                   >
-                    <Input addonBefore={<TikTokOutlined />} placeholder="Tiktok" autoCapitalize="none" />
+                    <Input addonBefore={<TikTokOutlined />} placeholder="Tiktok" autoCapitalize="none" onBlur={(e) => formRef.setFieldsValue({ tiktok: parseSocialUsername(e.target.value) })} />
                   </Form.Item>
                 </Col>
                 <Col span={12}>
@@ -814,7 +814,7 @@ function ModelRegisterForm({
                     name="twitter"
                     validateTrigger={['onChange', 'onBlur']}
                   >
-                    <Input addonBefore={<XOutlined />} placeholder="Twitter" autoCapitalize="none" />
+                    <Input addonBefore={<XOutlined />} placeholder="Twitter" autoCapitalize="none" onBlur={(e) => formRef.setFieldsValue({ twitter: parseSocialUsername(e.target.value) })} />
                   </Form.Item>
                 </Col>
                 <Col span={12}>
