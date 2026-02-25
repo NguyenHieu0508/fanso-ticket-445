@@ -77,10 +77,10 @@ export class PerformerSearchService {
     }
     ['hair', 'pubicHair', 'ethnicity', 'country', 'bodyType', 'gender', 'status',
       'height', 'weight', 'eyes', 'butt', 'sexualOrientation'].forEach((f) => {
-      if (req[f]) {
-        query[f] = req[f];
-      }
-    });
+        if (req[f]) {
+          query[f] = req[f];
+        }
+      });
     if (req.verifiedDocument) {
       query.verifiedDocument = req.verifiedDocument === 'true';
     }
@@ -155,21 +155,23 @@ export class PerformerSearchService {
     const teamIds = data.map((d) => d.sport);
     const ids = data.map((d) => d._id);
     const [schools, sports, stripeAccounts, otherSchools] = await Promise.all([
-      await this.performerService.findSchoolsByIds(schoolIds),
-      await this.performerService.findSportsBySlugs(teamIds),
-      await this.stripeService.getConnectByQuery({ sourceId: ids, status: { $ne: 'closed' } }),
+      this.performerService.findSchoolsByIds(schoolIds),
+      this.performerService.findSportsBySlugs(teamIds),
+      this.stripeService.getConnectByQuery({ sourceId: ids, status: { $ne: 'closed' } }),
       this.otherSchoolModel.find({ objectId: ids })
     ]);
     const performers = data.map((d) => new PerformerDto(d).toResponse(true, true));
     performers.forEach((performer: PerformerDto) => {
       const school = schools.find((s) => s.id === performer.education);
       const sport = sports.find((t) => t.slug === performer.sport);
-      const stripeAccount = stripeAccounts.find((s) => s.sourceId.toString() === performer._id.toString());
+      const stripeInfo = stripeAccounts.find((s) => s.sourceId.toString() === performer._id.toString());
       const otherSchool = otherSchools.find((s) => s.objectId.toString() === performer._id.toString());
       // eslint-disable-next-line no-param-reassign
       performer.educationInfo = school;
       performer.sport = sport;
-      performer.stripeStatus = stripeAccount?.status || 'notConnected';
+      if (stripeInfo) {
+        performer.stripeInfo = stripeInfo;
+      }
       if (otherSchool) {
         performer.otherSchool = otherSchool;
       }
@@ -213,10 +215,10 @@ export class PerformerSearchService {
     }
     ['hair', 'pubicHair', 'ethnicity', 'country', 'bodyType', 'gender',
       'height', 'weight', 'eyes', 'butt', 'sexualOrientation', 'sport', 'education'].forEach((f) => {
-      if (req[f]) {
-        query[f] = req[f];
-      }
-    });
+        if (req[f]) {
+          query[f] = req[f];
+        }
+      });
 
     if (req.fromAge && req.toAge) {
       query.dateOfBirth = {
