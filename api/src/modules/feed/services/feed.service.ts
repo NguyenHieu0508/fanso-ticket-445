@@ -14,7 +14,7 @@ import { EVENT, STATUS } from 'src/kernel/constants';
 import { REACTION, REACTION_TYPE } from 'src/modules/reaction/constants';
 import { PurchaseItemType, PURCHASE_ITEM_STATUS, PURCHASE_ITEM_TARTGET_TYPE } from 'src/modules/token-transaction/constants';
 import { REF_TYPE } from 'src/modules/file/constants';
-import { PaymentSearchService, PaymentService } from 'src/modules/payment/services';
+import { PaymentSearchService, PaymentService, StripeService } from 'src/modules/payment/services';
 import { UserDto } from 'src/modules/user/dtos';
 import { isObjectId, toObjectId } from 'src/kernel/helpers/string.helper';
 import * as moment from 'moment';
@@ -59,6 +59,8 @@ export class FeedService {
     private readonly subscriptionService: SubscriptionService,
     @Inject(forwardRef(() => FileService))
     private readonly fileService: FileService,
+    @Inject(forwardRef(() => StripeService))
+    private readonly stripeService: StripeService,
     @Inject(forwardRef(() => TeamService))
     private readonly teamService: TeamService,
     @Inject(POLL_PROVIDER)
@@ -191,6 +193,10 @@ export class FeedService {
         const teams = await this.teamService.find({ $or: [{ memberIds: { $in: [feed.fromSourceId] } }, { owners: { $in: [feed.fromSourceId] } }] });
         const teamLogoIds = teams.map((t) => t.logoId);
         const logos = await this.fileService.findByIds(teamLogoIds);
+
+        const teamStripeAccountIds = teams.map((s) => s.stripeAccountId);
+        const teamStripeAccounts = teamStripeAccountIds.length ? await this.stripeService.getAccountsPublicInfo(teamStripeAccountIds.filter(Boolean)) : [];
+
         const teamArray = teams.map((t) => {
           const team = new TeamDto(t);
           const subscriptionTeam = teamSubscriptions.find((s) => `${s._id}` === `${team._id}`);
@@ -201,6 +207,10 @@ export class FeedService {
               url: logo.getUrl(),
               mimeType: logo.mimeType
             };
+          }
+          const teamStripeAccount = teamStripeAccounts.find((s) => s && `${s.teamId}` === `${team._id}`);
+          if (teamStripeAccount) {
+            team.stripeInfo = teamStripeAccount;
           }
           return team;
         });
