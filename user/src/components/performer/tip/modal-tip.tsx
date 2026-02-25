@@ -126,6 +126,8 @@ export function ModalTip({
     >
       <TipPerformerForm
         performer={performer}
+        team={team}
+        destinationType={destinationType}
         submiting={loading || fetchingCreateCheckout}
         onFinish={sendTip}
       />
