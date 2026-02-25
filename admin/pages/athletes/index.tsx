@@ -205,40 +205,44 @@ export default function Performers() {
     {
       title: 'Stripe Status',
       dataIndex: 'stripeStatus',
-      render(stt) {
-        switch (stt) {
+      render(data, record: any) {
+        const stripeInfo = record?.stripeInfo;
+        switch (stripeInfo?.status) {
           case 'active':
             return <Tag color="blue">Active</Tag>;
-          case 'complete':
-            return <Tag color="green">Complete</Tag>;
+          case 'pending_setup':
+            return <Tag color="purple">Pending</Tag>;
           case 'restricted':
             return <Tag color="red">Restricted</Tag>;
           case 'rejected':
             return <Tag color="default">Rejected</Tag>;
-          case 'pending':
-            return <Tag color="purple">Pending</Tag>;
-          case 'notConnected':
+          default:
             return <Tag color="default">Not Connected</Tag>;
-          default: return <Tag color="default">{stt}</Tag>;
         }
       }
     },
     {
       title: 'Stripe Id',
-      dataIndex: 'stripeAccountId'
+      dataIndex: 'stripeAccountId',
+      render(data, record: any) {
+        const stripeInfo = record?.stripeInfo;
+        if (stripeInfo?.accountId) {
+          return <span>{stripeInfo?.accountId}</span>;
+        }
+      }
     },
     {
       title: 'Stripe Dashboard',
-      dataIndex: 'stripeAccountId',
-      render(accountId: string, record: IPerformer) {
-        if (accountId) {
+      dataIndex: 'stripeDashboard',
+      render(data, record: any) {
+        const stripeInfo = record?.stripeInfo;
+        if (stripeInfo?.accountId) {
           return (
-            <a href={`https://dashboard.stripe.com/connect/accounts/${accountId}/activity`}>
+            <a href={`https://dashboard.stripe.com/connect/accounts/${stripeInfo.accountId}/activity`} target="_blank" rel="noopener noreferrer">
               Dashboard
             </a>
           );
         }
-        return null;
       }
     },
     {

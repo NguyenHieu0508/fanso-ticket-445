@@ -41,8 +41,9 @@ export function TableListTeam(props: IProps) {
     {
       title: 'Stripe Status',
       dataIndex: 'stripeStatus',
-      render(stt) {
-        switch (stt) {
+      render(data, record: any) {
+        const stripeInfo = record?.stripeInfo;
+        switch (stripeInfo?.status) {
           case 'active':
             return <Tag color="blue">Active</Tag>;
           case 'pending_setup':
@@ -51,7 +52,6 @@ export function TableListTeam(props: IProps) {
             return <Tag color="red">Restricted</Tag>;
           case 'rejected':
             return <Tag color="default">Rejected</Tag>;
-          case 'none':
           default:
             return <Tag color="default">Not Connected</Tag>;
         }
@@ -59,16 +59,16 @@ export function TableListTeam(props: IProps) {
     },
     {
       title: 'Stripe Account',
-      dataIndex: 'stripeAccountId',
-      render(accountId: string) {
-        if (accountId) {
+      dataIndex: 'stripeDashboard',
+      render(data, record: any) {
+        const stripeInfo = record?.stripeInfo;
+        if (stripeInfo?.accountId) {
           return (
-            <a href={`https://dashboard.stripe.com/connect/accounts/${accountId}/activity`} target="_blank" rel="noopener noreferrer">
+            <a href={`https://dashboard.stripe.com/connect/accounts/${stripeInfo.accountId}/activity`} target="_blank" rel="noopener noreferrer">
               Dashboard
             </a>
           );
         }
-        return <span>-</span>;
       }
     },
     {
