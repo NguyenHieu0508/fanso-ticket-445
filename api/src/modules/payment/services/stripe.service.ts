@@ -352,7 +352,7 @@ export class StripeService {
       const customer = await this.retrieveCustomer(user);
       // Create a subscription plan for the team
       const price = transaction.type === PAYMENT_TYPE.FREE_SUBSCRIPTION ? team.monthlySubscriptionPrice : transaction.totalPrice;
-      const commission = 0.2;
+      const commission = team.commission || 0.2;
       const stripeFeeCommissionPercent = 2.9 * (1 - commission);
 
       const subscription = await stripe.subscriptions.create({
@@ -2036,7 +2036,7 @@ export class StripeService {
       if (!customer) throw new NotFoundException('Customer was not found');
 
       const stripe = this.getCredentials();
-      const commission = 0.2;
+      const commission = team.commission || 0.2;
       const transaction = await this.sendTeamTips(user._id, teamId, refInfo);
 
       const stripeCheckoutPayload: any = {

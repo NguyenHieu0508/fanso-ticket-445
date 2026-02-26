@@ -28,6 +28,8 @@ export class TeamDto {
 
   yearlySubscriptionPrice?: number;
 
+  commission?: number;
+
   subscriptionInfo?: string;
 
   poster: Object;
@@ -152,6 +154,7 @@ export class TeamDto {
           'supportBoxText',
           'monthlySubscriptionPrice',
           'yearlySubscriptionPrice',
+          'commission',
           'subscriptionInfo',
           'poster',
           'posterId',
@@ -221,6 +224,7 @@ export class TeamDto {
       supportBoxText: this.supportBoxText,
       monthlySubscriptionPrice: this.monthlySubscriptionPrice,
       yearlySubscriptionPrice: this.yearlySubscriptionPrice,
+      commission: this.commission,
       subscriptionInfo: this.subscriptionInfo,
       logo: FileDto.getPublicUrl(this.logoPath),
       poster: FileDto.getPublicUrl(this.posterPath),

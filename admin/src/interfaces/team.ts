@@ -38,6 +38,8 @@ export interface ITeam {
 
   isRosterEditable?: boolean;
 
+  commission?: number;
+
   createdAt: Date;
 
   updatedAt: Date;

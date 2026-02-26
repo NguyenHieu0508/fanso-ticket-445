@@ -144,7 +144,8 @@ export function FormTeam({
         monthlySubscriptionPrice: (team as any)?.monthlySubscriptionPrice ?? 10,
         yearlySubscriptionPrice: (team as any)?.yearlySubscriptionPrice ?? 100,
         boosterVisibility: (team as any)?.boosterVisibility ?? 'hidden',
-        isRosterEditable: team?.isRosterEditable ?? true
+        isRosterEditable: team?.isRosterEditable ?? true,
+        commission: team?.commission ?? 0.2
       }}
     >
       <Row>
@@ -344,6 +345,15 @@ export function FormTeam({
             rules={[{ required: true, message: 'Please input price!' }]}
           >
             <InputNumber min={1} />
+          </Form.Item>
+        </Col>
+        <Col md={12} xs={24}>
+          <Form.Item
+            key="commission"
+            name="commission"
+            label="Commission Percentage"
+            help="Value is from 0.01 to 0.99 (1% - 99%)">
+            <InputNumber min={0.01} max={0.99} step={0.01} />
           </Form.Item>
         </Col>
         <Col md={12} xs={24}>

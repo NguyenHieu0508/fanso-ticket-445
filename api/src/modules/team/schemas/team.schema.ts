@@ -193,6 +193,9 @@ export class Team extends Document {
   @Prop({ type: String })
   talkjsConversationId: string;
 
+  @Prop({ type: Number, default: 0.2 })
+  commission: number;
+
   @Prop({
     type: Date,
     default: Date.now()
