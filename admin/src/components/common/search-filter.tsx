@@ -178,6 +178,7 @@ export class SearchFilter extends PureComponent<IProps> {
             <RangePicker
               disabledDate={(current) => current > dayjs().endOf('day') || current < dayjs().subtract(10, 'years').endOf('day')}
               showTime
+              format="YYYY-MM-DD"
               onChange={(dates: [any, any], dateStrings: [string, string]) => this.setState({ fromDate: dateStrings[0], toDate: dateStrings[1] }, () => onSubmit(this.state))}
             />
           </Col>
