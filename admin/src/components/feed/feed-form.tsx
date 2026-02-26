@@ -25,6 +25,7 @@ import dayjs from 'dayjs';
 import { showError } from '@lib/message';
 import AddPollDurationForm from './add-poll-duration';
 import style from './feed-form.module.scss';
+import ModerationAction from '@components/moderation/actions/moderation-action';
 
 const PreviewAudioPlayer = dynamic(() => (import('@components/file/preview-audio-player')), { ssr: false });
 const AudioRecorder = dynamic(() => (import('@components/file/audio-recorder')), { ssr: false });
@@ -650,6 +651,7 @@ function FormFeed({ feed, onDelete }: IProps) {
           </Button>
         </div>
         <AddPollDurationForm onAddPollDuration={onChangePollDuration} openDurationPollModal={openPollDuration} />
+        {feed?.moderation && <ModerationAction moderation={feed.moderation} />}
         <div className={style['submit-btns']}>
           <Button
             type="primary"

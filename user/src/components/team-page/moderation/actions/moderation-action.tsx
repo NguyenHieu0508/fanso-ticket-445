@@ -66,6 +66,7 @@ export default function ModerationAction({
   const avgPercent = `${(total * 100).toFixed(2)}%`;
   const isFileRejected = !!moderation.metadata?.files?.find((f) => f?.summary?.action === 'reject');
   const isTextRejected = !!moderation.metadata?.text?.profanity?.matches?.length;
+  const moderatorName = moderator?.name || (moderator?.firstName && moderator?.lastName) && `${moderator?.firstName} ${moderator?.lastName}` || moderator?.username;
 
   return (
     <div className={classNames({
@@ -129,7 +130,7 @@ export default function ModerationAction({
                   {' '}
                   by
                   {' '}
-                  {moderator?.name || moderator.username}
+                  {moderatorName}
                   {' '}
                   at
                   {' '}

@@ -14,6 +14,7 @@ import ChangeContentView from '@components/common/change-content-view';
 import ScrollListFeed from '@components/feed/card/scroll-list';
 import { isNumber } from 'lodash';
 import { isMobile } from 'react-device-detect';
+import { moderationService } from '@services/moderation.service';
 
 const types = [
   { key: '', text: 'All Posts' },
@@ -57,7 +58,6 @@ function Feeds() {
     showError(error);
   }
 
-
   const onChange = (_page, _pageSize) => {
     handleTableChange({
       total: data?.total || 0,
@@ -68,6 +68,20 @@ function Feeds() {
     const targetElement = document.querySelector('#content_inner');
     if (targetElement) {
       targetElement.scrollIntoView({ behavior: 'smooth' });
+    }
+  };
+
+  const handleModeration = async (moderationId, status: 'approved' | 'rejected') => {
+    try {
+      await moderationService.adminUpdateStatus(moderationId, { status });
+      if (status === 'approved') {
+        message.success('Approved successfully!');
+      } else {
+        message.success('Rejected successfully!');
+      }
+      mutate();
+    } catch (e) {
+      showError(e);
     }
   };
 
@@ -102,6 +116,7 @@ function Feeds() {
             }}
             onChange={handleTableChange}
             deleteFeed={handleDelete}
+            handleModeration={handleModeration}
           /> : <ScrollListFeed query={{ objectIds }} />}
           {data?.total > 0 && <Pagination
             total={data?.total || 0}
