@@ -15,7 +15,7 @@ export class ModerationDto {
 
   moderatorId: Types.ObjectId;
 
-  moderatorInfo?: PerformerDto;
+  moderator?: PerformerDto;
 
   moderatorType: String;
 
@@ -37,7 +37,7 @@ export class ModerationDto {
         'sourceId',
         'sourceInfo',
         'moderatorId',
-        'moderatorInfo',
+        'moderator',
         'moderatorType',
         'status',
         'metadata',

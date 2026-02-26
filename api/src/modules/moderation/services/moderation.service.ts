@@ -180,9 +180,9 @@ export class ModerationService implements OnModuleInit {
       // Get admin when admin moderation
       const adminModerate = adminModerates.find((u) => u?._id?.toString() === moderation?.moderatorId?.toString());
 
-      const moderatorInfo = performerModerate ? new PerformerDto(performerModerate).toResponse(true, true) : new UserDto(adminModerate).toResponse(true);
+      const moderator = performerModerate ? new PerformerDto(performerModerate).toResponse(true, true) : new UserDto(adminModerate).toResponse(true);
       // eslint-disable-next-line no-param-reassign
-      moderation.moderatorInfo = moderatorInfo;
+      moderation.moderator = moderator;
     });
 
     return {
