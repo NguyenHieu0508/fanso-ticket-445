@@ -377,7 +377,7 @@ export function AccountForm({
   };
 
   const handleChangeCity = (e) => {
-    const value = e.target.value;
+    const { value } = e.target;
     const schoolCountry = formRef.getFieldValue('schoolCountry');
     const country = formRef.getFieldValue('country');
     if (schoolCountry === country) {
@@ -1100,7 +1100,9 @@ export function AccountForm({
                 )) || (
                 <a>
                   Intro video is
+                  {' '}
                   {config.MAX_SIZE_TEASER || 200}
+                  {' '}
                   MB or below
                 </a>
                 )}
