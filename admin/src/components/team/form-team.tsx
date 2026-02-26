@@ -251,7 +251,7 @@ export function FormTeam({
         <Col md={12} xs={24}>
           <Form.Item
             name="owners"
-            label="Staffs"
+            label="Staff"
             rules={[{ required: true, message: 'Please select at least one owner!' }]}
           >
             {firstLoadStaff && (
