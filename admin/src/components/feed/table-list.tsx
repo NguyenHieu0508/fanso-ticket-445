@@ -48,7 +48,15 @@ export function TableListFeed(props: IProps) {
             whiteSpace: 'nowrap', textOverflow: 'ellipsis', overflow: 'hidden', width: '300px'
           }}
           >
-            {record.text}
+            <Link
+              href={{
+                pathname: '/feed/update/[id]',
+                query: { id: record._id }
+              }}
+              as={`/feed/update/${record._id}`}
+            >
+              {record.text}
+            </Link>
           </div>
         );
       }
