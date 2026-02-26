@@ -24,6 +24,13 @@ const types = [
   { key: 'scheduled-streaming', text: 'Scheduled streaming' }
 ];
 
+const moderationStatues = [
+  { key: '', text: 'All' },
+  { key: 'pending', text: 'Pending' },
+  { key: 'approved', text: 'Approved' },
+  { key: 'rejected', text: 'Rejected' }
+];
+
 function Feeds() {
   const [isGrid, setGrid] = useState(false);
   const router = useRouter();
@@ -101,6 +108,7 @@ function Feeds() {
           searchWithPerformer
           performerId={`${router?.query?.performerId || ''}`}
           defaultType={`${router?.query?.type || ''}`}
+          moderationStatues={moderationStatues}
         />
         <div style={{ marginBottom: '20px' }} />
         <ChangeContentView mutate={mutate} isGridProp={isGrid} handleViewGrid={(val) => setGrid(val)} />

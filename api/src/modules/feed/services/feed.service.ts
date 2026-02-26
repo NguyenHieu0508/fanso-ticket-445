@@ -28,6 +28,8 @@ import { BoosterGroupService } from 'src/modules/booster-group/services';
 import { ReactionService } from 'src/modules/reaction/services';
 import { UserService } from 'src/modules/user/services';
 import { MODERATION_FEED_CHANNEL } from 'src/modules/moderation/constants';
+import { InjectModel } from '@nestjs/mongoose';
+import { Moderation } from 'src/modules/moderation/schemas/moderation.schema';
 import { FeedDto, PollDto } from '../dtos';
 import { InvalidFeedTypeException, AlreadyVotedException, PollExpiredException } from '../exceptions';
 import {
@@ -45,6 +47,7 @@ import {
 @Injectable()
 export class FeedService {
   constructor(
+    @InjectModel(Moderation.name) private moderationModel: Model<Moderation>,
     @Inject(forwardRef(() => FollowService))
     private readonly followService: FollowService,
     @Inject(forwardRef(() => PerformerService))
@@ -547,6 +550,18 @@ export class FeedService {
 
     if (req?.objectIds?.length) {
       query._id = { $in: req.objectIds };
+    }
+
+    if (req.moderationStatus) {
+      const moderationFeeds = await this.moderationModel.find({
+        status: req.moderationStatus,
+        objectType: 'feed'
+      }).lean()
+        .sort(sort)
+        .limit(200);
+
+      const moderationFeedIds = moderationFeeds.map((m) => m.objectId);
+      query._id = { $in: moderationFeedIds };
     }
 
     const [data, total] = await Promise.all([

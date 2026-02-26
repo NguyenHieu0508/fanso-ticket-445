@@ -60,4 +60,4 @@ export class Moderation extends Document {
 }
 
 export const ModerationSchema = SchemaFactory.createForClass(Moderation);
-ModerationSchema.index({ objectType: 1, status: 1 });
+ModerationSchema.index({ status: 1, objectType: 1, objectId: 1 });

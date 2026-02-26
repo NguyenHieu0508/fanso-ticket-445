@@ -115,7 +115,7 @@ export function TableListFeed(props: IProps) {
       key: 'moderation',
       render: (record: any) => {
         const moderation = record?.moderation;
-        if (!moderation) return <Tag color="orange">Pending</Tag>;
+        if (!moderation) return null;
         switch (moderation.status) {
           case 'approved':
             return <Tag color="green">Approved</Tag>;
@@ -199,7 +199,7 @@ export function TableListFeed(props: IProps) {
         return (
           <DropdownAction
             menuOptions={[
-              {
+              moderation && {
                 key: 'approve',
                 name: 'Approve',
                 children: (
@@ -209,7 +209,7 @@ export function TableListFeed(props: IProps) {
                 ),
                 onClick: () => !isApproved && handleModeration(moderation._id, 'approved')
               },
-              {
+              moderation && {
                 key: 'reject',
                 name: 'Reject',
                 children: (
