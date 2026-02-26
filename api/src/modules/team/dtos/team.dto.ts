@@ -134,6 +134,8 @@ export class TeamDto {
 
   commentModerationAccess: string;
 
+  isRosterEditable: boolean;
+
   constructor(data: any) {
     data
       && Object.assign(
@@ -202,7 +204,8 @@ export class TeamDto {
           'updatedAt',
           'talkjsConversationId',
           'coaches',
-          'commentModerationAccess'
+          'commentModerationAccess',
+          'isRosterEditable'
         ])
       );
   }
@@ -261,7 +264,8 @@ export class TeamDto {
       totalFeedPendingModerate: this.totalFeedPendingModerate,
       createdAt: this.createdAt,
       updatedAt: this.updatedAt,
-      commentModerationAccess: this.commentModerationAccess
+      commentModerationAccess: this.commentModerationAccess,
+      isRosterEditable: this.isRosterEditable
     };
 
     const privateInfo = {}; // Add any private fields if needed

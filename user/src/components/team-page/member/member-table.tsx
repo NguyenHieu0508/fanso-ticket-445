@@ -132,7 +132,7 @@ function EditableCell({
                 return <Link href={`/athlete/account/update/${record?.username || record._id}`}>{record[dataIndex]}</Link>;
               }
               return record[dataIndex];
-            case 'status':
+            case 'status': {
               const sendgridColumns = [
                 {
                   title: 'Latest Event Time',
@@ -197,6 +197,7 @@ function EditableCell({
                     })()}
                 </Tooltip>
               );
+            }
             case 'phone':
               return <>{formatUSPhoneDotStyle(record[dataIndex])}</>;
             case 'actions':
@@ -475,7 +476,7 @@ export default function MemberList({ team }: Props) {
     ...col,
     onCell: (record) => {
       const totalExistsRow = memberType === 'Staff' ? totalExistsStaff : totalExistsRoster;
-      const isEditable = Number(record?.key) > totalExistsRow; // isEditable if record not have value in db
+      const isEditable = team.isRosterEditable !== false && Number(record?.key) > totalExistsRow; // isEditable if record not have value in db
       return {
         record,
         editable: isEditable,
@@ -624,7 +625,7 @@ export default function MemberList({ team }: Props) {
                 message.success('File upload successful, it may take a few minutes for the data to update!');
               }
             }}
-            render={(launch, isLoading) => <Button disabled={isLoading} onClick={launch}>Upload CSV/XLS</Button>}
+            render={(launch, isLoading) => <Button disabled={isLoading || team.isRosterEditable === false} onClick={launch}>Upload CSV/XLS</Button>}
           />
         </div>
         <Table
@@ -713,7 +714,7 @@ export default function MemberList({ team }: Props) {
         <div className="text-center">
           <Space direction="vertical">
             <Text type="secondary">Athletes will be part of the team upon accepting the invitation</Text>
-            <Button type="primary" onClick={handleAddUsers} disabled={(fetching || submitting)}>
+            <Button type="primary" onClick={handleAddUsers} disabled={(fetching || submitting) || team.isRosterEditable === false}>
               {team.educationType === 'High School' ? (sendMailTimingMode === 'immediately' ? 'Send' : 'Done') : 'Add Users'}
             </Button>
           </Space>

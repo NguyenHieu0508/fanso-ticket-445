@@ -187,6 +187,9 @@ export class Team extends Document {
   @Prop({ type: Boolean, default: true })
   allowAthleteGoLive: boolean;
 
+  @Prop({ type: Boolean, default: true })
+  isRosterEditable: boolean;
+
   @Prop({ type: String })
   talkjsConversationId: string;
 

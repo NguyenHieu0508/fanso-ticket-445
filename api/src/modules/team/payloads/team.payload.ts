@@ -176,6 +176,11 @@ export class UpdateTeamPayload {
   @IsBoolean()
   @ApiProperty({ description: 'Allow athletes to go live', nullable: true })
     allowAthleteGoLive: boolean;
+
+  @IsOptional()
+  @IsBoolean()
+  @ApiProperty({ description: 'Allow coach to edit roster', nullable: true })
+    isRosterEditable: boolean;
 }
 
 export class CreateTeamPayload extends UpdateTeamPayload {

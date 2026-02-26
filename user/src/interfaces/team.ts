@@ -143,6 +143,8 @@ export interface ITeam {
 
   allowAthleteGoLive: boolean;
 
+  isRosterEditable?: boolean;
+
   commentModerationAccess?: string;
 
   createdAt: Date;

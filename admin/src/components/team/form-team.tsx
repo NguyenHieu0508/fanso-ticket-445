@@ -139,13 +139,13 @@ export function FormTeam({
       onFinishFailed={() => message.error('Please complete the required fields')}
       name="form-upload-team"
       validateMessages={validateMessages}
-      initialValues={
-        team || {
-          monthlySubscriptionPrice: 10,
-          yearlySubscriptionPrice: 100,
-          boosterVisibility: 'hidden'
-        }
-      }
+      initialValues={{
+        ...(team || {}),
+        monthlySubscriptionPrice: (team as any)?.monthlySubscriptionPrice ?? 10,
+        yearlySubscriptionPrice: (team as any)?.yearlySubscriptionPrice ?? 100,
+        boosterVisibility: (team as any)?.boosterVisibility ?? 'hidden',
+        isRosterEditable: team?.isRosterEditable ?? true
+      }}
     >
       <Row>
         <Col xs={24} md={24}>
@@ -303,6 +303,11 @@ export function FormTeam({
         <Col xs={24} md={24}>
           <Form.Item name="hidePOTW" valuePropName="checked">
             <Checkbox>Hide Player of the Week</Checkbox>
+          </Form.Item>
+        </Col>
+        <Col xs={24} md={24}>
+          <Form.Item name="isRosterEditable" valuePropName="checked">
+            <Checkbox>Allow coach to edit roster</Checkbox>
           </Form.Item>
         </Col>
         <Col md={12} xs={24}>
