@@ -392,6 +392,17 @@ export function AccountForm({
       setEducationType('Other');
     } else {
       setEducationType(selectedSchool);
+      // Auto-fill player info address from school address
+      if (item.state) {
+        const stateName = states.find((u) => u === item.state);
+        if (stateName) {
+          formRef.setFieldsValue({ state: stateName });
+          const stateCode = US_STATE_AND_TERRITORIES.find((u) => u.name.includes(stateName))?.code || '';
+          const data = await getUSCitiesByState(stateCode);
+          const matchingCity = data.find((c) => c.city === item.city);
+          formRef.setFieldsValue({ city: matchingCity ? item.city : (data[0]?.city || '') });
+        }
+      }
     }
     setSelectedItem(item);
   };

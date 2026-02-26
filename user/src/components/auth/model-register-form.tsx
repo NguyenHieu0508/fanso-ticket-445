@@ -99,7 +99,6 @@ function ModelRegisterForm({
   const [states, setState] = useState([]);
   const [isOtherCollege, setIsOtherCollege] = useState(false);
   const [selectedSchool, setSelectedSchool] = useState(virtualPerformer?.educationType || 'College');
-  const [selectedItem, setSelectedItem] = useState(null);
   const [teamPage, setTeamPage] = useState(1);
   const [q, setQ] = useState('');
   const [schoolOptions, setSchoolOptions] = useState([]);
@@ -113,7 +112,6 @@ function ModelRegisterForm({
     if (educationType !== 'College') return;
     const foundSchool = schools.find((s) => virtualPerformer?.education && s.id === virtualPerformer.education);
     if (foundSchool) {
-      setSelectedItem(foundSchool);
       formRef.setFieldValue('education', foundSchool?.id);
     }
   }, [schools]);
@@ -148,7 +146,6 @@ function ModelRegisterForm({
           fullName: 'Other/Not listed'
         }, ...resp.data];
         setSchools(schoolsWithOther);
-
         const options = schoolsWithOther.map((school) => ({
           value: school.id,
           label: school.displayName || school.fullName
@@ -287,7 +284,6 @@ function ModelRegisterForm({
       default: break;
     }
   };
-
   const handleSelectEducation = async (value, option) => {
     const foundSchool = schools.find((s) => s.id === value);
     if (foundSchool) {
@@ -297,8 +293,18 @@ function ModelRegisterForm({
         setEducationType('Other');
       } else {
         setEducationType('College');
+        // Auto-fill player info address from school address
+        if (foundSchool.state) {
+          const stateFound = US_STATE_AND_TERRITORIES.find((u) => u.name === foundSchool.state);
+          if (stateFound) {
+            // formRef.setFieldsValue({ country: foundSchool.country || 'US' });
+            formRef.setFieldsValue({ state: stateFound.name });
+            const data = await getUSCitiesByState(stateFound.code);
+            const matchingCity = data.find((c) => c.city === foundSchool.city);
+            formRef.setFieldsValue({ city: matchingCity ? matchingCity.city : (data[0]?.city || '') });
+          }
+        }
       }
-      setSelectedItem(foundSchool);
     }
   };
 
@@ -391,7 +397,6 @@ function ModelRegisterForm({
     }
     return team;
   }) : teams.data;
-
   return (
     <div className="main-container">
       <div className={classNames(style['register-box'])}>
@@ -431,7 +436,7 @@ function ModelRegisterForm({
                     <Radio.Group options={educationOptions} onChange={(val) => radioTabChange(val, 'education')} value={educationTabValue} name={educationTabName} optionType="button" />
                     {selectedSchool === 'College' && (
                       <Form.Item name="education" rules={[{ required: true, message: 'Please select a school' }]}>
-                        <AutoComplete
+                        <Select
                           style={{ width: '100%' }}
                           options={schoolOptions}
                           onSelect={handleSelectEducation}
@@ -440,7 +445,14 @@ function ModelRegisterForm({
                           filterOption={false}
                           notFoundContent={loading ? 'Loading...' : 'No schools found'}
                           allowClear
-                        />
+                          showSearch
+                        >
+                          {schoolOptions.map((school) => (
+                            <Select.Option key={school.id} value={school.id} onSelect={handleSelectEducation} onSearch={handleSchoolSearch}>
+                              {school.label}
+                            </Select.Option>
+                          ))}
+                        </Select>
                       </Form.Item>
                     )}
                   </Space>
