@@ -38,6 +38,7 @@ import Router from 'next/router';
 import { VideoPlayer } from '@components/common';
 import getConfig from 'next/config';
 import dynamic from 'next/dynamic';
+import { teamService } from 'src/services/team.service';
 import { showError, validateMessages } from '@lib/message';
 import {
   COUNTRIES,
@@ -140,6 +141,51 @@ export function AccountForm({
   const [formRef] = Form.useForm();
   const listRef = useRef<HTMLDivElement>(null);
   const prevSelectedItem = useRef<any>(null); // Track the previous selected item
+  const [assignTeamList, setAssignTeamList] = useState([]);
+  const [searchingTeam, setSearchingTeam] = useState(false);
+
+  const handleAssignTeamSearch = debounce(async (value: string) => {
+    try {
+      setSearchingTeam(true);
+      const resp = await teamService.searchTeams({ q: value, limit: 100 });
+      setAssignTeamList(resp.data.data || []);
+    } catch (e) {
+      showError(e);
+    } finally {
+      setSearchingTeam(false);
+    }
+  }, 500);
+
+  const handleSelectAssignTeam = (teamId: string) => {
+    const team = assignTeamList.find((t: any) => t._id === teamId) as any;
+    if (!team) return;
+    const school = schools.data.find((s) => s.id === team.education);
+    if (school) handleSelectEducation(school);
+    const updates: any = {};
+    if (team.sport) {
+      updates.sport = team.sport;
+      setTeamType(team.sport);
+      setTeamTabValue(team.sport);
+      const ttName = teamOptions.filter((s) => s.value === team.sport)[0]?.label || team.sport;
+      setTeamTabName(ttName);
+    }
+    if (team.schoolCity) {
+      updates.schoolCity = team.schoolCity;
+      updates.city = team.schoolCity;
+    }
+    if (team.schoolState) {
+      updates.schoolState = team.schoolState;
+      updates.state = team.schoolState;
+    }
+    if (team.schoolName) {
+      updates.schoolName = team.schoolName;
+    }
+    if (team.schoolCountry) {
+      updates.schoolCountry = team.schoolCountry;
+      updates.country = team.schoolCountry;
+    }
+    formRef.setFieldsValue(updates);
+  };
 
   useEffect(() => {
     if (educationType !== 'College') return;
@@ -409,6 +455,7 @@ export function AccountForm({
 
   useEffect(() => {
     handleGetStates('US', true);
+    handleAssignTeamSearch('');
   }, []);
 
   useEffect(() => {
@@ -530,6 +577,32 @@ export function AccountForm({
             </div>
           </div>
         </Col>
+        {!performer && (
+          <>
+            <Col span={24}>
+              <Divider>Team Assignment</Divider>
+            </Col>
+            <Col md={12} xs={24}>
+              <Form.Item name="teamId" label="Assign to Team">
+                <Select
+                  showSearch
+                  allowClear
+                  placeholder="Search and select a team"
+                  filterOption={false}
+                  onSearch={handleAssignTeamSearch}
+                  onChange={handleSelectAssignTeam}
+                  loading={searchingTeam}
+                >
+                  {assignTeamList.map((t: any) => (
+                    <Select.Option key={t._id} value={t._id}>
+                      {t.name}
+                    </Select.Option>
+                  ))}
+                </Select>
+              </Form.Item>
+            </Col>
+          </>
+        )}
         <Divider>School</Divider>
         <Col span={24} style={{ textAlign: 'center' }}>
           <Space direction="vertical">

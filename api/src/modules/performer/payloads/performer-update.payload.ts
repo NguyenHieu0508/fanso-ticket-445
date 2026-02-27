@@ -366,6 +366,11 @@ export class SelfUpdatePayload {
   @IsString()
   @IsOptional()
     boosterVisibility: string;
+
+  @ApiProperty()
+  @IsString()
+  @IsOptional()
+    teamId: string;
 }
 
 export class PerformerUpdatePayload extends SelfUpdatePayload {

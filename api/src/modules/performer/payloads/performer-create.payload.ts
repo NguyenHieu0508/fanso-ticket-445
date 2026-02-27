@@ -318,6 +318,11 @@ export class PerformerRegisterPayload {
   @IsString()
   @IsOptional()
     verifiedBy: string;
+
+  @ApiProperty()
+  @IsString()
+  @IsOptional()
+    teamId: string;
 }
 
 export class PerformerCreatePayload extends PerformerRegisterPayload {
