@@ -178,4 +178,9 @@ export class PerformerSearchPayload extends SearchRequest {
   @IsString()
   @IsOptional()
     showBothRealAndVirtualPerformer: string;
+
+  @ApiProperty()
+  @IsString()
+  @IsOptional()
+    schoolName: string;
 }

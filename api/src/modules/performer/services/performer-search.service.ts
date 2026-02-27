@@ -103,6 +103,15 @@ export class PerformerSearchService {
       query.autoFollowNewPerformer = req.autoFollowNewPerformer === 'true';
     }
 
+    if (req.schoolName) {
+      const sanitized = req.schoolName.replace(/[^a-zA-Z0-9\s]/g, '').trim();
+      const words = sanitized.split(/\s+/).filter(Boolean);
+      if (words.length) {
+        const pattern = words.map((w) => `(?=.*${w})`).join('');
+        query.schoolName = { $regex: new RegExp(pattern, 'i') };
+      }
+    }
+
     if (req.includedIds) query._id = { $in: req.includedIds };
 
     if (req.fromAge && req.toAge) {

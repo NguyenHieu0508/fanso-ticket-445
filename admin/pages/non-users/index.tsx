@@ -1,14 +1,19 @@
 import {
   DeleteOutlined,
-  EditOutlined
+  EditOutlined,
+  SearchOutlined
 } from '@ant-design/icons';
 import { BreadcrumbComponent, DropdownAction } from '@components/common';
 import Page from '@components/common/layout/page';
+import { useDebounce } from '@hooks/useDebounce';
 import { formatDate } from '@lib/date';
 import { showError } from '@lib/message';
 import { performerService } from '@services/performer.service';
 import {
   Avatar,
+  Col,
+  Input,
+  Row,
   Table,
   Tag,
   message
@@ -29,6 +34,10 @@ export default function NonUsers() {
   const [filter, setFilter] = useState({} as any);
   const [sortBy, setSortBy] = useState('updatedAt');
   const [sort, setSort] = useState('desc');
+  const [searchText, setSearchText] = useState('');
+  const [schoolText, setSchoolText] = useState('');
+  const debouncedSearch = useDebounce(searchText, 300);
+  const debouncedSchool = useDebounce(schoolText, 300);
 
   const search = async () => {
     try {
@@ -63,6 +72,21 @@ export default function NonUsers() {
   const handleFilter = (values) => {
     setFilter({ ...filter, ...values });
   };
+
+  useEffect(() => {
+    const updates: any = {};
+    if (debouncedSearch) {
+      updates.q = debouncedSearch;
+    } else {
+      updates.q = '';
+    }
+    if (debouncedSchool) {
+      updates.schoolName = debouncedSchool;
+    } else {
+      updates.schoolName = '';
+    }
+    handleFilter(updates);
+  }, [debouncedSearch, debouncedSchool]);
 
   useEffect(() => {
     search();
@@ -127,6 +151,10 @@ export default function NonUsers() {
       dataIndex: 'position'
     },
     {
+      title: 'School',
+      dataIndex: 'schoolName'
+    },
+    {
       title: 'Updated On',
       dataIndex: 'updatedAt',
       sorter: true,
@@ -183,6 +211,24 @@ export default function NonUsers() {
       </Head>
       <BreadcrumbComponent breadcrumbs={[{ title: 'Non Users' }]} />
       <Page>
+        <Row gutter={16} style={{ marginBottom: 16 }}>
+          <Col span={8}>
+            <Input
+              placeholder="Search by name"
+              prefix={<SearchOutlined />}
+              allowClear
+              onChange={(e) => setSearchText(e.target.value)}
+            />
+          </Col>
+          <Col span={8}>
+            <Input
+              placeholder="Filter by school"
+              prefix={<SearchOutlined />}
+              allowClear
+              onChange={(e) => setSchoolText(e.target.value)}
+            />
+          </Col>
+        </Row>
         <div className="table-responsive custom">
           <Table
             dataSource={list}
