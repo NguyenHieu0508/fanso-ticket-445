@@ -39,7 +39,7 @@ function UpdateProxyPage({ proxy }: IProps) {
       </Head>
       <BreadcrumbComponent
         breadcrumbs={[
-          { title: 'All Proxy', href: '/proxy' },
+          { title: 'All Proxies', href: '/proxy' },
           { title: proxy.slug ? proxy.slug : 'Proxy' },
           { title: 'Update' }
         ]}

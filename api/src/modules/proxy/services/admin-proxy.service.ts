@@ -86,7 +86,7 @@ export class AdminProxyService {
 
     if (mode === 'redirect') {
       content = `location /${slug} {
-        return 301 ${targetUrl};
+        return 302 ${targetUrl};
     }`;
     } else {
       const { hostname } = new URL(targetUrl);

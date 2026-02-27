@@ -434,7 +434,7 @@ function PrimaryLayout({
       children: [
         {
           id: 'proxy-listing',
-          name: 'All proxy',
+          name: 'All Proxies',
           route: '/proxy'
         },
         {
