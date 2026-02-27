@@ -3,7 +3,8 @@ import {
   Input,
   Button,
   Row,
-  Col
+  Col,
+  Select
 } from 'antd';
 import getConfig from 'next/config';
 import { useState } from 'react';
@@ -24,25 +25,31 @@ export function ProxyForm(props: IProps) {
     <Form
       onFinish={(data) => onFinish(data)}
       initialValues={
-        proxy || { slug: '', targetUrl: '' }
+        proxy || { slug: '', targetUrl: '', mode: 'proxy' }
       }
       layout="vertical"
     >
       <Row>
         <Col lg={12} xs={24}>
-          <Form.Item name="slug" label="Slug"
+          <Form.Item
+            name="slug"
+            label="Slug"
             rules={[
               { required: true, message: 'Please add slug!' },
               {
                 pattern: /^[a-zA-Z-]+$/,
-                message: 'Only letters and hyphens are allowed!',
+                message: 'Only letters and hyphens are allowed!'
               }
-            ]} extra={`Your page: ${USER_URL}/${slug}`}>
-            <Input addonBefore={`${USER_URL}/`} placeholder='Please add a slug' onChange={(e) => setSlug(e.target.value)} />
+            ]}
+            extra={`Your page: ${USER_URL}/${slug}`}
+          >
+            <Input addonBefore={`${USER_URL}/`} placeholder="Please add a slug" onChange={(e) => setSlug(e.target.value)} />
           </Form.Item>
         </Col>
         <Col lg={12} xs={24}>
-          <Form.Item name="targetUrl" label="Target Url"
+          <Form.Item
+            name="targetUrl"
+            label="Target Url"
             rules={[
               {
                 required: true,
@@ -50,10 +57,25 @@ export function ProxyForm(props: IProps) {
               },
               {
                 pattern: /^(https?:\/\/)?([\da-z.-]+)\.([a-z.]{2,6})([\/\w .-]*)*\/?$/,
-                message: 'Invalid URL format!',
+                message: 'Invalid URL format!'
               }
-            ]}>
-            <Input type='url' placeholder='Start with https://...' />
+            ]}
+          >
+            <Input type="url" placeholder="Start with https://..." />
+          </Form.Item>
+        </Col>
+      </Row>
+      <Row>
+        <Col lg={12} xs={24}>
+          <Form.Item
+            name="mode"
+            label="Mode"
+            rules={[{ required: true, message: 'Please select mode!' }]}
+          >
+            <Select>
+              <Select.Option value="proxy">Proxy</Select.Option>
+              <Select.Option value="redirect">Redirect</Select.Option>
+            </Select>
           </Form.Item>
         </Col>
       </Row>

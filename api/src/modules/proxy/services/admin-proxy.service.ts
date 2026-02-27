@@ -71,7 +71,7 @@ export class AdminProxyService {
     };
   }
 
-  private async applyNginxConfig(slug: string, targetUrl: string) {
+  private async applyNginxConfig(slug: string, targetUrl: string, mode: string = 'proxy') {
     // Validate slug: only allow letters, no numbers or special characters
     if (!slug || !/^[a-zA-Z-]+$/.test(slug)) {
       throw new BadRequestException('Invalid slug. Only letters and hyphens are allowed');
@@ -82,9 +82,16 @@ export class AdminProxyService {
     }
     const fileName = `${slug}.conf`;
     const filePath = `${process.env.DYNAMIC_NGINX_CONFIG_PATH}/${fileName}`;
-    const { hostname } = new URL(targetUrl);
 
-    const content = `location /${slug} {
+    let content: string;
+
+    if (mode === 'redirect') {
+      content = `location /${slug} {
+        return 301 ${targetUrl};
+    }`;
+    } else {
+      const { hostname } = new URL(targetUrl);
+      content = `location /${slug} {
         proxy_pass ${targetUrl};
         proxy_set_header X-Real-IP $remote_addr;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
@@ -99,6 +106,7 @@ export class AdminProxyService {
         # Hide 'Location' header to stop forwarding redirects
         proxy_hide_header Location;
     }`;
+    }
 
     try {
       // 1. Delete existing file if it exists
@@ -125,7 +133,7 @@ export class AdminProxyService {
     };
     const existed = await this.proxyModel.findOne({ slug: data.slug });
     if (existed) throw new HttpException('Slug already existed', 409);
-    await this.applyNginxConfig(data.slug, data.targetUrl);
+    await this.applyNginxConfig(data.slug, data.targetUrl, data.mode);
     const proxy = await this.proxyModel.create(data);
     return proxy;
   }
@@ -146,7 +154,7 @@ export class AdminProxyService {
       ...payload,
       updatedAt: new Date()
     };
-    await this.applyNginxConfig(data.slug, data.targetUrl);
+    await this.applyNginxConfig(data.slug, data.targetUrl, data.mode);
     const newData = await this.proxyModel.updateOne({ _id: proxy._id }, data);
     return newData;
   }
