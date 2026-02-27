@@ -73,11 +73,10 @@ export class AdminProxyService {
 
   private async applyNginxConfig(slug: string, targetUrl: string, mode: string = 'proxy') {
     // Validate slug: only allow letters, no numbers or special characters
-    if (!slug || !/^[a-zA-Z-]+$/.test(slug)) {
-      throw new BadRequestException('Invalid slug. Only letters and hyphens are allowed');
+    if (!slug || !/^[a-zA-Z0-9_-]+$/.test(slug)) {
+      throw new BadRequestException('Invalid slug format!');
     }
-    // eslint-disable-next-line no-useless-escape
-    if (!targetUrl || !/^(https?:\/\/)?([\da-z.-]+)\.([a-z.]{2,6})([\/\w .-]*)*\/?$/.test(targetUrl)) {
+    if (!targetUrl || !/^https?:\/\/.+/i.test(targetUrl)) {
       throw new BadRequestException('The target URL must be in the correct format');
     }
     const fileName = `${slug}.conf`;

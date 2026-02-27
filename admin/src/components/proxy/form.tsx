@@ -37,8 +37,8 @@ export function ProxyForm(props: IProps) {
             rules={[
               { required: true, message: 'Please add slug!' },
               {
-                pattern: /^[a-zA-Z-]+$/,
-                message: 'Only letters and hyphens are allowed!'
+                pattern: /^[a-zA-Z0-9_-]+$/,
+                message: 'Invalid slug format!'
               }
             ]}
             extra={`Your page: ${USER_URL}/${slug}`}
@@ -56,7 +56,7 @@ export function ProxyForm(props: IProps) {
                 message: 'Please add target url!'
               },
               {
-                pattern: /^(https?:\/\/)?([\da-z.-]+)\.([a-z.]{2,6})([\/\w .-]*)*\/?$/,
+                pattern: /^https?:\/\/.+/i,
                 message: 'Invalid URL format!'
               }
             ]}
