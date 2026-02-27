@@ -10,6 +10,7 @@ import { SettingService } from 'src/modules/settings';
 import { SocketUserService } from 'src/modules/socket/services/socket-user.service';
 import { PURCHASE_ITEM_STATUS } from 'src/modules/token-transaction/constants';
 import { UserService } from 'src/modules/user/services';
+import { TeamService } from 'src/modules/team/services';
 import { SETTING_KEYS } from '../../settings/constants';
 import { EarningDto } from '../dtos/earning.dto';
 import { EarningModel } from '../models/earning.model';
@@ -27,7 +28,8 @@ export class TransactionEarningListener {
     @Inject(EARNING_MODEL_PROVIDER)
     private readonly PerformerEarningModel: Model<EarningModel>,
     private readonly queueEventService: QueueEventService,
-    private readonly socketUserService: SocketUserService
+    private readonly socketUserService: SocketUserService,
+    private readonly teamService: TeamService
   ) {
     // this.queueEventService.subscribe(
     //   TOKEN_TRANSACTION_SUCCESS_CHANNEL,
@@ -101,12 +103,13 @@ export class TransactionEarningListener {
       return;
     }
     const [
-      settingCommission, performer
+      settingCommission, performer, team
     ] = await Promise.all([
       SettingService.getValueByKey(SETTING_KEYS.PERFORMER_COMMISSION),
-      transaction?.performerId ? this.performerService.findById(transaction?.performerId) : null
+      transaction?.performerId ? this.performerService.findById(transaction.performerId) : null,
+      transaction?.teamId ? this.teamService.findById(transaction.teamId) : null
     ]);
-    const commission = transaction.target === 'team' ? 0.2 : (performer.commissionPercentage || settingCommission);
+    const commission = transaction.target === 'team' ? (team?.commission || 0.2) : (performer.commissionPercentage || settingCommission);
     const netPrice = transaction.totalPrice - transaction.totalPrice * commission;
     const newEarning = new this.PerformerEarningModel();
 

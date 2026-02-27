@@ -1,6 +1,7 @@
 import { Module, forwardRef } from '@nestjs/common';
 import { MongoDBModule } from 'src/kernel';
 import { TokenTransactionModule } from 'src/modules/token-transaction/token-transaction.module';
+import { TeamModule } from 'src/modules/team/team.module';
 import { SocketModule } from '../socket/socket.module';
 import { AuthModule } from '../auth/auth.module';
 import { PerformerModule } from '../performer/performer.module';
@@ -26,10 +27,11 @@ import { MailerModule } from '../mailer/mailer.module';
     forwardRef(() => SettingModule),
     forwardRef(() => TokenTransactionModule),
     forwardRef(() => OrderModule),
-    forwardRef(() => MailerModule)
+    forwardRef(() => MailerModule),
+    forwardRef(() => TeamModule)
   ],
   providers: [...earningProviders, EarningService, TransactionEarningListener, HandleDeleteItemListener],
   controllers: [PerformerEarningController, AdminEarningController],
   exports: [...earningProviders, EarningService]
 })
-export class EarningModule {}
+export class EarningModule { }
