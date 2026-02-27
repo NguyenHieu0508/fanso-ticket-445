@@ -43,25 +43,18 @@ function Earning() {
   }));
 
   const type = [
-    {
-      key: '',
-      text: 'All Types'
-    },
+    { key: '', text: 'All Types' },
     { key: 'tip', text: 'Tip' },
+    { key: 'monthly_subscription', text: 'Monthly Subscription' },
+    { key: 'yearly_subscription', text: 'Yearly Subscription' },
+    { key: 'monthly_subscription_team', text: 'Monthly Subscription Team' },
+    { key: 'yearly_subscription_team', text: 'Yearly Subscription Team' },
     { key: 'feed', text: 'Post' },
     { key: 'video', text: 'Video' },
     { key: 'gallery', text: 'Gallery' },
     { key: 'product', text: 'Product' },
     { key: 'stream_tip', text: 'Streaming tip' },
-    { key: 'public_chat', text: 'Streaming' },
-    {
-      key: 'monthly_subscription',
-      text: 'Monthly Subscription'
-    },
-    {
-      key: 'yearly_subscription',
-      text: 'Yearly Subscription'
-    }
+    { key: 'public_chat', text: 'Streaming' }
   ];
 
   return (
