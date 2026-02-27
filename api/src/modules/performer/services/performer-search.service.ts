@@ -104,12 +104,11 @@ export class PerformerSearchService {
     }
 
     if (req.schoolName) {
-      const sanitized = req.schoolName.replace(/[^a-zA-Z0-9\s]/g, '').trim();
-      const words = sanitized.split(/\s+/).filter(Boolean);
-      if (words.length) {
-        const pattern = words.map((w) => `(?=.*${w})`).join('');
-        query.schoolName = { $regex: new RegExp(pattern, 'i') };
-      }
+      let searchTerm = decodeURIComponent(req.schoolName).trim();
+      searchTerm = searchTerm.toLowerCase().replace(/[^a-zA-Z0-9\s]/g, '');
+      const flexibleSearchTerm = searchTerm.split(/\s+/).join('.*');
+      const regexp = new RegExp(flexibleSearchTerm, 'i');
+      query.schoolName = { $regex: regexp };
     }
 
     if (req.includedIds) query._id = { $in: req.includedIds };
