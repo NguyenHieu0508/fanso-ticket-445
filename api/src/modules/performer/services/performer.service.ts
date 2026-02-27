@@ -798,17 +798,6 @@ export class PerformerService {
       }
     }
 
-    if (data.teamId) {
-      await this.performerModel.updateOne(
-        { _id: performer._id },
-        { $addToSet: { teamIds: toObjectId(data.teamId) as any } }
-      );
-      await this.teamService.addRoster({
-        teamId: data.teamId,
-        rosterIds: [performer._id]
-      });
-    }
-
     const newPerformer = await this.performerModel.findById(performer._id);
     const oldVerifiedDocument = performer.verifiedDocument;
     // fire event that updated performer status

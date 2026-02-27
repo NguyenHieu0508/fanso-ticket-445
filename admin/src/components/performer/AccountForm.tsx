@@ -144,6 +144,43 @@ export function AccountForm({
   const [assignTeamList, setAssignTeamList] = useState([]);
   const [searchingTeam, setSearchingTeam] = useState(false);
 
+  const updateNameAndUsername = () => {
+    if (performer) return; // only for create
+    const fName = (formRef.getFieldValue('firstName') || '').trim();
+    const lName = (formRef.getFieldValue('lastName') || '').trim();
+    if (!fName || !lName) return;
+    const displayName = `${fName} ${lName}`;
+    const username = `${fName}${lName}`.toLowerCase().replace(/[^a-z0-9]/g, '');
+    formRef.setFieldsValue({ name: displayName });
+    checkUsernameAvailability(username);
+  };
+
+  const checkUsernameAvailability = async (username?: string) => {
+    if (performer) return; // only for create
+    if (!username || username.length < 3) return;
+    try {
+      const resp = await performerService.search({ q: username, limit: 100 });
+      const items = resp?.data?.data || [];
+      const exactMatch = items.find((p: any) => p.username === username);
+      if (!exactMatch) {
+        formRef.setFieldsValue({ username });
+        return;
+      }
+      // find next available number
+      const takenUsernames = new Set(items.map((p: any) => p.username));
+      for (let i = 1; i <= 9999; i += 1) {
+        const candidate = `${username}${i}`;
+        if (!takenUsernames.has(candidate)) {
+          message.info(`Username ${username} has been taken, change to ${candidate} instead`);
+          formRef.setFieldsValue({ username: candidate });
+          return;
+        }
+      }
+    } catch (e) {
+      // silently ignore
+    }
+  };
+
   const handleAssignTeamSearch = debounce(async (value: string) => {
     try {
       setSearchingTeam(true);
@@ -532,9 +569,9 @@ export function AccountForm({
             status: 'active',
             languages: ['en'],
             dateOfBirth: '',
-            verifiedEmail: false,
+            verifiedEmail: true,
             verifiedAccount: false,
-            verifiedDocument: false,
+            verifiedDocument: true,
             isFeatured: false,
             balance: 0,
             boosterVisibility: 'hidden'
@@ -801,7 +838,7 @@ export function AccountForm({
               }
             ]}
           >
-            <Input placeholder="Last Name" />
+            <Input placeholder="Last Name" onBlur={updateNameAndUsername} />
           </Form.Item>
         </Col>
         <Col md={12} xs={24}>
@@ -837,7 +874,13 @@ export function AccountForm({
               { min: 3 }
             ]}
           >
-            <Input placeholder="Unique, lowercase alphanumerics only" />
+            <Input
+              placeholder="Unique, lowercase alphanumerics only"
+              onBlur={() => {
+                const username = formRef.getFieldValue('username');
+                checkUsernameAvailability(username);
+              }}
+            />
           </Form.Item>
         </Col>
         <Col xs={24} md={24}>
