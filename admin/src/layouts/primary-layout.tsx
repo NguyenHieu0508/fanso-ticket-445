@@ -59,65 +59,257 @@ function PrimaryLayout({
 
   const sliderMenus = [
     {
-      id: 'sub-admin',
-      name: 'Sub Admin',
-      icon: <ApartmentOutlined />,
+      id: 'schools',
+      name: 'Schools',
+      icon: <TrophyOutlined />,
       children: [
         {
-          id: 'sub-admins',
-          name: 'List sub admins',
-          route: '/sub-admins'
+          name: 'All Schools',
+          id: 'schools-listing',
+          route: '/schools'
         },
         {
-          id: 'create-sub-admin',
+          name: 'Other Schools',
+          id: 'other-schools',
+          route: '/other-schools'
+        },
+        {
           name: 'Create new',
-          route: '/sub-admins/create'
+          id: 'create-school',
+          route: '/schools/create'
         }
       ]
     },
     {
-      id: 'proxy',
-      name: 'Proxy',
-      icon: <SnippetsOutlined />,
+      id: 'team',
+      name: 'Teams',
+      icon: <TeamOutlined />,
       children: [
         {
-          id: 'proxy-listing',
-          name: 'All proxy',
-          route: '/proxy'
+          id: 'team-listing',
+          name: 'All teams',
+          route: '/teams'
         },
         {
-          id: 'create-proxy',
           name: 'Create new',
-          route: '/proxy/create'
+          id: 'create-team',
+          route: '/teams/create'
         }
       ]
     },
     {
-      id: 'blockCountry',
-      name: 'Block Countries',
-      icon: <StopOutlined />,
+      id: 'athletes',
+      name: 'Athletes',
+      icon: <WomanOutlined />,
       children: [
         {
-          id: 'countries',
-          name: 'List countries',
-          route: '/block-countries'
-        }
-      ]
-    },
-    {
-      id: 'emails',
-      name: 'Emails',
-      icon: <MailOutlined />,
-      children: [
-        {
-          id: 'email-template',
-          name: 'All email templates',
-          route: '/emails/email-templates'
+          name: 'All Athletes',
+          id: 'athletes-listing',
+          route: '/athletes'
         },
         {
-          id: 'emails-sent',
-          name: 'All emails sent',
-          route: '/emails/email-sent'
+          name: 'Create new',
+          id: 'create-performers',
+          route: '/athletes/create'
+        },
+        {
+          name: 'Athletes Auto Follow',
+          id: 'performers-auto-follow',
+          route: '/athletes/athlete-auto-follow'
+        },
+        {
+          name: 'Auto Follow New Athlete',
+          id: 'athletes-auto-follow-new-performer',
+          route: '/athletes/auto-follow-new-athlete'
+        }
+      ]
+    },
+    {
+      id: 'non-users',
+      name: 'Non-Users',
+      icon: <FileUnknownOutlined />,
+      children: [
+        {
+          name: 'All Non-Users',
+          id: 'non-users-listing',
+          route: '/non-users'
+        },
+        {
+          name: 'Create new',
+          id: 'create-non-users',
+          route: '/non-users/create'
+        }
+      ]
+    },
+    {
+      id: 'feed',
+      name: 'Feed Posts',
+      icon: <FireOutlined />,
+      children: [
+        {
+          id: 'newsfeed',
+          name: 'All posts',
+          route: '/feed'
+        },
+        // {
+        //   id: 'video_posts',
+        //   name: 'Video Posts',
+        //   route: '/feed?type=video'
+        // },
+        // {
+        //   id: 'photo_posts',
+        //   name: 'Photo Posts',
+        //   route: '/feed?type=photo'
+        // },
+        {
+          id: 'create_post',
+          name: 'Create new',
+          route: '/feed/create'
+        }
+      ]
+    },
+    {
+      id: 'topic',
+      name: 'Topic for Posts',
+      icon: <NotificationOutlined />,
+      children: [
+        {
+          id: 'topic-listing',
+          name: 'All topics',
+          route: '/suggested-topics'
+        },
+        {
+          id: 'create-topic',
+          name: 'Create new',
+          route: '/suggested-topics/create'
+        }
+      ]
+    },
+    {
+      id: 'moderation',
+      name: 'Content Moderation',
+      icon: <SafetyOutlined />,
+      children: [
+        {
+          id: 'moderation-listing',
+          name: 'All moderation',
+          route: '/moderation'
+        }
+      ]
+    },
+    {
+      id: 'report',
+      name: 'Reports',
+      icon: <NotificationOutlined />,
+      children: [
+        {
+          id: 'Report',
+          name: 'All reports',
+          route: '/report'
+        }
+      ]
+    },
+    {
+      id: 'accounts',
+      name: 'Boosters',
+      icon: <UserOutlined />,
+      children: [
+        {
+          name: 'All boosters',
+          id: 'boosters',
+          route: '/boosters'
+        },
+        {
+          name: 'Create new',
+          id: 'boosters-create',
+          route: '/boosters/create'
+        },
+        {
+          name: 'Boosters Auto Follow',
+          id: 'auto-follow-users',
+          route: '/boosters/booster-auto-follow'
+        },
+        {
+          name: 'Auto Follow New Athlete',
+          id: 'boosters-auto-follow-new-performer',
+          route: '/boosters/auto-follow-new-athlete'
+        }
+      ]
+    },
+    {
+      id: 'order',
+      name: 'Order History',
+      icon: <ContainerOutlined />,
+      children: [
+        {
+          id: 'orders',
+          name: 'All orders',
+          route: '/order'
+        }
+      ]
+    },
+    {
+      id: 'subscription',
+      name: 'Subscriptions',
+      icon: <HeartOutlined />,
+      children: [
+        {
+          name: 'All subscriptions',
+          id: 'subscriptions',
+          route: '/subscription'
+        },
+        {
+          name: 'Create new',
+          id: 'create-subscription',
+          route: '/subscription/create'
+        }
+      ]
+    },
+    {
+      id: 'payments',
+      name: 'Payment History',
+      icon: <DollarOutlined />,
+      children: [
+        {
+          id: 'payment',
+          name: 'All cash payments',
+          route: '/cash-payments'
+        }
+      ]
+    },
+    {
+      id: 'earning',
+      name: 'Earning History',
+      icon: <DollarOutlined />,
+      children: [
+        {
+          id: 'earning-money',
+          name: 'Earnings',
+          route: '/earnings'
+        }
+      ]
+    },
+    {
+      id: 'transactions',
+      name: 'Wallet Transactions',
+      icon: <DollarOutlined />,
+      children: [
+        {
+          id: 'wallet-transactions',
+          name: 'All wallet transactions',
+          route: '/wallet-transactions'
+        }
+      ]
+    },
+    {
+      id: 'request-payout',
+      name: 'Payout Requests',
+      icon: <NotificationOutlined />,
+      children: [
+        {
+          id: 'payout',
+          name: 'All payout requests',
+          route: '/payout-request'
         }
       ]
     },
@@ -135,57 +327,6 @@ function PrimaryLayout({
           id: 'page-create',
           name: 'Create new',
           route: '/posts/create?type=page'
-        }
-      ]
-    },
-    {
-      id: 'menu',
-      name: 'Existing Menu Options',
-      icon: <MenuOutlined />,
-      children: [
-        {
-          id: 'menu-listing',
-          name: 'All menu options',
-          route: '/menu'
-        },
-        {
-          name: 'Create new',
-          id: 'create-menu',
-          route: '/menu/create'
-        }
-      ]
-    },
-    {
-      id: 'coupon',
-      name: 'Coupons',
-      icon: <DollarOutlined />,
-      children: [
-        {
-          id: 'coupon-listing',
-          name: 'All coupons',
-          route: '/coupon'
-        },
-        {
-          name: 'Create new',
-          id: 'create-coupon',
-          route: '/coupon/create'
-        }
-      ]
-    },
-    {
-      id: 'banner',
-      name: 'Banners',
-      icon: <FileImageOutlined />,
-      children: [
-        {
-          id: 'banner-listing',
-          name: 'All banners',
-          route: '/banners'
-        },
-        {
-          name: 'Upload new',
-          id: 'upload-banner',
-          route: '/banners/upload'
         }
       ]
     },
@@ -224,133 +365,6 @@ function PrimaryLayout({
       ]
     },
     {
-      id: 'accounts',
-      name: 'Boosters',
-      icon: <UserOutlined />,
-      children: [
-        {
-          name: 'All boosters',
-          id: 'boosters',
-          route: '/boosters'
-        },
-        {
-          name: 'Create new',
-          id: 'boosters-create',
-          route: '/boosters/create'
-        },
-        {
-          name: 'Boosters Auto Follow',
-          id: 'auto-follow-users',
-          route: '/boosters/booster-auto-follow'
-        },
-        {
-          name: 'Auto Follow New Athlete',
-          id: 'boosters-auto-follow-new-performer',
-          route: '/boosters/auto-follow-new-athlete'
-        }
-      ]
-    },
-    {
-      id: 'athletes',
-      name: 'Athletes',
-      icon: <WomanOutlined />,
-      children: [
-        {
-          name: 'All Athletes',
-          id: 'athletes-listing',
-          route: '/athletes'
-        },
-        {
-          name: 'Create new',
-          id: 'create-performers',
-          route: '/athletes/create'
-        },
-        {
-          name: 'Athletes Auto Follow',
-          id: 'performers-auto-follow',
-          route: '/athletes/athlete-auto-follow'
-        },
-        {
-          name: 'Auto Follow New Athlete',
-          id: 'athletes-auto-follow-new-performer',
-          route: '/athletes/auto-follow-new-athlete'
-        }
-      ]
-    },
-    {
-      id: 'schools',
-      name: 'Schools',
-      icon: <TrophyOutlined />,
-      children: [
-        {
-          name: 'All Schools',
-          id: 'schools-listing',
-          route: '/schools'
-        },
-        {
-          name: 'Other Schools',
-          id: 'other-schools',
-          route: '/other-schools'
-        },
-        {
-          name: 'Create new',
-          id: 'create-school',
-          route: '/schools/create'
-        }
-      ]
-    },
-    {
-      id: 'non-users',
-      name: 'Non Users',
-      icon: <FileUnknownOutlined />,
-      children: [
-        {
-          name: 'All Non Users',
-          id: 'non-users-listing',
-          route: '/non-users'
-        },
-        {
-          name: 'Create new',
-          id: 'create-non-users',
-          route: '/non-users/create'
-        }
-      ]
-    },
-    {
-      id: 'team',
-      name: 'Teams',
-      icon: <TeamOutlined />,
-      children: [
-        {
-          id: 'team-listing',
-          name: 'All teams',
-          route: '/teams'
-        },
-        {
-          name: 'Create new',
-          id: 'create-team',
-          route: '/teams/create'
-        }
-      ]
-    },
-    {
-      id: 'category',
-      name: 'Athlete Categories',
-      icon: <AreaChartOutlined />,
-      children: [
-        {
-          id: 'Category-list',
-          name: 'All categories',
-          route: '/athlete-category'
-        },
-        {
-          id: 'Category-create',
-          name: 'Create New',
-          route: '/athlete-category/create'
-        }
-      ]
-    },
-    {
       id: 'action-tracking',
       name: 'Action Tracking',
       icon: <BarChartOutlined />,
@@ -380,58 +394,82 @@ function PrimaryLayout({
       ]
     },
     {
-      id: 'feed',
-      name: 'Feed Posts',
-      icon: <FireOutlined />,
+      id: 'menu',
+      name: 'Existing Menu Options',
+      icon: <MenuOutlined />,
       children: [
         {
-          id: 'newsfeed',
-          name: 'All posts',
-          route: '/feed'
+          id: 'menu-listing',
+          name: 'All menu options',
+          route: '/menu'
         },
-        // {
-        //   id: 'video_posts',
-        //   name: 'Video Posts',
-        //   route: '/feed?type=video'
-        // },
-        // {
-        //   id: 'photo_posts',
-        //   name: 'Photo Posts',
-        //   route: '/feed?type=photo'
-        // },
         {
-          id: 'create_post',
           name: 'Create new',
-          route: '/feed/create'
+          id: 'create-menu',
+          route: '/menu/create'
         }
       ]
     },
     {
-      id: 'topic',
-      name: 'Topic for posts',
-      icon: <NotificationOutlined />,
+      id: 'category',
+      name: 'Athlete Categories',
+      icon: <AreaChartOutlined />,
       children: [
         {
-          id: 'topic-listing',
-          name: 'All topics',
-          route: '/suggested-topics'
+          id: 'Category-list',
+          name: 'All categories',
+          route: '/athlete-category'
         },
         {
-          id: 'create-topic',
-          name: 'Create new',
-          route: '/suggested-topics/create'
+          id: 'Category-create',
+          name: 'Create New',
+          route: '/athlete-category/create'
         }
       ]
     },
     {
-      id: 'moderation',
-      name: 'Content moderation',
-      icon: <SafetyOutlined />,
+      id: 'proxy',
+      name: 'Proxy',
+      icon: <SnippetsOutlined />,
       children: [
         {
-          id: 'moderation-listing',
-          name: 'All moderation',
-          route: '/moderation'
+          id: 'proxy-listing',
+          name: 'All proxy',
+          route: '/proxy'
+        },
+        {
+          id: 'create-proxy',
+          name: 'Create new',
+          route: '/proxy/create'
+        }
+      ]
+    },
+    {
+      id: 'blockCountry',
+      name: 'Block Countries',
+      icon: <StopOutlined />,
+      children: [
+        {
+          id: 'countries',
+          name: 'List countries',
+          route: '/block-countries'
+        }
+      ]
+    },
+    {
+      id: 'performers-products',
+      name: 'Products',
+      icon: <SkinOutlined />,
+      children: [
+        {
+          id: 'product-listing',
+          name: 'All products',
+          route: '/product'
+        },
+        {
+          name: 'Create new',
+          id: 'create-product',
+          route: '/product/create'
         }
       ]
     },
@@ -490,108 +528,70 @@ function PrimaryLayout({
       ]
     },
     {
-      id: 'performers-products',
-      name: 'Products',
-      icon: <SkinOutlined />,
+      id: 'coupon',
+      name: 'Coupons',
+      icon: <DollarOutlined />,
       children: [
         {
-          id: 'product-listing',
-          name: 'All products',
-          route: '/product'
+          id: 'coupon-listing',
+          name: 'All coupons',
+          route: '/coupon'
         },
         {
           name: 'Create new',
-          id: 'create-product',
-          route: '/product/create'
+          id: 'create-coupon',
+          route: '/coupon/create'
         }
       ]
     },
     {
-      id: 'report',
-      name: 'Reports',
-      icon: <NotificationOutlined />,
+      id: 'banner',
+      name: 'Banners',
+      icon: <FileImageOutlined />,
       children: [
         {
-          id: 'Report',
-          name: 'All reports',
-          route: '/report'
-        }
-      ]
-    },
-    {
-      id: 'order',
-      name: 'Order History',
-      icon: <ContainerOutlined />,
-      children: [
-        {
-          id: 'orders',
-          name: 'All orders',
-          route: '/order'
-        }
-      ]
-    },
-    {
-      id: 'earning',
-      name: 'Earning History',
-      icon: <DollarOutlined />,
-      children: [
-        {
-          id: 'earning-money',
-          name: 'Earnings',
-          route: '/earnings'
-        }
-      ]
-    },
-    {
-      id: 'subscription',
-      name: 'Subscriptions',
-      icon: <HeartOutlined />,
-      children: [
-        {
-          name: 'All subscriptions',
-          id: 'subscriptions',
-          route: '/subscription'
+          id: 'banner-listing',
+          name: 'All banners',
+          route: '/banners'
         },
         {
+          name: 'Upload new',
+          id: 'upload-banner',
+          route: '/banners/upload'
+        }
+      ]
+    },
+    {
+      id: 'sub-admin',
+      name: 'Sub-Admins',
+      icon: <ApartmentOutlined />,
+      children: [
+        {
+          id: 'sub-admins',
+          name: 'All Sub-Admins',
+          route: '/sub-admins'
+        },
+        {
+          id: 'create-sub-admin',
           name: 'Create new',
-          id: 'create-subscription',
-          route: '/subscription/create'
+          route: '/sub-admins/create'
         }
       ]
     },
     {
-      id: 'payments',
-      name: 'Payment History',
-      icon: <DollarOutlined />,
+      id: 'emails',
+      name: 'Emails',
+      icon: <MailOutlined />,
       children: [
         {
-          id: 'payment',
-          name: 'All cash payments',
-          route: '/cash-payments'
-        }
-      ]
-    },
-    {
-      id: 'transactions',
-      name: 'Wallet Transactions',
-      icon: <DollarOutlined />,
-      children: [
+          id: 'email-template',
+          name: 'All email templates',
+          route: '/emails/email-templates'
+        },
         {
-          id: 'wallet-transactions',
-          name: 'All wallet transactions',
-          route: '/wallet-transactions'
-        }
-      ]
-    },
-    {
-      id: 'request-payout',
-      name: 'Payout Requests',
-      icon: <NotificationOutlined />,
-      children: [
-        {
-          id: 'payout',
-          name: 'All payout requests',
-          route: '/payout-request'
+          id: 'emails-sent',
+          name: 'All emails sent',
+          route: '/emails/email-sent'
         }
       ]
     },
