@@ -89,7 +89,7 @@ export class TeamSearchService {
   ): Promise<PageableData<TeamDto>> {
     try {
       const query = {} as any;
-      if (req.q) query.title = { $regex: req.q };
+      if (req.q) query.name = { $regex: req.q, $options: 'i' };
       if (req.status) query.status = req.status;
       let sort = {} as any;
       if (req.sort && req.sortBy) {
@@ -207,7 +207,7 @@ export class TeamSearchService {
     const query = {
       _id: { $in: pendingInvitationIds }
     } as any;
-    if (req.q) query.title = { $regex: req.q };
+    if (req.q) query.name = { $regex: req.q, $options: 'i' };
     if (req.status) query.status = req.status;
     let sort = {} as any;
     if (req.sort && req.sortBy) {
