@@ -7,7 +7,9 @@ import {
   HttpStatus,
   HttpException
 } from '@nestjs/common';
-import { ApiTags, ApiBearerAuth, ApiOperation, ApiResponse } from '@nestjs/swagger';
+import {
+  ApiTags, ApiBearerAuth, ApiOperation, ApiResponse
+} from '@nestjs/swagger';
 import { AuthGuard } from 'src/modules/auth/guards/auth.guard';
 import { CurrentUser } from 'src/modules/auth';
 import { UserDto } from 'src/modules/user/dtos';

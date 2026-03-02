@@ -6,7 +6,7 @@ import {
 import { IFeed } from '@interfaces/feed';
 import { connect, useDispatch, useSelector } from 'react-redux';
 import { useEffect, useState } from 'react';
-import { getThumbnail } from '@lib/utils';
+import { getPaywallLogo } from '@lib/utils';
 import {
   Button, Modal, message
 } from 'antd';
@@ -50,7 +50,7 @@ function LockContentMiddle({
   const [selectedTeam, setSelectedTeam] = useState(null);
   const user = useSelector((state: any) => state.user.current);
   const router = useRouter();
-  const thumbUrl = getThumbnail(feed);
+  const thumbUrl = getPaywallLogo(feed, team?._id);
   const images = feed.files?.filter((f) => f.type === 'feed-photo') || [];
   const videos = feed.files?.filter((f) => f.type === 'feed-video') || [];
 
@@ -106,9 +106,7 @@ function LockContentMiddle({
         className={style['feed-bg']}
         style={{
           backgroundImage: `url(${thumbUrl})`,
-          filter:
-            feed.performer.isBlurLockedFeeds
-            && (thumbUrl === '/leaf.jpg' ? 'blur(2px)' : 'blur(20px)')
+          filter: 'blur(2px)'
         }}
       />
       <div

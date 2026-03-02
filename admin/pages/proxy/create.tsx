@@ -30,7 +30,7 @@ function CreateProxy() {
       <Head>
         <title>Create new proxy</title>
       </Head>
-      <BreadcrumbComponent breadcrumbs={[{ title: 'All Proxy', href: '/proxy' }, { title: 'Create new proxy' }]} />
+      <BreadcrumbComponent breadcrumbs={[{ title: 'All Proxies', href: '/proxy' }, { title: 'Create new proxy' }]} />
       <Page>
         <ProxyForm onFinish={submit} submitting={submitting} />
       </Page>

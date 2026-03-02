@@ -5,6 +5,8 @@ import { toObjectId } from 'src/kernel/helpers/string.helper';
 import { UserService } from 'src/modules/user/services';
 import { UserDto } from 'src/modules/user/dtos';
 import * as moment from 'moment';
+import { TeamService } from 'src/modules/team/services';
+import { TeamDto } from 'src/modules/team/dtos';
 import { EarningModel } from '../models/earning.model';
 import { EARNING_MODEL_PROVIDER } from '../providers/earning.provider';
 import {
@@ -26,8 +28,10 @@ export class EarningService {
     @Inject(forwardRef(() => PaymentService))
     private readonly paymentService: PaymentService,
     @Inject(EARNING_MODEL_PROVIDER)
-    private readonly earningModel: Model<EarningModel>
-  ) {}
+    private readonly earningModel: Model<EarningModel>,
+    @Inject(forwardRef(() => TeamService))
+    private readonly teamService: TeamService
+  ) { }
 
   public async adminSearch(
     req: EarningSearchRequestPayload
@@ -75,25 +79,34 @@ export class EarningService {
     const earnings = data.map((d) => new EarningDto(d));
     const PIds = data.map((d) => d.performerId);
     const UIds = data.map((d) => d.userId);
-    const [users, performers] = await Promise.all([
+    const TIds = data.map((d) => d.teamId);
+    const [users, performers, teams] = await Promise.all([
       this.userService.findByIds(UIds) || [],
-      this.performerService.findByIds(PIds) || []
+      this.performerService.findByIds(PIds) || [],
+      this.teamService.findByIds(TIds) || []
     ]);
 
     earnings.forEach((earning: EarningDto) => {
       const performer = earning.performerId && performers.find(
         (p) => p._id.toString() === earning.performerId.toString()
       );
-        // eslint-disable-next-line no-param-reassign
+      // eslint-disable-next-line no-param-reassign
       earning.performerInfo = performer
         ? new PerformerDto(performer).toResponse()
         : null;
       const user = earning.userId && users.find(
         (p) => p._id.toString() === earning.userId.toString()
       );
-        // eslint-disable-next-line no-param-reassign
+      // eslint-disable-next-line no-param-reassign
       earning.userInfo = user
         ? new UserDto(user).toResponse()
+        : null;
+      const team = earning.teamId && teams.find(
+        (p) => p._id.toString() === earning.teamId.toString()
+      );
+      // eslint-disable-next-line no-param-reassign
+      earning.team = team
+        ? new TeamDto(team).toResponse()
         : null;
     });
     return {
@@ -156,7 +169,7 @@ export class EarningService {
       const u = earning.userId && users.find(
         (p) => p._id.toString() === earning.userId.toString()
       );
-        // eslint-disable-next-line no-param-reassign
+      // eslint-disable-next-line no-param-reassign
       earning.userInfo = u
         ? new UserDto(u).toResponse()
         : null;
@@ -256,7 +269,7 @@ export class EarningService {
   ): Promise<any> {
     if (!payload.fromDate || payload.fromDate === 'undefined') throw new Error('Date invalid');
     if (!payload.toDate || payload.toDate === 'undefined') throw new Error('Date invalid');
-    const query = { } as any;
+    const query = {} as any;
 
     if (payload.fromDate && payload.toDate) {
       query.createdAt = {

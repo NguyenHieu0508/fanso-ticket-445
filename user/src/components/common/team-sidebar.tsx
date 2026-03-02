@@ -66,6 +66,13 @@ function TeamSidebar({ team, onSelect }: IProps) {
       query: { ...teamQuery, tab: 'privacy' }
     },
     {
+      key: '10',
+      label: 'Lead Form',
+      pathname: `${teamPathname}/lead/[teamId]`,
+      as: `${teamAs}/lead/${team.slug}`,
+      query: { ...teamQuery }
+    },
+    {
       key: '7',
       label: 'Banking',
       pathname: `${teamPathname}/manager/[teamId]?tab=stripe`,
@@ -86,7 +93,6 @@ function TeamSidebar({ team, onSelect }: IProps) {
       as: `${teamAs}/${team.slug}?tab=about`,
       query: { ...teamQuery, tab: 'about' }
     }
-
   ];
   const selectedKey = menuItems.find((item) => router.asPath === item.as)?.key || '';
 

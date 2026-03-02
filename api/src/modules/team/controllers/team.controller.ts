@@ -26,6 +26,7 @@ import {
   CreateTeamPayload, ResponseJoinTeamPayload, TeamSearchRequest, UpdateTeamPayload
 } from '../payloads';
 import { TeamDto } from '../dtos';
+import { StripCommissionInterceptor } from '../interceptors/strip-commission.interceptor';
 
 @Controller('team')
 export class TeamController {
@@ -87,6 +88,7 @@ export class TeamController {
   @HttpCode(HttpStatus.OK)
   @Roles('performer')
   @UseGuards(RoleGuard)
+  @UseInterceptors(StripCommissionInterceptor)
   @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   @Put('/:teamId')
   async updateTeam(
@@ -100,6 +102,7 @@ export class TeamController {
   @Post()
   @HttpCode(HttpStatus.OK)
   @UseGuards(LoadUser)
+  @UseInterceptors(StripCommissionInterceptor)
   @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async userCreateTeam(
     @Body() payload: CreateTeamPayload
@@ -318,9 +321,10 @@ export class TeamController {
   @UseGuards(RoleGuard)
   @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async toggleModerationStatus(
-    @Param('slug') slug: string
+    @Param('slug') slug: string,
+    @CurrentUser() user: UserDto
   ) {
-    await this.teamService.toggleModerationBehaviorStatus(slug);
+    await this.teamService.toggleModerationBehaviorStatus(slug, user);
     return DataResponse.ok(true);
   }
 

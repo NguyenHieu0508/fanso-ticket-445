@@ -103,6 +103,14 @@ export class PerformerSearchService {
       query.autoFollowNewPerformer = req.autoFollowNewPerformer === 'true';
     }
 
+    if (req.schoolName) {
+      let searchTerm = decodeURIComponent(req.schoolName).trim();
+      searchTerm = searchTerm.toLowerCase().replace(/[^a-zA-Z0-9\s]/g, '');
+      const flexibleSearchTerm = searchTerm.split(/\s+/).join('.*');
+      const regexp = new RegExp(flexibleSearchTerm, 'i');
+      query.schoolName = { $regex: regexp };
+    }
+
     if (req.includedIds) query._id = { $in: req.includedIds };
 
     if (req.fromAge && req.toAge) {
@@ -155,21 +163,23 @@ export class PerformerSearchService {
     const teamIds = data.map((d) => d.sport);
     const ids = data.map((d) => d._id);
     const [schools, sports, stripeAccounts, otherSchools] = await Promise.all([
-      await this.performerService.findSchoolsByIds(schoolIds),
-      await this.performerService.findSportsBySlugs(teamIds),
-      await this.stripeService.getConnectByQuery({ sourceId: ids, status: { $ne: 'closed' } }),
+      this.performerService.findSchoolsByIds(schoolIds),
+      this.performerService.findSportsBySlugs(teamIds),
+      this.stripeService.getConnectByQuery({ sourceId: ids, status: { $ne: 'closed' } }),
       this.otherSchoolModel.find({ objectId: ids })
     ]);
     const performers = data.map((d) => new PerformerDto(d).toResponse(true, true));
     performers.forEach((performer: PerformerDto) => {
       const school = schools.find((s) => s.id === performer.education);
       const sport = sports.find((t) => t.slug === performer.sport);
-      const stripeAccount = stripeAccounts.find((s) => s.sourceId.toString() === performer._id.toString());
+      const stripeInfo = stripeAccounts.find((s) => s.sourceId.toString() === performer._id.toString());
       const otherSchool = otherSchools.find((s) => s.objectId.toString() === performer._id.toString());
       // eslint-disable-next-line no-param-reassign
       performer.educationInfo = school;
       performer.sport = sport;
-      performer.stripeStatus = stripeAccount?.status || 'notConnected';
+      if (stripeInfo) {
+        performer.stripeInfo = stripeInfo;
+      }
       if (otherSchool) {
         performer.otherSchool = otherSchool;
       }

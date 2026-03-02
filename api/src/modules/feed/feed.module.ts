@@ -3,6 +3,8 @@ import { MongoDBModule, AgendaModule } from 'src/kernel';
 import { SubscriptionModule } from 'src/modules/subscription/subscription.module';
 import { ModerationModule } from 'src/modules/moderation/moderation.module';
 import { BoosterGroupModule } from 'src/modules/booster-group/booster-group.module';
+import { Moderation, ModerationSchema } from 'src/modules/moderation/schemas/moderation.schema';
+import { MongooseModule } from '@nestjs/mongoose';
 import { AuthModule } from '../auth/auth.module';
 import {
   feedProviders, pollProviders, voteProviders, scheduledStreamNotificationProviders
@@ -31,6 +33,12 @@ import { TeamModule } from '../team/team.module';
 
 @Module({
   imports: [
+    MongooseModule.forFeature([
+      {
+        name: Moderation.name,
+        schema: ModerationSchema
+      }
+    ]),
     MongoDBModule,
     AgendaModule.register(),
     forwardRef(() => AuthModule),

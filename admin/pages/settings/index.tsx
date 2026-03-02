@@ -334,6 +334,7 @@ function Settings() {
           <Menu.Item key="stripe">Stripe</Menu.Item>
           <Menu.Item key="talkjs">TalkJS</Menu.Item>
           <Menu.Item key="pushNotification">Firebase</Menu.Item>
+          <Menu.Item key="hubspot">HubSpot</Menu.Item>
         </Menu>
 
         {loading ? (

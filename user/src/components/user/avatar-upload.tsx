@@ -1,9 +1,14 @@
 import { CameraOutlined, LoadingOutlined } from '@ant-design/icons';
 import { authService } from '@services/auth.service';
 import { message, Upload } from 'antd';
-import ImgCrop from 'antd-img-crop';
 import getConfig from 'next/config';
+import dynamic from 'next/dynamic';
 import { useEffect, useState } from 'react';
+
+const ImgCrop = dynamic(() => import('antd-img-crop'), {
+  ssr: false,
+  loading: () => <div />
+});
 
 function getBase64(img, callback) {
   const reader = new FileReader();

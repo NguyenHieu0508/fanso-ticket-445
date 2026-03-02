@@ -13,11 +13,11 @@ import { IModeration } from '@interfaces/index';
 type P = {
   moderation: IModeration;
   isGrid?: boolean;
-  callBackModeration: Function;
+  callBackModeration?: Function;
 };
 
 export default function ModerationAction({
-  moderation, isGrid, callBackModeration
+  moderation, isGrid = false, callBackModeration = null
 }: P) {
   const [submitting, setSubmitting] = useState(false);
   const [moderationState, setModerationState] = useState(moderation || null);
@@ -29,7 +29,7 @@ export default function ModerationAction({
       setSubmitting(true);
       const resp = await moderationService.adminUpdateStatus(moderation._id, { status, notes });
       setModerationState(resp.data.data);
-      callBackModeration(resp.data.data);
+      callBackModeration && callBackModeration(resp.data.data);
       setModerator(resp.data.data.moderator);
       if (status === 'approved') {
         message.success('Approved successfully!');
@@ -50,6 +50,7 @@ export default function ModerationAction({
   const avgPercent = `${(total * 100).toFixed(2)}%`;
   const isFileRejected = !!moderation.metadata?.files?.find((f) => f?.summary?.action === 'reject');
   const isTextRejected = !!moderation.metadata?.text?.profanity?.matches?.length;
+  const moderatorName = moderator?.name || (moderator?.firstName && moderator?.lastName) && `${moderator?.firstName} ${moderator?.lastName}` || moderator?.username;
 
   if (!moderationState) return null;
 
@@ -114,7 +115,7 @@ export default function ModerationAction({
                 {' '}
                 by
                 {' '}
-                {moderator?.name || moderator.username}
+                {moderatorName}
                 {' '}
                 at
                 {' '}
@@ -146,7 +147,3 @@ export default function ModerationAction({
     </div>
   );
 }
-
-ModerationAction.defaultProps = {
-  isGrid: false
-};

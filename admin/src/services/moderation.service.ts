@@ -5,7 +5,7 @@ export class ModerationService extends APIRequest {
     return '/admin/moderation';
   }
 
-  adminUpdateStatus(moderationId: string, payload: { status: string, notes: string; }) {
+  adminUpdateStatus(moderationId: string, payload: { status: string, notes?: string; }) {
     return this.put(`/admin/moderation/${moderationId}`, payload);
   }
 }

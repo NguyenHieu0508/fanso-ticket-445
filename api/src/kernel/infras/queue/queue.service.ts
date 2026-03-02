@@ -2,7 +2,9 @@ import { Injectable, Inject } from '@nestjs/common';
 
 import { createHash } from 'crypto';
 
-import { DefaultJobOptions, Job, Queue, Worker, JobsOptions } from 'bullmq';
+import {
+  DefaultJobOptions, Job, Queue, Worker, JobsOptions
+} from 'bullmq';
 
 import {
   CORE_QUEUE_MESSAGE_REDIS_CONNECTION,
@@ -126,7 +128,7 @@ export class QueueService {
    * @param jobName
    * @param options
    */
-  public async  add(queueName: string, jobName: string, options?: IQueueJobOptions) {
+  public async add(queueName: string, jobName: string, options?: IQueueJobOptions) {
     if (!this._queues[queueName]) {
       this._queues[queueName] = this.createQueue(queueName, options?.jobOptions);
     }

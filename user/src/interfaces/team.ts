@@ -59,6 +59,14 @@ export interface ITeam {
 
   isStripeConnected: boolean;
 
+  stripeStatus?: 'none' | 'pending_setup' | 'active' | 'restricted' | 'rejected';
+  lastStripeRequirements?: {
+    currently_due?: string[];
+    past_due?: string[];
+    disabled_reason?: string;
+    updatedAt?: Date;
+  };
+
   creatorId: string;
 
   potwContent: string;
@@ -134,6 +142,8 @@ export interface ITeam {
   allowDMs: boolean;
 
   allowAthleteGoLive: boolean;
+
+  isRosterEditable?: boolean;
 
   commentModerationAccess?: string;
 

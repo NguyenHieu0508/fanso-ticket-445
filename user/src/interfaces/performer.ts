@@ -60,6 +60,13 @@ export interface IPerformer {
   twitterConnected: boolean;
   googleConnected: boolean;
   stripeConnected: boolean;
+  stripeStatus?: 'none' | 'pending_setup' | 'active' | 'restricted' | 'rejected';
+  lastStripeRequirements?: {
+    currently_due?: string[];
+    past_due?: string[];
+    disabled_reason?: string;
+    updatedAt?: Date;
+  };
   welcomeVideoId: string;
   welcomeVideoPath: string;
   welcomeVideoName: string;

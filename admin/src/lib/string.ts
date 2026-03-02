@@ -1,3 +1,5 @@
+import { message } from 'antd';
+
 /* eslint-disable no-useless-escape */
 export function isUrl(url: string): boolean {
   const regex = /(http|https):\/\/(\w+:{0,1}\w*)?(\S+)(:[0-9]+)?(\/|\/([\w#!:.?+=&%!\-\/]))?/;
@@ -41,4 +43,39 @@ export function convertHtml(html: string) {
   tempDivElement.innerHTML = html;
   // Retrieve the text property of the element
   return tempDivElement.textContent || tempDivElement.innerText || html;
+}
+
+export const copyText = async (text: string) => {
+  try {
+    await navigator.clipboard.writeText(text);
+  } catch {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+  } finally {
+    message.success('Copied to clipboard');
+  }
+};
+
+export function parseSocialUsername(value: string | undefined): string {
+  if (!value) return value || '';
+  let str = value.trim();
+  if (!str) return str;
+
+  try {
+    [str] = str.split('?');
+    if (str.includes('/')) {
+      const parts = str.split('/').filter(Boolean);
+      str = parts.length > 0 ? parts[parts.length - 1] : '';
+    }
+    if (str.startsWith('@')) {
+      str = str.substring(1);
+    }
+    return str;
+  } catch (e) {
+    return value;
+  }
 }

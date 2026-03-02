@@ -26,6 +26,10 @@ const nextConfig = {
     {
       protocol: 'https',
       hostname: '**.googleusercontent.com'
+    },
+    {
+      protocol: 'https',
+      hostname: 'adaptive-scratchiest-ming.ngrok-free.dev'
     }
     ],
     domains: ['localhost', 'api.booster.club']
@@ -43,7 +47,7 @@ const nextConfig = {
   optimizeFonts: true,
   poweredByHeader: false,
   swcMinify: true,
-  transpilePackages: ['antd', '@ant-design', 'rc-util', 'rc-pagination', 'rc-picker', 'rc-notification', 'rc-tooltip', 'rc-tree', 'rc-table'],
+  transpilePackages: ['antd', 'antd-img-crop', '@ant-design', '@rc-component', 'rc-util', 'rc-pagination', 'rc-picker', 'rc-notification', 'rc-tooltip', 'rc-tree', 'rc-table'],
   serverRuntimeConfig: {
     // Will only be available on the server side
     API_ENDPOINT: process.env.API_SERVER_ENDPOINT || process.env.API_ENDPOINT

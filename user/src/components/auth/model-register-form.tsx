@@ -15,7 +15,7 @@ import {
 } from '@ant-design/icons';
 import Link from 'next/link';
 import {
-  useEffect, useRef, useState
+  useEffect, useState
 } from 'react';
 import { connect, ConnectedProps } from 'react-redux';
 import { COUNTRIES, US_STATE_AND_TERRITORIES } from 'src/constants/countries';
@@ -29,7 +29,7 @@ import { debounce } from 'lodash';
 import PhoneInput from 'react-phone-number-input';
 import { actionTrackingService } from '@services/action-tracking.service';
 import { useRouter } from 'next/router';
-import { getPreviousUrl, moveManyToEnd } from '@lib/string';
+import { getPreviousUrl, moveManyToEnd, parseSocialUsername } from '@lib/string';
 import dynamic from 'next/dynamic';
 import style from './model-register-form.module.scss';
 import 'react-phone-number-input/style.css';
@@ -40,6 +40,7 @@ const { Option } = Select;
 
 const mapStatesToProps = (state: any) => ({
   siteName: state.settings.siteName,
+  settings: state.settings,
   currentUser: state.user.current
 });
 
@@ -63,12 +64,6 @@ ModelRegisterForm.defaultProps = {
   inviteCode: null
 };
 
-const educationOptions = [
-  { label: 'College', value: 'College' },
-  { label: 'High School', value: 'High School' },
-  { label: 'Other', value: 'Other' }
-];
-
 const teamOptions = [
   { label: 'All Sports', value: '' },
   { label: 'Women\'s', value: 'women' },
@@ -80,9 +75,16 @@ function ModelRegisterForm({
   currentUser,
   handleLogin,
   virtualPerformer,
-  inviteCode
+  inviteCode,
+  settings
 }: P) {
   const router = useRouter();
+  const educationOptions = [
+    { label: 'College', value: 'College' },
+    { label: 'High School', value: 'High School', hidden: !settings?.highschoolRegistration },
+    { label: 'Other', value: 'Other' }
+  ].filter((o) => !o.hidden);
+
   const previousUrl = getPreviousUrl(router);
   const [loading, setLoading] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -97,7 +99,6 @@ function ModelRegisterForm({
   const [states, setState] = useState([]);
   const [isOtherCollege, setIsOtherCollege] = useState(false);
   const [selectedSchool, setSelectedSchool] = useState(virtualPerformer?.educationType || 'College');
-  const [selectedItem, setSelectedItem] = useState(null);
   const [teamPage, setTeamPage] = useState(1);
   const [q, setQ] = useState('');
   const [schoolOptions, setSchoolOptions] = useState([]);
@@ -111,7 +112,6 @@ function ModelRegisterForm({
     if (educationType !== 'College') return;
     const foundSchool = schools.find((s) => virtualPerformer?.education && s.id === virtualPerformer.education);
     if (foundSchool) {
-      setSelectedItem(foundSchool);
       formRef.setFieldValue('education', foundSchool?.id);
     }
   }, [schools]);
@@ -146,7 +146,6 @@ function ModelRegisterForm({
           fullName: 'Other/Not listed'
         }, ...resp.data];
         setSchools(schoolsWithOther);
-
         const options = schoolsWithOther.map((school) => ({
           value: school.id,
           label: school.displayName || school.fullName
@@ -285,7 +284,6 @@ function ModelRegisterForm({
       default: break;
     }
   };
-
   const handleSelectEducation = async (value, option) => {
     const foundSchool = schools.find((s) => s.id === value);
     if (foundSchool) {
@@ -295,8 +293,18 @@ function ModelRegisterForm({
         setEducationType('Other');
       } else {
         setEducationType('College');
+        // Auto-fill player info address from school address
+        if (foundSchool.state) {
+          const stateFound = US_STATE_AND_TERRITORIES.find((u) => u.name === foundSchool.state);
+          if (stateFound) {
+            // formRef.setFieldsValue({ country: foundSchool.country || 'US' });
+            formRef.setFieldsValue({ state: stateFound.name });
+            const data = await getUSCitiesByState(stateFound.code);
+            const matchingCity = data.find((c) => c.city === foundSchool.city);
+            formRef.setFieldsValue({ city: matchingCity ? matchingCity.city : (data[0]?.city || '') });
+          }
+        }
       }
-      setSelectedItem(foundSchool);
     }
   };
 
@@ -389,7 +397,6 @@ function ModelRegisterForm({
     }
     return team;
   }) : teams.data;
-
   return (
     <div className="main-container">
       <div className={classNames(style['register-box'])}>
@@ -429,7 +436,7 @@ function ModelRegisterForm({
                     <Radio.Group options={educationOptions} onChange={(val) => radioTabChange(val, 'education')} value={educationTabValue} name={educationTabName} optionType="button" />
                     {selectedSchool === 'College' && (
                       <Form.Item name="education" rules={[{ required: true, message: 'Please select a school' }]}>
-                        <AutoComplete
+                        <Select
                           style={{ width: '100%' }}
                           options={schoolOptions}
                           onSelect={handleSelectEducation}
@@ -438,7 +445,14 @@ function ModelRegisterForm({
                           filterOption={false}
                           notFoundContent={loading ? 'Loading...' : 'No schools found'}
                           allowClear
-                        />
+                          showSearch
+                        >
+                          {schoolOptions.map((school) => (
+                            <Select.Option key={school.id} value={school.id} onSelect={handleSelectEducation} onSearch={handleSchoolSearch}>
+                              {school.label}
+                            </Select.Option>
+                          ))}
+                        </Select>
                       </Form.Item>
                     )}
                   </Space>
@@ -796,7 +810,7 @@ function ModelRegisterForm({
                     name="instagram"
                     validateTrigger={['onChange', 'onBlur']}
                   >
-                    <Input addonBefore={<InstagramOutlined />} placeholder="Instagram" autoCapitalize="none" />
+                    <Input addonBefore={<InstagramOutlined />} placeholder="Instagram" autoCapitalize="none" onBlur={(e) => formRef.setFieldsValue({ instagram: parseSocialUsername(e.target.value) })} />
                   </Form.Item>
                 </Col>
                 <Col span={12}>
@@ -804,7 +818,7 @@ function ModelRegisterForm({
                     name="tiktok"
                     validateTrigger={['onChange', 'onBlur']}
                   >
-                    <Input addonBefore={<TikTokOutlined />} placeholder="Tiktok" autoCapitalize="none" />
+                    <Input addonBefore={<TikTokOutlined />} placeholder="Tiktok" autoCapitalize="none" onBlur={(e) => formRef.setFieldsValue({ tiktok: parseSocialUsername(e.target.value) })} />
                   </Form.Item>
                 </Col>
                 <Col span={12}>
@@ -812,7 +826,7 @@ function ModelRegisterForm({
                     name="twitter"
                     validateTrigger={['onChange', 'onBlur']}
                   >
-                    <Input addonBefore={<XOutlined />} placeholder="Twitter" autoCapitalize="none" />
+                    <Input addonBefore={<XOutlined />} placeholder="Twitter" autoCapitalize="none" onBlur={(e) => formRef.setFieldsValue({ twitter: parseSocialUsername(e.target.value) })} />
                   </Form.Item>
                 </Col>
                 <Col span={12}>

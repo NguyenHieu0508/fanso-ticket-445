@@ -1,4 +1,6 @@
-import { Controller, Injectable, UseGuards, Get, Post, HttpCode, HttpStatus } from '@nestjs/common';
+import {
+  Controller, Injectable, UseGuards, Get, Post, HttpCode, HttpStatus
+} from '@nestjs/common';
 import { AuthGuard, RoleGuard } from 'src/modules/auth/guards';
 import { DataResponse } from 'src/kernel';
 import { CurrentUser, Roles } from 'src/modules/auth';
@@ -32,7 +34,7 @@ export class SuggestedTopicController {
   @Post('/trigger-notifications')
   @HttpCode(HttpStatus.OK)
   @UseGuards(AuthGuard, RoleGuard)
-  @Roles('admin')
+  @Roles('admin', 'sub-admin')
   async triggerNotifications() {
     const jobId = await this.notificationJob.triggerNotificationJob();
     return DataResponse.ok({

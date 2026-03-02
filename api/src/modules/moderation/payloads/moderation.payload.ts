@@ -9,12 +9,12 @@ export class UpdateModerationPayload {
   @IsString()
   @IsNotEmpty()
   @IsIn(['approved', 'rejected'])
-  status: string;
+    status: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  notes: string;
+    notes: string;
 }
 
 export class ModerationSearchRequest extends FeedSearchRequest {

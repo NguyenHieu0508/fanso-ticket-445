@@ -40,4 +40,9 @@ export class FeedSearchRequest extends SearchRequest {
   @ApiProperty()
   @IsOptional()
   objectIds: string[];
+
+  @ApiProperty()
+  @IsString()
+  @IsOptional()
+  moderationStatus: string;
 }

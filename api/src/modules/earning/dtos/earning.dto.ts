@@ -1,3 +1,4 @@
+import { TeamDto } from 'src/modules/team/dtos';
 import { Types } from 'mongoose';
 import { pick } from 'lodash';
 
@@ -15,6 +16,10 @@ export class EarningDto {
   performerId: Types.ObjectId;
 
   performerInfo?: any;
+
+  teamId?: Types.ObjectId;
+
+  team: TeamDto;
 
   sourceType: string;
 
@@ -46,6 +51,7 @@ export class EarningDto {
         'transactionId',
         'transactionInfo',
         'performerId',
+        'teamId',
         'performerInfo',
         'sourceType',
         'type',

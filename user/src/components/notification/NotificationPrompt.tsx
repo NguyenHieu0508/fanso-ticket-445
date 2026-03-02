@@ -118,7 +118,6 @@ export function NotificationPrompt({ onComplete = () => {} }: NotificationPrompt
       setIsDismissed(true);
     }, 300);
   };
-
   // Don't show if already granted, hidden temporarily, or dismissed for 30 days
   if (permission === 'granted' || isHidden || isDismissed) {
     return null;

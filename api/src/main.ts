@@ -16,7 +16,7 @@ import { HttpExceptionLogFilter } from './modules/logger/http-exception-log.filt
 import { RedisIoAdapter } from './modules/socket/redis-io.adapter';
 
 async function bootstrap() {
-  const app = await NestFactory.create<NestExpressApplication>(AppModule);
+  const app = await NestFactory.create<NestExpressApplication>(AppModule, { bodyParser: false });
   const httpAdapter = app.getHttpAdapter();
   // TODO - config for domain
   app.enableCors();
@@ -40,6 +40,9 @@ async function bootstrap() {
     const document = SwaggerModule.createDocument(app, options);
     SwaggerModule.setup('apidocs', app, document);
   }
+  // Preserve raw body for Stripe webhook signature verification
+  app.use('/payment/stripe/callhook', bodyParser.raw({ type: 'application/json', limit: '5mb' }));
+  // Standard JSON parsing for all other routes
   app.use(bodyParser.json({ limit: '5mb' }));
   app.use(bodyParser.urlencoded({ limit: '5mb', extended: true }));
 

@@ -1,10 +1,15 @@
 import { EditOutlined, LoadingOutlined } from '@ant-design/icons';
 import { authService } from '@services/auth.service';
 import { message, Upload } from 'antd';
-import ImgCrop from 'antd-img-crop';
 import getConfig from 'next/config';
 import { useState } from 'react';
 import style from './cover-upload.module.scss';
+import dynamic from 'next/dynamic';
+
+const ImgCrop = dynamic(() => import('antd-img-crop'), {
+  ssr: false,
+  loading: () => <div />
+});
 
 function getBase64(img, callback) {
   const reader = new FileReader();

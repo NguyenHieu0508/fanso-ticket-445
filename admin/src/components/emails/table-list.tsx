@@ -70,43 +70,48 @@ function EmailSentTableList({
             render(event) {
               switch (event) {
                 case 'open':
-                  return <Tag color='green' style={{ textTransform: 'capitalize' }}>Opened</Tag>;
+                  return <Tag color="green" style={{ textTransform: 'capitalize' }}>Opened</Tag>;
                 case 'deferred':
-                  return <Tag color='orange' style={{ textTransform: 'capitalize' }}>Deferred</Tag>;
+                  return <Tag color="orange" style={{ textTransform: 'capitalize' }}>Deferred</Tag>;
                 case 'dropped':
-                  return <Tag color='red' style={{ textTransform: 'capitalize' }}>Dropped</Tag>;
+                  return <Tag color="red" style={{ textTransform: 'capitalize' }}>Dropped</Tag>;
                 case 'bounce':
-                  return <Tag color='red' style={{ textTransform: 'capitalize' }}>Bounce</Tag>;
+                  return <Tag color="red" style={{ textTransform: 'capitalize' }}>Bounce</Tag>;
                 default:
-                  return <Tag color='green' style={{ textTransform: 'capitalize' }}>{event}</Tag>;
+                  return <Tag color="green" style={{ textTransform: 'capitalize' }}>{event}</Tag>;
               }
             }
           }
         ];
         const events = record.sendgridLog?.metadata || [];
         const lastObject = events && events.length ? events[events.length - 1] : null;
-        return <Tooltip title={<Table
-          dataSource={events}
-          columns={sendgridColumns}
-          pagination={false}
-          rowKey={(item) => `${item.timestamp}-${item.event}`}
-          size="small"
-        />}>
-          {(() => {
-            switch (lastObject?.event) {
-              case 'open':
-                return <Tag color='green' style={{ textTransform: 'capitalize' }}>Opened</Tag>;
-              case 'deferred':
-                return <Tag color='orange' style={{ textTransform: 'capitalize' }}>Deferred</Tag>;
-              case 'dropped':
-                return <Tag color='red' style={{ textTransform: 'capitalize' }}>Dropped</Tag>;
-              case 'bounce':
-                return <Tag color='red' style={{ textTransform: 'capitalize' }}>Bounce</Tag>;
-              default:
-                return <Tag color='green' style={{ textTransform: 'capitalize' }}>{lastObject?.event}</Tag>;
-            }
-          })()}
-        </Tooltip>;
+        return (
+          <Tooltip title={(
+            <Table
+              dataSource={events}
+              columns={sendgridColumns}
+              pagination={false}
+              rowKey={(item: any) => `${item.timestamp}-${item.event}`}
+              size="small"
+            />
+)}
+          >
+            {(() => {
+              switch (lastObject?.event) {
+                case 'open':
+                  return <Tag color="green" style={{ textTransform: 'capitalize' }}>Opened</Tag>;
+                case 'deferred':
+                  return <Tag color="orange" style={{ textTransform: 'capitalize' }}>Deferred</Tag>;
+                case 'dropped':
+                  return <Tag color="red" style={{ textTransform: 'capitalize' }}>Dropped</Tag>;
+                case 'bounce':
+                  return <Tag color="red" style={{ textTransform: 'capitalize' }}>Bounce</Tag>;
+                default:
+                  return <Tag color="green" style={{ textTransform: 'capitalize' }}>{lastObject?.event}</Tag>;
+              }
+            })()}
+          </Tooltip>
+        );
       }
     },
     {

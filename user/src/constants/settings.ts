@@ -25,7 +25,9 @@ export const SETTING_KEYS = {
   IS_GRID_FEED_MOBILE: 'isGridFeedMobile',
   TEAM_MESSAGE: 'teamMessage',
   ATHLETE_WITH_TEAM_MESSAGE: 'athleteWithTeamMessage',
-  ATHLETE_NO_TEAM_MESSAGE: 'athleteNoTeamMessage'
+  ATHLETE_NO_TEAM_MESSAGE: 'athleteNoTeamMessage',
+  HIGH_SCHOOL_REGISTRATION: 'highschoolRegistration',
+  ALLOW_HIGHSCHOOL_COMMENT: 'allowHighschoolComment'
 };
 
 export const MENU_SECTION = {

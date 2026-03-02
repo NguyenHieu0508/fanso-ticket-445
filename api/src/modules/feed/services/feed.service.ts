@@ -14,7 +14,7 @@ import { EVENT, STATUS } from 'src/kernel/constants';
 import { REACTION, REACTION_TYPE } from 'src/modules/reaction/constants';
 import { PurchaseItemType, PURCHASE_ITEM_STATUS, PURCHASE_ITEM_TARTGET_TYPE } from 'src/modules/token-transaction/constants';
 import { REF_TYPE } from 'src/modules/file/constants';
-import { PaymentSearchService, PaymentService } from 'src/modules/payment/services';
+import { PaymentSearchService, PaymentService, StripeService } from 'src/modules/payment/services';
 import { UserDto } from 'src/modules/user/dtos';
 import { isObjectId, toObjectId } from 'src/kernel/helpers/string.helper';
 import * as moment from 'moment';
@@ -28,6 +28,8 @@ import { BoosterGroupService } from 'src/modules/booster-group/services';
 import { ReactionService } from 'src/modules/reaction/services';
 import { UserService } from 'src/modules/user/services';
 import { MODERATION_FEED_CHANNEL } from 'src/modules/moderation/constants';
+import { InjectModel } from '@nestjs/mongoose';
+import { Moderation } from 'src/modules/moderation/schemas/moderation.schema';
 import { FeedDto, PollDto } from '../dtos';
 import { InvalidFeedTypeException, AlreadyVotedException, PollExpiredException } from '../exceptions';
 import {
@@ -45,6 +47,7 @@ import {
 @Injectable()
 export class FeedService {
   constructor(
+    @InjectModel(Moderation.name) private moderationModel: Model<Moderation>,
     @Inject(forwardRef(() => FollowService))
     private readonly followService: FollowService,
     @Inject(forwardRef(() => PerformerService))
@@ -59,6 +62,8 @@ export class FeedService {
     private readonly subscriptionService: SubscriptionService,
     @Inject(forwardRef(() => FileService))
     private readonly fileService: FileService,
+    @Inject(forwardRef(() => StripeService))
+    private readonly stripeService: StripeService,
     @Inject(forwardRef(() => TeamService))
     private readonly teamService: TeamService,
     @Inject(POLL_PROVIDER)
@@ -175,9 +180,9 @@ export class FeedService {
       if (feed.isSale && !feed.price) {
         feed.isBought = true;
       }
-      feed.isTeamMemberOwner = !!teamIds?.some((element) => user?.teamIds?.includes(element));
       const performer = performers.find((p) => p._id.toString() === f.fromSourceId.toString());
       if (performer) {
+        feed.isTeamMemberOwner = !!performer.teamIds?.some((element) => user?.teamManageIds?.includes(element) || user?.teamIds?.includes(element));
         feed.performer = performer.toPublicDetailsResponse();
         // check fromSourceId exists in memberIds of teamSubscriptions
         // If 1 user subscribed a team which this performer is a member, they can view contents of performer in anywhere
@@ -188,9 +193,13 @@ export class FeedService {
           feed.performer.isFreeSubscription = false;
         }
         // teams of performer
-        const teams = await this.teamService.find({ memberIds: { $in: feed.fromSourceId } });
+        const teams = await this.teamService.find({ $or: [{ memberIds: { $in: [feed.fromSourceId] } }, { owners: { $in: [feed.fromSourceId] } }] });
         const teamLogoIds = teams.map((t) => t.logoId);
         const logos = await this.fileService.findByIds(teamLogoIds);
+
+        const teamStripeAccountIds = teams.map((s) => s.stripeAccountId);
+        const teamStripeAccounts = teamStripeAccountIds.length ? await this.stripeService.getAccountsPublicInfo(teamStripeAccountIds.filter(Boolean)) : [];
+
         const teamArray = teams.map((t) => {
           const team = new TeamDto(t);
           const subscriptionTeam = teamSubscriptions.find((s) => `${s._id}` === `${team._id}`);
@@ -201,6 +210,10 @@ export class FeedService {
               url: logo.getUrl(),
               mimeType: logo.mimeType
             };
+          }
+          const teamStripeAccount = teamStripeAccounts.find((s) => s && `${s.teamId}` === `${team._id}`);
+          if (teamStripeAccount) {
+            team.stripeInfo = teamStripeAccount;
           }
           return team;
         });
@@ -537,6 +550,18 @@ export class FeedService {
 
     if (req?.objectIds?.length) {
       query._id = { $in: req.objectIds };
+    }
+
+    if (req.moderationStatus) {
+      const moderationFeeds = await this.moderationModel.find({
+        status: req.moderationStatus,
+        objectType: 'feed'
+      }).lean()
+        .sort(sort)
+        .limit(200);
+
+      const moderationFeedIds = moderationFeeds.map((m) => m.objectId);
+      query._id = { $in: moderationFeedIds };
     }
 
     const [data, total] = await Promise.all([

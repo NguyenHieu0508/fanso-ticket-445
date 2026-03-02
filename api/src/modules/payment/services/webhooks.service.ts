@@ -21,7 +21,6 @@ import { PAYOUT_REQUEST_MODEL_PROVIDER } from 'src/modules/payout-request/provid
 import { PayoutRequestModel } from 'src/modules/payout-request/models/payout-request.model';
 import { StripeWebhookLogModel } from 'src/modules/payment/models/stripe-webhook-log.model';
 
-import { merge } from 'lodash';
 import {
   PAYOUT_REQUEST_CHANEL, PAYOUT_REQUEST_EVENT, SOURCE_TYPE, STATUSES
 } from 'src/modules/payout-request/constants';
@@ -33,6 +32,8 @@ import { PERFORMER_UPDATE_STATUS_CHANNEL, VERIFY_DOCUMENT_STATUS_CHANNEL } from 
 import { PerformerDto } from 'src/modules/performer/dtos';
 import { TeamService } from 'src/modules/team/services';
 import { getTeamLinkProps } from 'src/kernel/helpers/link.helper';
+import Stripe from 'stripe';
+import { DBLoggerService } from 'src/modules/logger';
 import { PaymentTransactionModel, StripeConnectAccountModel } from '../models';
 import { PAYMENT_TRANSACTION_MODEL_PROVIDER, STRIPE_CONNECT_ACCOUNT_MODEL_PROVIDER, STRIPE_WEBHOOK_LOG_MODEL_PROVIDER } from '../providers';
 import {
@@ -71,9 +72,48 @@ export class WebhooksPaymentService {
     @Inject(STRIPE_WEBHOOK_LOG_MODEL_PROVIDER)
     private readonly WebhookLogModel: Model<StripeWebhookLogModel>,
     @Inject(STRIPE_CONNECT_ACCOUNT_MODEL_PROVIDER)
-    private readonly stripeConnectAccountModel: Model<StripeConnectAccountModel>
-
+    private readonly stripeConnectAccountModel: Model<StripeConnectAccountModel>,
+    private readonly logger: DBLoggerService
   ) { }
+
+  /**
+   * Verify Stripe webhook signature and parse the event
+   * @param rawBody - Raw request body as Buffer
+   * @param signature - Stripe-Signature header value
+   * @returns Parsed Stripe event if valid, null if verification fails
+   */
+  public async verifyWebhookSignature(rawBody: Buffer, signature: string): Promise<Stripe.Event | null> {
+    const endpointSecret = SettingService.getValueByKey(SETTING_KEYS.STRIPE_ENDPOINT_SECRET);
+    const connectEndpointSecret = SettingService.getValueByKey(SETTING_KEYS.STRIPE_CONNECT_ENDPOINT_SECRET);
+
+    if (!endpointSecret && !connectEndpointSecret) {
+      this.logger.error('No Stripe webhook endpoint secrets configured. Rejecting webhook.', { context: 'webhooks.service' });
+      return null;
+    }
+
+    const stripe = this.stripeService.getCredentials();
+
+    // Try platform endpoint secret first
+    if (endpointSecret) {
+      try {
+        return await stripe.webhooks.constructEvent(rawBody, signature, endpointSecret);
+      } catch (err) {
+        // Fall through to try Connect secret
+      }
+    }
+
+    // Try Connect endpoint secret
+    if (connectEndpointSecret) {
+      try {
+        return await stripe.webhooks.constructEvent(rawBody, signature, connectEndpointSecret);
+      } catch (err) {
+        // Both secrets failed
+      }
+    }
+
+    this.logger.error('Stripe webhook signature verification failed with all configured secrets.', { context: 'webhooks.service' });
+    return null;
+  }
 
   public async ccbillSinglePaymentSuccessWebhook(payload: Record<string, any>) {
     const transactionId = payload['X-transactionId'] || payload.transactionId;
@@ -194,33 +234,6 @@ export class WebhooksPaymentService {
     });
   }
 
-  // public async stripeInvoiceWebhook(payload: Record<string, any>) {
-  //   const { data, type } = payload;
-  //   if (type !== 'invoice.finalized') return { ok: true };
-
-  //   const invoiceId = data?.object?.id;
-  //   const invoice = await this.stripeService.retrieveInvoice(invoiceId);
-  //   if (!invoice || !invoice.payment_intent) return { ok: false };
-  //   const paymentIntent = await this.stripeService.retrievePaymentIntent(invoice.payment_intent as string);
-  //   if (!paymentIntent) return { ok: false };
-  //   const transactionId = data?.object?.parent?.subscription_details?.metadata?.transactionId;
-  //   const subscriptionId = data?.object?.parent?.subscription_details?.subscription;
-  //   let transaction = transactionId && await this.PaymentTransactionModel.findOne({ _id: transactionId });
-  //   if (!transaction && invoiceId) {
-  //     transaction = await this.PaymentTransactionModel.findOne({ invoiceId });
-  //   }
-  //   if (!transaction && subscriptionId) {
-  //     transaction = await this.PaymentTransactionModel.findOne({ subscriptionId });
-  //   }
-  //   if (!transaction) return { success: false };
-  //   transaction.stripeClientSecret = paymentIntent.client_secret;
-  //   if (transaction.stripeClientSecret && transaction.status !== 'success') {
-  //     await this.socketUserService.emitToUsers(transaction.sourceId, 'stripe_confirm_payment', PaymentTransactionDto.fromModel(transaction));
-  //   }
-  //   await transaction.save();
-  //   return { success: true };
-  // }
-
   public async stripeSubscriptionWebhook(payload: Record<string, any>) {
     const { data, type } = payload;
     if (type.includes('customer.subscription.created')) return { success: true };
@@ -266,7 +279,6 @@ export class WebhooksPaymentService {
     const invoice = typeof invoiceId === 'string' && await this.stripeService.retrieveInvoice(invoiceId);
     const subscriptionId = invoice?.subscription;
 
-    // if (type === 'payment_intent.created') return { ok: true };
     const transactionId = data?.object?.metadata?.transactionId || data?.object?.invoice?.metadata?.transactionId || invoice?.subscription_details?.metadata?.transactionId;
 
     let transaction = transactionId && await this.TransactionModel.findOne({ _id: transactionId });
@@ -293,7 +305,6 @@ export class WebhooksPaymentService {
         break;
       case 'payment_intent.requires_action':
         transaction.status = PAYMENT_STATUS.REQUIRE_AUTHENTICATION;
-        // redirectUrl = data?.object?.next_action?.use_stripe_sdk?.stripe_js || data?.object?.next_action?.redirect_to_url?.url || '/user/payment-history';
         transaction.stripeClientSecret = data?.object?.client_secret;
         transaction.stripeClientSecret && await this.socketUserService.emitToUsers(transaction.sourceId, 'stripe_confirm_payment', new PaymentDto(transaction));
         break;
@@ -327,7 +338,7 @@ export class WebhooksPaymentService {
           transaction.status = PAYMENT_STATUS.SUCCESS;
           transaction.updatedAt = new Date();
           await transaction.save();
-          transaction.target === 'team' ? this.stripeService.sendTeamTips(transaction.sourceId, transaction.teamId, metadata?.refInfo, transaction._id) : this.stripeService.updateCheckoutTransaction(transaction.performerId, transaction.sourceId, metadata.refId, metadata?.refInfo, transaction.type, transaction._id);
+          await (transaction.target === 'team' ? this.stripeService.sendTeamTips(transaction.sourceId, transaction.teamId, metadata?.refInfo, transaction._id) : this.stripeService.updateCheckoutTransaction(transaction.performerId, transaction.sourceId, metadata.refId, metadata?.refInfo, transaction.type, transaction._id));
         }
         redirectUrl = successUrl || (transaction.target === 'team' ? `/payment/success?transactionId=${transaction._id.toString().slice(16, 24)}&teamId=${transaction.teamId}` : `/payment/success?transactionId=${transaction._id.toString().slice(16, 24)}&performerId=${transaction.performerId}`);
         break;
@@ -356,7 +367,6 @@ export class WebhooksPaymentService {
             return { ok: true };
           }
           const payoutData = {
-            ...responsePayout,
             status: STATUSES.PENDING,
             source: SOURCE_TYPE.PERFORMER,
             sourceId: connectedAccount.sourceId,
@@ -376,7 +386,6 @@ export class WebhooksPaymentService {
             throw new EntityNotFoundException();
           }
           const oldStatus = request.status;
-          merge(request, responsePayout);
           request.updatedAt = new Date();
           request.status = STATUSES.DONE;
           await request.save();
@@ -411,8 +420,8 @@ export class WebhooksPaymentService {
       case 'identity.verification_session.created':
         {
           if (response) {
-            await this.performerService.updateOne({ _id: user._id }, { ...user, verifyDocumentStatus: status, updatedAt: new Date() });
-            this.stripeService.createIdentityInfo(data);
+            await this.performerService.updateOne({ _id: user._id }, { verifyDocumentStatus: status, updatedAt: new Date() });
+            await this.stripeService.createIdentityInfo(data);
             return { ok: true };
           }
           break;
@@ -421,7 +430,7 @@ export class WebhooksPaymentService {
         {
           if (last_error) {
             await this.performerService.updateOne({ _id: user._id }, {
-              ...user, submittedDocument: false, verifyDocumentStatus: 'rejected', updatedAt: new Date()
+              submittedDocument: false, verifyDocumentStatus: 'rejected', updatedAt: new Date()
             });
           }
           await this.queueEventService.publish(
@@ -439,7 +448,7 @@ export class WebhooksPaymentService {
       case 'identity.verification_session.verified':
         {
           await this.performerService.updateOne({ _id: user._id }, {
-            ...user, verifiedDocument: true, verifyDocumentStatus: status, updatedAt: new Date()
+            verifiedDocument: true, verifyDocumentStatus: status, updatedAt: new Date()
           });
           const newPerformer = await this.performerService.findById(metadata.user_id);
           if (oldVerifiedDocument !== newPerformer.verifiedDocument && newPerformer.verifiedDocument) {
@@ -460,7 +469,7 @@ export class WebhooksPaymentService {
       case 'identity.verification_session.processing':
         {
           await this.performerService.updateOne({ _id: user._id }, {
-            ...user, submittedDocument: true, verifyDocumentStatus: status, updatedAt: new Date()
+            submittedDocument: true, verifyDocumentStatus: status, updatedAt: new Date()
           });
           break;
         }
@@ -510,51 +519,91 @@ export class WebhooksPaymentService {
     const {
       payouts_enabled, details_submitted, metadata, charges_enabled, business_type
     } = response;
+    if (!metadata || !metadata.sourceId) {
+      // Account created outside our platform or metadata not yet set
+      return;
+    }
     const {
       sourceId, teamId, source, type: accountType
     } = metadata;
     let stripeConnectAccount = await this.stripeService.getConnectAccountByAccountId(account);
 
-    if (!stripeConnectAccount && charges_enabled) {
+    // If no DB record exists, this might be first webhook for account created before Phase 2
+    // (or account created via Stripe dashboard directly)
+    if (!stripeConnectAccount) {
+      // Determine status from webhook data
+      const initialStatus = this.stripeService.determineStripeStatus(response);
+      const isConnected = initialStatus === 'active';
+
       // eslint-disable-next-line new-cap
       stripeConnectAccount = accountType === 'team' ? new this.stripeConnectAccountModel({
-        // owner of the account is team manager => source is performer
+        accountId: account,
         source,
         sourceId,
         type: 'team_account',
         teamId,
-        business_type
+        business_type,
+        payoutsEnabled: payouts_enabled,
+        chargesEnabled: charges_enabled,
+        detailsSubmitted: details_submitted,
+        status: initialStatus,
+        createdAt: new Date(),
+        updatedAt: new Date()
         // eslint-disable-next-line new-cap
       }) : new this.stripeConnectAccountModel({
+        accountId: account,
         source,
         sourceId,
         type: 'performer_account',
-        business_type
+        business_type,
+        payoutsEnabled: payouts_enabled,
+        chargesEnabled: charges_enabled,
+        detailsSubmitted: details_submitted,
+        status: initialStatus,
+        createdAt: new Date(),
+        updatedAt: new Date()
       });
+      await stripeConnectAccount.save();
+
+      // Update performer/team with account ID and initial status
       if (accountType === 'team') {
-        this.teamService.updateOne(
+        await this.teamService.updateOne(
           { _id: teamId },
-          { stripeAccountId: stripeConnectAccount.accountId, isStripeConnected: true }
+          {
+            $set: {
+              stripeAccountId: account,
+              stripeStatus: initialStatus,
+              isStripeConnected: isConnected,
+              updatedAt: new Date()
+            }
+          }
         );
       } else {
-        await this.performerService.updateOne({ _id: sourceId }, { stripeAccountId: stripeConnectAccount.accountId });
+        await this.performerService.updateOne(
+          { _id: sourceId },
+          {
+            $set: {
+              stripeAccountId: account,
+              stripeStatus: initialStatus,
+              stripeConnected: isConnected,
+              updatedAt: new Date()
+            }
+          }
+        );
       }
-      if (accountType === 'team') await this.stripeConnectAccountModel.deleteMany({ type: 'team_account', teamId });
-      if (accountType === 'individual') await this.stripeConnectAccountModel.deleteMany({ sourceId, type: 'performer_account' });
-      stripeConnectAccount.accountId = account;
-      stripeConnectAccount.sourceId = sourceId;
-      stripeConnectAccount.business_type = business_type;
-      await stripeConnectAccount.save();
     }
 
     switch (type) {
       case 'account.updated':
         {
           if (response.requirements && stripeConnectAccount) {
-            const { disabled_reason } = response.requirements;
+            const { disabled_reason, requirement_description } = response.requirements;
             const currentRequirements = response.requirements.currently_due;
             const pastRequirements = response.requirements.past_due;
             const performer = await this.performerService.findById(stripeConnectAccount.sourceId);
+            if (!performer && accountType !== 'team') {
+              break;
+            }
 
             if (disabled_reason?.includes('rejected')) {
               await this.stripeService.updateOne({
@@ -564,38 +613,93 @@ export class WebhooksPaymentService {
                 currentlyDue: null,
                 updatedAt: new Date()
               });
+              // Sync rejected status to performer/team
+              if (accountType === 'team') {
+                await this.teamService.updateOne(
+                  { _id: stripeConnectAccount?.teamId },
+                  {
+                    $set: {
+                      stripeStatus: 'rejected',
+                      isStripeConnected: false,
+                      updatedAt: new Date()
+                    }
+                  }
+                );
+              } else {
+                await this.performerService.updateOne(
+                  { _id: performer._id },
+                  {
+                    $set: {
+                      stripeStatus: 'rejected',
+                      stripeConnected: false,
+                      updatedAt: new Date()
+                    }
+                  }
+                );
+              }
               break;
             }
             if (!pastRequirements?.includes('individual.id_number') && !currentRequirements?.includes('individual.id_number')) {
-              accountType === 'team' ? this.updateVerifiedStatus(stripeConnectAccount?.teamId, 'team', true) : this.updateVerifiedStatus(performer._id, 'individual', true);
+              accountType === 'team' ? await this.updateVerifiedStatus(stripeConnectAccount?.teamId, 'team', true) : await this.updateVerifiedStatus(performer._id, 'individual', true);
             } else {
-              accountType === 'team' ? this.updateVerifiedStatus(stripeConnectAccount?.teamId, 'team', false) : this.updateVerifiedStatus(performer._id, 'individual', false);
+              accountType === 'team' ? await this.updateVerifiedStatus(stripeConnectAccount?.teamId, 'team', false) : await this.updateVerifiedStatus(performer._id, 'individual', false);
             }
             if (stripeConnectAccount.business_type === 'company') {
               if (![pastRequirements, currentRequirements].some((req) => req?.includes('representative.id_number') || req?.includes('owners.id_number'))) {
-                accountType === 'team' ? this.updateVerifiedStatus(stripeConnectAccount?.teamId, 'team', true) : this.updateVerifiedStatus(performer._id, 'individual', true);
+                accountType === 'team' ? await this.updateVerifiedStatus(stripeConnectAccount?.teamId, 'team', true) : await this.updateVerifiedStatus(performer._id, 'individual', true);
               } else {
-                accountType === 'team' ? this.updateVerifiedStatus(stripeConnectAccount?.teamId, 'team', false) : this.updateVerifiedStatus(performer._id, 'individual', false);
+                accountType === 'team' ? await this.updateVerifiedStatus(stripeConnectAccount?.teamId, 'team', false) : await this.updateVerifiedStatus(performer._id, 'individual', false);
               }
             }
-            await this.stripeService.updateOne({
-              accountId: account
-            }, {
-              currentlyDue: currentRequirements,
-              updatedAt: new Date(),
-              currentlyDueUpdatedDay: new Date()
-            });
             if (currentRequirements?.length > 0 || pastRequirements?.length > 0) {
               let bankingUrl = '/banking';
               await this.stripeService.updateOne({
                 accountId: account
               }, {
-                status: 'restricted'
+                currentlyDue: currentRequirements,
+                currentlyDueUpdatedDay: new Date(),
+                payoutsEnabled: payouts_enabled,
+                detailsSubmitted: details_submitted,
+                chargesEnabled: charges_enabled,
+                status: 'restricted',
+                updatedAt: new Date()
               });
+
+              // Sync restricted status to performer/team
+              const restrictedRequirements = {
+                currently_due: currentRequirements,
+                past_due: pastRequirements,
+                disabled_reason,
+                updatedAt: new Date()
+              };
               if (accountType === 'team') {
                 const team = await this.teamService.findById(stripeConnectAccount?.teamId);
                 bankingUrl = `${getTeamLinkProps(team).as}/manager/${team.slug || team._id}?tab=stripe`;
+                await this.teamService.updateOne(
+                  { _id: stripeConnectAccount?.teamId },
+                  {
+                    $set: {
+                      stripeStatus: 'restricted',
+                      isStripeConnected: false,
+                      lastStripeRequirements: restrictedRequirements,
+                      updatedAt: new Date()
+                    }
+                  }
+                );
+              } else {
+                await this.performerService.updateOne(
+                  { _id: performer._id },
+                  {
+                    $set: {
+                      stripeStatus: 'restricted',
+                      stripeConnected: false,
+                      lastStripeRequirements: restrictedRequirements,
+                      updatedAt: new Date()
+                    }
+                  }
+                );
               }
+
               currentRequirements?.length > 0 && (
                 await this.queueEventService.publish(
                   NEW_STRIPE_REQUIREMENT_CHANNEL,
@@ -605,6 +709,9 @@ export class WebhooksPaymentService {
                     data: {
                       performer,
                       currentRequirements,
+                      pastRequirements,
+                      disabled_reason,
+                      currentRiskReview: requirement_description,
                       bankingUrl
                     }
                   }
@@ -613,18 +720,40 @@ export class WebhooksPaymentService {
               await this.stripeService.updateOne({
                 accountId: account
               }, {
-                status: 'active'
+                currentlyDue: currentRequirements,
+                currentlyDueUpdatedDay: new Date(),
+                payoutsEnabled: payouts_enabled,
+                detailsSubmitted: details_submitted,
+                chargesEnabled: charges_enabled,
+                status: 'active',
+                updatedAt: new Date()
               });
+              // Sync active status to performer/team
+              if (accountType === 'team') {
+                await this.teamService.updateOne(
+                  { _id: stripeConnectAccount?.teamId },
+                  {
+                    $set: {
+                      stripeStatus: 'active',
+                      isStripeConnected: true,
+                      updatedAt: new Date()
+                    }
+                  }
+                );
+              } else {
+                await this.performerService.updateOne(
+                  { _id: performer._id },
+                  {
+                    $set: {
+                      stripeStatus: 'active',
+                      stripeConnected: true,
+                      updatedAt: new Date()
+                    }
+                  }
+                );
+              }
             }
           }
-
-          await this.stripeService.updateOne({
-            accountId: account
-          }, {
-            payoutsEnabled: payouts_enabled,
-            detailsSubmitted: details_submitted,
-            chargesEnabled: charges_enabled
-          });
           break;
         }
       case 'account.application.deauthorized':
@@ -641,6 +770,7 @@ export class WebhooksPaymentService {
                   stripeAccountId: '',
                   verifiedStripe: false,
                   stripeConnected: false,
+                  stripeStatus: 'closed',
                   updatedAt: new Date()
                 }
               ),
@@ -650,6 +780,7 @@ export class WebhooksPaymentService {
                   stripeAccountId: '',
                   verifiedStripe: false,
                   isStripeConnected: false,
+                  stripeStatus: 'closed',
                   updatedAt: new Date()
                 }
               )
@@ -659,7 +790,6 @@ export class WebhooksPaymentService {
         }
       default: break;
     }
-    return { success: true };
   }
 
   public async checkoutSessionWebhook(
@@ -726,8 +856,29 @@ export class WebhooksPaymentService {
   }
 
   public async stripeWebhookLog(payload: any) {
-    return this.WebhookLogModel.create({
-      ...payload
-    });
+    // Atomic idempotency check: only inserts if event ID not already seen.
+    // Uses findOneAndUpdate + $setOnInsert to avoid race conditions
+    // between concurrent deliveries of the same Stripe event.
+    const result = await this.WebhookLogModel.findOneAndUpdate(
+      { id: payload.id },
+      {
+        $setOnInsert: {
+          id: payload.id,
+          object: payload.object,
+          account: payload.account,
+          created: payload.created,
+          api_version: payload.api_version,
+          type: payload.type
+        }
+      },
+      { upsert: true, new: false, includeResultMetadata: true }
+    );
+    // If the document already existed, result.value is non-null (the existing doc).
+    // If we just inserted, result.value is null (new: false returns pre-insert state).
+    if (result.value) {
+      const err: any = new Error('Duplicate webhook event');
+      err.code = 11000;
+      throw err;
+    }
   }
 }

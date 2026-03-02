@@ -6,6 +6,7 @@ import {
 import classNames from 'classnames';
 import { Skeleton } from 'antd';
 import useSettings from 'src/hooks/use-settings';
+import { sanitizeHTML } from '@lib/sanitize';
 import style from './style.module.scss';
 
 const mapStates = (state: any) => ({
@@ -119,7 +120,7 @@ function Footer({
       <div className="main-container">
         {renderMenus()}
         {/* eslint-disable-next-line react/no-danger */}
-        {data.footerContent ? <div className={style['footer-content']} dangerouslySetInnerHTML={{ __html: data.footerContent }} /> : <Skeleton active paragraph={{ rows: 4 }} />}
+        {data.footerContent ? <div className={style['footer-content']} dangerouslySetInnerHTML={{ __html: sanitizeHTML(data.footerContent) }} /> : <Skeleton active paragraph={{ rows: 4 }} />}
       </div>
     </div>
   );

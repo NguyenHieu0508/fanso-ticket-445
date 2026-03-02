@@ -121,7 +121,7 @@ export class FileService {
     multerData: IMulterUploadedFile,
     fileUploadOptions?: IFileUploadOptions
   ): Promise<FileDto> {
-    const options = { ...fileUploadOptions } || {};
+    const options = fileUploadOptions ? { ...fileUploadOptions } : {};
 
     const { publicDir, photoDir } = getConfig('file');
     const checkS3Settings = await this.s3StorageService.checkSetting();

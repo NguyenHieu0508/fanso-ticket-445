@@ -4,7 +4,7 @@ import {
   VideoCameraOutlined
 } from '@ant-design/icons';
 import {
-  getThumbnail, shortenLargeNumber, showError, videoDuration
+  getPaywallLogo, shortenLargeNumber, showError, videoDuration
 } from '@lib/index';
 import { Button, message, Tooltip } from 'antd';
 import { IFeed, ITeam, IUser } from 'src/interfaces';
@@ -42,7 +42,7 @@ function FeedGridCard({
   const images = feed.files && feed.files.filter((f) => f.type === 'feed-photo');
   const videos = feed.files && feed.files.filter((f) => f.type === 'feed-video');
   const thumbUrl = (canView ? ((feed?.thumbnail?.url) || (images && images[0] && images[0]?.url) || (videos && videos[0] && videos[0].thumbnails && videos[0].thumbnails[0]) || (feed?.teaser && feed?.teaser?.thumbnails && feed?.teaser?.thumbnails[0]))
-    : getThumbnail(feed, '/leaf.jpg'));
+    : getPaywallLogo(feed, team?._id));
 
   if (isModerationCard) {
     return <FeedModerationGridCard feed={feed} team={team} />;
@@ -102,7 +102,7 @@ function FeedGridCard({
           className={style['feed-bg']}
           style={{
             backgroundImage: `url(${thumbUrl})`,
-            filter: !canView && feed.performer.isBlurLockedFeeds ? 'blur(20px)' : 'blur(0px)'
+            filter: !canView ? 'blur(2px)' : 'blur(0px)'
           }}
         />
         <div className={style['card-middle']}>

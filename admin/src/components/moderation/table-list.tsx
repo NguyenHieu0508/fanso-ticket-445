@@ -63,15 +63,15 @@ export function ModerationTableList({
     },
     {
       title: 'Moderator',
-      dataIndex: 'moderatorInfo',
-      key: 'moderatorInfo',
-      render(moderatorInfo) {
-        if (moderatorInfo?._id) {
+      dataIndex: 'moderator',
+      key: 'moderator',
+      render(moderator) {
+        if (moderator?._id) {
           return (
             <>
-              <Avatar src={moderatorInfo?.avatar || moderatorInfo?.logo?.url || '/no-avatar.jpg'} />
+              <Avatar src={moderator?.avatar || moderator?.logo?.url || '/no-avatar.jpg'} />
               {' '}
-              {`${moderatorInfo?.name || moderatorInfo?.username || 'N/A'}`}
+              {`${moderator?.name || moderator?.username || 'N/A'}`}
             </>
           );
         }

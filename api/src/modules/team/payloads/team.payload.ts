@@ -176,6 +176,15 @@ export class UpdateTeamPayload {
   @IsBoolean()
   @ApiProperty({ description: 'Allow athletes to go live', nullable: true })
   allowAthleteGoLive: boolean;
+
+  @IsOptional()
+  @IsBoolean()
+  @ApiProperty({ description: 'Allow coach to edit roster', nullable: true })
+  isRosterEditable: boolean;
+
+  @IsOptional()
+  @ApiProperty({ description: 'Commission percentage', nullable: true })
+  commission?: number;
 }
 
 export class CreateTeamPayload extends UpdateTeamPayload {

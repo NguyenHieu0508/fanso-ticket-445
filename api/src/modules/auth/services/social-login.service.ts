@@ -57,8 +57,9 @@ export class SocialLoginService {
       oauthTokenSecret,
       // eslint-disable-next-line camelcase
       oauth_verifier,
-      role = 'user'
+      role: rawRole = 'user'
     } = payload;
+    const role = ['user', 'performer'].includes(rawRole) ? rawRole : 'user';
     const CONSUMER_KEY = SettingService.getValueByKey(SETTING_KEYS.TWITTER_LOGIN_CLIENT_ID);
     const CONSUMER_SECRET = SettingService.getValueByKey(SETTING_KEYS.TWITTER_LOGIN_CLIENT_SECRET);
     const clientTwitter = new TwitterApi({
@@ -154,7 +155,8 @@ export class SocialLoginService {
   }
 
   public async verifyLoginGoogle(payload: AuthGooglePayload) {
-    const { tokenId, role = 'user' } = payload;
+    const { tokenId, role: rawRole = 'user' } = payload;
+    const role = ['user', 'performer'].includes(rawRole) ? rawRole : 'user';
     const googleLoginClientId = SettingService.getValueByKey(SETTING_KEYS.GOOGLE_LOGIN_CLIENT_ID);
     const client = new OAuth2Client(
       SettingService.getValueByKey(SETTING_KEYS.GOOGLE_LOGIN_CLIENT_ID),
@@ -227,7 +229,8 @@ export class SocialLoginService {
   }
 
   public async getTokenGoogle(payload: any) {
-    const { code, role = 'user' } = payload;
+    const { code, role: rawRole = 'user' } = payload;
+    const role = ['user', 'performer'].includes(rawRole) ? rawRole : 'user';
     const client = new OAuth2Client(
       SettingService.getValueByKey(SETTING_KEYS.GOOGLE_LOGIN_CLIENT_ID),
       SettingService.getValueByKey(SETTING_KEYS.GOOGLE_LOGIN_CLIENT_SECRET),

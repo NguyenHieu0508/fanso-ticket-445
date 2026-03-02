@@ -2,7 +2,9 @@
 import {
   IsString,
   IsNotEmpty,
-  IsUrl
+  IsUrl,
+  IsOptional,
+  IsIn
 } from 'class-validator';
 import { SearchRequest } from 'src/kernel';
 
@@ -14,6 +16,11 @@ export class ProxyCreatePayload {
   @IsUrl()
   @IsNotEmpty()
   targetUrl: string;
+
+  @IsString()
+  @IsOptional()
+  @IsIn(['proxy', 'redirect'])
+  mode: string = 'proxy';
 }
 
 export class ProxySearchRequest extends SearchRequest {

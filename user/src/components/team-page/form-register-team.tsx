@@ -35,7 +35,7 @@ import { authService } from '@services/auth.service';
 import { cookieService } from '@services/cookies.service';
 import 'react-phone-number-input/style.css';
 import { useRouter } from 'next/router';
-import { getPreviousUrl, moveManyToEnd } from '@lib/string';
+import { getPreviousUrl, moveManyToEnd, parseSocialUsername } from '@lib/string';
 import { getTeamLinkProps } from '@lib/common';
 import { actionTrackingService } from '@services/action-tracking.service';
 import { tr } from 'date-fns/locale';
@@ -479,8 +479,6 @@ function FormRegisterTeam({
   useEffect(() => {
     getSchoolsList(false, true);
   }, [q]);
-
-
 
   useEffect(() => {
     const savedFormData = localStorage.getItem('createTeamForm');
@@ -1061,7 +1059,7 @@ function FormRegisterTeam({
                                 name="instagram"
                                 validateTrigger={['onChange', 'onBlur']}
                               >
-                                <Input addonBefore={<InstagramOutlined />} placeholder="Instagram" autoCapitalize="words" />
+                                <Input addonBefore={<InstagramOutlined />} placeholder="Instagram" autoCapitalize="words" onBlur={(e) => registerFormRef.setFieldsValue({ instagram: parseSocialUsername(e.target.value) })} />
                               </Form.Item>
                             </Col>
                             <Col span={12}>
@@ -1069,7 +1067,7 @@ function FormRegisterTeam({
                                 name="tiktok"
                                 validateTrigger={['onChange', 'onBlur']}
                               >
-                                <Input addonBefore={<TikTokOutlined />} placeholder="Tiktok" autoCapitalize="words" />
+                                <Input addonBefore={<TikTokOutlined />} placeholder="Tiktok" autoCapitalize="words" onBlur={(e) => registerFormRef.setFieldsValue({ tiktok: parseSocialUsername(e.target.value) })} />
                               </Form.Item>
                             </Col>
                             <Col span={12}>
@@ -1077,7 +1075,7 @@ function FormRegisterTeam({
                                 name="twitter"
                                 validateTrigger={['onChange', 'onBlur']}
                               >
-                                <Input addonBefore={<XOutlined />} placeholder="Twitter" autoCapitalize="words" />
+                                <Input addonBefore={<XOutlined />} placeholder="Twitter" autoCapitalize="words" onBlur={(e) => registerFormRef.setFieldsValue({ twitter: parseSocialUsername(e.target.value) })} />
                               </Form.Item>
                             </Col>
                             <Col span={12}>

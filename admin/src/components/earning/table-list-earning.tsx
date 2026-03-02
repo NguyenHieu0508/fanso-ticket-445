@@ -15,17 +15,29 @@ interface IProps {
 export function TableListEarning(props: IProps) {
   const columns = [
     {
-      title: 'Athlete',
-      dataIndex: 'performerInfo',
-      key: 'performer',
+      title: 'Athlete/Team',
+      dataIndex: 'info',
+      key: 'info',
       render(data, record) {
-        return (
-          <div>
-            <Avatar src={record?.performerInfo?.avatar || '/no-avatar.jpg'} />
-            {' '}
-            {record?.performerInfo?.name || record?.performerInfo?.username || 'N/A'}
-          </div>
-        );
+        if (record?.performerInfo) {
+          return (
+            <div>
+              <Avatar src={record?.performerInfo?.avatar || '/no-avatar.jpg'} />
+              {' '}
+              {record?.performerInfo?.name || record?.performerInfo?.username || 'N/A'}
+            </div>
+          );
+        }
+        if (record?.team) {
+          return (
+            <div>
+              <Avatar src={record.team?.logo || '/no-avatar.jpg'} />
+              {' '}
+              {record.team?.name || 'N/A'}
+            </div>
+          );
+        }
+        return null;
       }
     },
     {
@@ -54,7 +66,7 @@ export function TableListEarning(props: IProps) {
       }
     },
     {
-      title: 'Platform Commission %',
+      title: 'Commission %',
       dataIndex: 'siteCommission',
       render(commission) {
         return (
@@ -94,7 +106,7 @@ export function TableListEarning(props: IProps) {
           case 'feed':
             return <Tag color="green">Post</Tag>;
           case 'tip':
-            return <Tag color="#00dcff">Tip</Tag>;
+            return <Tag color="blue">Tip</Tag>;
           case 'video':
             return <Tag color="blue">Video</Tag>;
           case 'stream_tip':
@@ -105,7 +117,11 @@ export function TableListEarning(props: IProps) {
             return <Tag color="red">Monthly Sub</Tag>;
           case 'yearly_subscription':
             return <Tag color="red">Yearly Sub</Tag>;
-          default: return <Tag color="#00dcff">{type}</Tag>;
+          case 'monthly_subscription_team':
+            return <Tag color="cyan">Monthly Sub Team</Tag>;
+          case 'yearly_subscription_team':
+            return <Tag color="geekblue">Yearly Sub Team</Tag>;
+          default: return <Tag color="default">{type}</Tag>;
         }
       }
     },

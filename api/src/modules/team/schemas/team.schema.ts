@@ -1,6 +1,6 @@
 /* eslint-disable indent */
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
-import { Document, Types } from 'mongoose';
+import { Document, Types, Schema as MongooseSchema } from 'mongoose';
 
 @Schema({ timestamps: true, strict: true })
 export class Team extends Document {
@@ -137,6 +137,20 @@ export class Team extends Document {
   @Prop({ type: Boolean, default: false })
   isStripeConnected: boolean;
 
+  @Prop({
+    type: String,
+    enum: ['none', 'pending_setup', 'active', 'restricted', 'rejected', 'closed'],
+    default: 'none',
+    index: true
+  })
+  stripeStatus: string;
+
+  @Prop({
+    type: MongooseSchema.Types.Mixed,
+    default: null
+  })
+  lastStripeRequirements: any;
+
   @Prop({ type: Boolean, default: false })
   hidePOTW: boolean;
 
@@ -173,8 +187,14 @@ export class Team extends Document {
   @Prop({ type: Boolean, default: true })
   allowAthleteGoLive: boolean;
 
+  @Prop({ type: Boolean, default: true })
+  isRosterEditable: boolean;
+
   @Prop({ type: String })
   talkjsConversationId: string;
+
+  @Prop({ type: Number, default: 0.2 })
+  commission: number;
 
   @Prop({
     type: Date,
@@ -191,6 +211,7 @@ export class Team extends Document {
 
 export const TeamSchema = SchemaFactory.createForClass(Team);
 
+TeamSchema.index({ slug: 1 }, { unique: true });
 TeamSchema.index({ stripeAccountId: 1 });
 TeamSchema.index({ playerOfTheWeekId: 1 });
 TeamSchema.index({ creatorId: 1 });

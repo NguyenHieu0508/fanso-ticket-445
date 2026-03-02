@@ -21,6 +21,7 @@ import AvatarUpload from '@components/user/avatar-upload';
 import { CoverUpload } from '@components/user/cover-upload';
 import { authService } from '@services/auth.service';
 import dynamic from 'next/dynamic';
+import { parseSocialUsername } from '@lib/string';
 import style from './form-team.module.scss';
 
 const WYSIWYG = dynamic(() => import('src/wysiwyg'), {
@@ -138,13 +139,14 @@ export function FormTeam({
       onFinishFailed={() => message.error('Please complete the required fields')}
       name="form-upload-team"
       validateMessages={validateMessages}
-      initialValues={
-        team || {
-          monthlySubscriptionPrice: 10,
-          yearlySubscriptionPrice: 100,
-          boosterVisibility: 'hidden'
-        }
-      }
+      initialValues={{
+        ...(team || {}),
+        monthlySubscriptionPrice: (team as any)?.monthlySubscriptionPrice ?? 10,
+        yearlySubscriptionPrice: (team as any)?.yearlySubscriptionPrice ?? 100,
+        boosterVisibility: (team as any)?.boosterVisibility ?? 'hidden',
+        isRosterEditable: team?.isRosterEditable ?? true,
+        commission: team?.commission ?? 0.2
+      }}
     >
       <Row>
         <Col xs={24} md={24}>
@@ -250,7 +252,7 @@ export function FormTeam({
         <Col md={12} xs={24}>
           <Form.Item
             name="owners"
-            label="Staffs"
+            label="Staff"
             rules={[{ required: true, message: 'Please select at least one owner!' }]}
           >
             {firstLoadStaff && (
@@ -304,12 +306,17 @@ export function FormTeam({
             <Checkbox>Hide Player of the Week</Checkbox>
           </Form.Item>
         </Col>
+        <Col xs={24} md={24}>
+          <Form.Item name="isRosterEditable" valuePropName="checked">
+            <Checkbox>Allow coach to edit roster</Checkbox>
+          </Form.Item>
+        </Col>
         <Col md={12} xs={24}>
           <Form.Item
             name="instagram"
             validateTrigger={['onChange', 'onBlur']}
           >
-            <Input addonBefore={<InstagramOutlined />} placeholder="Instagram" />
+            <Input addonBefore={<InstagramOutlined />} placeholder="Instagram" onBlur={(e) => formRef.setFieldsValue({ instagram: parseSocialUsername(e.target.value) })} />
           </Form.Item>
         </Col>
         <Col md={12} xs={24}>
@@ -317,7 +324,7 @@ export function FormTeam({
             name="tiktok"
             validateTrigger={['onChange', 'onBlur']}
           >
-            <Input addonBefore={<TikTokOutlined />} placeholder="Tiktok" />
+            <Input addonBefore={<TikTokOutlined />} placeholder="Tiktok" onBlur={(e) => formRef.setFieldsValue({ tiktok: parseSocialUsername(e.target.value) })} />
           </Form.Item>
         </Col>
         <Col md={12} xs={24}>
@@ -338,6 +345,15 @@ export function FormTeam({
             rules={[{ required: true, message: 'Please input price!' }]}
           >
             <InputNumber min={1} />
+          </Form.Item>
+        </Col>
+        <Col md={12} xs={24}>
+          <Form.Item
+            key="commission"
+            name="commission"
+            label="Commission Percentage"
+            help="Value is from 0.01 to 0.99 (1% - 99%)">
+            <InputNumber min={0.01} max={0.99} step={0.01} />
           </Form.Item>
         </Col>
         <Col md={12} xs={24}>

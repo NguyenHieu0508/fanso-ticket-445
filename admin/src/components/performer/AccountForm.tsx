@@ -20,14 +20,13 @@ import {
   List,
   Skeleton
 } from 'antd';
-import { SearchOutlined } from '@ant-design/icons';
+import { SearchOutlined, UploadOutlined } from '@ant-design/icons';
 import {
   IPerformer,
   IPerformerCategory,
   IBody
 } from 'src/interfaces';
 import InfiniteScroll from 'react-infinite-scroll-component';
-import { UploadOutlined } from '@ant-design/icons';
 import { AvatarUpload } from '@components/user/avatar-upload';
 import { CoverUpload } from '@components/user/cover-upload';
 import {
@@ -39,6 +38,7 @@ import Router from 'next/router';
 import { VideoPlayer } from '@components/common';
 import getConfig from 'next/config';
 import dynamic from 'next/dynamic';
+import { teamService } from 'src/services/team.service';
 import { showError, validateMessages } from '@lib/message';
 import {
   COUNTRIES,
@@ -103,7 +103,9 @@ const otherCollege = [{
   color2: ''
 }];
 
-export function AccountForm({ performer, onFinish, submiting, categories, bodyInfo, onBeforeUpload }: IProps) {
+export function AccountForm({
+  performer, onFinish, submiting, categories, bodyInfo, onBeforeUpload
+}: IProps) {
   const _bio = useRef(performer?.bio || '');
   const _supportText = useRef(performer?.supportText || '');
   const _adminSupportText = useRef(performer?.adminSupportText || '');
@@ -139,6 +141,88 @@ export function AccountForm({ performer, onFinish, submiting, categories, bodyIn
   const [formRef] = Form.useForm();
   const listRef = useRef<HTMLDivElement>(null);
   const prevSelectedItem = useRef<any>(null); // Track the previous selected item
+  const [assignTeamList, setAssignTeamList] = useState([]);
+  const [searchingTeam, setSearchingTeam] = useState(false);
+
+  const updateNameAndUsername = () => {
+    if (performer) return; // only for create
+    const fName = (formRef.getFieldValue('firstName') || '').trim();
+    const lName = (formRef.getFieldValue('lastName') || '').trim();
+    if (!fName || !lName) return;
+    const displayName = `${fName} ${lName}`;
+    const username = `${fName}${lName}`.toLowerCase().replace(/[^a-z0-9]/g, '');
+    formRef.setFieldsValue({ name: displayName });
+    checkUsernameAvailability(username);
+  };
+
+  const checkUsernameAvailability = async (username?: string) => {
+    if (performer) return; // only for create
+    if (!username || username.length < 3) return;
+    try {
+      const resp = await performerService.search({ q: username, limit: 100 });
+      const items = resp?.data?.data || [];
+      const exactMatch = items.find((p: any) => p.username === username);
+      if (!exactMatch) {
+        formRef.setFieldsValue({ username });
+        return;
+      }
+      // find next available number
+      const takenUsernames = new Set(items.map((p: any) => p.username));
+      for (let i = 1; i <= 9999; i += 1) {
+        const candidate = `${username}${i}`;
+        if (!takenUsernames.has(candidate)) {
+          message.info(`Username ${username} has been taken, change to ${candidate} instead`);
+          formRef.setFieldsValue({ username: candidate });
+          return;
+        }
+      }
+    } catch (e) {
+      // silently ignore
+    }
+  };
+
+  const handleAssignTeamSearch = debounce(async (value: string) => {
+    try {
+      setSearchingTeam(true);
+      const resp = await teamService.searchTeams({ q: value, limit: 100 });
+      setAssignTeamList(resp.data.data || []);
+    } catch (e) {
+      showError(e);
+    } finally {
+      setSearchingTeam(false);
+    }
+  }, 500);
+
+  const handleSelectAssignTeam = (teamId: string) => {
+    const team = assignTeamList.find((t: any) => t._id === teamId) as any;
+    if (!team) return;
+    const school = schools.data.find((s) => s.id === team.education);
+    if (school) handleSelectEducation(school);
+    const updates: any = {};
+    if (team.sport) {
+      updates.sport = team.sport;
+      setTeamType(team.sport);
+      setTeamTabValue(team.sport);
+      const ttName = teamOptions.filter((s) => s.value === team.sport)[0]?.label || team.sport;
+      setTeamTabName(ttName);
+    }
+    if (team.schoolCity) {
+      updates.schoolCity = team.schoolCity;
+      updates.city = team.schoolCity;
+    }
+    if (team.schoolState) {
+      updates.schoolState = team.schoolState;
+      updates.state = team.schoolState;
+    }
+    if (team.schoolName) {
+      updates.schoolName = team.schoolName;
+    }
+    if (team.schoolCountry) {
+      updates.schoolCountry = team.schoolCountry;
+      updates.country = team.schoolCountry;
+    }
+    formRef.setFieldsValue(updates);
+  };
 
   useEffect(() => {
     if (educationType !== 'College') return;
@@ -376,7 +460,7 @@ export function AccountForm({ performer, onFinish, submiting, categories, bodyIn
   };
 
   const handleChangeCity = (e) => {
-    const value = e.target.value;
+    const { value } = e.target;
     const schoolCountry = formRef.getFieldValue('schoolCountry');
     const country = formRef.getFieldValue('country');
     if (schoolCountry === country) {
@@ -391,12 +475,24 @@ export function AccountForm({ performer, onFinish, submiting, categories, bodyIn
       setEducationType('Other');
     } else {
       setEducationType(selectedSchool);
+      // Auto-fill player info address from school address
+      if (item.state) {
+        const stateName = states.find((u) => u === item.state);
+        if (stateName) {
+          formRef.setFieldsValue({ state: stateName });
+          const stateCode = US_STATE_AND_TERRITORIES.find((u) => u.name.includes(stateName))?.code || '';
+          const data = await getUSCitiesByState(stateCode);
+          const matchingCity = data.find((c) => c.city === item.city);
+          formRef.setFieldsValue({ city: matchingCity ? item.city : (data[0]?.city || '') });
+        }
+      }
     }
     setSelectedItem(item);
   };
 
   useEffect(() => {
     handleGetStates('US', true);
+    handleAssignTeamSearch('');
   }, []);
 
   useEffect(() => {
@@ -473,9 +569,9 @@ export function AccountForm({ performer, onFinish, submiting, categories, bodyIn
             status: 'active',
             languages: ['en'],
             dateOfBirth: '',
-            verifiedEmail: false,
+            verifiedEmail: true,
             verifiedAccount: false,
-            verifiedDocument: false,
+            verifiedDocument: true,
             isFeatured: false,
             balance: 0,
             boosterVisibility: 'hidden'
@@ -518,6 +614,32 @@ export function AccountForm({ performer, onFinish, submiting, categories, bodyIn
             </div>
           </div>
         </Col>
+        {!performer && (
+          <>
+            <Col span={24}>
+              <Divider>Team Assignment</Divider>
+            </Col>
+            <Col md={12} xs={24}>
+              <Form.Item name="teamId" label="Assign to Team">
+                <Select
+                  showSearch
+                  allowClear
+                  placeholder="Search and select a team"
+                  filterOption={false}
+                  onSearch={handleAssignTeamSearch}
+                  onChange={handleSelectAssignTeam}
+                  loading={searchingTeam}
+                >
+                  {assignTeamList.map((t: any) => (
+                    <Select.Option key={t._id} value={t._id}>
+                      {t.name}
+                    </Select.Option>
+                  ))}
+                </Select>
+              </Form.Item>
+            </Col>
+          </>
+        )}
         <Divider>School</Divider>
         <Col span={24} style={{ textAlign: 'center' }}>
           <Space direction="vertical">
@@ -716,7 +838,7 @@ export function AccountForm({ performer, onFinish, submiting, categories, bodyIn
               }
             ]}
           >
-            <Input placeholder="Last Name" />
+            <Input placeholder="Last Name" onBlur={updateNameAndUsername} />
           </Form.Item>
         </Col>
         <Col md={12} xs={24}>
@@ -752,7 +874,13 @@ export function AccountForm({ performer, onFinish, submiting, categories, bodyIn
               { min: 3 }
             ]}
           >
-            <Input placeholder="Unique, lowercase alphanumerics only" />
+            <Input
+              placeholder="Unique, lowercase alphanumerics only"
+              onBlur={() => {
+                const username = formRef.getFieldValue('username');
+                checkUsernameAvailability(username);
+              }}
+            />
           </Form.Item>
         </Col>
         <Col xs={24} md={24}>
@@ -1097,12 +1225,14 @@ export function AccountForm({ performer, onFinish, submiting, categories, bodyIn
                       || 'Click here to preview'}
                   </a>
                 )) || (
-                    <a>
-                      Intro video is
-                      {config.MAX_SIZE_TEASER || 200}
-                      MB or below
-                    </a>
-                  )}
+                <a>
+                  Intro video is
+                  {' '}
+                  {config.MAX_SIZE_TEASER || 200}
+                  {' '}
+                  MB or below
+                </a>
+                )}
               </div>
               {uploadVideoPercentage ? (
                 <Progress percent={Math.round(uploadVideoPercentage)} />

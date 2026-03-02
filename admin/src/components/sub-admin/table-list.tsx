@@ -23,7 +23,7 @@ function SubAdminTableList({
   rowKey,
   loading,
   onChange,
-  handleDelete,
+  handleDelete
 }: IProps) {
   const columns = [
     {

@@ -3,7 +3,8 @@ import { Schema } from 'mongoose';
 export const StripeWebhookLogSchema = new Schema({
   id: {
     type: String,
-    index: true
+    unique: true,
+    sparse: true
   },
   object: {
     type: String
@@ -15,15 +16,12 @@ export const StripeWebhookLogSchema = new Schema({
   created: {
     type: String
   },
-  data: {
-    type: Schema.Types.Mixed
-  },
   api_version: {
     type: String
   },
   type: {
     type: String
   },
-  createdAt: { type: Date, default: Date.now },
+  createdAt: { type: Date, default: Date.now, index: { expires: 7776000 } },
   updatedAt: { type: Date, default: Date.now }
 });

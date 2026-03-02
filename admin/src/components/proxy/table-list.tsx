@@ -1,4 +1,4 @@
-import { Table } from 'antd';
+import { Table, Tag } from 'antd';
 import { EditOutlined, DeleteOutlined } from '@ant-design/icons';
 import { formatDate } from '@lib/date';
 import { isMobile } from 'react-device-detect';
@@ -35,12 +35,21 @@ function ProxyTableList({
       title: 'Reverse Proxy',
       dataIndex: 'slug',
       render(data: string) {
-        return <Link href={`${USER_URL}/${data}`} target='_blank'>{`${USER_URL}/${data}`}</Link>;
+        return <Link href={`${USER_URL}/${data}`} target="_blank">{`${USER_URL}/${data}`}</Link>;
       }
     },
     {
       title: 'Target URL',
       dataIndex: 'targetUrl'
+    },
+    {
+      title: 'Mode',
+      dataIndex: 'mode',
+      render(mode: string) {
+        const color = mode === 'redirect' ? 'orange' : 'blue';
+        const label = mode === 'redirect' ? 'Redirect' : 'Proxy';
+        return <Tag color={color}>{label}</Tag>;
+      }
     },
     {
       title: 'Created At',

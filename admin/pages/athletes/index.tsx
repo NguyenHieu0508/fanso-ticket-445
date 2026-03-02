@@ -38,12 +38,12 @@ export default function Performers() {
   const [sortBy, setSortBy] = useState('updatedAt');
   const [sort, setSort] = useState('desc');
 
-  const search = async () => {
+  const search = async (page = 1) => {
     try {
       setSearching(true);
       const resp = await performerService.search({
         limit,
-        offset: (pagination.current - 1) * limit,
+        offset: (page - 1) * limit,
         ...filter,
         sort,
         sortBy
@@ -61,10 +61,12 @@ export default function Performers() {
   };
 
   const handleTableChange = (pagi, filters, sorter) => {
-    setPagination({ ...pagination, ...pagi });
-    setSortBy(sorter.field || 'ordering');
+    const pager = { ...pagination };
+    pager.current = pagi.current;
+    setPagination(pager);
     // eslint-disable-next-line no-nested-ternary
     setSort(sorter.order ? (sorter.order === 'descend' ? 'desc' : 'asc') : 'desc');
+    search(pager.current);
   };
 
   const handleFilter = (values) => {
@@ -73,7 +75,7 @@ export default function Performers() {
 
   useEffect(() => {
     search();
-  }, [filter, sortBy, sort, pagination.current]);
+  }, [filter, sortBy, sort]);
 
   const handleDelete = async (performer) => {
     if (!window.confirm(`Are you sure to delete ${performer?.name || performer?.username || 'this athlete'}`)) return;
@@ -205,40 +207,44 @@ export default function Performers() {
     {
       title: 'Stripe Status',
       dataIndex: 'stripeStatus',
-      render(stt) {
-        switch (stt) {
+      render(data, record: any) {
+        const stripeInfo = record?.stripeInfo;
+        switch (stripeInfo?.status) {
           case 'active':
             return <Tag color="blue">Active</Tag>;
-          case 'complete':
-            return <Tag color="green">Complete</Tag>;
+          case 'pending_setup':
+            return <Tag color="purple">Pending</Tag>;
           case 'restricted':
             return <Tag color="red">Restricted</Tag>;
           case 'rejected':
             return <Tag color="default">Rejected</Tag>;
-          case 'pending':
-            return <Tag color="purple">Pending</Tag>;
-          case 'notConnected':
+          default:
             return <Tag color="default">Not Connected</Tag>;
-          default: return <Tag color="default">{stt}</Tag>;
         }
       }
     },
     {
       title: 'Stripe Id',
-      dataIndex: 'stripeAccountId'
+      dataIndex: 'stripeAccountId',
+      render(data, record: any) {
+        const stripeInfo = record?.stripeInfo;
+        if (stripeInfo?.accountId) {
+          return <span>{stripeInfo?.accountId}</span>;
+        }
+      }
     },
     {
       title: 'Stripe Dashboard',
-      dataIndex: 'stripeAccountId',
-      render(accountId: string, record: IPerformer) {
-        if (accountId) {
+      dataIndex: 'stripeDashboard',
+      render(data, record: any) {
+        const stripeInfo = record?.stripeInfo;
+        if (stripeInfo?.accountId) {
           return (
-            <a href={`https://dashboard.stripe.com/connect/accounts/${accountId}/activity`}>
+            <a href={`https://dashboard.stripe.com/connect/accounts/${stripeInfo.accountId}/activity`} target="_blank" rel="noopener noreferrer">
               Dashboard
             </a>
           );
         }
-        return null;
       }
     },
     {

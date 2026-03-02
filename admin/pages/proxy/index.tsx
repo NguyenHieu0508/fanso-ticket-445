@@ -49,7 +49,7 @@ export default function ProxyList() {
       </Head>
       <BreadcrumbComponent
         breadcrumbs={[
-          { title: 'All Proxy' }
+          { title: 'All Proxies' }
         ]}
       />
       <Page>

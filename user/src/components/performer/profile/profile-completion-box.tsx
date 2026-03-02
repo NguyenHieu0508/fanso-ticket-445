@@ -7,6 +7,7 @@ import classNames from 'classnames';
 import StripeIdentityVerify from '@components/stripe/stripe-Identity-verify';
 import { ISettings } from '@interfaces/setting';
 import { useSelector } from 'react-redux';
+import NotificationStep from '@components/notification/NotificationStep';
 import styles from './profile-container.module.scss';
 import SharingControlsEmail from '../management-form/sharingControlsEmail';
 
@@ -170,11 +171,17 @@ function ProfileCompletionBox({ performer }: Props) {
         </div>
       );
     });
+
   if (completeTeamSteps.length === profileCompletionSteps) {
     return (
-      <SharingControlsEmail
-        performer={performer}
-      />
+      <>
+        <SharingControlsEmail
+          performer={performer}
+        />
+        <div>
+          <NotificationStep className={styles.noBorder} />
+        </div>
+      </>
     );
   }
   // client request to hide this box
@@ -192,9 +199,28 @@ function ProfileCompletionBox({ performer }: Props) {
           Completed)
         </div>
         {renderStepItems(completeTeamSteps)}
+        <NotificationStep />
       </div>
     );
   }
+
+  // Default: show the visible box
+  return (
+    <div className={styles['performer-completion-box']}>
+      {completeTeamSteps.length > 0 && <Button className={styles.hideButton} onClick={() => setVisible(false)}>Hide</Button>}
+      <div className={styles.title}>Complete your profile </div>
+      <div className={styles.subtitle}>
+        (
+        {completeTeamSteps.length}
+        /
+        {profileCompletionSteps}
+        {' '}
+        Completed)
+      </div>
+      {renderStepItems(completeTeamSteps)}
+      <NotificationStep />
+    </div>
+  );
 }
 
 export default ProfileCompletionBox;

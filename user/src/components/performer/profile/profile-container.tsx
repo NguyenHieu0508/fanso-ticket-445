@@ -42,6 +42,7 @@ import { boosterGroupService } from '@services/booster-group.service';
 import ConfirmSubscriptionTeam from '@components/team-page/confirm-subscription-team';
 import { useBackWithFallback } from 'src/hooks/use-back-with-fallback';
 import { useRouter } from 'next/router';
+import { sanitizeAndLinkify } from '@lib/sanitize';
 import style from './profile-container.module.scss';
 import LiveButton from '../buttons/live-button';
 
@@ -90,24 +91,6 @@ function ProfileContainer({
   const [chatEnabled, setChatEnabled] = useState(true);
   const handleBack = useBackWithFallback('/home'); // fallback to home page
   const router = useRouter();
-  const replaceURLs = (str: string) => {
-    if (!str || str === '<p><br></p>') return 'No bio yet';
-    // Todo - need better regex
-    const urlRegex = /(((https?:\/\/)|(www\.))[^\s]+)/g;
-    const result = str.replace(urlRegex, (url: string) => {
-      const hrefPattern = new RegExp(`href=["']${url.replace(/[-/\\^$*+?.()|[\]{}]/g, '\\$&')}`);
-      if (!hrefPattern.test(str)) {
-        let hyperlink = url;
-        if (!hyperlink.match('^https?:\\/\\/')) {
-          hyperlink = `http://${hyperlink}`;
-        }
-        return `<a href="${hyperlink}" target="_blank" rel="noopener noreferrer">${url}</a>`;
-      }
-      return url;
-    });
-    return result;
-  };
-
   const handleAddCard = async (payload: any) => {
     if (cards.length >= 10) {
       message.error('Cannot add more than 10 cards');
@@ -323,7 +306,7 @@ function ProfileContainer({
                 dangerouslySetInnerHTML={{
                   __html:
                     currentUser._id === performer._id || performer.adminSupportText
-                      ? replaceURLs(performer.adminSupportText)
+                      ? sanitizeAndLinkify(performer.adminSupportText)
                       : ''
                 }}
               />
@@ -364,7 +347,7 @@ function ProfileContainer({
               dangerouslySetInnerHTML={{
                 __html:
                   currentUser._id === performer._id || performer.supportText
-                    ? replaceURLs(performer.supportText)
+                    ? sanitizeAndLinkify(performer.supportText)
                     : ''
               }}
             />

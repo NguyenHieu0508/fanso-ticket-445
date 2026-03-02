@@ -10,7 +10,9 @@ export const StripeConnectAccountSchema = new Schema({
   },
   accountId: {
     type: String,
-    index: true
+    index: true,
+    unique: true,
+    sparse: true
   },
   payoutsEnabled: {
     type: Boolean,
@@ -60,9 +62,11 @@ export const StripeConnectAccountSchema = new Schema({
   currentlyDueUpdatedDay: { type: Date, default: Date.now },
   status: {
     type: String,
-    default: 'pending',
+    enum: ['creating', 'pending_setup', 'active', 'restricted', 'rejected', 'closed'],
+    default: 'pending_setup',
     index: true
   },
+  closedAt: { type: Date },
   createdAt: { type: Date, default: Date.now },
   updatedAt: { type: Date, default: Date.now }
 });

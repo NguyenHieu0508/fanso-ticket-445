@@ -5,6 +5,8 @@ export class ProxyDto {
 
   targetUrl: String;
 
+  mode: string;
+
   createdAt: Date;
 
   updatedAt: Date;
@@ -15,6 +17,7 @@ export class ProxyDto {
       pick(data, [
         'slug',
         'targetUrl',
+        'mode',
         'createdAt',
         'updatedAt'
       ])

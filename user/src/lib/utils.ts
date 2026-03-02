@@ -61,6 +61,23 @@ export function getThumbnail(item, defaultThumb = '/leaf.jpg') {
   return item?.thumbnail?.url || item?.performer?.avatar || thumbUrl;
 }
 
+export function getPaywallLogo(feed, teamId?: string) {
+  const teams = feed?.performer?.teams || [];
+  // Priority 1: specific team from prop
+  if (teamId) {
+    const matched = teams.find((t) => `${t._id}` === `${teamId}`);
+    if (matched?.logo?.url) return matched.logo.url;
+  }
+  // Priority 2: team user is subscribed to
+  const subscribedTeam = teams.find((t) => t.isTeamSubscribed);
+  if (subscribedTeam?.logo?.url) return subscribedTeam.logo.url;
+  // Priority 3: first team with logo
+  const firstTeamWithLogo = teams.find((t) => t?.logo?.url);
+  if (firstTeamWithLogo?.logo?.url) return firstTeamWithLogo.logo.url;
+  // Fallback
+  return '/leaf.jpg';
+}
+
 export function checkFileSize(size: number, type = 'image') {
   const { publicRuntimeConfig } = getConfig();
   const fileSize = size / 1024 / 1024;

@@ -7,14 +7,17 @@ import { uniq } from 'lodash';
 import { Model, Types } from 'mongoose';
 import { PageableData } from 'src/kernel';
 import { toObjectId } from 'src/kernel/helpers/string.helper';
+import { FeedService } from 'src/modules/feed/services';
 import { FileDto } from 'src/modules/file';
 import { FileService } from 'src/modules/file/services';
+import { MailerService } from 'src/modules/mailer';
 import { ModerationDto } from 'src/modules/moderation/dtos/moderation.dto';
 import { ModerationSearchRequest, UpdateModerationPayload } from 'src/modules/moderation/payloads/moderation.payload';
 import { Moderation } from 'src/modules/moderation/schemas/moderation.schema';
 import { SightengineService } from 'src/modules/moderation/services/sightengine.service';
 import { PerformerDto } from 'src/modules/performer/dtos';
 import { PerformerService } from 'src/modules/performer/services';
+import { SettingService } from 'src/modules/settings';
 import { TeamService } from 'src/modules/team/services';
 import { UserDto } from 'src/modules/user/dtos';
 import { UserService } from 'src/modules/user/services';
@@ -31,7 +34,10 @@ export class ModerationService implements OnModuleInit {
     private readonly performerService: PerformerService,
     @Inject(forwardRef(() => UserService))
     private readonly userService: UserService,
-    private readonly fileService: FileService
+    private readonly fileService: FileService,
+    @Inject(forwardRef(() => FeedService))
+    private readonly feedService: FeedService,
+    private readonly mailService: MailerService
   ) { }
 
   static notModeratedCache = [];
@@ -111,7 +117,10 @@ export class ModerationService implements OnModuleInit {
 
     // If it was created by admin or staff, the status will always be "approved"
     const isAdmin = user?.roles?.some((r: string) => r === 'admin' || r === 'sub-admin');
-    const isStaff = await this.teamService.checkStaffExistInAnyTeam(toObjectId(user._id));
+    const relevantTeamIds = [...(performer?.teamIds || []), ...(performer?.teamManageIds || [])];
+    const isStaff = relevantTeamIds.length
+      ? await this.teamService.checkStaffExistInTeams(toObjectId(user._id), relevantTeamIds)
+      : false;
     if (isAdmin || isStaff) {
       data.moderatorType = 'moderator';
       data.moderatorId = toObjectId(user._id);
@@ -171,9 +180,9 @@ export class ModerationService implements OnModuleInit {
       // Get admin when admin moderation
       const adminModerate = adminModerates.find((u) => u?._id?.toString() === moderation?.moderatorId?.toString());
 
-      const moderatorInfo = performerModerate ? new PerformerDto(performerModerate).toResponse(true, true) : new UserDto(adminModerate).toResponse(true);
+      const moderator = performerModerate ? new PerformerDto(performerModerate).toResponse(true, true) : new UserDto(adminModerate).toResponse(true);
       // eslint-disable-next-line no-param-reassign
-      moderation.moderatorInfo = moderatorInfo;
+      moderation.moderator = moderator;
     });
 
     return {
@@ -306,6 +315,8 @@ export class ModerationService implements OnModuleInit {
   public async autoModerationFiles(user: UserDto, fileIds: string[] | Types.ObjectId[], performer: PerformerDto, moderationId: string | Types.ObjectId) {
     let status = 'pending';
     let type = 'image';
+    let errorMessage = '';
+
     await fileIds.reduce(async (cb, fileId) => {
       await cb;
       const file = await this.fileService.findById(fileId);
@@ -336,8 +347,10 @@ export class ModerationService implements OnModuleInit {
         type = 'video';
       }
 
-      if (fileCheck.status !== 'success') {
-        status = 'pending';
+      // If an error occurs, still approve the content and report the error to the admin
+      if (fileCheck?.error) {
+        status = 'approved';
+        errorMessage = fileCheck.error.message;
       }
 
       // Delete the old object before saving the new object to avoid duplicate fileId
@@ -347,12 +360,12 @@ export class ModerationService implements OnModuleInit {
         false
       );
       await Promise.all([
-        await this.updateOne(
+        this.updateOne(
           { _id: moderation._id },
           { $push: { 'metadata.files': { fileId: file._id, ...fileCheck } } },
           false
         ),
-        await this.fileService.updateOne(
+        this.fileService.updateOne(
           { _id: file._id },
           {
             $set: {
@@ -362,27 +375,66 @@ export class ModerationService implements OnModuleInit {
           }
         )
       ]);
-      Promise.resolve();
     }, Promise.resolve());
+
+    const isModerateManually = !!(await this.teamService.findOne({
+      _id: { $in: [...performer.teamIds, ...performer.teamManageIds] },
+      manualModerationAllPosts: true
+    }));
+    if (isModerateManually) {
+      status = 'pending';
+    }
+    // If it was created by admin or staff, the status will always be "approved"
+    const isAdmin = user?.roles?.some((r: string) => r === 'admin' || r === 'sub-admin');
+    const relevantTeamIds = [...(performer?.teamIds || []), ...(performer?.teamManageIds || [])];
+    const isStaff = relevantTeamIds.length
+      ? await this.teamService.checkStaffExistInTeams(toObjectId(user._id), relevantTeamIds)
+      : false;
+    if (isAdmin || isStaff) {
+      status = 'approved';
+    }
     // Type video will update the status on the webhook
-    if (type === 'image') {
-      const isModerateManually = !!(await this.teamService.findOne({
-        _id: { $in: [...performer.teamIds, ...performer.teamManageIds] },
-        manualModerationAllPosts: true
-      }));
-      if (isModerateManually) {
-        status = 'pending';
-      }
-      // If it was created by admin or staff, the status will always be "approved"
-      const isAdmin = user?.roles?.some((r: string) => r === 'admin' || r === 'sub-admin');
-      const isStaff = await this.teamService.checkStaffExistInAnyTeam(toObjectId(user._id));
-      if (isAdmin || isStaff) {
-        status = 'approved';
-      }
+    if (type === 'image' && !errorMessage) {
       await this.updateOne(
         { _id: moderationId },
         { $set: { status, updatedAt: Date.now() } }
       );
+    }
+
+    // For moderation failure, maybe video,...
+    if (errorMessage) {
+      const adminEmail = SettingService.getByKey('adminEmail').value || process.env.ADMIN_EMAIL;
+      const moderation = await this.findOne({ _id: moderationId });
+      let compareLink = null;
+
+      switch (moderation.objectType) {
+        case 'feed':
+          // eslint-disable-next-line no-case-declarations
+          const feed = await this.feedService.findById(moderation.objectId);
+          if (feed) {
+            compareLink = `${process.env.USER_URL}/post/${feed.slug || feed._id}`;
+          }
+          break;
+        default:
+          break;
+      }
+
+      await Promise.all([
+        this.updateOne(
+          { _id: moderationId },
+          { $set: { status, updatedAt: Date.now() } }
+        ),
+        this.mailService.send({
+          subject: 'New error',
+          to: adminEmail,
+          data: {
+            errorType: 'Sightengine',
+            errorMessage,
+            compareLink
+          },
+          template: 'admin-error'
+        })
+      ]);
     }
   }
 }

@@ -84,13 +84,19 @@ function FeedList({
       title: 'Description',
       dataIndex: 'text',
       key: 'text',
-      render: (text: string) => (
+      render: (text: string, record: any) => (
         <Tooltip title={text}>
           <div style={{
             width: 150, whiteSpace: 'nowrap', textOverflow: 'ellipsis', overflow: 'hidden'
           }}
           >
-            {text}
+            <Link
+              key="edit"
+              href={{ pathname: '/athlete/my-post/edit/[id]', query: { id: record._id } }}
+              as={`/athlete/my-post/edit/${record._id}`}
+            >
+              {text}
+            </Link>
           </div>
         </Tooltip>
       )

@@ -22,6 +22,7 @@ import { Team } from 'src/modules/team/schemas';
 import { UserDto } from 'src/modules/user/dtos';
 import { ObjectId } from 'mongodb';
 import { PerformerDto } from 'src/modules/performer/dtos';
+import { StripeService } from 'src/modules/payment/services';
 
 @Injectable()
 export class TeamSearchService {
@@ -38,7 +39,9 @@ export class TeamSearchService {
     @Inject(forwardRef(() => ModerationService))
     private readonly moderationService: ModerationService,
     @Inject(PERFORMER_MODEL_PROVIDER)
-    private readonly performerModel: Model<PerformerModel>
+    private readonly performerModel: Model<PerformerModel>,
+    @Inject(forwardRef(() => StripeService))
+    private readonly stripeService: StripeService
 
   ) { }
 
@@ -86,7 +89,7 @@ export class TeamSearchService {
   ): Promise<PageableData<TeamDto>> {
     try {
       const query = {} as any;
-      if (req.q) query.title = { $regex: req.q };
+      if (req.q) query.name = { $regex: req.q, $options: 'i' };
       if (req.status) query.status = req.status;
       let sort = {} as any;
       if (req.sort && req.sortBy) {
@@ -111,7 +114,8 @@ export class TeamSearchService {
 
       const teams = data.map((v) => new TeamDto(v));
       const ids = data.map((d) => d._id);
-      const [posters, logos, supportBanners, playerOfTheWeeks, otherSchools] = await Promise.all([
+      const [stripeConnects, posters, logos, supportBanners, playerOfTheWeeks, otherSchools] = await Promise.all([
+        ids.length ? this.stripeService.getConnectByQuery({ type: 'team_account', teamId: { $in: ids } }) : [],
         posterIds.length ? this.fileService.findByIds(posterIds) : [],
         logoIds.length ? this.fileService.findByIds(logoIds) : [],
         supportBannerIds.length ? this.fileService.findByIds(supportBannerIds) : [],
@@ -120,6 +124,10 @@ export class TeamSearchService {
       ]);
 
       teams.forEach((t: TeamDto) => {
+        const stripeInfo = stripeConnects.find((f) => f.teamId.toString() === t._id?.toString());
+        if (stripeInfo) {
+          t.stripeInfo = stripeInfo;
+        }
         const poster = posters.find((f) => f._id.toString() === t.posterId?.toString());
         if (poster) {
           t.poster = {
@@ -199,7 +207,7 @@ export class TeamSearchService {
     const query = {
       _id: { $in: pendingInvitationIds }
     } as any;
-    if (req.q) query.title = { $regex: req.q };
+    if (req.q) query.name = { $regex: req.q, $options: 'i' };
     if (req.status) query.status = req.status;
     let sort = {} as any;
     if (req.sort && req.sortBy) {

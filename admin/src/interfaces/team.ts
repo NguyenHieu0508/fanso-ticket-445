@@ -6,11 +6,11 @@ export interface ITeam {
 
   description?: string;
 
-  memberIds: string [];
+  memberIds: string[];
 
-  virtualMemberIds: string [];
+  virtualMemberIds: string[];
 
-  owners: string [];
+  owners: string[];
 
   poster: any;
 
@@ -22,19 +22,23 @@ export interface ITeam {
 
   playerOfTheWeekId: string;
 
-  managerBankAccount : any;
+  managerBankAccount: any;
 
-  creatorId : string;
+  creatorId: string;
 
   supportBoxText?: string;
 
   subscriptionInfo?: string;
 
-  instagram : string;
+  instagram: string;
 
-  tiktok : string;
+  tiktok: string;
 
   hidePOTW: boolean;
+
+  isRosterEditable?: boolean;
+
+  commission?: number;
 
   createdAt: Date;
 

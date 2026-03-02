@@ -57,7 +57,8 @@ function PendingInvitations({ team }: IProps) {
             pageSize: Number(pageSize)
           }}
           onChange={handleTableChange}
-          mutate={mutate} />
+          mutate={mutate}
+        />
       </Page>
     </>
   );

@@ -9,8 +9,11 @@ import {
   Body,
   Query,
   ForbiddenException,
-  UseGuards
+  UseGuards,
+  Headers,
+  Req
 } from '@nestjs/common';
+import { Request } from 'express';
 import { DataResponse } from 'src/kernel';
 import { IpAddress } from 'src/modules/utils/decorators';
 import { isValidCCBillIP } from 'src/modules/utils/services/utils.service';
@@ -68,44 +71,50 @@ export class PaymentWebhookController {
 
   @Post('/stripe/callhook')
   @HttpCode(HttpStatus.OK)
-  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async stripePaymentCallhook(
-    @Body() payload: Record<string, string>
+    @Req() req: Request,
+    @Headers('stripe-signature') signature: string
   ): Promise<DataResponse<any>> {
-    const { type } = payload; // event type
+    // Get raw body - configured in main.ts to use bodyParser.raw for this route
+    const rawBody = req.body as Buffer;
+
+    // Verify webhook signature
+    const event = await this.webhooksPaymentService.verifyWebhookSignature(rawBody, signature);
+    if (!event) {
+      throw new ForbiddenException('Invalid webhook signature');
+    }
+
+    const payload = event as Record<string, any>;
+    const { type } = payload;
+
+    // Idempotency check: log webhook BEFORE processing, skip if already seen
+    try {
+      await this.webhooksPaymentService.stripeWebhookLog(payload);
+    } catch (err) {
+      if (err?.code === 11000) {
+        // Duplicate event ID - already processed
+        return DataResponse.ok({ success: true, duplicate: true });
+      }
+      throw err;
+    }
 
     let info;
-    if (type.includes('account')) {
-      info = await this.webhooksPaymentService.stripeAccountWebhook(payload);
-    }
-    if (type.includes('customer.subscription')) {
-      info = await this.webhooksPaymentService.stripeSubscriptionWebhook(payload);
-    }
-    if (type.includes('payment_intent')) {
-      info = await this.webhooksPaymentService.stripePaymentWebhook(payload);
-    }
-    if (type.includes('payout')) {
-      info = await this.webhooksPaymentService.stripePayoutWebhook(payload);
-    }
-    if (type.includes('identity')) {
-      info = await this.webhooksPaymentService.stripeIdentityWebhook(payload);
-    }
-    // TODO need check more details
-    if (type.includes('issuing_authorization')) {
-      info = await this.webhooksPaymentService.stripeIdentityWebhook(payload);
-    }
-    if (type.includes('issuing_authorization')) {
-      info = await this.webhooksPaymentService.stripeIdentityWebhook(payload);
-    }
     if (type.includes('checkout.session')) {
       info = await this.webhooksPaymentService.checkoutSessionWebhook(payload);
-    }
-    if (type.includes('tax.settings')) {
+    } else if (type.includes('customer.subscription')) {
+      info = await this.webhooksPaymentService.stripeSubscriptionWebhook(payload);
+    } else if (type.includes('payment_intent')) {
+      info = await this.webhooksPaymentService.stripePaymentWebhook(payload);
+    } else if (type.includes('payout')) {
+      info = await this.webhooksPaymentService.stripePayoutWebhook(payload);
+    } else if (type.includes('identity')) {
+      info = await this.webhooksPaymentService.stripeIdentityWebhook(payload);
+    } else if (type.includes('tax.settings')) {
       info = await this.webhooksPaymentService.handleTaxUpdateWebhook(payload);
+    } else if (type.startsWith('account.')) {
+      info = await this.webhooksPaymentService.stripeAccountWebhook(payload);
     }
 
-    // store log webhooks
-    await this.webhooksPaymentService.stripeWebhookLog(payload);
     return DataResponse.ok(info);
   }
 

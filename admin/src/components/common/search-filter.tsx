@@ -31,6 +31,10 @@ interface IProps {
   searchWithGallery?: boolean;
   galleryId?: string;
   dateRange?: boolean;
+  moderationStatues?: {
+    key: string;
+    text?: string;
+  }[];
 }
 
 export class SearchFilter extends PureComponent<IProps> {
@@ -44,7 +48,8 @@ export class SearchFilter extends PureComponent<IProps> {
     performerId: '',
     isFree: '',
     fromDate: '',
-    toDate: ''
+    toDate: '',
+    moderationStatus: ''
   };
 
   render() {
@@ -61,7 +66,8 @@ export class SearchFilter extends PureComponent<IProps> {
       keywordPlaceholder,
       type,
       defaultType,
-      defaultStatus
+      defaultStatus,
+      moderationStatues
     } = this.props;
     return (
       <Row gutter={24}>
@@ -139,6 +145,23 @@ export class SearchFilter extends PureComponent<IProps> {
             />
           </Col>
         )}
+        {moderationStatues && moderationStatues.length > 0 ? (
+          <Col lg={6} md={8}>
+            <Select
+              onChange={(val) => {
+                this.setState({ moderationStatus: val }, () => onSubmit({ ...this.state, current: 1 }));
+              }}
+              style={{ width: '100%' }}
+              placeholder="Moderation status"
+            >
+              {moderationStatues.map((s) => (
+                <Select.Option key={s.key} value={s.key}>
+                  {s.text || s.key}
+                </Select.Option>
+              ))}
+            </Select>
+          </Col>
+        ) : null}
         {searchWithGallery && (
           <Col lg={6} md={8}>
             <SelectGalleryDropdown
@@ -155,6 +178,7 @@ export class SearchFilter extends PureComponent<IProps> {
             <RangePicker
               disabledDate={(current) => current > dayjs().endOf('day') || current < dayjs().subtract(10, 'years').endOf('day')}
               showTime
+              format="YYYY-MM-DD"
               onChange={(dates: [any, any], dateStrings: [string, string]) => this.setState({ fromDate: dateStrings[0], toDate: dateStrings[1] }, () => onSubmit(this.state))}
             />
           </Col>

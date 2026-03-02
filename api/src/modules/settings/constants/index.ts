@@ -88,6 +88,7 @@ export const SETTING_KEYS = {
   SIGHTENGINE_ENABLED: 'sightengineEnabled',
   SIGHTENGINE_API_USER: 'sightengineApiUser',
   SIGHTENGINE_API_SECRET: 'sightengineApiSecret',
+  SIGHTENGINE_WEBHOOK_SECRET: 'sightengineWebhookSecret',
   SIGHTENGINE_WORKFLOW_ARCHERY_RIFLE_WRESTLING_PHOTO_FEED: 'sightengineWorkflowArcheryRifleWrestlingPhotoFeed',
   SIGHTENGINE_WORKFLOW_ARCHERY_RIFLE_WRESTLING_VIDEO_FEED: 'sightengineWorkflowArcheryRifleWrestlingVideoFeed',
   SIGHTENGINE_WORKFLOW_DEFAULT_PHOTO_FEED: 'sightengineWorkflowDefaultPhotoFeed',
@@ -111,7 +112,14 @@ export const SETTING_KEYS = {
   TALKJS_SECRET_KEY: 'talkjsSecretKey',
   TALKJS_ENABLED: 'talkjsEnabled',
   EMAIL_RATE_LIMIT_MAX: 'emailRateLimitMax',
-  EMAIL_RATE_LIMIT_WINDOW: 'emailRateLimitWindow'
+  EMAIL_RATE_LIMIT_WINDOW: 'emailRateLimitWindow',
+  HUBSPOT_ENABLED: 'hubspotEnabled',
+  HUBSPOT_ACCESS_TOKEN: 'hubspotAccessToken',
+  HUBSPOT_PORTAL_ID: 'hubspotPortalId',
+  HUBSPOT_FORM_GUID: 'hubspotFormGuid',
+  ALLOW_HIGHSCHOOL_COMMENT: 'allowHighschoolComment',
+  STRIPE_ADMIN_CC_ALL_EMAILS: 'stripeAdminCcAllEmails',
+  STRIPE_CONNECT_ENDPOINT_SECRET: 'stripeConnectEndpointSecret'
 };
 
 export const MENU_SECTION = {

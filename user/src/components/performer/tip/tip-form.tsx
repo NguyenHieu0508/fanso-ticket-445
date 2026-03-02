@@ -1,4 +1,5 @@
 import { IPerformer, ISettings } from '@interfaces/index';
+import { ITeam } from '@interfaces/team';
 import {
   Avatar,
   Button, InputNumber
@@ -8,33 +9,40 @@ import { useSelector } from 'react-redux';
 import { TickIcon } from 'src/icons';
 
 interface IProps {
-  performer: IPerformer;
+  performer?: IPerformer;
+  team?: ITeam;
+  destinationType?: string;
   onFinish: Function;
   submiting: boolean;
 }
 
 export function TipPerformerForm({
-  onFinish, submiting = false, performer
+  onFinish, submiting = false, performer, team, destinationType = 'performer'
 }: IProps) {
   const [price, setPrice] = useState(10);
   const { minimumTipPrice, maximumTipPrice } = useSelector((state: any) => state.settings) as ISettings;
 
+  const isTeam = destinationType === 'team' && team;
+  const displayAvatar = isTeam ? (team?.logo?.url || '/no-avatar.jpg') : (performer?.avatar || '/no-avatar.jpg');
+  const displayName = isTeam ? (team?.name || 'N/A') : (performer?.name || 'N/A');
+  const displayUsername = isTeam ? (team?.slug || 'n/a') : (performer?.username || 'n/a');
+  const isVerified = !isTeam && performer?.verifiedAccount;
+
   const onChangeValue = (val) => {
     setPrice(val);
   };
-
   return (
     <div className="confirm-purchase-form">
       <div className="left-col">
-        <Avatar src={performer?.avatar || '/no-avatar.jpg'} />
+        <Avatar src={displayAvatar} />
         <div className="p-name">
-          {performer?.name || 'N/A'}
+          {displayName}
           {' '}
-          {performer?.verifiedAccount && <TickIcon className="primary-color" />}
+          {isVerified && <TickIcon className="primary-color" />}
         </div>
         <div className="p-username">
           @
-          {performer?.username || 'n/a'}
+          {displayUsername}
         </div>
         <img className="lock-icon" src="/lock-icon.png" alt="lock" />
       </div>
@@ -92,3 +100,9 @@ export function TipPerformerForm({
     </div>
   );
 }
+
+TipPerformerForm.defaultProps = {
+  performer: null,
+  team: null,
+  destinationType: 'performer'
+};

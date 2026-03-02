@@ -7,7 +7,7 @@ export class RegisterDeviceTokenDto {
   @ApiProperty({ description: 'FCM device token' })
   @IsNotEmpty()
   @IsString()
-  token: string;
+    token: string;
 
   @ApiProperty({
     description: 'Platform type',
@@ -16,24 +16,24 @@ export class RegisterDeviceTokenDto {
   })
   @IsOptional()
   @IsIn(['web', 'ios-pwa', 'android'])
-  platform?: 'web' | 'ios-pwa' | 'android';
+    platform?: 'web' | 'ios-pwa' | 'android';
 }
 
 export class SendTestNotificationDto {
   @ApiProperty({ description: 'Notification title' })
   @IsOptional()
   @IsString()
-  title?: string;
+    title?: string;
 
   @ApiProperty({ description: 'Notification body' })
   @IsOptional()
   @IsString()
-  body?: string;
+    body?: string;
 }
 
 export class DeleteDeviceTokenDto {
   @ApiProperty({ description: 'FCM device token' })
   @IsNotEmpty()
   @IsString()
-  token: string;
+    token: string;
 }

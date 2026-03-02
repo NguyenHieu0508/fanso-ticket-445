@@ -212,3 +212,23 @@ export function addSpacesCamelCase(input) {
     .replace(/([0-9])([A-Z])/g, '$1 $2');
   return outPut;
 };
+
+export function parseSocialUsername(value: string | undefined): string {
+  if (!value) return value || '';
+  let str = value.trim();
+  if (!str) return str;
+
+  try {
+    [str] = str.split('?');
+    if (str.includes('/')) {
+      const parts = str.split('/').filter(Boolean);
+      str = parts.length > 0 ? parts[parts.length - 1] : '';
+    }
+    if (str.startsWith('@')) {
+      str = str.substring(1);
+    }
+    return str;
+  } catch (e) {
+    return value;
+  }
+}

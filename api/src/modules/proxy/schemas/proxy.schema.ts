@@ -10,6 +10,9 @@ export class Proxy extends Document {
   @Prop({ type: String, required: true })
   targetUrl: String;
 
+  @Prop({ type: String, enum: ['proxy', 'redirect'], default: 'proxy' })
+  mode: string;
+
   @Prop({
     type: Date,
     default: Date.now()

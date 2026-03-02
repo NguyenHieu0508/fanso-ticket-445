@@ -1,5 +1,6 @@
 import { IFeed } from '@interfaces/feed';
 import { useEffect, useRef, useState } from 'react';
+import { useSelector } from 'react-redux';
 import classNames from 'classnames';
 import dynamic from 'next/dynamic';
 import { skeletonLoadingBtn } from '@lib/loading';
@@ -37,6 +38,8 @@ function FeedCard({
   const { performer } = feed;
   const router = useRouter();
   const listRef = useRef(null);
+  const { allowHighschoolComment } = useSelector((state: any) => state.settings);
+  const { current: currentUser } = useSelector((state: any) => state.user);
 
   useEffect(() => {
     const { status } = router.query;
@@ -61,8 +64,15 @@ function FeedCard({
     if (listRef.current !== null) onSuccess({ ...res.data, isAuth: true, canDelete: true });
   };
 
-  // Check if any of the performer's teams have disabled comments
-  const commentsAllowed = !performer?.teams?.some((t: ITeam) => t.showComments === false);
+  // Comment permission: controls what parts of the comment section are visible
+
+  const isHighSchoolAthlete = currentUser?.teams?.some((t: ITeam) => t?.educationType === 'High School');
+  const teamDisabledComments = performer?.teams?.some((t: ITeam) => t.showComments === false);
+
+  const commentPermission = {
+    // Form is hidden if team disabled comments OR if HS athlete and system setting is off
+    hideForm: teamDisabledComments || (isHighSchoolAthlete && allowHighschoolComment === false)
+  };
 
   return (
     <>
@@ -88,13 +98,11 @@ function FeedCard({
                     totalLike={feed.totalLike}
                     liked={feed.isLiked}
                   />
-                  {commentsAllowed && (
-                    <CommentButton
-                      totalComment={feed.totalComment}
-                      active={openComment}
-                      onClick={() => setOpenComment(!openComment)}
-                    />
-                  )}
+                  <CommentButton
+                    totalComment={feed.totalComment}
+                    active={openComment}
+                    onClick={() => setOpenComment(!openComment)}
+                  />
                   {!!performer?.stripeConnected && <TipBtn performer={performer} />}
                 </div>
                 <div className={style['action-item']}>
@@ -102,9 +110,9 @@ function FeedCard({
                   {/* <BookmarkButton objectId={feed._id} objectType="feed" bookmarked={feed.isBookMarked} /> */}
                 </div>
               </div>
-              {openComment && commentsAllowed && (
+              {openComment && (
                 <div className="feed-comment">
-                  <CommentWrapper listRef={listRef} onSuccess={onSuccess} objectId={feed._id} objectType="feed" />
+                  <CommentWrapper listRef={listRef} onSuccess={onSuccess} objectId={feed._id} objectType="feed" hideForm={commentPermission.hideForm} />
                 </div>
               )}
             </>

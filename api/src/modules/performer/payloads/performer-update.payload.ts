@@ -20,423 +20,428 @@ export class SelfUpdatePayload {
   @ApiProperty()
   @IsString()
   @IsOptional()
-  name: string;
+    name: string;
 
   @ApiProperty()
   @IsString()
   @Validate(Username)
   @IsOptional()
-  username: string;
+    username: string;
 
   @ApiProperty()
   @IsEmail()
   @IsOptional()
-  email: string;
+    email: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  firstName: string;
+    firstName: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  lastName: string;
+    lastName: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  password: string;
+    password: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  phone: string;
+    phone: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  phoneCode: string; // international code prefix
+    phoneCode: string; // international code prefix
 
   @ApiProperty()
   @IsString()
   @IsOptional()
   @IsIn(GENDERS)
-  gender: string;
+    gender: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  country: string;
+    country: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  city: string;
+    city: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  state: string;
+    state: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  zipcode: string;
+    zipcode: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  address: string;
+    address: string;
 
   @ApiProperty()
   @IsArray()
   @IsString({ each: true })
   @IsOptional()
-  languages: string[];
+    languages: string[];
 
   @ApiProperty()
   @IsString({ each: true })
   @IsOptional()
-  categoryIds: string[];
+    categoryIds: string[];
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  height: string;
+    height: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  weight: string;
+    weight: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  hair: string;
+    hair: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  pubicHair: string;
+    pubicHair: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  butt: string;
+    butt: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  ethnicity: string;
+    ethnicity: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  bio: string;
+    bio: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  supportText: string;
+    supportText: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  adminSupportText: string;
+    adminSupportText: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  eyes: string;
+    eyes: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  bodyType: string;
+    bodyType: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  sexualOrientation: string;
+    sexualOrientation: string;
 
   @ApiProperty()
   @IsBoolean()
   @IsOptional()
-  isFreeSubscription: boolean;
+    isFreeSubscription: boolean;
 
   @ApiProperty()
   @IsNumber()
   @Min(1)
   @IsOptional()
-  durationFreeSubscriptionDays: number;
+    durationFreeSubscriptionDays: number;
 
   @ApiProperty()
   @IsNumber()
   @Min(1)
   @IsOptional()
-  monthlyPrice: number;
+    monthlyPrice: number;
 
   @ApiProperty()
   @IsNumber()
   @Min(1)
   @IsOptional()
-  monthlySuperPrice: number;
+    monthlySuperPrice: number;
 
   @ApiProperty()
   @IsNumber()
   @Min(1)
   @IsOptional()
-  yearlyPrice: number;
+    yearlyPrice: number;
 
   @ApiProperty()
   @IsNumber()
   @Min(1)
   @IsOptional()
-  publicChatPrice: number;
+    publicChatPrice: number;
 
   @ApiProperty()
   @IsDateString()
   @IsOptional()
-  dateOfBirth: string;
+    dateOfBirth: string;
 
   @ApiProperty()
   @IsBoolean()
   @IsOptional()
-  activateWelcomeVideo: boolean;
+    activateWelcomeVideo: boolean;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  education: string;
+    education: string;
 
   @ApiProperty()
   // @IsString()
   @IsOptional()
-  sport: any;
+    sport: any;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  position: string;
+    position: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  jersey: string;
+    jersey: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  class: string;
+    class: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  instagram: string;
+    instagram: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  tiktok: string;
+    tiktok: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  twitter: string;
+    twitter: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  personalWeb: string;
+    personalWeb: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  managerName: string;
+    managerName: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  company: string;
+    company: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  managerEmail: string;
+    managerEmail: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  managerPhoneNumber: string;
+    managerPhoneNumber: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  invitationCode: string;
+    invitationCode: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  idNumber: string;
+    idNumber: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  tierNameMonthlySupport: string;
+    tierNameMonthlySupport: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  tierNameSuperMonthlySupport: string;
+    tierNameSuperMonthlySupport: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  descriptionSupport: string;
+    descriptionSupport: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  descriptionSuperSupport: string;
+    descriptionSuperSupport: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  receiveSupport: string;
+    receiveSupport: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  receiveSuperSupport: string;
+    receiveSuperSupport: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  schoolName: string;
+    schoolName: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  previousSchoolName: string;
+    previousSchoolName: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  schoolCity: string;
+    schoolCity: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  schoolDistrict: string;
+    schoolDistrict: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  schoolState: string;
+    schoolState: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  schoolStateCode: string;
+    schoolStateCode: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  schoolCountry: string;
+    schoolCountry: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  educationType: string;
+    educationType: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
   @ValidateIf((o) => o.educationType === 'Other')
   @IsNotEmpty()
-  otherSchoolName: string;
+    otherSchoolName: string;
 
   @ApiProperty()
   @IsBoolean()
   @IsOptional()
-  isBlurLockedFeeds: boolean;
+    isBlurLockedFeeds: boolean;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  boosterVisibility: string;
+    boosterVisibility: string;
+
+  @ApiProperty()
+  @IsString()
+  @IsOptional()
+    teamId: string;
 }
 
 export class PerformerUpdatePayload extends SelfUpdatePayload {
   @ApiProperty()
   @IsString()
   @IsOptional()
-  status: string;
+    status: string;
 
   @ApiProperty()
   @IsBoolean()
   @IsOptional()
-  verifiedEmail: boolean;
+    verifiedEmail: boolean;
 
   @ApiProperty()
   @IsBoolean()
   @IsOptional()
-  verifiedAccount: boolean;
+    verifiedAccount: boolean;
 
   @ApiProperty()
   @IsBoolean()
   @IsOptional()
-  verifiedDocument: boolean;
+    verifiedDocument: boolean;
 
   @ApiProperty()
   @IsBoolean()
   @IsOptional()
-  isFeatured: boolean;
+    isFeatured: boolean;
 
   @ApiProperty()
   @IsNumber()
   @IsOptional()
-  commissionPercentage: number;
+    commissionPercentage: number;
 
   @ApiProperty()
   @IsNumber()
   @IsOptional()
-  balance: number;
+    balance: number;
 
   @ApiProperty()
   @IsBoolean()
   @IsOptional()
-  hideAccount: boolean;
+    hideAccount: boolean;
 
   @ApiProperty()
   @IsBoolean()
   @IsOptional()
-  isUserAutoFollow: boolean;
+    isUserAutoFollow: boolean;
 
   @ApiProperty()
   @IsBoolean()
   @IsOptional()
-  isPerformerAutoFollow: boolean;
+    isPerformerAutoFollow: boolean;
 
   @ApiProperty()
   @IsBoolean()
   @IsOptional()
-  autoFollowNewPerformer: boolean;
+    autoFollowNewPerformer: boolean;
 
   @ApiProperty()
   @IsBoolean()
   @IsOptional()
-  isShowStats: boolean;
+    isShowStats: boolean;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-  educationType: string;
+    educationType: string;
 
   @ApiProperty()
   @IsString()
   @ValidateIf((o) => o.educationType === 'Other')
   @IsNotEmpty()
-  otherSchoolName: string;
+    otherSchoolName: string;
 }

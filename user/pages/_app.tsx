@@ -26,7 +26,7 @@ import { Store } from 'redux';
 import { ThemeProvider } from 'next-themes';
 // eslint-disable-next-line camelcase
 import { Montserrat } from 'next/font/google';
-import { pageWithUTM, trackWithUTM } from '@lib/utmAnalytics';
+import { pageWithUTM } from '@lib/utmAnalytics';
 import { useEffect } from 'react';
 import analytics from '@lib/analytics';
 import PageTransition from '@components/common/PageTransition';
@@ -118,7 +118,9 @@ async function updateSettingsStore(store: Store, settings) {
         SETTING_KEYS.IS_GRID_FEED_MOBILE,
         SETTING_KEYS.TEAM_MESSAGE,
         SETTING_KEYS.ATHLETE_WITH_TEAM_MESSAGE,
-        SETTING_KEYS.ATHLETE_NO_TEAM_MESSAGE
+        SETTING_KEYS.ATHLETE_NO_TEAM_MESSAGE,
+        SETTING_KEYS.HIGH_SCHOOL_REGISTRATION,
+        SETTING_KEYS.ALLOW_HIGHSCHOOL_COMMENT
       ])
     )
   );

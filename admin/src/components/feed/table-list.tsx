@@ -12,6 +12,7 @@ import Link from 'next/link';
 import { DropdownAction } from '@components/common/dropdown-action';
 import { isMobile } from 'react-device-detect';
 import { uniq } from 'lodash';
+import { IFeed } from '@interfaces/feed';
 
 interface IProps {
   dataSource: any;
@@ -20,9 +21,10 @@ interface IProps {
   pagination: PaginationProps;
   onChange: Function;
   deleteFeed: Function;
+  handleModeration: Function;
 }
 export function TableListFeed(props: IProps) {
-  const { deleteFeed } = props;
+  const { dataSource, rowKey, loading, pagination, onChange, deleteFeed, handleModeration } = props;
   const columns = [
     {
       title: 'Athlete',
@@ -46,7 +48,15 @@ export function TableListFeed(props: IProps) {
             whiteSpace: 'nowrap', textOverflow: 'ellipsis', overflow: 'hidden', width: '300px'
           }}
           >
-            {record.text}
+            <Link
+              href={{
+                pathname: '/feed/update/[id]',
+                query: { id: record._id }
+              }}
+              as={`/feed/update/${record._id}`}
+            >
+              {record.text}
+            </Link>
           </div>
         );
       }
@@ -113,7 +123,7 @@ export function TableListFeed(props: IProps) {
       key: 'moderation',
       render: (record: any) => {
         const moderation = record?.moderation;
-        if (!moderation) return <Tag color="orange">Pending</Tag>;
+        if (!moderation) return null;
         switch (moderation.status) {
           case 'approved':
             return <Tag color="green">Approved</Tag>;
@@ -126,7 +136,7 @@ export function TableListFeed(props: IProps) {
       }
     },
     {
-      title: 'Rejection reason',
+      title: 'Moderation detail',
       render(record) {
         const moderation = record?.moderation;
         if (!moderation) return <div />;
@@ -140,8 +150,11 @@ export function TableListFeed(props: IProps) {
         const maxLength = 30;
         const displayText = fullText.length > maxLength ? `${fullText.substring(0, maxLength)}...` : fullText;
 
-        return moderation.status === 'rejected' && moderation.moderatorType === 'auto-moderator' ?
-          <Tooltip key={moderation._id} title={<>
+        const moderator = moderation.moderator;
+        const moderatorName = moderator?.name || (moderator?.firstName && moderator?.lastName) && `${moderator?.firstName} ${moderator?.lastName}` || moderator?.username;
+
+        if (moderation.status === 'rejected' && moderation.moderatorType === 'auto-moderator') {
+          return <Tooltip key={moderation._id} title={<>
             <div>
               {fullText}
             </div>
@@ -156,8 +169,14 @@ export function TableListFeed(props: IProps) {
             <span key={moderation._id}>
               {displayText}
             </span>
-          </Tooltip>
-          : <div />;
+          </Tooltip>;
+        } else if (moderation.status === 'rejected' && moderatorName) {
+          return <div>Rejected by {moderatorName}</div>;
+        } else if (moderation.status === 'approved' && moderatorName) {
+          return <div>Approved by {moderatorName}</div>;
+        } else {
+          return null;
+        }
       }
     },
     {
@@ -181,46 +200,69 @@ export function TableListFeed(props: IProps) {
     {
       title: 'Action',
       dataIndex: '_id',
-      render: (id: string) => (
-        <DropdownAction
-          menuOptions={[
-            {
-              key: 'update',
-              name: 'Update',
-              children: (
-                <Link
-                  href={{
-                    pathname: '/feed/update/[id]',
-                    query: { id }
-                  }}
-                  as={`/feed/update/${id}`}
-                >
-                  <EditOutlined />
-                  {' '}
-                  Update
-                </Link>
-              )
-            },
-            {
-              key: 'delete',
-              name: 'Delete',
-              children: (
-                <a>
-                  <DeleteOutlined />
-                  {' '}
-                  Delete
-                </a>
-              ),
-              onClick: () => deleteFeed(id)
-            }
-          ]}
-        />
-      )
+      render: (id: string, record: IFeed) => {
+        const moderation = record?.moderation;
+        const isApproved = moderation?.status === 'approved';
+        const isRejected = moderation?.status === 'rejected';
+        return (
+          <DropdownAction
+            menuOptions={[
+              moderation && {
+                key: 'approve',
+                name: 'Approve',
+                children: (
+                  <Tag color='green' style={{ width: '100%', textAlign: 'center', cursor: isApproved && 'not-allowed' }}>
+                    {isApproved ? 'Approved' : 'Approve'}
+                  </Tag>
+                ),
+                onClick: () => !isApproved && handleModeration(moderation._id, 'approved')
+              },
+              moderation && {
+                key: 'reject',
+                name: 'Reject',
+                children: (
+                  <Tag color='red' style={{ width: '100%', textAlign: 'center', cursor: isRejected && 'not-allowed' }}>
+                    {isRejected ? 'Rejected' : 'Reject'}
+                  </Tag>
+                ),
+                onClick: () => !isRejected && handleModeration(moderation._id, 'rejected')
+              },
+              {
+                key: 'update',
+                name: 'Update',
+                children: (
+                  <Link
+                    href={{
+                      pathname: '/feed/update/[id]',
+                      query: { id }
+                    }}
+                    as={`/feed/update/${id}`}
+                  >
+                    <EditOutlined />
+                    {' '}
+                    Update
+                  </Link>
+                )
+              },
+              {
+                key: 'delete',
+                name: 'Delete',
+                children: (
+                  <a>
+                    <DeleteOutlined />
+                    {' '}
+                    Delete
+                  </a>
+                ),
+                onClick: () => deleteFeed(id)
+              }
+            ]}
+          />
+        );
+      }
     }
   ];
-  const {
-    dataSource, rowKey, loading, pagination, onChange
-  } = props;
+
   return (
     <Table
       dataSource={dataSource}

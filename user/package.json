@@ -34,6 +34,7 @@
     "emoji-mart": "^5.5.2",
     "firebase": "^12.8.0",
     "framer-motion": "^12.23.12",
+    "isomorphic-dompurify": "3.0.0-rc.2",
     "isomorphic-unfetch": "^4.0.2",
     "js-cookie": "^3.0.5",
     "lodash": "^4.17.21",

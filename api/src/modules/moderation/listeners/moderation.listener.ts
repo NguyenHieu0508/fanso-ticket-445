@@ -53,7 +53,10 @@ export class ModerationListener {
       }
       // If it was created by admin or staff, the status will always be "approved"
       const isAdmin = user?.roles?.some((r: string) => r === 'admin' || r === 'sub-admin');
-      const isStaff = await this.teamService.checkStaffExistInAnyTeam(toObjectId(user._id));
+      const relevantTeamIds = [...(performer?.teamIds || []), ...(performer?.teamManageIds || [])];
+      const isStaff = relevantTeamIds.length
+        ? await this.teamService.checkStaffExistInTeams(toObjectId(user._id), relevantTeamIds)
+        : false;
       if (isAdmin || isStaff) {
         _status = 'approved';
       }
