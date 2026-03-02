@@ -196,14 +196,23 @@ export function AccountForm({
   const handleSelectAssignTeam = (teamId: string) => {
     const team = assignTeamList.find((t: any) => t._id === teamId) as any;
     if (!team) return;
+    if (team.educationType) {
+      setEducationType(team.educationType);
+      setEducationTabValue(team.educationType);
+      const eName = educationOptions.find((s) => s.value === team.educationType)?.label || team.educationType;
+      setEducationTabName(eName);
+      setSelectedSchool(team.educationType);
+    }
+
     const school = schools.data.find((s) => s.id === team.education);
     if (school) handleSelectEducation(school);
+
     const updates: any = {};
     if (team.sport) {
       updates.sport = team.sport;
-      setTeamType(team.sport);
-      setTeamTabValue(team.sport);
-      const ttName = teamOptions.filter((s) => s.value === team.sport)[0]?.label || team.sport;
+      // setTeamType(team.sport);
+      // setTeamTabValue(team.sport);
+      const ttName = teamOptions.find((s) => s.value === team.sport)?.label || team.sport;
       setTeamTabName(ttName);
     }
     if (team.schoolCity) {
@@ -216,6 +225,8 @@ export function AccountForm({
     }
     if (team.schoolName) {
       updates.schoolName = team.schoolName;
+    } else {
+      updates.otherSchoolName = team?.name.split(' ')[0] || '';
     }
     if (team.schoolCountry) {
       updates.schoolCountry = team.schoolCountry;
@@ -527,7 +538,6 @@ export function AccountForm({
     heights = []
   } = bodyInfo;
   const { publicRuntimeConfig: config } = getConfig();
-
   return (
     <Form
       {...layout}
