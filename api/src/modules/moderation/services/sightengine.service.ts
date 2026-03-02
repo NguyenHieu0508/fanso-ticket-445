@@ -12,6 +12,7 @@ import { PerformerService } from 'src/modules/performer/services';
 import { PerformerDto } from 'src/modules/performer/dtos';
 import { TeamService } from 'src/modules/team/services';
 import { UserService } from 'src/modules/user/services';
+import { TeamDto } from 'src/modules/team/dtos';
 
 const axios = require('axios');
 const FormData = require('form-data');
@@ -236,6 +237,13 @@ export class SightengineService {
       _id: { $in: [...performer.teamIds, ...performer.teamManageIds] },
       manualModerationAllPosts: true
     }));
+    /*
+      College and Other schools will be posted immediately if passes AI.
+      High school will be posted after the coach approves.
+    */
+    const teams = await this.teamService.findByAthleteId(performer._id);
+    const isPostIfAIPassed = teams.length ? teams.some((t: TeamDto) => t.moderationMode === 'post_if_ai_passed') : true;
+
     let status = 'pending';
     const isHaveRejected = moderation?.metadata?.files?.find((f) => f?.summary?.action === 'reject');
     if (payload.summary.action === 'reject' || !!isHaveRejected) {
@@ -244,7 +252,7 @@ export class SightengineService {
       status = moderation?.metadata?.text?.status as string || 'approved';
     }
     // const isUnprocessedFiles = !!moderation?.metadata?.files?.find((f) => f?.status === 'failure');
-    if (isModerateManually) {
+    if (isModerateManually || !isPostIfAIPassed) {
       status = 'pending';
     }
 

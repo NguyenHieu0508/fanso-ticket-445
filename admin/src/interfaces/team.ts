@@ -40,6 +40,8 @@ export interface ITeam {
 
   commission?: number;
 
+  moderationMode: string;
+
   createdAt: Date;
 
   updatedAt: Date;

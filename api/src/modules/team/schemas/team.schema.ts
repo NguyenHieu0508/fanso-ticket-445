@@ -196,6 +196,22 @@ export class Team extends Document {
   @Prop({ type: Number, default: 0.2 })
   commission: number;
 
+  /*
+    College and Other schools will be posted immediately if passes AI.
+    High school will be posted after the coach approves.
+  */
+  @Prop({
+    type: String,
+    enum: ['post_if_ai_passed', 'manual_moderation'],
+    default(this: any) {
+      if (['College', 'Other'].includes(this.educationType)) {
+        return 'post_if_ai_passed';
+      }
+      return 'manual_moderation';
+    }
+  })
+  moderationMode: string;
+
   @Prop({
     type: Date,
     default: Date.now()

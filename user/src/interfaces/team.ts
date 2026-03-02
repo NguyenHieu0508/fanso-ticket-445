@@ -154,4 +154,6 @@ export interface ITeam {
   coaches: IPerformer[];
 
   otherSchool: any;
+
+  moderationMode?: string;
 }

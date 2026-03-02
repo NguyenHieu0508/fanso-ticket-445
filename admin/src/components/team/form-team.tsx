@@ -145,7 +145,8 @@ export function FormTeam({
         yearlySubscriptionPrice: (team as any)?.yearlySubscriptionPrice ?? 100,
         boosterVisibility: (team as any)?.boosterVisibility ?? 'hidden',
         isRosterEditable: team?.isRosterEditable ?? true,
-        commission: team?.commission ?? 0.2
+        commission: team?.commission ?? 0.2,
+        moderationMode: team?.moderationMode || 'manual_moderation'
       }}
     >
       <Row>
@@ -352,7 +353,8 @@ export function FormTeam({
             key="commission"
             name="commission"
             label="Commission Percentage"
-            help="Value is from 0.01 to 0.99 (1% - 99%)">
+            help="Value is from 0.01 to 0.99 (1% - 99%)"
+          >
             <InputNumber min={0.01} max={0.99} step={0.01} />
           </Form.Item>
         </Col>
@@ -380,6 +382,14 @@ export function FormTeam({
               <Select.Option value="public">Show to everyone (public)</Select.Option>
               <Select.Option value="boosters">Only show to boosters</Select.Option>
               <Select.Option value="hidden">Don&apos;t show</Select.Option>
+            </Select>
+          </Form.Item>
+        </Col>
+        <Col md={12} xs={24}>
+          <Form.Item name="moderationMode" label="Moderation modes">
+            <Select>
+              <Select.Option value="post_if_ai_passed">Post anything that passes AI moderation</Select.Option>
+              <Select.Option value="manual_moderation">All Athlete posts must be approved by an adult</Select.Option>
             </Select>
           </Form.Item>
         </Col>

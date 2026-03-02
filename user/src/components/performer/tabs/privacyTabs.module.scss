@@ -1,35 +1,39 @@
-.privacy_tabs_container {
-  padding: 20px;
+.privacy-form {
+  padding: 20px !important;
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 15px;
   align-items: flex-start;
 
-  .privacy_row {
-    margin-bottom: 25px;
+  .label {
+    font-weight: 600;
+    color: #333;
+    font-size: 16px;
+    margin: 0;
+  }
+
+  .extra {
+    margin: 0;
+  }
+
+  .select_container {
     width: 100%;
+  }
 
-    .label {
-      margin-bottom: 0;
-      font-weight: 600;
+  .switch_container {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+
+    .switch_label {
+      font-size: 15px;
       color: #333;
-      font-size: 16px;
+      font-weight: 500;
     }
+  }
 
-    .extra {
-      margin-top: 0;
-    }
-
-    .switch_container {
-      display: flex;
-      align-items: center;
-      gap: 15px;
-
-      .switch_label {
-        font-size: 15px;
-        color: #333;
-        font-weight: 500;
-      }
-    }
+  .form_button {
+    width: 100%;
+    text-align: center;
   }
 }

@@ -185,6 +185,11 @@ export class UpdateTeamPayload {
   @IsOptional()
   @ApiProperty({ description: 'Commission percentage', nullable: true })
   commission?: number;
+
+  @IsOptional()
+  @IsString()
+  @ApiProperty({ description: 'Moderation modes' })
+  moderationMode: string;
 }
 
 export class CreateTeamPayload extends UpdateTeamPayload {

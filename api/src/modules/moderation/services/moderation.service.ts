@@ -18,6 +18,7 @@ import { SightengineService } from 'src/modules/moderation/services/sightengine.
 import { PerformerDto } from 'src/modules/performer/dtos';
 import { PerformerService } from 'src/modules/performer/services';
 import { SettingService } from 'src/modules/settings';
+import { TeamDto } from 'src/modules/team/dtos';
 import { TeamService } from 'src/modules/team/services';
 import { UserDto } from 'src/modules/user/dtos';
 import { UserService } from 'src/modules/user/services';
@@ -381,7 +382,15 @@ export class ModerationService implements OnModuleInit {
       _id: { $in: [...performer.teamIds, ...performer.teamManageIds] },
       manualModerationAllPosts: true
     }));
-    if (isModerateManually) {
+
+    /*
+      College and Other schools will be posted immediately if passes AI.
+      High school will be posted after the coach approves.
+    */
+    const teams = await this.teamService.findByAthleteId(toObjectId(user._id));
+    const isPostIfAIPassed = teams.length ? teams.some((t: TeamDto) => t.moderationMode === 'post_if_ai_passed') : true;
+
+    if (isModerateManually || !isPostIfAIPassed) {
       status = 'pending';
     }
     // If it was created by admin or staff, the status will always be "approved"
