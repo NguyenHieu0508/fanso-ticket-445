@@ -9,7 +9,7 @@ export class StripCommissionInterceptor implements NestInterceptor {
     const req = context.switchToHttp().getRequest();
     const { user } = req;
 
-    const isAdmin = user && user.roles.some((r: string) => r === 'admin' || r === 'sub-admin');
+    const isAdmin = user && user?.roles?.some((r: string) => r === 'admin' || r === 'sub-admin');
 
     if (!isAdmin && req && req.body && Object.prototype.hasOwnProperty.call(req.body, 'commission')) {
       delete req.body.commission;
