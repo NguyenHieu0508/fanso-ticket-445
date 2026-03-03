@@ -1,0 +1,55 @@
+.dataGrid {
+  overflow-x: auto;
+  padding-bottom: 20px;
+
+  :global {
+    .ant-col {
+      padding: 0 !important;
+    }
+  }
+}
+
+.headerRow {
+  font-weight: 600;
+  margin-bottom: 8px;
+  min-width: 1300px;
+}
+
+.dataRow {
+  min-width: 1300px;
+  margin-bottom: 4px;
+}
+
+.actionCol {
+  display: flex;
+  align-items: flex-start;
+  padding-top: 5px;
+}
+
+.deleteIcon {
+  color: red;
+  font-size: 18px;
+  cursor: pointer;
+}
+
+.eyeIcon {
+  cursor: pointer;
+}
+
+.submitBtnWrap {
+  margin-top: 20px;
+  text-align: center;
+}
+
+.errorCard {
+  border: 1px solid #ffccc7;
+}
+
+.addMoreWrap {
+  text-align: center;
+  margin-top: 20px;
+}
+
+.mainCard {
+  margin-bottom: 24px;
+}

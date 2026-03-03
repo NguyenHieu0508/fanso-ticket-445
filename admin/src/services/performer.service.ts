@@ -13,6 +13,10 @@ export class PerformerService extends APIRequest {
     return this.post('/admin/performers', payload);
   }
 
+  createBulk(payload: any) {
+    return this.post('/admin/performers/bulk', payload);
+  }
+
   update(id: string, payload: any) {
     if (payload.password) {
       // eslint-disable-next-line no-param-reassign

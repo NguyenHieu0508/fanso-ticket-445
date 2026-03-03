@@ -23,6 +23,7 @@ import {
 } from 'src/kernel/helpers/string.helper';
 import { QueueEvent } from 'src/kernel/infras/queue/constants';
 import { AuthService } from 'src/modules/auth/services';
+import { AuthCreateDto } from 'src/modules/auth/dtos';
 import { PerformerBlockService } from 'src/modules/block/services';
 import { FileDto } from 'src/modules/file';
 import { REF_TYPE } from 'src/modules/file/constants';
@@ -594,6 +595,54 @@ export class PerformerService {
 
     // TODO - fire event?
     return new PerformerDto(performer);
+  }
+
+  public async bulkCreate(payloads: PerformerCreatePayload[]): Promise<{ created: any[], errors: any[] }> {
+    const created: any[] = [];
+    const errors: any[] = [];
+
+    /* eslint-disable no-await-in-loop */
+    for (let i = 0; i < payloads.length; i += 1) {
+      const payload = payloads[i];
+      const { password, email } = payload;
+
+      try {
+        // password should be created in auth module only
+        delete payload.password;
+
+        const performer = await this.create(payload);
+        performer && await this.followService.autoFollow('performer', new UserDto(performer));
+        if (password) {
+          await this.authService.createAuthPassword(
+            new AuthCreateDto({
+              source: 'performer',
+              sourceId: performer._id,
+              type: 'password',
+              key: performer.email,
+              value: password
+            })
+          );
+        }
+
+        created.push({
+          key: i,
+          name: performer.name,
+          username: performer.username,
+          email: performer.email,
+          password
+        });
+      } catch (e) {
+        // Collect error for this specific row
+        errors.push({
+          row: i + 1,
+          email,
+          reason: e?.response?.message || e.message || 'Unknown error'
+        });
+      }
+    }
+    /* eslint-enable no-await-in-loop */
+
+    return { created, errors };
   }
 
   public async createNonUser(

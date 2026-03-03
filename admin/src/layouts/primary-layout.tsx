@@ -113,6 +113,11 @@ function PrimaryLayout({
           route: '/athletes/create'
         },
         {
+          name: 'Create multiple',
+          id: 'create-multiple-performers',
+          route: '/athletes/create-multiple'
+        },
+        {
           name: 'Athletes Auto Follow',
           id: 'performers-auto-follow',
           route: '/athletes/athlete-auto-follow'
