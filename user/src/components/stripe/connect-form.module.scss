@@ -5,6 +5,16 @@
   font-size: 16px;
 
 }
+.stripeBtn {
+  background-color: rgb(83, 58, 253) !important;
+  color: #FFF !important;
+  padding: 20px 10px;
+  border-radius: 6px;
+  &:hover {
+    background-color: rgb(83, 58, 253) !important;
+    color: #FFF !important;
+  }
+}
 
 .stripeActions {
   display: flex;
@@ -12,6 +22,17 @@
   align-items: center;
   text-align: center;
   gap: 8px;
+}
+
+.lockIcon {
+  font-size: 32px;
+  color: #8c8c8c !important;
+  float: left;
+  padding: 6px;
+}
+
+.lockTxt {
+  padding: 0 14px 0 52px;
 }
 
 .reconnectActions {

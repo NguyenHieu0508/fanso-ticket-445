@@ -2,6 +2,7 @@ import { ITeam } from '@interfaces/team';
 import { IUser } from '@interfaces/user';
 import { showError } from '@lib/utils';
 import { stripeService } from '@services/stripe.service';
+import { LockOutlined } from '@ant-design/icons'
 import {
   Alert,
   Button,
@@ -266,7 +267,7 @@ export default function StripeConnectForm({ type = 'individual', team }: IProps)
           {type === 'team'
             ? (
               <Button
-                className="success"
+                className={styles.stripeBtn}
                 disabled={submiting}
                 loading={submiting}
                 onClick={() => setShowModal(true)}
@@ -280,12 +281,12 @@ export default function StripeConnectForm({ type = 'individual', team }: IProps)
                 title="Please click here to complete the onboarding process & start earning money."
                 extra={[
                   <Button
-                    className="success"
+                    className={styles.stripeBtn}
                     disabled={submiting}
                     loading={submiting}
                     onClick={() => onConnectIndividualAccount(false)}
                   >
-                    Connect with Stripe
+                    Stripe Connect for Individuals
                   </Button>
                 ]}
               />
@@ -298,6 +299,10 @@ export default function StripeConnectForm({ type = 'individual', team }: IProps)
         onCancel={() => { setShowModal(false); setReConnectTeam(false); setNonprofitStep('ask'); }}
         footer={null}
       >
+        <div>
+          <LockOutlined className={styles.lockIcon} />
+          <div className={styles.lockTxt}>Sending you to Stripe to securely enter your banking information and legally-required KYC identity information.</div>
+        </div>
         <div className={styles['acc-type']}>
           {nonprofitStep === 'ask' ? (
             <>
@@ -305,7 +310,7 @@ export default function StripeConnectForm({ type = 'individual', team }: IProps)
                 Is your organization a registered 501(c)(3) nonprofit?
               </p>
               <Button
-                className="success"
+                className={styles.stripeBtn}
                 disabled={submiting}
                 loading={submiting}
                 onClick={() => {
@@ -318,7 +323,7 @@ export default function StripeConnectForm({ type = 'individual', team }: IProps)
               </Button>
               <br />
               <Button
-                className="success"
+                className={styles.stripeBtn}
                 disabled={submiting}
                 loading={submiting}
                 onClick={() => setNonprofitStep('account_type')}
@@ -332,7 +337,7 @@ export default function StripeConnectForm({ type = 'individual', team }: IProps)
                 Select your account type:
               </p>
               <Button
-                className="success"
+                className={styles.stripeBtn}
                 disabled={submiting}
                 loading={submiting}
                 onClick={() => {
@@ -345,7 +350,7 @@ export default function StripeConnectForm({ type = 'individual', team }: IProps)
               </Button>
               <br />
               <Button
-                className="success"
+                className={styles.stripeBtn}
                 disabled={submiting}
                 loading={submiting}
                 onClick={() => {
