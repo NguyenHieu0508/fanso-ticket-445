@@ -37,8 +37,7 @@ import {
   CommissionSettingPayload,
   BankingSettingPayload,
   NonUserCreatePayload,
-  SchoolCreatePayload,
-  BulkCreatePerformersByAdminPayload
+  SchoolCreatePayload
 } from '../payloads';
 import { PerformerDto } from '../dtos';
 import { PerformerService, PerformerSearchService } from '../services';
@@ -101,11 +100,10 @@ export class AdminPerformerController {
   @UseGuards(RoleGuard)
   @Roles('admin', 'sub-admin')
   @HttpCode(HttpStatus.OK)
-  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async bulkCreate(
-    @Body() body: BulkCreatePerformersByAdminPayload
+    @Body() body: any
   ): Promise<DataResponse<any>> {
-    const result = await this.performerService.bulkCreate(body.performers);
+    const result = await this.performerService.bulkCreate(body.performers || []);
     return DataResponse.ok(result);
   }
 
