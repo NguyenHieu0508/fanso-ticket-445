@@ -14,6 +14,14 @@ export class PerformerService extends APIRequest {
   }
 
   createBulk(payload: any) {
+    if (payload.performers && Array.isArray(payload.performers)) {
+      payload.performers.forEach((p: any) => {
+        if (p.password) {
+          // eslint-disable-next-line no-param-reassign
+          p.password = publicRuntimeConfig.HASH_PW_CLIENT === 'true' ? md5(p.password) : p.password;
+        }
+      });
+    }
     return this.post('/admin/performers/bulk', payload);
   }
 

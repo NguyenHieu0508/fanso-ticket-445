@@ -1,7 +1,7 @@
 import { BreadcrumbComponent } from '@components/common';
 import Page from '@components/common/layout/page';
-import Head from 'next/head';
 import { CreateMultipleAthletes } from '@components/performer/create-multiple-athletes';
+import Head from 'next/head';
 
 export default function BulkAddAthletes() {
   return (

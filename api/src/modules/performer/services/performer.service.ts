@@ -612,6 +612,7 @@ export class PerformerService {
 
         const performer = await this.create(payload);
         performer && await this.followService.autoFollow('performer', new UserDto(performer));
+
         if (password) {
           await this.authService.createAuthPassword(
             new AuthCreateDto({
