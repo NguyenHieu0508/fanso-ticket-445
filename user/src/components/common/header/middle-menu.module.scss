@@ -57,7 +57,9 @@
       }
 
       &.logo-nav {
-        padding: 15px 0 0 0;
+        @media (max-width: 550px) {
+          padding: 15px 0 0 0;
+        }
         width: 81%;
 
         &:hover {

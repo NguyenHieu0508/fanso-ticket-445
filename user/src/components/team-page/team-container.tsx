@@ -208,6 +208,7 @@ function TeamContainer({ team, previousRoute }: IProps) {
         {/* <NonLoginMessage
           message={settings?.teamMessage?.replace(/{team_name}/g, team?.name || '')}
         /> */}
+        {team?.poster?.url ?
         <div className={style['top-team']}>
           <Image
             loading="lazy"
@@ -225,7 +226,8 @@ function TeamContainer({ team, previousRoute }: IProps) {
               </Button>
             )}
           </div>
-        </div>
+        </div> : null
+        }
         <div className={style['main-team']}>
           {team.owners.includes(currentUser._id) && (
             <div className={style['left-container']}>
@@ -235,15 +237,17 @@ function TeamContainer({ team, previousRoute }: IProps) {
           <div className={style['right-container']}>
             <div className={style['img-name-grp']}>
               <div className={style['left-col']}>
-                <div className={style['left-col-photo']}>
-                  <Image
-                    fallback="/no-avatar.jpg"
-                    loading="lazy"
-                    src={team?.logo?.url || '/no-avatar.jpg'}
-                    alt="creator-logo"
-                    sizes="(max-width: 768px) 20vw, (max-width: 2100px) 15vw"
-                  />
-                </div>
+                {team?.logo?.url ?
+                  <div className={style['left-col-photo']}>
+                    <Image
+                      fallback="/no-avatar.jpg"
+                      loading="lazy"
+                      src={team?.logo?.url || '/no-avatar.jpg'}
+                      alt="creator-logo"
+                      sizes="(max-width: 768px) 20vw, (max-width: 2100px) 15vw"
+                    />
+                  </div> : null
+                }
                 <div className={style['m-user-name']}>
                   <div className={style.slug}>{`@${team.slug}`}</div>
                   <div className={style.name}>{team.name || 'N/A'}</div>
