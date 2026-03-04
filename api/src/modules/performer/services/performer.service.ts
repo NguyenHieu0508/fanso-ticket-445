@@ -6,6 +6,8 @@ import {
   Injectable,
   forwardRef
 } from '@nestjs/common';
+import { validate } from 'class-validator';
+import { plainToInstance } from 'class-transformer';
 import { merge, omit, startCase } from 'lodash';
 import * as moment from 'moment';
 import { Model, Types } from 'mongoose';
@@ -597,14 +599,33 @@ export class PerformerService {
     return new PerformerDto(performer);
   }
 
-  public async bulkCreate(payloads: PerformerCreatePayload[]): Promise<{ created: any[], errors: any[] }> {
+  public async bulkCreate(payloads: any[]): Promise<{ created: any[], errors: any[] }> {
     const created: any[] = [];
     const errors: any[] = [];
 
-    /* eslint-disable no-await-in-loop */
-    for (let i = 0; i < payloads.length; i += 1) {
-      const payload = payloads[i];
+    const promises = payloads.map(async (payload, i) => {
       const { password, email } = payload;
+
+      const dtoInstance = plainToInstance(PerformerCreatePayload, payload);
+      const validationErrors = await validate(dtoInstance, { whitelist: true });
+
+      if (validationErrors.length > 0) {
+        let errorMessages = [];
+        validationErrors.forEach((err) => {
+          if (err.constraints) {
+            errorMessages = errorMessages.concat(Object.values(err.constraints));
+          }
+        });
+
+        return {
+          hasError: true,
+          error: {
+            row: i + 1,
+            email: email || '',
+            reason: `Validation failed: ${errorMessages.join(', ')}`
+          }
+        };
+      }
 
       try {
         // password should be created in auth module only
@@ -625,23 +646,45 @@ export class PerformerService {
           );
         }
 
-        created.push({
-          key: i,
-          name: performer.name,
-          username: performer.username,
-          email: performer.email,
-          password
-        });
+        return {
+          hasError: false,
+          data: {
+            key: i,
+            name: performer.name,
+            username: performer.username,
+            email: performer.email,
+            password
+          }
+        };
       } catch (e) {
         // Collect error for this specific row
+        return {
+          hasError: true,
+          error: {
+            row: i + 1,
+            email,
+            reason: e?.response?.message || e.message || 'Unknown error'
+          }
+        };
+      }
+    });
+
+    const results = await Promise.allSettled(promises);
+    results.forEach((result) => {
+      if (result.status === 'fulfilled') {
+        if (result.value.hasError) {
+          errors.push(result.value.error);
+        } else {
+          created.push(result.value.data);
+        }
+      } else {
         errors.push({
-          row: i + 1,
-          email,
-          reason: e?.response?.message || e.message || 'Unknown error'
+          row: -1,
+          email: '',
+          reason: 'Unhandled exception in worker'
         });
       }
-    }
-    /* eslint-enable no-await-in-loop */
+    });
 
     return { created, errors };
   }
