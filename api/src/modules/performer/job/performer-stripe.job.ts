@@ -331,6 +331,10 @@ export class PerformerStripeJob {
               { _id: performer._id },
               { $inc: { stripeCurrentlyDue: 1 } }
             );
+            await this.stripeConnectAccountModel.updateOne(
+              { _id: stripeAccount._id },
+              { $set: { currentlyDueUpdatedDay: new Date() } }
+            );
           }
         }, Promise.resolve());
       }

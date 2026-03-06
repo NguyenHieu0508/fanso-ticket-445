@@ -700,22 +700,22 @@ export class WebhooksPaymentService {
                 );
               }
 
-              currentRequirements?.length > 0 && (
-                await this.queueEventService.publish(
-                  NEW_STRIPE_REQUIREMENT_CHANNEL,
-                  {
-                    channel: NEW_STRIPE_REQUIREMENT_CHANNEL,
-                    eventName: EVENT.CREATED,
-                    data: {
-                      performer,
-                      currentRequirements,
-                      pastRequirements,
-                      disabled_reason,
-                      currentRiskReview: requirement_description,
-                      bankingUrl
-                    }
-                  }
-                ));
+              // currentRequirements?.length > 0 && (
+              //   await this.queueEventService.publish(
+              //     NEW_STRIPE_REQUIREMENT_CHANNEL,
+              //     {
+              //       channel: NEW_STRIPE_REQUIREMENT_CHANNEL,
+              //       eventName: EVENT.CREATED,
+              //       data: {
+              //         performer,
+              //         currentRequirements,
+              //         pastRequirements,
+              //         disabled_reason,
+              //         currentRiskReview: requirement_description,
+              //         bankingUrl
+              //       }
+              //     }
+              //   ));
             } else if (payouts_enabled && charges_enabled) {
               await this.stripeService.updateOne({
                 accountId: account
