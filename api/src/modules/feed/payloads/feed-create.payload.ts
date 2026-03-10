@@ -1,5 +1,5 @@
 import {
-  IsString, IsOptional, IsBoolean, IsNumber, IsDateString, IsNotEmpty
+  IsString, IsOptional, IsBoolean, IsNumber, IsDateString, IsNotEmpty, IsArray
 } from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
 
@@ -7,70 +7,76 @@ export class FeedCreatePayload {
   @ApiProperty()
   @IsString()
   @IsNotEmpty()
-    type: string;
+  type: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-    title: string;
+  title: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-    fromSourceId: string;
+  fromSourceId: string;
 
   @ApiProperty()
   @IsString()
   @IsNotEmpty()
-    text: string;
+  text: string;
 
   @ApiProperty()
   @IsString({ each: true })
   @IsOptional()
-    fileIds: string[];
+  fileIds: string[];
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-    thumbnailId: string;
+  thumbnailId: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-    teaserId: string;
+  teaserId: string;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-    pollDescription: string;
+  pollDescription: string;
 
   @ApiProperty()
   @IsString({ each: true })
   @IsOptional()
-    pollIds: string[];
+  pollIds: string[];
 
   @ApiProperty()
   @IsDateString()
   @IsOptional()
-    pollExpiredAt: Date;
+  pollExpiredAt: Date;
 
   @ApiProperty()
   @IsBoolean()
   @IsOptional()
-    isSale: boolean;
+  isSale: boolean;
 
   @ApiProperty()
   @IsNumber()
   @IsOptional()
-    price: number;
+  price: number;
 
   @ApiProperty()
   @IsString()
   @IsOptional()
-    status: string;
+  status: string;
 
   @ApiProperty()
   @IsDateString()
   @IsOptional()
-    streamingScheduled: Date;
+  streamingScheduled: Date;
+
+  @ApiProperty()
+  @IsOptional()
+  @IsArray()
+  @IsString({ each: true })
+  teamIds: string[];
 }

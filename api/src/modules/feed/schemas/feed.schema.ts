@@ -51,6 +51,10 @@ export const FeedSchema = new Schema({
     index: true,
     default: STATUS.ACTIVE
   },
+  teamIds: [{
+    type: Schema.Types.ObjectId,
+    index: true
+  }],
   pinnedOn: [{
     teamId: {
       type: Schema.Types.ObjectId

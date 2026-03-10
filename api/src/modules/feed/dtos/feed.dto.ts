@@ -63,6 +63,8 @@ export class FeedDto {
 
   thumbnail: any;
 
+  teamIds: Array<Types.ObjectId>;
+
   pinnedOn: Array<{ teamId: Types.ObjectId; pinnedAt: Date; }>;
 
   isPinned: boolean;
@@ -134,7 +136,8 @@ export class FeedDto {
         'isFollowed',
         'isFirst',
         'moderation',
-        'talkjsConversationId'
+        'talkjsConversationId',
+        'teamIds'
       ])
     );
   }

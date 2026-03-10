@@ -289,7 +289,7 @@ export class FeedService {
     if (!performer) throw new EntityNotFoundException();
     const checkIsCoach = await this.teamService.checkIsCoach(fromSourceId);
     const checkInvitedByCoach = await this.teamService.checkInvitedByCoach(fromSourceId);
-    const teams = await this.teamService.find({ memberIds: { $in: [performer._id] } });
+    const teams = await this.teamService.find({ $or: [{ memberIds: performer._id }, { owners: performer._id }] });
 
     if ((performer.educationType !== 'High School' && !performer.verifiedDocument) && !checkIsCoach && !checkInvitedByCoach && (!teams.length && !performer.verifiedDocument)) {
       throw new HttpException('This creator hasn\'t verified document with Stripe yet!', 404);
@@ -311,10 +311,25 @@ export class FeedService {
     if (slugCheck) {
       data.slug = `${data.slug}${new Date().getTime()}`;
     }
+
+    // Determine teamIds for the feed
+    let feedTeamIds = [];
+    if (payload.teamIds?.length) {
+      const validTeamIds = teams.map((t) => t._id.toString());
+      const invalidIds = payload.teamIds.filter((id) => !validTeamIds.includes(id));
+      if (invalidIds.length) {
+        throw new HttpException('You do not belong to one or more selected teams', 400);
+      }
+      feedTeamIds = payload.teamIds.map((id) => toObjectId(id));
+    } else {
+      feedTeamIds = teams.map((t) => t._id);
+    }
+
     const feed = await this.feedModel.create({
       ...data,
       fromSource: 'performer',
-      fromSourceId
+      fromSourceId,
+      teamIds: feedTeamIds
     } as any);
     if (feed.fileIds && feed.fileIds.length) {
       await feed.fileIds.map((fileId) => this.fileService.addRef((fileId as any), {
@@ -391,6 +406,19 @@ export class FeedService {
       }
     }
     const oldStatus = feed.status;
+
+    // Validate and convert teamIds if provided
+    if (payload.teamIds) {
+      const performer = await this.performerService.findById(feed.fromSourceId);
+      const teams = await this.teamService.find({ $or: [{ memberIds: performer._id }, { owners: performer._id }] });
+      const validTeamIds = teams.map((t) => t._id.toString());
+      const invalidIds = payload.teamIds.filter((tid) => !validTeamIds.includes(tid));
+      if (invalidIds.length) {
+        throw new HttpException('You do not belong to one or more selected teams', 400);
+      }
+      data.teamIds = payload.teamIds.map((tid) => toObjectId(tid));
+    }
+
     await this.feedModel.updateOne({ _id: id }, data);
     const newFeed = await this.feedModel.findById(id);
     const currentFileIds = [...feed.fileIds, feed.teaserId, feed.thumbnailId].filter(Boolean).map((f) => f.toString());
@@ -559,7 +587,6 @@ export class FeedService {
       }).lean()
         .sort(sort)
         .limit(200);
-
       const moderationFeedIds = moderationFeeds.map((m) => m.objectId);
       query._id = { $in: moderationFeedIds };
     }
@@ -617,44 +644,44 @@ export class FeedService {
       const subPerIds = subscriptions.filter((s) => s.performerId).map((s) => `${s.performerId}`);
       const folPerIds = follows.map((s) => `${s.followingId}`);
       const boosterGroupPerIds = boosterGroups.map((s) => `${s.sourceId}`);
-      const teamPerIds = flattenDeep(teams.map((t) => t.memberIds || [])).map((id) => `${id}`);
-      const ownerIds = flattenDeep(teams.map((t) => t.owners || [])).map((id) => `${id}`);
-      // const performerIds = uniq(subPerIds.concat(folPerIds));
-      let performerIds = [];
-      if (teamPerIds.length || ownerIds.length) {
-        // Show only team members and owners feeds
-        performerIds = uniq([...teamPerIds, ...ownerIds]);
+      const userTeamIds = teams.map((t) => t._id);
+
+      if (userTeamIds.length) {
+        // Show feeds that belong to any team the user is in
+        query.teamIds = { $in: userTeamIds };
+        query.fromSourceId = { $nin: hideAccountIds };
       } else if (boosterGroupPerIds.length) {
         // Only show feeds of athletes added to booster group
-        performerIds = boosterGroupPerIds;
+        query.fromSourceId = { $in: boosterGroupPerIds, $nin: hideAccountIds };
       } else {
         // Default - Show subscribed and followed feeds
-        performerIds = uniq([...subPerIds, ...folPerIds]);
+        const performerIds = uniq([...subPerIds, ...folPerIds]);
+        query.fromSourceId = { $in: performerIds, $nin: hideAccountIds };
       }
-      query.fromSourceId = { $in: performerIds, $nin: hideAccountIds };
       if (user && user.isPerformer && !teams.length) {
         // Performers not in the team will see other performers feeds
         query.fromSourceId = { $nin: hideAccountIds };
       }
-      // Get pinned feeds from the team of performers user subscribe or follow
+      // Get pinned feeds from the user's teams
       pinnedFeeds = await this.feedModel
         .find({
           pinnedOn: { $exists: true, $not: { $size: 0 } },
-          fromSourceId: performerIds.length
-            ? { $in: performerIds, $nin: hideAccountIds }
-            : { $nin: hideAccountIds }
+          ...(userTeamIds.length ? { teamIds: { $in: userTeamIds } } : {}),
+          fromSourceId: { $nin: hideAccountIds }
         })
         .sort({ 'pinnedOn.pinnedAt': -1 })
         .lean();
     }
 
-    if (req.performerIds || req.teamId) {
-      if (req.teamId) {
-        pinnedFeeds = await this.feedModel
-          .find({ 'pinnedOn.teamId': toObjectId(req.teamId) })
-          .sort({ 'pinnedOn.pinnedAt': -1 })
-          .lean();
-      }
+    if (req.teamId) {
+      // Query feeds that belong to this team directly via teamIds
+      query.teamIds = toObjectId(req.teamId);
+      query.fromSourceId = { $nin: hideAccountIds };
+      pinnedFeeds = await this.feedModel
+        .find({ 'pinnedOn.teamId': toObjectId(req.teamId) })
+        .sort({ 'pinnedOn.pinnedAt': -1 })
+        .lean();
+    } else if (req.performerIds) {
       query.fromSourceId = { $in: req?.performerIds, $nin: hideAccountIds };
     }
 

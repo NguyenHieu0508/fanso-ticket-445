@@ -1,10 +1,10 @@
 /* eslint-disable no-await-in-loop */
 import {
-  useState, useReducer, useRef
+  useState, useReducer, useRef, useEffect
 } from 'react';
 import {
   DatePicker, Upload, message, Button, Tooltip, Select, Image,
-  Input, Form, InputNumber, Radio, Progress, Modal
+  Input, Form, InputNumber, Radio, Progress, Modal, Checkbox
 } from 'antd';
 import {
   BarChartOutlined, PictureOutlined, VideoCameraAddOutlined,
@@ -12,7 +12,7 @@ import {
 } from '@ant-design/icons';
 import UploadList from '@components/file/list-media';
 import { IFeed } from 'src/interfaces';
-import { feedService } from '@services/index';
+import { feedService, teamService } from '@services/index';
 import Router from 'next/router';
 import moment from 'moment';
 import { formatDate } from '@lib/date';
@@ -23,9 +23,9 @@ import { convertBlobUrlToFile, getBase64 } from '@lib/file';
 import dynamic from 'next/dynamic';
 import dayjs from 'dayjs';
 import { showError } from '@lib/message';
+import ModerationAction from '@components/moderation/actions/moderation-action';
 import AddPollDurationForm from './add-poll-duration';
 import style from './feed-form.module.scss';
-import ModerationAction from '@components/moderation/actions/moderation-action';
 
 const PreviewAudioPlayer = dynamic(() => (import('@components/file/preview-audio-player')), { ssr: false });
 const AudioRecorder = dynamic(() => (import('@components/file/audio-recorder')), { ssr: false });
@@ -75,6 +75,28 @@ function FormFeed({ feed, onDelete }: IProps) {
   // const [, setTimeRecord] = useState(0);
   const [isRecord, setIsRecord] = useState(false);
   const [_, forceUpdate] = useReducer((x) => x + 1, 0);
+  const [performerTeams, setPerformerTeams] = useState<any[]>([]);
+  const allPerformerTeamIds = performerTeams.map((t) => t._id);
+  const [allTeamsSelected, setAllTeamsSelected] = useState(true);
+  const [selectedTeamIds, setSelectedTeamIds] = useState<string[]>(
+    feed?.teamIds?.map((t) => t.toString()) || []
+  );
+
+  useEffect(() => {
+    if (feed?.fromSourceId) {
+      teamService.searchTeams({ memberIds: feed.fromSourceId }).then((resp) => {
+        const teams = resp?.data?.data || [];
+        setPerformerTeams(teams);
+
+        const feedTeamIds = feed.teamIds ? feed.teamIds.map((id) => id.toString()) : [];
+        const allTeamsId = teams.map((t) => t._id.toString());
+        const isAllSelected = feedTeamIds.length > 0 && allTeamsId.length > 0 && allTeamsId.every((id) => feedTeamIds.includes(id));
+
+        setAllTeamsSelected(isAllSelected);
+        setSelectedTeamIds(feedTeamIds);
+      });
+    }
+  }, [feed]);
 
   const handleDeleteFile = (field: string) => {
     if (field === 'thumbnail') {
@@ -177,6 +199,20 @@ function FormFeed({ feed, onDelete }: IProps) {
     formRef.setFieldsValue({
       [field]: val
     });
+  };
+
+  const onSelectPerformer = async (performerId: string) => {
+    setFormVal('fromSourceId', performerId);
+    try {
+      const resp = await teamService.searchTeams({ memberIds: performerId });
+      const teams = resp?.data?.data || [];
+      setPerformerTeams(teams);
+      setAllTeamsSelected(true);
+      setSelectedTeamIds(teams.map((t) => t._id));
+    } catch {
+      setPerformerTeams([]);
+      setSelectedTeamIds([]);
+    }
   };
 
   const remove = async (file) => {
@@ -375,7 +411,7 @@ function FormFeed({ feed, onDelete }: IProps) {
         formValues.teaserId = null;
         formValues.thumbnailId = null;
       }
-      !feed ? await feedService.create({ ...formValues, type }) : await feedService.update(feed._id, { ...formValues, type });
+      !feed ? await feedService.create({ ...formValues, type, teamIds: allTeamsSelected ? allPerformerTeamIds : selectedTeamIds }) : await feedService.update(feed._id, { ...formValues, type, teamIds: allTeamsSelected ? allPerformerTeamIds : selectedTeamIds });
       message.success(`${!feed ? 'Posted' : 'Updated'} successfully!`);
       Router.push('/feed');
     } catch (e) {
@@ -416,9 +452,36 @@ function FormFeed({ feed, onDelete }: IProps) {
         >
           <SelectPerformerDropdown
             defaultValue={(feed?.fromSourceId || '')}
-            onSelect={(val) => setFormVal('fromSourceId', val)}
+            onSelect={(val) => onSelectPerformer(val)}
           />
         </Form.Item>
+        {performerTeams.length > 1 && (
+          <Form.Item label="Select teams">
+            <Checkbox
+              checked={allTeamsSelected}
+              onChange={(e) => {
+                setAllTeamsSelected(e.target.checked);
+                if (e.target.checked) setSelectedTeamIds(allPerformerTeamIds);
+              }}
+              style={{ marginBottom: 8 }}
+            >
+              All teams
+            </Checkbox>
+            {!allTeamsSelected && (
+              <Checkbox.Group
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
+                  marginTop: 8,
+                  gap: 8
+                }}
+                value={selectedTeamIds}
+                onChange={(vals) => setSelectedTeamIds(vals as string[])}
+                options={performerTeams.map((t) => ({ label: t.name, value: t._id }))}
+              />
+            )}
+          </Form.Item>
+        )}
         <Form.Item name="type" label="Select post type" rules={[{ required: true }]}>
           <Select onChange={(val) => handleSelectType(val)}>
             <Select.Option value="text">Text</Select.Option>
