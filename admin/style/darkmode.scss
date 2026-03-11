@@ -430,4 +430,8 @@
   .ant-list .ant-list-item {
     color: var(--colorBlack);
   }
+
+  .ant-checkbox-wrapper.ant-checkbox-wrapper-checked.ant-checkbox-wrapper-disabled>span {
+    color: var(--colorBlack);
+  }
 }

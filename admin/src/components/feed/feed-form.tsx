@@ -84,7 +84,7 @@ function FormFeed({ feed, onDelete }: IProps) {
 
   useEffect(() => {
     if (feed?.fromSourceId) {
-      teamService.searchTeams({ memberIds: feed.fromSourceId }).then((resp) => {
+      teamService.searchTeams({ memberIds: feed.fromSourceId, owners: feed.fromSourceId }).then((resp) => {
         const teams = resp?.data?.data || [];
         setPerformerTeams(teams);
 
@@ -204,7 +204,7 @@ function FormFeed({ feed, onDelete }: IProps) {
   const onSelectPerformer = async (performerId: string) => {
     setFormVal('fromSourceId', performerId);
     try {
-      const resp = await teamService.searchTeams({ memberIds: performerId });
+      const resp = await teamService.searchTeams({ memberIds: performerId, ownerIds: performerId });
       const teams = resp?.data?.data || [];
       setPerformerTeams(teams);
       setAllTeamsSelected(true);
@@ -467,19 +467,18 @@ function FormFeed({ feed, onDelete }: IProps) {
             >
               All teams
             </Checkbox>
-            {!allTeamsSelected && (
-              <Checkbox.Group
-                style={{
-                  display: 'grid',
-                  gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
-                  marginTop: 8,
-                  gap: 8
-                }}
-                value={selectedTeamIds}
-                onChange={(vals) => setSelectedTeamIds(vals as string[])}
-                options={performerTeams.map((t) => ({ label: t.name, value: t._id }))}
-              />
-            )}
+            <Checkbox.Group
+              style={{
+                display: 'grid',
+                gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
+                marginTop: 8,
+                gap: 8
+              }}
+              value={selectedTeamIds}
+              disabled={allTeamsSelected}
+              onChange={(vals) => setSelectedTeamIds(vals as string[])}
+              options={performerTeams.map((t) => ({ label: t.name, value: t._id }))}
+            />
           </Form.Item>
         )}
         <Form.Item name="type" label="Select post type" rules={[{ required: true }]}>

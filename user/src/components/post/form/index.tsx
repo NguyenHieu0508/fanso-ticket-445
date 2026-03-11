@@ -370,7 +370,6 @@ export function FeedForm({
           >
             All my teams
           </Checkbox>
-          {!allTeamsChecked && (
           <Checkbox.Group
             style={{
               display: 'grid',
@@ -379,10 +378,10 @@ export function FeedForm({
               gap: 8
             }}
             value={selectedTeamIds}
+            disabled={allTeamsChecked}
             onChange={(vals) => setSelectedTeamIds(vals as string[])}
             options={allTeamIds.map((id, i) => ({ label: user.teams[i].name, value: id }))}
           />
-          )}
         </div>
       ) : (
         <p style={{ marginBottom: 16 }}>
