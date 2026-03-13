@@ -46,6 +46,7 @@ export interface IFeed {
   streamingScheduled: Date;
   teamIds: string[];
   moderation: IModeration;
+  isAllTeam: boolean;
 }
 
 export interface IFeedSearch extends ISearch {

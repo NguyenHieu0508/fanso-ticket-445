@@ -31,7 +31,7 @@ function FeedGridCard({
   feed, parentContentType, onSubscribe, team, isModerationCard, getItems
 }: IProps) {
   const user: IUser = useSelector((state: any) => state.user.current);
-  const [isPin, setIsPin] = useState(!!feed?.pinnedOn?.map((pinned) => pinned.teamId).includes(team?._id));
+  const [isPin, setIsPin] = useState(feed.isPinned);
   const canView = (!feed.isSale && feed.isSubscribed)
     || feed.isBought
     || ['text', 'scheduled-streaming'].includes(feed.type)

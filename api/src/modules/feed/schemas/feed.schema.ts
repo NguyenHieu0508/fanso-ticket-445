@@ -51,19 +51,7 @@ export const FeedSchema = new Schema({
     index: true,
     default: STATUS.ACTIVE
   },
-  teamIds: [{
-    type: Schema.Types.ObjectId,
-    index: true
-  }],
-  pinnedOn: [{
-    teamId: {
-      type: Schema.Types.ObjectId
-    },
-    pinnedAt: { type: Date },
-    _id: false
-  }],
-  isPinned: { type: Boolean, default: false },
-  pinnedAt: { type: Date },
+  isAllTeam: { type: Boolean, default: false },
   totalLike: { type: Number, default: 0 },
   totalComment: { type: Number, default: 0 },
   isSale: { type: Boolean, default: false },

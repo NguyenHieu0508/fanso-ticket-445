@@ -41,4 +41,5 @@ export interface IFeed {
   isFollowed: boolean;
   streamingScheduled: Date; // for scheduled streaming only
   moderation: IModeration;
+  isAllTeam: boolean;
 }

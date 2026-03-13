@@ -99,6 +99,7 @@ export class UserDto {
         'performerSupportId',
         'sponsorId',
         'teamIds',
+        'teamManageIds',
         'subscriptionStatus',
         'isVisitedProfile',
         'sport',

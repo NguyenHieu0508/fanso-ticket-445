@@ -77,7 +77,7 @@ function FormFeed({ feed, onDelete }: IProps) {
   const [_, forceUpdate] = useReducer((x) => x + 1, 0);
   const [performerTeams, setPerformerTeams] = useState<any[]>([]);
   const allPerformerTeamIds = performerTeams.map((t) => t._id);
-  const [allTeamsSelected, setAllTeamsSelected] = useState(true);
+  const [allTeamsSelected, setAllTeamsSelected] = useState(feed ? !!feed.isAllTeam : true);
   const [selectedTeamIds, setSelectedTeamIds] = useState<string[]>(
     feed?.teamIds?.map((t) => t.toString()) || []
   );
@@ -89,10 +89,8 @@ function FormFeed({ feed, onDelete }: IProps) {
         setPerformerTeams(teams);
 
         const feedTeamIds = feed.teamIds ? feed.teamIds.map((id) => id.toString()) : [];
-        const allTeamsId = teams.map((t) => t._id.toString());
-        const isAllSelected = feedTeamIds.length > 0 && allTeamsId.length > 0 && allTeamsId.every((id) => feedTeamIds.includes(id));
 
-        setAllTeamsSelected(isAllSelected);
+        setAllTeamsSelected(!!feed.isAllTeam);
         setSelectedTeamIds(feedTeamIds);
       });
     }
@@ -411,7 +409,11 @@ function FormFeed({ feed, onDelete }: IProps) {
         formValues.teaserId = null;
         formValues.thumbnailId = null;
       }
-      !feed ? await feedService.create({ ...formValues, type, teamIds: allTeamsSelected ? allPerformerTeamIds : selectedTeamIds }) : await feedService.update(feed._id, { ...formValues, type, teamIds: allTeamsSelected ? allPerformerTeamIds : selectedTeamIds });
+      !feed ? await feedService.create({
+        ...formValues, type, teamIds: selectedTeamIds, isAllTeam: allTeamsSelected
+      }) : await feedService.update(feed._id, {
+        ...formValues, type, teamIds: selectedTeamIds, isAllTeam: allTeamsSelected
+      });
       message.success(`${!feed ? 'Posted' : 'Updated'} successfully!`);
       Router.push('/feed');
     } catch (e) {
@@ -461,7 +463,7 @@ function FormFeed({ feed, onDelete }: IProps) {
               checked={allTeamsSelected}
               onChange={(e) => {
                 setAllTeamsSelected(e.target.checked);
-                if (e.target.checked) setSelectedTeamIds(allPerformerTeamIds);
+                setSelectedTeamIds([]);
               }}
               style={{ marginBottom: 8 }}
             >

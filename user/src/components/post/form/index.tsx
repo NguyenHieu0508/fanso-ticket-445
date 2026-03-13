@@ -1,3 +1,4 @@
+/* eslint-disable no-nested-ternary */
 import {
   DeleteOutlined, PictureOutlined, PlayCircleOutlined, SmileOutlined, VideoCameraAddOutlined, UploadOutlined
 } from '@ant-design/icons';
@@ -75,7 +76,7 @@ export function FeedForm({
   const teamNames = formatArrayToString((user?.teams || []).map((t) => t.name));
   const allTeamIds = (user?.teams || []).map((t) => t._id);
   const [allTeamsChecked, setAllTeamsChecked] = useState(
-    !feed ? true : (feed.teamIds?.length > 0 && allTeamIds.length > 0 && allTeamIds.every((id) => feed.teamIds.map((t) => t.toString()).includes(id)))
+    feed ? !!feed.isAllTeam : true
   );
   const [selectedTeamIds, setSelectedTeamIds] = useState<string[]>(
     !feed ? allTeamIds : (feed.teamIds ? feed.teamIds.map((t) => t.toString()) : [])
@@ -305,7 +306,8 @@ export function FeedForm({
     formValues.thumbnailId = _thumbnailId;
     formValues.type = type;
     formValues.streamingScheduled = streamingScheduled ? moment(streamingScheduled.toDate()).toISOString() : null;
-    formValues.teamIds = allTeamsChecked ? allTeamIds : selectedTeamIds;
+    formValues.teamIds = selectedTeamIds;
+    formValues.isAllTeam = allTeamsChecked;
 
     if (['text', 'scheduled-streaming'].includes(type)) {
       formValues.fileIds = [];
@@ -365,7 +367,7 @@ export function FeedForm({
             checked={allTeamsChecked}
             onChange={(e) => {
               setAllTeamsChecked(e.target.checked);
-              if (e.target.checked) setSelectedTeamIds(allTeamIds);
+              setSelectedTeamIds([]);
             }}
           >
             All my teams

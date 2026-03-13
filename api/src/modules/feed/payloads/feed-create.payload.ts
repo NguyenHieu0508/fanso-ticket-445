@@ -79,4 +79,9 @@ export class FeedCreatePayload {
   @IsArray()
   @IsString({ each: true })
   teamIds: string[];
+
+  @ApiProperty()
+  @IsBoolean()
+  @IsOptional()
+  isAllTeam: boolean;
 }
