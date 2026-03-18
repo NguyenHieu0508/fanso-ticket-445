@@ -6,5 +6,15 @@ export class TeamSearchRequest extends SearchRequest {
   @ApiProperty()
   @IsString()
   @IsOptional()
-    status: string;
+  status: string;
+
+  @ApiProperty()
+  @IsString()
+  @IsOptional()
+  memberIds: string;
+
+  @ApiProperty()
+  @IsString()
+  @IsOptional()
+  owners: string;
 }

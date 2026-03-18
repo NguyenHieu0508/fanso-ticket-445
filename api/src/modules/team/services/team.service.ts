@@ -281,6 +281,13 @@ export class TeamService {
         }
       }
     }
+    const allIds = Array.from(new Set([
+      creatorId.toString(),
+      ...(memberIds || []).map((id) => id.toString()),
+      ...(virtualMemberIds || []).map((id) => id.toString()),
+      ...(owners || []).map((id) => id.toString())
+    ]));
+
     await Promise.all([
       this.performerService.updateMany(
         { _id: { $in: Array.from(new Set((memberIds ?? []).concat(virtualMemberIds, owners))) } },
@@ -289,7 +296,8 @@ export class TeamService {
       this.performerService.updateOne(
         { _id: creatorId },
         { $addToSet: { teamManageIds: team._id } }
-      )
+      ),
+      ...allIds.map((id) => this.syncFeedOnJoin(id, team._id))
     ]);
     const teamDto = new TeamDto(team);
     return teamDto;
@@ -371,11 +379,19 @@ export class TeamService {
       isCreator: true
     });
     await teamRole.save();
+    const allIds = Array.from(new Set([
+      creatorId.toString(),
+      ...(payload.memberIds || []).map((id) => id.toString()),
+      ...(payload.virtualMemberIds || []).map((id) => id.toString()),
+      ...(payload.owners || []).map((id) => id.toString())
+    ]));
+
     await Promise.all([
       this.performerService.updateOne(
         { _id: creatorId },
         { $addToSet: { teamManageIds: team._id, schoolRoles: creatorRole } }
-      )
+      ),
+      ...allIds.map((id) => this.syncFeedOnJoin(id, team._id))
     ]);
     const teamDto = new TeamDto(team);
     return teamDto;
@@ -398,7 +414,8 @@ export class TeamService {
       this.performerService.updateMany(
         { _id: { $in: team.owners } },
         { $pull: { teamManageIds: team._id } }
-      )
+      ),
+      this.feedService.deleteFeedSourceByQuery({ sourceId: team._id, sourceType: 'team' })
     ]);
     return team;
   }
@@ -419,7 +436,7 @@ export class TeamService {
       throw new HttpException('Slug has existed', 400);
     }
     const oldMemberIds = Array.from(new Set(team.memberIds?.concat(team.virtualMemberIds)));
-    const oldManagerIds = team.owners;
+    const oldManagerIds = [...team.owners];
 
     merge(team, updateTeamPayload);
     if (updateTeamPayload.owners) {
@@ -457,6 +474,21 @@ export class TeamService {
         { $pull: { teamManageIds: team._id } }
       );
     }
+    const oldAllIds = Array.from(new Set([
+      ...oldMemberIds.map((id) => id.toString()),
+      ...oldManagerIds.map((id) => id.toString())
+    ]));
+    const newAllIds = Array.from(new Set([
+      ...newMemberIds,
+      ...newManagerIds
+    ]));
+    const joinedIds = newAllIds.filter((id) => !oldAllIds.includes(id));
+    const leftIds = oldAllIds.filter((id) => !newAllIds.includes(id));
+    await Promise.all([
+      ...joinedIds.map((id) => this.syncFeedOnJoin(id, team._id)),
+      ...leftIds.map((id) => this.syncFeedOnLeave(id, team._id))
+    ]);
+
     const dto = new TeamDto(team.toObject());
     return dto;
   }
@@ -868,6 +900,7 @@ export class TeamService {
               { $addToSet: { schoolRoles: staffData.teamRole } }
             )
           ]);
+          await this.syncFeedOnJoin(performer._id, teamId);
           existingStaffEmails.push(performer.email.toLowerCase());
           existStaffIds.push(performer._id);
         }
@@ -944,6 +977,7 @@ export class TeamService {
               }
             )
           ]);
+          await this.syncFeedOnJoin(performer._id, teamId);
         })
       );
 
@@ -1058,6 +1092,7 @@ export class TeamService {
       inviteCode: referral.code,
       targetId: team._id
     });
+    await this.syncFeedOnJoin(performer._id, team._id);
     const responseUrl = `${process.env.USER_URL}/team/${team.slug}?status=success-join`;
     return responseUrl;
   }
@@ -1085,6 +1120,7 @@ export class TeamService {
     if (action === TEAM_ACTION.ACCEPT_JOIN_TEAM) {
       await this.TeamModel.updateOne({ _id: team._id }, { $addToSet: { memberIds: performer._id }, $pull: { pendingMemberIds: performer._id } });
       await this.performerModel.updateOne({ _id: performer._id }, { $addToSet: { teamIds: team._id } });
+      await this.syncFeedOnJoin(performer._id, team._id);
     }
     await this.referralModel.updateOne({ code: inviteCode }, { status: action === TEAM_ACTION.ACCEPT_JOIN_TEAM ? 'completed' : 'rejected' });
     await this.messageService.updateOne(
@@ -1347,13 +1383,21 @@ export class TeamService {
     if (!team.owners.map((id) => id.toString()).includes(user._id.toString())) {
       throw new ForbiddenException();
     }
-    return this.TeamModel.updateOne(
-      { _id: team._id },
-      {
-        $pull: { memberIds: toObjectId(memberId) },
-        updatedAt: new Date()
-      }
-    );
+    await Promise.all([
+      this.TeamModel.updateOne(
+        { _id: team._id },
+        {
+          $pull: { memberIds: toObjectId(memberId) },
+          updatedAt: new Date()
+        }
+      ),
+      this.performerModel.updateOne(
+        { _id: memberId },
+        { $pull: { teamIds: team._id } }
+      )
+    ]);
+    await this.syncFeedOnLeave(memberId, teamId);
+    return true;
   }
 
   public async handlePinFeed(teamId: string, feedId: string, user: UserDto) {
@@ -1365,25 +1409,9 @@ export class TeamService {
       throw new ForbiddenException();
     }
 
-    let isPin = false;
-    if (feed.pinnedOn.map((item) => item.teamId.toString()).includes(team._id.toString())) {
-      // Unpin
-      await this.feedService.updateFeedById(
-        feedId,
-        { $pull: { pinnedOn: { teamId: team._id } } }
-      );
-      isPin = false;
-    } else {
-      // Pin
-      await this.feedService.updateFeedById(
-        feedId,
-        { $addToSet: { pinnedOn: { teamId: team._id, pinnedAt: new Date() } } }
-      );
-      isPin = true;
-    }
-
+    const result = await this.feedService.togglePinFeedSource(feedId, team._id, 'team');
     return {
-      isPin
+      isPin: result.isPinned
     };
   }
 
@@ -1487,5 +1515,21 @@ export class TeamService {
       .exists({ _id: { $in: teamIds }, owners: { $in: [ownerId] } })
       .lean();
     return !!exists;
+  }
+
+  private async syncFeedOnJoin(performerId: any, teamId: any) {
+    try {
+      await this.feedService.syncFeedsOnJoinTeam(performerId, teamId);
+    } catch (e) {
+      //
+    }
+  }
+
+  private async syncFeedOnLeave(performerId: any, teamId: any) {
+    try {
+      await this.feedService.syncFeedsOnLeaveTeam(performerId, teamId);
+    } catch (e) {
+      //
+    }
   }
 }

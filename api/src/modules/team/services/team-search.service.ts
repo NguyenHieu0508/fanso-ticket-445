@@ -8,7 +8,7 @@ import { InjectModel } from '@nestjs/mongoose';
 import { flattenDeep, uniq } from 'lodash';
 import { Model } from 'mongoose';
 import { PageableData } from 'src/kernel';
-import { isObjectId } from 'src/kernel/helpers/string.helper';
+import { isObjectId, toObjectId } from 'src/kernel/helpers/string.helper';
 import { FeedService } from 'src/modules/feed/services';
 import { FileService } from 'src/modules/file/services';
 import { ModerationSearchRequest } from 'src/modules/moderation/payloads/moderation.payload';
@@ -91,6 +91,18 @@ export class TeamSearchService {
       const query = {} as any;
       if (req.q) query.name = { $regex: req.q, $options: 'i' };
       if (req.status) query.status = req.status;
+
+      if (req.memberIds && req.owners) {
+        query.$or = [
+          { memberIds: toObjectId(req.memberIds) },
+          { owners: toObjectId(req.owners) }
+        ];
+      } else if (req.memberIds) {
+        query.memberIds = toObjectId(req.memberIds);
+      } else if (req.owners) {
+        query.owners = toObjectId(req.owners);
+      }
+
       let sort = {} as any;
       if (req.sort && req.sortBy) {
         sort = {

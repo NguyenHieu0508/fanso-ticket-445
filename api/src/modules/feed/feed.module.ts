@@ -7,7 +7,7 @@ import { Moderation, ModerationSchema } from 'src/modules/moderation/schemas/mod
 import { MongooseModule } from '@nestjs/mongoose';
 import { AuthModule } from '../auth/auth.module';
 import {
-  feedProviders, pollProviders, voteProviders, scheduledStreamNotificationProviders
+  feedProviders, pollProviders, voteProviders, scheduledStreamNotificationProviders, feedSourceProviders
 } from './providers';
 import { FeedFileService, FeedService } from './services';
 import {
@@ -63,6 +63,7 @@ import { TeamModule } from '../team/team.module';
     ...pollProviders,
     ...voteProviders,
     ...scheduledStreamNotificationProviders,
+    ...feedSourceProviders,
     FeedService, FeedFileService,
     ReactionFeedListener,
     CommentFeedListener,
@@ -77,6 +78,7 @@ import { TeamModule } from '../team/team.module';
     UserFeedController],
   exports: [
     ...feedProviders,
+    ...feedSourceProviders,
     FeedService
   ]
 })

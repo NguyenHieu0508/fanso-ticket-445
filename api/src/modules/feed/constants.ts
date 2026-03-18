@@ -10,7 +10,8 @@ export const FEED_TYPE = {
 };
 
 export const FEED_SOURCE = {
-  PERFORMER: 'performer'
+  ATHLETE: 'athlete',
+  TEAM: 'team'
 };
 
 export const POLL_TARGET_SOURCE = {

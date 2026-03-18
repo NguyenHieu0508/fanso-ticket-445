@@ -34,7 +34,6 @@ import { teamService } from '@services/team.service';
 import ScrollListFeed from '@components/post/list/scroll-list';
 import ScrollListPerformers from '@components/performer/list/scroll-list';
 import TeamSidebar from '@components/common/team-sidebar';
-import { uniq } from 'lodash';
 import { sanitizeAndLinkify } from '@lib/sanitize';
 import style from './team-container.module.scss';
 import PlayerOfTheWeek from './player-of-week';
@@ -89,7 +88,6 @@ function TeamContainer({ team, previousRoute }: IProps) {
   const [balances, setBalances] = useState(null as any);
   const [activeTab, setActiveTab] = useState('feed') as any;
   const [filters, setFilters] = useState({
-    performerIds: uniq([...team?.memberIds, ...team?.owners]) || [],
     teamId: team?._id
   });
   const [chatEnabled, setChatEnabled] = useState(true);
@@ -208,26 +206,27 @@ function TeamContainer({ team, previousRoute }: IProps) {
         {/* <NonLoginMessage
           message={settings?.teamMessage?.replace(/{team_name}/g, team?.name || '')}
         /> */}
-        {team?.poster?.url ?
-        <div className={style['top-team']}>
-          <Image
-            loading="lazy"
-            fallback="/default-banner.jpeg"
-            src={team?.poster?.url || '/default-banner.jpeg'}
-            alt="creator-poster"
-            sizes="(max-width: 768px) 100vw, (max-width: 2100px) 50vw"
-          />
-          <div className={style['bg-2nd']} />
-          <div className={style['top-right-team']}>
-            {previousRoute && (
-              <Button className={style['arrow-back']} onClick={() => router.back()}>
-                <ArrowLeftOutlined />
-                BACK
-              </Button>
-            )}
-          </div>
-        </div> : null
-        }
+        {team?.poster?.url
+          ? (
+            <div className={style['top-team']}>
+              <Image
+                loading="lazy"
+                fallback="/default-banner.jpeg"
+                src={team?.poster?.url || '/default-banner.jpeg'}
+                alt="creator-poster"
+                sizes="(max-width: 768px) 100vw, (max-width: 2100px) 50vw"
+              />
+              <div className={style['bg-2nd']} />
+              <div className={style['top-right-team']}>
+                {previousRoute && (
+                <Button className={style['arrow-back']} onClick={() => router.back()}>
+                  <ArrowLeftOutlined />
+                  BACK
+                </Button>
+                )}
+              </div>
+            </div>
+          ) : null}
         <div className={style['main-team']}>
           {team.owners.includes(currentUser._id) && (
             <div className={style['left-container']}>
@@ -237,17 +236,18 @@ function TeamContainer({ team, previousRoute }: IProps) {
           <div className={style['right-container']}>
             <div className={style['img-name-grp']}>
               <div className={style['left-col']}>
-                {team?.logo?.url ?
-                  <div className={style['left-col-photo']}>
-                    <Image
-                      fallback="/no-avatar.jpg"
-                      loading="lazy"
-                      src={team?.logo?.url || '/no-avatar.jpg'}
-                      alt="creator-logo"
-                      sizes="(max-width: 768px) 20vw, (max-width: 2100px) 15vw"
-                    />
-                  </div> : null
-                }
+                {team?.logo?.url
+                  ? (
+                    <div className={style['left-col-photo']}>
+                      <Image
+                        fallback="/no-avatar.jpg"
+                        loading="lazy"
+                        src={team?.logo?.url || '/no-avatar.jpg'}
+                        alt="creator-logo"
+                        sizes="(max-width: 768px) 20vw, (max-width: 2100px) 15vw"
+                      />
+                    </div>
+                  ) : null}
                 <div className={style['m-user-name']}>
                   <div className={style.slug}>{`@${team.slug}`}</div>
                   <div className={style.name}>{team.name || 'N/A'}</div>
@@ -316,7 +316,7 @@ function TeamContainer({ team, previousRoute }: IProps) {
                     {/* eslint-disable-next-line jsx-a11y/control-has-associated-label */}
                     <a
                       href={`https://www.tiktok.com/${team.tiktok.charAt(0) === '@' ? team.tiktok : `@${team.tiktok}`
-                        }`}
+                      }`}
                       target="_blank"
                       rel="noopener noreferrer"
                     >

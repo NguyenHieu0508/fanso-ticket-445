@@ -19,7 +19,10 @@ exports.COLLECTION = {
   SPORTS: 'sports',
   SCHOOLS: 'schools',
   STRIPECONNECTACCOUNTS: 'stripeconnectaccounts',
-  TEAMS: 'teams'
+  TEAMS: 'teams',
+  FEEDS: 'feeds',
+  FEED_SOURCES: 'feedsources',
+  MODERATION: 'moderations'
 };
 
 exports.DB = mongoose.connection;

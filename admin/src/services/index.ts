@@ -24,3 +24,4 @@ export * from './comment-reaction.service';
 export * from './proxy.service';
 export * from './file.service';
 export * from './lead.service';
+export * from './team.service';

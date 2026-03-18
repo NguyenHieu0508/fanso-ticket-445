@@ -33,6 +33,7 @@ export interface IFeed {
   thumbnail: any;
   teaserId: string;
   teaser: any;
+  teamIds: string[];
   pinnedOn: Array<{ teamId: string; pinnedAt: Date; }>;
   isPinned: boolean;
   pinnedAt: Date;
@@ -40,4 +41,5 @@ export interface IFeed {
   isFollowed: boolean;
   streamingScheduled: Date; // for scheduled streaming only
   moderation: IModeration;
+  isAllTeam: boolean;
 }

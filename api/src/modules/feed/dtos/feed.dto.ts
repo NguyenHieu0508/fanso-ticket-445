@@ -53,6 +53,8 @@ export class FeedDto {
 
   price: number;
 
+  isAllTeam: boolean;
+
   isBookMarked: boolean;
 
   teaserId: Types.ObjectId;
@@ -62,12 +64,6 @@ export class FeedDto {
   thumbnailId: Types.ObjectId;
 
   thumbnail: any;
-
-  pinnedOn: Array<{ teamId: Types.ObjectId; pinnedAt: Date; }>;
-
-  isPinned: boolean;
-
-  pinnedAt: Date;
 
   status: string;
 
@@ -79,6 +75,10 @@ export class FeedDto {
 
   isFollowed: boolean;
 
+  isPinned: boolean;
+
+  pinnedAt: Date;
+
   isTeamSubscribed: boolean;
 
   isTeamMemberOwner: boolean;
@@ -88,6 +88,8 @@ export class FeedDto {
   moderation: any;
 
   talkjsConversationId: string;
+
+  teamIds: Types.ObjectId[];
 
   constructor(data: Partial<FeedDto>) {
     Object.assign(
@@ -124,9 +126,6 @@ export class FeedDto {
         'teaser',
         'thumbnailId',
         'thumbnail',
-        'pinnedOn',
-        'isPinned',
-        'pinnedAt',
         'status',
         'isSchedule',
         'scheduleAt',
@@ -134,7 +133,11 @@ export class FeedDto {
         'isFollowed',
         'isFirst',
         'moderation',
-        'talkjsConversationId'
+        'talkjsConversationId',
+        'teamIds',
+        'isAllTeam',
+        'isPinned',
+        'pinnedAt'
       ])
     );
   }

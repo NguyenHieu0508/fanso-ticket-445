@@ -29,13 +29,11 @@ export class FeedModel extends Document {
 
   price: number;
 
+  isAllTeam: boolean;
+
   teaserId: Types.ObjectId;
 
   thumbnailId: Types.ObjectId;
-
-  pinnedOn: Array<{ teamId: Types.ObjectId; pinnedAt: Date; }> = [];
-
-  isPinned: boolean;
 
   status: string;
 
@@ -44,8 +42,6 @@ export class FeedModel extends Document {
   scheduleAt: Date;
 
   streamingScheduled: Date;
-
-  pinnedAt: Date;
 
   createdAt: Date;
 
