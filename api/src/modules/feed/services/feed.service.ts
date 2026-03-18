@@ -188,7 +188,7 @@ export class FeedService {
       teamStripeAccountIds.length ? this.stripeService.getAccountsPublicInfo(teamStripeAccountIds) : []
     ]);
 
-    const teamIdsFromPerformers = flattenDeep([performers.map((p) => [p.teamIds])]).filter((teamId) => teamId);
+    const teamIdsFromPerformers = flattenDeep([performers.map((p) => [...p.teamIds, ...p.teamManageIds])]).filter((teamId) => teamId);
     const teamSubscriptions = (user && user._id) ? await this.subscriptionService.findSubscriptionList({
       userId: user._id,
       teamId: { $in: teamIdsFromPerformers }
@@ -234,7 +234,7 @@ export class FeedService {
         // check fromSourceId exists in memberIds of teamSubscriptions
         // If 1 user subscribed a team which this performer is a member, they can view contents of performer in anywhere
         // even in the team page they not sub.
-        const teamSubscription = teamSubscriptions.find((s) => performer?.teamIds?.length && performer.teamIds.map((p) => p.toString()).includes(s?.teamId.toString()));
+        const teamSubscription = teamSubscriptions.find((s) => teamIdsFromPerformers.map((p) => p.toString()).includes(s?.teamId.toString()));
         feed.isTeamSubscribed = teamSubscription && moment().isBefore(teamSubscription.expiredAt);
         if (subscription && subscription.usedFreeSubscription) {
           feed.performer.isFreeSubscription = false;
@@ -244,7 +244,7 @@ export class FeedService {
 
         const teamArray = teams.map((t) => {
           const teamDto = new TeamDto(t);
-          const subscriptionTeam = teamSubscriptions.find((s) => `${s._id}` === `${teamDto._id}`);
+          const subscriptionTeam = teamSubscriptions.find((s) => `${s.teamId}` === `${teamDto._id}`);
           teamDto.isTeamSubscribed = subscriptionTeam && moment().isBefore(subscriptionTeam.expiredAt);
           const logo = allTeamLogos.find((l) => l._id.toString() === t.logoId?.toString());
           if (logo) {
@@ -750,11 +750,12 @@ export class FeedService {
         user ? this.teamService.find({ $or: [{ memberIds: user._id }, { owners: user._id }] }) : []
       ]);
       const subPerIds = subscriptions.filter((s) => s.performerId).map((s) => `${s.performerId}`);
+      const subTeamIds = subscriptions.filter((s) => s.teamId).map((s) => s.teamId);
       const folPerIds = follows.map((s) => `${s.followingId}`);
       const boosterGroupPerIds = boosterGroups.map((s) => `${s.sourceId}`);
-      const userTeamIds = teams.map((t) => t._id);
+      const userTeamIds = uniq([...teams.map((t) => t._id), ...subTeamIds]);
 
-      const homePerformerIds = uniq([...subPerIds, ...folPerIds, ...(user ? [user._id.toString()] : [])]);
+      const homePerformerIds = uniq([...subPerIds, ...folPerIds, ...boosterGroupPerIds, ...(user ? [user._id.toString()] : [])]);
       const orCriteria = [];
 
       if (userTeamIds.length) {
@@ -768,20 +769,20 @@ export class FeedService {
         }
       }
 
-      if (boosterGroupPerIds.length) {
-        orCriteria.push({ fromSourceId: { $in: boosterGroupPerIds } });
-      } else if (homePerformerIds.length) {
+      if (homePerformerIds.length) {
         orCriteria.push({ fromSourceId: { $in: homePerformerIds } });
       }
 
       if (orCriteria.length) {
         query.$or = orCriteria;
       }
-      query.fromSourceId = { $nin: hideAccountIds };
+
+      const excludeIds = uniq([...hideAccountIds, ...(query.fromSourceId?.$nin || [])]);
+      query.fromSourceId = { $nin: excludeIds };
 
       if (user && user.isPerformer && !teams.length) {
         delete query.$or;
-        query.fromSourceId = { $nin: hideAccountIds };
+        query.fromSourceId = { $nin: excludeIds };
       }
 
       // Get pinned feeds from the user's teams
