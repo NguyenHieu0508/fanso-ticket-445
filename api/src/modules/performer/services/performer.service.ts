@@ -340,7 +340,7 @@ export class PerformerService {
       const results = await cb;
       const team = new TeamDto(t);
       const teamStripeAccount = teamStripeAccounts.find((s) => `${s.teamId}` === `${team._id}`);
-      const subscriptionTeam = subscriptionTeams.find((s) => `${s._id}` === `${team._id}`);
+      const subscriptionTeam = subscriptionTeams.find((s) => `${s.teamId}` === `${team._id}`);
       team.isTeamSubscribed = subscriptionTeam && moment().isBefore(subscriptionTeam.expiredAt);
       team.stripeInfo = teamStripeAccount;
       const logo = await this.fileService.findById(team?.logoId);
