@@ -53,6 +53,9 @@ export class LoginController {
 
     let user = await this.userService.findOne(query);
     let source = 'user';
+    if (user && req.isMobile) {
+      throw new HttpException('Only Athlete or Coach can log in', 403);
+    }
     if (!user) {
       user = await this.performerService.findOne(query) as any;
       source = 'performer';
