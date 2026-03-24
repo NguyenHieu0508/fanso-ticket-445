@@ -223,8 +223,18 @@ function FormRegisterTeam({
         // eslint-disable-next-line no-case-declarations
         const teamName = teamFormRef.getFieldValue('name');
         if (value === 'High School') {
-          registerFormRef.setFieldValue('country', teamFormRef.getFieldValue('schoolCountry'));
-          registerFormRef.setFieldValue('state', teamFormRef.getFieldValue('schoolState'));
+          const uCountry = (currentUser as any)?.country || registerFormRef.getFieldValue('country');
+          const uState = (currentUser as any)?.state || registerFormRef.getFieldValue('state');
+          const uCity = (currentUser as any)?.city;
+          if (uCountry) {
+            setFormVal('schoolCountry', uCountry);
+            handleGetStates(uCountry, 'school', true);
+            if (uState) {
+              setFormVal('schoolState', uState);
+              handleSelectStates(uState, 'school', true);
+              uCity && setFormVal('schoolCity', uCity);
+            }
+          }
           const newName = (teamName || '').replace("Men's", "Boy's").replace("Women's", "Girl's");
           setFormVal('name', newName);
           setFormVal('slug', sanitizeSlug(newName));
@@ -293,7 +303,7 @@ function FormRegisterTeam({
     setFormVal('slug', sanitizeSlug(val));
   };
 
-  const handleGetStates = async (countryCode, type?: 'school' | 'user') => {
+  const handleGetStates = async (countryCode, type?: 'school' | 'user', isInit = false) => {
     const resp = await utilsService.statesList(countryCode);
     // bring 'AA' 'AE' 'AP' to the bottom
     setState(moveManyToEnd(resp.data, 'AA', 'AE', 'AP'));
@@ -301,7 +311,7 @@ function FormRegisterTeam({
     if (eState) {
       teamFormRef.setFieldsValue({ state: eState });
     }
-    if (!type && countryCode === 'US') {
+    if (!type && countryCode === 'US' && !isInit) {
       const data = await getUSCitiesByState('AL');
       const firstState = data[0] || null;
       teamFormRef.setFieldsValue({ schoolCity: firstState?.city || '' });
@@ -310,21 +320,21 @@ function FormRegisterTeam({
       case 'school':
         // set same value for user country
         registerFormRef.setFieldValue('country', countryCode);
-        if (countryCode === 'US') {
+        if (countryCode === 'US' && !isInit) {
           teamFormRef.setFieldsValue({ schoolState: 'Alabama' });
           registerFormRef.setFieldsValue({ state: 'Alabama' });
           const firstState = usCities[0] || null;
           teamFormRef.setFieldsValue({ schoolCity: firstState?.city || '' });
-        } else {
+        } else if (countryCode !== 'US') {
           teamFormRef.setFieldsValue({ schoolState: '' });
           registerFormRef.setFieldsValue({ state: '' });
           teamFormRef.setFieldsValue({ schoolCity: '' });
         }
         break;
       case 'user':
-        if (countryCode === 'US') {
+        if (countryCode === 'US' && !isInit) {
           registerFormRef.setFieldsValue({ state: 'Alabama' });
-        } else {
+        } else if (countryCode !== 'US') {
           registerFormRef.setFieldsValue({ state: '' });
         }
         break;
@@ -344,10 +354,14 @@ function FormRegisterTeam({
     return [];
   };
 
-  const handleSelectStates = async (state, type?: 'school' | 'user') => {
+  const handleSelectStates = async (state, type?: 'school' | 'user', isInit = false) => {
     const stateCode = US_STATE_AND_TERRITORIES.find((u) => u.name.includes(state))?.code || '';
     switch (type) {
       case 'school':
+        if (isInit) {
+          stateCode && await getUSCitiesByState(stateCode);
+          break;
+        }
         // eslint-disable-next-line no-case-declarations
         const data = stateCode ? await getUSCitiesByState(stateCode) : [];
         // eslint-disable-next-line no-case-declarations

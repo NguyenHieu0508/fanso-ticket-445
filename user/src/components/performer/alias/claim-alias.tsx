@@ -40,9 +40,16 @@ export default function ClaimAlias({ entityType, entityId } :IProps) {
   }, []);
 
   const handleCheck = async () => {
+    const cleanAlias = alias.trim().toLowerCase();
+    if (!cleanAlias) return;
+
+    if (!/^[a-z0-9-]+$/.test(cleanAlias)) {
+      message.error('Alias can only contain lowercase letters, numbers, and hyphens.');
+      return;
+    }
+
     setChecking(true);
     try {
-      const cleanAlias = alias.trim().toLowerCase();
       if (RESERVED_KEYWORDS.includes(cleanAlias)) {
         message.error('The alias you selected contains a restricted word. Please choose another one.');
         return;
@@ -63,15 +70,18 @@ export default function ClaimAlias({ entityType, entityId } :IProps) {
   };
 
   const handleSubmit = async () => {
+    const cleanAlias = alias.trim().toLowerCase();
+    if (!cleanAlias) return;
     setSubmitting(true);
     try {
       await slugService.generateAliasService({
-        alias,
+        alias: cleanAlias,
         entityType,
         entityId
       });
       message.success('Alias claimed successfully!');
       setIsClaimed(true);
+      setAlias(cleanAlias);
     } catch {
       message.error('Error claiming alias');
     } finally {
@@ -94,7 +104,7 @@ export default function ClaimAlias({ entityType, entityId } :IProps) {
         value={alias}
         disabled={isClaimed}
         onChange={(e) => {
-          setAlias(e.target.value);
+          setAlias(e.target.value.toLowerCase().replace(/\s+/g, '-'));
           setIsAvailable(null);
         }}
       />
