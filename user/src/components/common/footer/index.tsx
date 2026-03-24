@@ -29,11 +29,11 @@ function Footer({
   const { data } = useSettings(['footerContent']);
   const router = useRouter();
 
-  const footerMenus = menus?.filter((m) => m.section === 'footer').map((m) => {
+  const footerMenus = Array.isArray(menus) ? menus?.filter((m) => m.section === 'footer').map((m) => {
     const obj = { ...m };
     obj._id = Math.random();
     return obj;
-  });
+  }) : [];
 
   const renderMenus = () => {
     if (!user._id) {
@@ -83,11 +83,11 @@ function Footer({
           </Link>
         </li>
         {!user.isPerformer && (
-        <li key="subscriptions" className={router.pathname === '/booster/my-subscription' ? 'active' : ''}>
-          <Link href="/booster/my-subscription">
-            Cancel Subscriptions
-          </Link>
-        </li>
+          <li key="subscriptions" className={router.pathname === '/booster/my-subscription' ? 'active' : ''}>
+            <Link href="/booster/my-subscription">
+              Cancel Subscriptions
+            </Link>
+          </li>
         )}
         {/* <li key="us" className={router.pathname === '/US' ? 'active' : ''}>
           <Link href="/US">
