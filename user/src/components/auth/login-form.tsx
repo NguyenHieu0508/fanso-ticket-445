@@ -4,7 +4,6 @@ import {
 } from 'antd';
 import Link from 'next/link';
 import { connect } from 'react-redux';
-import { Capacitor } from '@capacitor/core';
 import style from './login-form.module.scss';
 
 const mapStatesToProps = (state: any) => ({
@@ -31,14 +30,12 @@ function LoginForm({
   handleLogin,
   onClose
 }: P) {
-  const platform = Capacitor.getPlatform();
-
   return (
     <div className={style['login-form']}>
       <Form
         name="normal_login"
         initialValues={{ remember: true }}
-        onFinish={(data) => { handleLogin({ ...data, remember: true, isMobile: platform !== 'web' }); onClose(); }}
+        onFinish={(data) => { handleLogin({ ...data, remember: true }); onClose(); }}
       >
         <Form.Item
           name="username"
