@@ -44,3 +44,77 @@
     border-radius: 8px;
   }
 }
+
+.item {
+  cursor: pointer;
+  padding: 10px;
+  border-bottom: 1px solid #f0f0f0;
+
+  &:hover {
+    background-color: #e6f7ff;
+  }
+
+  &.active {
+    background-color: #e6f7ff;
+    color: #1890ff !important;
+  }
+
+  :global .ant-list-item-meta-title {
+    font-size: 14px;
+    font-weight: 500;
+  }
+}
+
+.search-box {
+  width: 100%;
+  margin-bottom: 10px;
+}
+
+.school-container,
+.sport-container {
+  text-align: center;
+  margin-bottom: 24px;
+  max-width: 400px;
+  margin-left: auto;
+  margin-right: auto;
+
+  :global {
+    .ant-space {
+      width: 100%;
+    }
+
+    .ant-list-item-meta-title {
+      text-align: center !important;
+    }
+  }
+}
+
+.select-wrapper {
+  position: relative;
+}
+
+.scroll-list {
+  height: 300px;
+  overflow: scroll;
+  padding: 0 16px;
+  border: 1px solid rgba(140, 140, 140, 0.35);
+  text-align: left;
+  position: relative;
+  z-index: 10;
+}
+
+.banner-upload {
+  position: relative;
+  margin-bottom: 25px;
+  background-size: cover;
+  background-repeat: no-repeat;
+}
+
+.text-center {
+  text-align: center;
+}
+
+.text-left {
+  text-align: left;
+  width: 100%;
+}

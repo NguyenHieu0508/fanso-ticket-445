@@ -20,6 +20,12 @@
         color: var(--colorGrey);
         font-weight: 600;
       }
+
+      &.active {
+        a {
+          color: var(--colorPrimary) !important;
+        }
+      }
     }
   }
 

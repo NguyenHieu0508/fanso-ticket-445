@@ -167,8 +167,16 @@ function FormTeamInvitation() {
     return true;
   };
 
-  function stripSpecialChars(str) {
-    return str.replace(/[^a-zA-Z0-9]/g, '');
+  function sanitizeSlug(str) {
+    return str.toLowerCase()
+      .replace(/[^a-z0-9 -]/g, '') // Remove non-alphanumeric except space and hyphen
+      .replace(/[ /\\ ]+/g, '-') // Replace space, \, / with hyphen
+      .replace(/-+/g, '-') // remove duplicate hyphens
+      .replace(/^-+|-+$/g, ''); // remove leading/trailing hyphens
+  }
+
+  function sanitizeName(str) {
+    return str.replace(/[/\\]/g, '');
   }
 
   const handleSelectEducation = async (item) => {
@@ -177,7 +185,11 @@ function FormTeamInvitation() {
       If you choose a school in college, it will automatically fill in the Team Info Name and Slug.
       If you enter the Team Info Name and then select the school in college again, the Name and Slug will not change.
     */
-    if (!isEnterTeamInfo) setFormVal('name', `${item.displayName} ${selectedSport?.children || ''}`);
+    if (!isEnterTeamInfo) {
+      const newName = `${item.displayName} ${selectedSport?.children || ''}`;
+      setFormVal('name', newName);
+      setFormVal('slug', sanitizeSlug(newName));
+    }
     setIsOtherCollege(item.id === 'other');
     if (item.id === 'other') {
       setEducationType('Other');
@@ -188,13 +200,17 @@ function FormTeamInvitation() {
   };
 
   const handleSelectSport = async (item) => {
-    if (!isEnterTeamInfo) setFormVal('name', selectedCollege?.displayName ? `${selectedCollege.displayName} ${item.children}` : item.children);
+    if (!isEnterTeamInfo) {
+      const newName = selectedCollege?.displayName ? `${selectedCollege.displayName} ${item.children}` : item.children;
+      setFormVal('name', newName);
+      setFormVal('slug', sanitizeSlug(newName));
+    }
     setSelectedSport(item);
   };
 
   const handleChangeName = async (val) => {
     setIsEnterTeamInfo(true);
-    setFormVal('slug', stripSpecialChars(val));
+    setFormVal('slug', sanitizeSlug(val));
   };
 
   const handleGetStates = async (countryCode) => {
@@ -296,7 +312,7 @@ function FormTeamInvitation() {
 
   useEffect(() => {
     if (teamFormRef.getFieldValue('name')) {
-      setFormVal('slug', stripSpecialChars(teamFormRef.getFieldValue('name')));
+      setFormVal('slug', sanitizeSlug(teamFormRef.getFieldValue('name')));
     }
   }, [teamFormRef.getFieldValue('name')]);
 
@@ -308,7 +324,7 @@ function FormTeamInvitation() {
     setSelectedCollege({ displayName: e.target.value });
     if (!isEnterTeamInfo) {
       setFormVal('name', `${e.target.value} ${selectedSport?.children || ''}`);
-      setFormVal('slug', stripSpecialChars(teamFormRef.getFieldValue('name')));
+      setFormVal('slug', sanitizeSlug(teamFormRef.getFieldValue('name')));
     }
   };
 
@@ -489,7 +505,10 @@ function FormTeamInvitation() {
               <Form.Item
                 name="schoolName"
                 validateTrigger={['onChange', 'onBlur']}
-                rules={[{ required: educationType === 'High School' }]}
+                rules={[
+                  { required: educationType === 'High School' },
+                  { pattern: /^[^/\\]+$/, message: 'School name cannot contain / or \\' }
+                ]}
               >
                 <Input placeholder="School Name" autoCapitalize="words" onChange={(e) => handleChangeSchoolName(e)} />
               </Form.Item>
@@ -567,7 +586,10 @@ function FormTeamInvitation() {
             <Form.Item
               name="otherSchoolName"
               validateTrigger={['onChange', 'onBlur']}
-              rules={[{ required: selectedSchool === 'Other' || (selectedSchool === 'College' && isOtherCollege), message: 'Please input your school name!' }]}
+              rules={[
+                { required: selectedSchool === 'Other' || (selectedSchool === 'College' && isOtherCollege), message: 'Please input your school name!' },
+                { pattern: /^[^/\\]+$/, message: 'School name cannot contain / or \\' }
+              ]}
             >
               <Input placeholder="School Name" autoCapitalize="words" onChange={(e) => handleChangeSchoolName(e)} />
             </Form.Item>
@@ -595,7 +617,14 @@ function FormTeamInvitation() {
         </Col>
         <Divider> Team info </Divider>
         <Col md={12} xs={24}>
-          <Form.Item name="name" rules={[{ required: true, message: 'Please input name of team!' }]} label="Name">
+          <Form.Item
+            name="name"
+            label="Name"
+            rules={[
+              { required: true, message: 'Please input name of team!' },
+              { pattern: /^[^/\\]+$/, message: 'Name cannot contain / or \\' }
+            ]}
+          >
             <Input autoComplete="off" autoCapitalize="words" onChange={(e) => handleChangeName(e.target.value)} />
           </Form.Item>
         </Col>
@@ -610,12 +639,17 @@ function FormTeamInvitation() {
               },
               {
                 // eslint-disable-next-line prefer-regex-literals
-                pattern: new RegExp(/^\S+$/u),
-                message: 'Slug cannot contain spaces'
+                pattern: /^[a-z0-9-]+$/u,
+                message: 'Slug can only contain lowercase letters, numbers, and hyphens'
               }
             ]}
           >
-            <Input autoComplete="off" addonBefore="https://booster.club/team/" />
+            <Input
+              autoComplete="off"
+              addonBefore="https://booster.club/team/"
+              onBlur={(e) => setFormVal('slug', sanitizeSlug(e.target.value))}
+              onChange={(e) => setFormVal('slug', e.target.value.replace(/ /g, '-'))}
+            />
           </Form.Item>
         </Col>
         <Divider> Generate </Divider>
