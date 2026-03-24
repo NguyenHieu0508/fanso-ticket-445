@@ -11,6 +11,11 @@ import * as moment from 'moment';
 import { MailerService } from 'src/modules/mailer';
 import { UserService } from 'src/modules/user/services';
 import { uniq } from 'lodash';
+import { TeamService } from 'src/modules/team/services';
+import { SettingService } from 'src/modules/settings/services';
+import { SETTING_KEYS } from 'src/modules/settings/constants';
+import { SUBSCRIPTION_STATUS } from 'src/modules/subscription/constants';
+import { SubscriptionService } from 'src/modules/subscription/services/subscription.service';
 import { CONVERSATION_TYPE, SCHEDULE_MAIL_NOTIFICATION_DM_AGENDA, SCHEDULE_SEND_MAIL_NOTIFICATION_AGENDA } from '../constants';
 import { ConversationService, NotificationMessageService } from '../services';
 
@@ -20,12 +25,15 @@ const SCHEDULE_JOB_REPEAT_PATTERN = '0 0 * * *';
 export class ScheduleNotificationDMAgendaJob {
   constructor(
     private readonly queueService: QueueService,
+
     private readonly logger: DBLoggerService,
     private readonly performerService: PerformerService,
     private readonly userService: UserService,
     private readonly notificationMessageService: NotificationMessageService,
     private readonly mailService: MailerService,
-    private readonly conversationService: ConversationService
+    private readonly conversationService: ConversationService,
+    private readonly teamService: TeamService,
+    private readonly subscriptionService: SubscriptionService
 
   ) {
     this.defineJobs();
@@ -80,6 +88,9 @@ export class ScheduleNotificationDMAgendaJob {
         repeat
       } = job.opts;
       if (repeat.jobId !== SCHEDULE_MAIL_NOTIFICATION_DM_AGENDA || repeat?.pattern !== SCHEDULE_JOB_REPEAT_PATTERN) return;
+
+      const isEnabled = SettingService.getValueByKey(SETTING_KEYS.EMAIL_NOTIFICATION_NEW_MESSAGE);
+      if (!isEnabled) return;
 
       const unreadNotifications = await this.notificationMessageService.find(
         {
@@ -137,30 +148,43 @@ export class ScheduleNotificationDMAgendaJob {
             // remind user
             const user = await this.userService.findById(unreadNotification.recipientId);
             if (user && user.email !== senderInfo.email) {
-              detailMessageLink = senderInfo?._id ? `${process.env.USER_URL}/messages?toSource=performer&toId=${senderInfo?._id?.toString()}` : `${process.env.USER_URL}/messages`;
-              this.queueService.add(
-                SCHEDULE_SEND_MAIL_NOTIFICATION_AGENDA,
-                SCHEDULE_SEND_MAIL_NOTIFICATION_AGENDA,
-                {
-                  data: {
-                    email: user.email,
-                    name: user.name,
-                    senderName: senderInfo?.name,
-                    unreadMessages: conversation?.lastMessage || '',
-                    detailMessageLink
+              const [isSubscribed, teams] = await Promise.all([
+                this.subscriptionService.checkSubscribed(senderInfo._id, user._id),
+                this.teamService.find({ $or: [{ memberIds: senderInfo._id }, { owners: senderInfo._id }] })
+              ]);
+              const teamIds = teams.map((t) => t._id);
+              const isTeamSubscribed = teamIds.length ? await this.subscriptionService.findSubscriptionList({
+                userId: user._id,
+                teamId: { $in: teamIds },
+                status: SUBSCRIPTION_STATUS.ACTIVE,
+                expiredAt: { $gt: moment().toDate() }
+              }) : [];
+              if (isSubscribed || isTeamSubscribed.length) {
+                detailMessageLink = senderInfo?._id ? `${process.env.USER_URL}/messages?toSource=performer&toId=${senderInfo?._id?.toString()}` : `${process.env.USER_URL}/messages`;
+                this.queueService.add(
+                  SCHEDULE_SEND_MAIL_NOTIFICATION_AGENDA,
+                  SCHEDULE_SEND_MAIL_NOTIFICATION_AGENDA,
+                  {
+                    data: {
+                      email: user.email,
+                      name: user.name,
+                      senderName: senderInfo?.name,
+                      unreadMessages: conversation?.lastMessage || '',
+                      detailMessageLink
+                    }
                   }
-                }
-              );
-              await this.notificationMessageService.updateOne(
-                { _id: unreadNotification._id },
-                {
-                  $inc: { sendReminderCount: 1 },
-                  $set: {
-                    lastSentReminderAt: new Date(),
-                    updatedAt: new Date()
+                );
+                await this.notificationMessageService.updateOne(
+                  { _id: unreadNotification._id },
+                  {
+                    $inc: { sendReminderCount: 1 },
+                    $set: {
+                      lastSentReminderAt: new Date(),
+                      updatedAt: new Date()
+                    }
                   }
-                }
-              );
+                );
+              }
             }
           } catch (e) {
             this.logger.error(e.stack || e, { context: 'message.job' });

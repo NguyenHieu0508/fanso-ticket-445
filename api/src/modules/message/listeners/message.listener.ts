@@ -10,6 +10,11 @@ import { StreamService } from 'src/modules/stream/services';
 import { MailerService } from 'src/modules/mailer';
 import { PerformerService } from 'src/modules/performer/services';
 import { UserService } from 'src/modules/user/services';
+import { TeamService } from 'src/modules/team/services';
+import { SettingService } from 'src/modules/settings/services';
+import { SETTING_KEYS } from 'src/modules/settings/constants';
+import { SUBSCRIPTION_STATUS } from 'src/modules/subscription/constants';
+import { SubscriptionService } from 'src/modules/subscription/services/subscription.service';
 import {
   DELETE_MESSAGE_CHANNEL, MESSAGE_CHANNEL, MESSAGE_EVENT, MESSAGE_PRIVATE_STREAM_CHANNEL
 } from '../constants';
@@ -38,7 +43,11 @@ export class MessageListener {
     private readonly socketUserService: SocketUserService,
     private readonly mailService: MailerService,
     private readonly performerService: PerformerService,
-    private readonly userService: UserService
+    private readonly userService: UserService,
+    @Inject(forwardRef(() => SubscriptionService))
+    private readonly subscriptionService: SubscriptionService,
+    @Inject(forwardRef(() => TeamService))
+    private readonly teamService: TeamService
   ) {
     this.queueEventService.subscribe(
       MESSAGE_CHANNEL,
@@ -168,6 +177,9 @@ export class MessageListener {
   }
 
   private async handleMailNotification(conversation, recipient): Promise<void> {
+    const isEnabled = SettingService.getValueByKey(SETTING_KEYS.EMAIL_NOTIFICATION_NEW_MESSAGE);
+    if (!isEnabled) return;
+
     let notification = await this.NotificationModel.findOne({
       recipientId: recipient.sourceId,
       conversationId: conversation._id
@@ -183,18 +195,36 @@ export class MessageListener {
       });
     }
 
+    if (notification.totalNotReadMessage > 0) return;
+
+    const senderId = conversation.lastSenderId;
+    const recipientId = recipient.sourceId;
+
+    if (recipient.source === 'user') {
+      const [isSubscribed, teams] = await Promise.all([
+        this.subscriptionService.checkSubscribed(senderId, recipientId),
+        this.teamService.find({ $or: [{ memberIds: senderId }, { owners: senderId }] })
+      ]);
+      const teamIds = teams.map((t) => t._id);
+      const isTeamSubscribed = teamIds.length ? await this.subscriptionService.findSubscriptionList({
+        userId: recipientId,
+        teamId: { $in: teamIds },
+        status: SUBSCRIPTION_STATUS.ACTIVE,
+        expiredAt: { $gt: new Date() }
+      }) : [];
+      if (!isSubscribed && !isTeamSubscribed.length) return;
+    }
+
     const user = recipient.source === 'performer' ? await this.performerService.findById(recipient.sourceId) : await this.userService.findById(recipient.sourceId);
     if (user && user.email) {
-      if (notification.totalNotReadMessage === 0) {
-        await this.mailService.send({
-          subject: 'Notification Read Message',
-          to: user?.email,
-          data: {
-            performerName: user?.name || user?.username || 'N/a'
-          },
-          template: 'mail-notification-dm'
-        });
-      }
+      await this.mailService.send({
+        subject: 'Notification Read Message',
+        to: user?.email,
+        data: {
+          performerName: user?.name || user?.username || 'N/a'
+        },
+        template: 'mail-notification-dm'
+      });
     }
   }
 }
