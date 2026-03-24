@@ -270,6 +270,14 @@ export function FormTeam({
   };
 
   const handleSelectEducation = async (item: any) => {
+    if (item.state) {
+      const stateCode = item.state.length === 2 ? item.state.toUpperCase() : US_STATE_AND_TERRITORIES.find((u) => u.name.toLowerCase().includes(item.state.toLowerCase()))?.code || 'AL';
+      setSchoolStateCode(stateCode);
+    }
+    if (item.country) setFormVal('schoolCountry', item.country);
+    if (item.state) setFormVal('schoolState', item.state);
+    if (item.city) setFormVal('schoolCity', item.city);
+
     setFormVal('education', item.id);
     if (!isEnterTeamInfo) {
       const newName = `${item.displayName} ${selectedSport?.children || ''}`;
@@ -404,7 +412,8 @@ export function FormTeam({
       }
     }
   }, []);
-
+  console.log('schoolStateCode', schoolStateCode);
+  console.log('US_STATE_AND_TERRITORIES', US_STATE_AND_TERRITORIES);
   return (
     <Form
       {...layout}
