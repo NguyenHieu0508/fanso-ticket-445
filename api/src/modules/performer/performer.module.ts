@@ -34,6 +34,7 @@ import {
 } from './listeners';
 import { FollowModule } from '../follow/follow.module';
 import { PaymentModule } from '../payment/payment.module';
+import { FeedModule } from '../feed/feed.module';
 
 @Module({
   imports: [
@@ -60,7 +61,8 @@ import { PaymentModule } from '../payment/payment.module';
     forwardRef(() => PaymentModule),
     forwardRef(() => TeamModule),
     forwardRef(() => TwilioModule),
-    forwardRef(() => BoosterGroupModule)
+    forwardRef(() => BoosterGroupModule),
+    forwardRef(() => FeedModule)
   ],
   providers: [
     ...performerProviders,

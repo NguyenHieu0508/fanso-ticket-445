@@ -13,6 +13,7 @@ import { ConversationService, MessageService, NotificationMessageService } from 
 import { ConversationController } from './controllers/conversation.controller';
 import { MessageController } from './controllers/message.controller';
 import { BlockModule } from '../block/block.module';
+import { SettingModule } from '../settings/setting.module';
 import { UtilsModule } from '../utils/utils.module';
 import { StreamModule } from '../stream/stream.module';
 import { MailerModule } from '../mailer/mailer.module';
@@ -31,8 +32,8 @@ import { ScheduleNotificationDMAgendaJob } from './job';
     forwardRef(() => BlockModule),
     forwardRef(() => StreamModule),
     forwardRef(() => MailerModule),
-    forwardRef(() => TeamModule)
-
+    forwardRef(() => TeamModule),
+    forwardRef(() => SettingModule)
   ],
   providers: [
     ...messageProviders,

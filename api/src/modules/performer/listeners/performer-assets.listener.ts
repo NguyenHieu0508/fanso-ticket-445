@@ -1,5 +1,5 @@
 import { Inject, Injectable, forwardRef } from '@nestjs/common';
-import { flattenDeep } from 'lodash';
+import { flattenDeep, uniq } from 'lodash';
 import { Model, ObjectId } from 'mongoose';
 import { QueueEventService } from 'src/kernel';
 import { EVENT } from 'src/kernel/constants';
@@ -16,6 +16,12 @@ import {
 import { SUBSCRIPTION_STATUS } from 'src/modules/subscription/constants';
 import { SubscriptionService } from 'src/modules/subscription/services/subscription.service';
 import { UserService } from 'src/modules/user/services';
+import { TeamService } from 'src/modules/team/services';
+import { SettingService } from 'src/modules/settings/services';
+import { SETTING_KEYS } from 'src/modules/settings/constants';
+import { FEED_PROVIDER, FEED_SOURCE_PROVIDER } from 'src/modules/feed/providers';
+import { FeedModel, FeedSourceModel } from 'src/modules/feed/models';
+import { toObjectId } from 'src/kernel/helpers/string.helper';
 import { PerformerModel } from '../models';
 import { PERFORMER_MODEL_PROVIDER } from '../providers';
 
@@ -35,6 +41,12 @@ export class PerformerAssetsListener {
     private readonly followService: FollowService,
     @Inject(PERFORMER_MODEL_PROVIDER)
     private readonly performerModel: Model<PerformerModel>,
+    @Inject(forwardRef(() => TeamService))
+    private readonly teamService: TeamService,
+    @Inject(FEED_PROVIDER)
+    private readonly feedModel: Model<FeedModel>,
+    @Inject(FEED_SOURCE_PROVIDER)
+    private readonly feedSourceModel: Model<FeedSourceModel>,
     private readonly mailerService: MailerService,
     private readonly queueEventService: QueueEventService
   ) {
@@ -78,11 +90,11 @@ export class PerformerAssetsListener {
       case EVENT.UPDATED:
         if (
           oldStatus !== PHOTO_STATUS.ACTIVE
-            && status === PHOTO_STATUS.ACTIVE
+          && status === PHOTO_STATUS.ACTIVE
         ) increase = 1;
         if (
           oldStatus === PHOTO_STATUS.ACTIVE
-            && status !== PHOTO_STATUS.ACTIVE
+          && status !== PHOTO_STATUS.ACTIVE
         ) increase = -1;
         break;
       case EVENT.DELETED:
@@ -121,11 +133,11 @@ export class PerformerAssetsListener {
       case EVENT.UPDATED:
         if (
           oldStatus !== VIDEO_STATUS.ACTIVE
-            && status === VIDEO_STATUS.ACTIVE
+          && status === VIDEO_STATUS.ACTIVE
         ) increase = 1;
         if (
           oldStatus === VIDEO_STATUS.ACTIVE
-            && status !== VIDEO_STATUS.ACTIVE
+          && status !== VIDEO_STATUS.ACTIVE
         ) increase = -1;
         break;
       case EVENT.DELETED:
@@ -182,11 +194,11 @@ export class PerformerAssetsListener {
       case EVENT.UPDATED:
         if (
           oldStatus !== PRODUCT_STATUS.ACTIVE
-            && status === PRODUCT_STATUS.ACTIVE
+          && status === PRODUCT_STATUS.ACTIVE
         ) increase = 1;
         if (
           oldStatus === PRODUCT_STATUS.ACTIVE
-            && status !== PRODUCT_STATUS.ACTIVE
+          && status !== PRODUCT_STATUS.ACTIVE
         ) increase = -1;
         break;
       case EVENT.DELETED:
@@ -244,11 +256,11 @@ export class PerformerAssetsListener {
       case EVENT.UPDATED:
         if (
           oldStatus !== PRODUCT_STATUS.ACTIVE
-            && status === PRODUCT_STATUS.ACTIVE
+          && status === PRODUCT_STATUS.ACTIVE
         ) increase = 1;
         if (
           oldStatus === PRODUCT_STATUS.ACTIVE
-            && status !== PRODUCT_STATUS.ACTIVE
+          && status !== PRODUCT_STATUS.ACTIVE
         ) increase = -1;
         break;
       case EVENT.DELETED:
@@ -272,9 +284,9 @@ export class PerformerAssetsListener {
         await this.handleDeleteMailer('post', feedId, fromSourceId);
       }
     }
-    // if (increase === 1) {
-    //   await this.handleNewMailer('post', feedId, fromSourceId);
-    // }
+    if (increase === 1) {
+      await this.handleNewMailer('post', feedId, fromSourceId);
+    }
   }
 
   private async handleDeleteMailer(contentType: string, description: string, performerId) {
@@ -291,18 +303,47 @@ export class PerformerAssetsListener {
   }
 
   private async handleNewMailer(contentType: string, contentId: ObjectId, performerId: ObjectId) {
-    const performer = await this.performerModel.findById(performerId);
-    const [subscriptions, follows] = await Promise.all([
-      this.subscriptionService.findSubscriptionList({ performerId, status: SUBSCRIPTION_STATUS.ACTIVE }),
-      this.followService.find({ followingId: performerId })
+    if (contentType !== 'post') return;
+    const isEnabled = SettingService.getValueByKey(SETTING_KEYS.EMAIL_NOTIFICATION_NEW_POST);
+    if (!isEnabled) return;
+
+    const [performer, feed, feedSources] = await Promise.all([
+      this.performerModel.findById(performerId),
+      this.feedModel.findById(contentId),
+      this.feedSourceModel.find({ feedId: contentId, sourceType: 'team' })
     ]);
-    const userIds = flattenDeep([
+    if (!performer || !feed) return;
+
+    const [subscriptions, follows, athleteTeams] = await Promise.all([
+      this.subscriptionService.findSubscriptionList({ performerId, status: SUBSCRIPTION_STATUS.ACTIVE, expiredAt: { $gt: new Date() } }),
+      this.followService.find({ followingId: toObjectId(performerId as any) }),
+      this.teamService.find({ $or: [{ memberIds: toObjectId(performerId as any) }, { owners: toObjectId(performerId as any) }] })
+    ]);
+
+    let targetTeamIds = [];
+    if (feed.isAllTeam) {
+      targetTeamIds = athleteTeams.map((t) => t._id);
+    } else {
+      targetTeamIds = feedSources.map((fs) => fs.sourceId);
+    }
+
+    const teamSubscriptions = targetTeamIds.length ? await this.subscriptionService.findSubscriptionList({
+      teamId: { $in: targetTeamIds },
+      status: SUBSCRIPTION_STATUS.ACTIVE,
+      expiredAt: { $gt: new Date() }
+    }) : [];
+
+    const userIds = uniq(flattenDeep([
       subscriptions.map((s) => `${s.userId}`),
-      follows.map((f) => `${f.followerId}`)
-    ]);
+      follows.map((f) => `${f.followerId}`),
+      teamSubscriptions.map((s) => `${s.userId}`)
+    ]));
+
     const users = await this.userService.findByIds(userIds);
+
     await users.reduce(async (cb, user) => {
-      await this.mailerService.send({
+      await cb;
+      user?.email && await this.mailerService.send({
         subject: 'New content',
         to: user?.email,
         data: {

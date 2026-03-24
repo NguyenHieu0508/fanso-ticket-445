@@ -119,7 +119,9 @@ export const SETTING_KEYS = {
   HUBSPOT_FORM_GUID: 'hubspotFormGuid',
   ALLOW_HIGHSCHOOL_COMMENT: 'allowHighschoolComment',
   STRIPE_ADMIN_CC_ALL_EMAILS: 'stripeAdminCcAllEmails',
-  STRIPE_CONNECT_ENDPOINT_SECRET: 'stripeConnectEndpointSecret'
+  STRIPE_CONNECT_ENDPOINT_SECRET: 'stripeConnectEndpointSecret',
+  EMAIL_NOTIFICATION_NEW_POST: 'emailNotificationNewPost',
+  EMAIL_NOTIFICATION_NEW_MESSAGE: 'emailNotificationNewMessage'
 };
 
 export const MENU_SECTION = {
