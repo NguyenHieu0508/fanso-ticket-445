@@ -54,6 +54,11 @@ function Footer({
               Cancel Subscriptions
             </Link>
           </li>
+          <li key="schedule" className={router.pathname === '/schedule' ? 'active' : ''}>
+            <Link href="/schedule">
+              Schedule
+            </Link>
+          </li>
           {/* <li key="us" className={router.pathname === '/US' ? 'active' : ''}>
             <Link href={{ pathname: '/US' }}>
               District/School
@@ -89,6 +94,11 @@ function Footer({
             </Link>
           </li>
         )}
+        <li key="schedule" className={router.pathname === '/schedule' ? 'active' : ''}>
+          <Link href="/schedule">
+            Schedule
+          </Link>
+        </li>
         {/* <li key="us" className={router.pathname === '/US' ? 'active' : ''}>
           <Link href="/US">
             District/School
