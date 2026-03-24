@@ -268,6 +268,14 @@ function FormRegisterTeam({
   }
 
   const handleSelectEducation = async (item) => {
+    if (item.state) {
+      const stateCode = item.state.length === 2 ? item.state.toUpperCase() : US_STATE_AND_TERRITORIES.find((u) => u.name.toLowerCase().includes(item.state.toLowerCase()))?.code || 'AL';
+      setSchoolStateCode(stateCode);
+    }
+    if (item.country) setFormVal('schoolCountry', item.country);
+    if (item.state) setFormVal('schoolState', item.state);
+    if (item.city) setFormVal('schoolCity', item.city);
+
     setFormVal('education', item.id);
     /*
       If you choose a school in college, it will automatically fill in the Team Info Name and Slug.
