@@ -72,3 +72,8 @@ api/CLAUDE.md
 admin/CLAUDE.md
 .devcontainer/*
 memory/
+
+# Ignore mobile file
+android/
+ios/
+out/
