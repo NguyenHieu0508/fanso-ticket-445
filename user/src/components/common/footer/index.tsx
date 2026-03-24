@@ -39,22 +39,22 @@ function Footer({
     if (!user._id) {
       return (
         <ul>
-          <li key="login" className={['/', '/auth/login'].includes(router.pathname) ? 'active' : ''}>
+          <li key="login" className={['/', '/auth/login'].includes(router.pathname) ? style.active : ''}>
             <Link href="/auth/login">
               Log in
             </Link>
           </li>
-          <li key="signup" className={router.pathname === '/auth/register' ? 'active' : ''}>
+          <li key="signup" className={router.pathname === '/auth/register' ? style.active : ''}>
             <Link href="/auth/register">
               Sign up
             </Link>
           </li>
-          <li key="subscriptions" className={router.pathname === '/booster/my-subscription' ? 'active' : ''}>
+          <li key="subscriptions" className={router.pathname === '/booster/my-subscription' ? style.active : ''}>
             <Link href="/booster/my-subscription">
               Cancel Subscriptions
             </Link>
           </li>
-          <li key="schedule" className={router.pathname === '/schedule' ? 'active' : ''}>
+          <li key="schedule" className={router.pathname === '/schedule' ? style.active : ''}>
             <Link href="/schedule">
               Schedule
             </Link>
@@ -65,7 +65,7 @@ function Footer({
             </Link>
           </li> */}
           {footerMenus.map((item) => (
-            <li key={item._id} className={router.pathname === item.path ? 'active' : ''}>
+            <li key={item._id} className={router.pathname === item.path ? style.active : ''}>
               <a rel="noreferrer" href={item.path} target={item.isNewTab ? '_blank' : ''}>
                 {item.title}
               </a>
@@ -77,40 +77,40 @@ function Footer({
 
     return (
       <ul>
-        <li key="home" className={router.pathname === '/home' ? 'active' : ''}>
+        <li key="home" className={router.pathname === '/home' ? style.active : ''}>
           <Link href="/home">
             Home
           </Link>
         </li>
-        <li key="model" className={router.pathname === '/athlete' ? 'active' : ''}>
+        <li key="model" className={router.pathname === '/athlete' ? style.active : ''}>
           <Link href="/athlete">
             Athletes
           </Link>
         </li>
         {!user.isPerformer && (
-          <li key="subscriptions" className={router.pathname === '/booster/my-subscription' ? 'active' : ''}>
+          <li key="subscriptions" className={router.pathname === '/booster/my-subscription' ? style.active : ''}>
             <Link href="/booster/my-subscription">
               Cancel Subscriptions
             </Link>
           </li>
         )}
-        <li key="schedule" className={router.pathname === '/schedule' ? 'active' : ''}>
+        <li key="schedule" className={router.pathname === '/schedule' ? style.active : ''}>
           <Link href="/schedule">
             Schedule
           </Link>
         </li>
-        {/* <li key="us" className={router.pathname === '/US' ? 'active' : ''}>
+        {/* <li key="us" className={router.pathname === '/US' ? style.active : ''}>
           <Link href="/US">
             District/School
           </Link>
         </li> */}
-        <li key="contact" className={router.pathname === '/contact' ? 'active' : ''}>
+        <li key="contact" className={router.pathname === '/contact' ? style.active : ''}>
           <Link href="/contact">
             Contact
           </Link>
         </li>
         {footerMenus.map((item) => (
-          <li key={item._id} className={router.pathname === item.path ? 'active' : ''}>
+          <li key={item._id} className={router.pathname === item.path ? style.active : ''}>
             <a rel="noreferrer" href={item.path} target={item.isNewTab ? '_blank' : ''}>
               {item.title}
             </a>
