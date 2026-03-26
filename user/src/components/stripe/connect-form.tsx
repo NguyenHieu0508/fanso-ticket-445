@@ -2,7 +2,7 @@ import { ITeam } from '@interfaces/team';
 import { IUser } from '@interfaces/user';
 import { showError } from '@lib/utils';
 import { stripeService } from '@services/stripe.service';
-import { LockOutlined } from '@ant-design/icons'
+import { LockOutlined } from '@ant-design/icons';
 import {
   Alert,
   Button,

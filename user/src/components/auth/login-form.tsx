@@ -4,7 +4,6 @@ import {
 } from 'antd';
 import Link from 'next/link';
 import { connect } from 'react-redux';
-import { useRouter } from 'next/router';
 import style from './login-form.module.scss';
 
 const mapStatesToProps = (state: any) => ({
@@ -31,7 +30,6 @@ function LoginForm({
   handleLogin,
   onClose
 }: P) {
-  const router = useRouter();
   return (
     <div className={style['login-form']}>
       <Form

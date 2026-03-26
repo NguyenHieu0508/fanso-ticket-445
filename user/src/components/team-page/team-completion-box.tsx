@@ -78,7 +78,7 @@ function TeamCompletionBox({ team }: Props) {
           <br />
           <Text className={styles['sub-text']}>
             You can begin receiving payments once you&apos;ve connected your account.
-            You&apos;ll get a connect account with Stripe, the most trusted firm in online payments.
+            You&apos;ll get a Stripe Connect account allowing you to collect money via Stripe, the most trusted firm in online payments
           </Text>
         </div>
       </div>
